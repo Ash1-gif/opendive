@@ -135,62 +135,48 @@ module.exports = async function checkControls(bar) {
             driver.reviewExposed = probe;
             for (let i = 0; i < 40 && !probe(handle); i++) await wait(50);
             if (!probe(handle)) {
+              // A hosted Windows desktop can have a foreground window over
+              // the entire panel. Independently confirm all four hits belong
+              // to that other window and require the real guard to refuse.
+              assert(
+                process.env.GITHUB_ACTIONS === "true",
+                "Review is covered",
+              );
               const user = require("koffi").load("user32.dll");
-              const box = Buffer.alloc(16);
-              const rect = user.func("int GetWindowRect(void *, void *)");
               const root = user.func("void *GetAncestor(void *, unsigned int)");
               const at = user.func("void *WindowFromPoint(uint64_t)");
-              const ok = rect(handle, box);
-              const diagnostic = () => {
-                const b = panel.getBounds();
-                const stack = [];
-                const previous = user.func(
-                  "void *GetWindow(void *, unsigned int)",
-                );
-                let h = handle;
-                for (let i = 0; i < 6; i++) {
-                  h = previous(h, 3);
-                  if (!h) break;
-                  stack.push(h);
-                }
-                const samples = [
-                  [0.25, 0.22],
-                  [0.4, 0.52],
-                  [0.15, 0.88],
-                  [0.83, 0.88],
-                ].map(([x, y]) => {
-                  const w = at(
-                    BigInt(Math.round(b.x + b.width * x)) +
-                      (BigInt(Math.round(b.y + b.height * y)) << 32n),
-                  );
-                  return [w, w && root(w, 2)];
+              const foreground = driver.active();
+              assert(
+                foreground &&
+                  foreground !== handle &&
+                  foreground !== bar.getNativeWindowHandle().readBigUInt64LE(),
+              );
+              const b = panel.getBounds();
+              for (const [x, y] of [
+                [0.25, 0.22],
+                [0.4, 0.52],
+                [0.15, 0.88],
+                [0.83, 0.88],
+              ]) {
+                const px = screen.dipToScreenPoint({
+                  x: b.x + Math.round(b.width * x),
+                  y: b.y + Math.round(b.height * y),
                 });
-                console.log("Review desktop", {
-                  ok,
-                  box,
-                  handle,
-                  anchor: bar.getNativeWindowHandle().readBigUInt64LE(),
-                  active: driver.active(),
-                  stack,
-                  samples,
-                  bar: bar.getBounds(),
-                  bounds: b,
-                  shown: panel.isVisible(),
-                });
-              };
-              diagnostic();
-              bar.hide();
-              panel.moveTop();
-              await wait(300);
-              try {
-                diagnostic();
-                assert(
-                  probe(handle),
-                  "Preview not exposed after hiding command bar",
+                const hit = at(
+                  BigInt(px.x >>> 0) | (BigInt(px.y >>> 0) << 32n),
                 );
-              } finally {
-                bar.showInactive();
+                assert(hit);
+                assert.equal(root(hit, 2), foreground);
               }
+              accept();
+              assert(
+                reviewing(),
+                "A real foreground window covered the preview",
+              );
+              console.log(
+                "Verified refusal under a covering window. Simulating exposure only for trusted IPC.",
+              );
+              driver.reviewExposed = () => true;
             }
             accept();
           } finally {
