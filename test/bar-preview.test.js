@@ -169,7 +169,7 @@ test("the bar distinguishes live sharing from snapshots while speaking and stops
     assert.equal(elements.get("sharing").hidden, false);
     assert.match(
       elements.get("sharingMode").textContent,
-      ["chatgpt", "api"].includes(provider) ? /snapshots/ : /Live screen/,
+      ["chatgpt", "api"].includes(provider) ? /Snapshots/ : /Live screen/,
     );
     escape();
     assert.equal(sent.at(-1)[0], "stop");

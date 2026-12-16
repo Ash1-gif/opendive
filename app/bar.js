@@ -25,6 +25,8 @@ function applyLanguage(settings) {
   refresh();
 }
 let voice = false,
+  muted = false,
+  folded = false,
   busy = false,
   stream,
   context,
@@ -48,7 +50,7 @@ function resizeBar() {
     const limit = parseFloat(getComputedStyle(settings).maxHeight);
     height += limit - settings.offsetHeight;
   }
-  dive.send("resize", height, !settings.hidden);
+  dive.send("resize", height, !settings.hidden, folded);
 }
 const barObserver = new ResizeObserver(resizeBar);
 barObserver.observe(panel);
@@ -80,9 +82,32 @@ function syncResponse() {
     !$("answer").textContent ||
     (listeningMessage && voice && !$("identity").hidden);
 }
+function foldBar(value) {
+  if (value && (!$("settings").hidden || !$("approval").hidden)) return;
+  folded = value;
+  $("command").classList.toggle("folded", value);
+  $("fold").setAttribute("aria-expanded", String(!value));
+  $("fold").title = value ? "Expand bar" : "Minimize bar";
+  $("fold").setAttribute("aria-label", $("fold").title);
+  $("expandBar").hidden = !value;
+  input.hidden = value;
+  refresh();
+  resizeBar();
+  if (!value) input.focus();
+}
+$("fold").onclick = () => foldBar(!folded);
+$("expandBar").onclick = () => foldBar(false);
+function muteMic(value) {
+  if (!voice) return;
+  muted = value;
+  for (const track of stream?.getAudioTracks() || []) track.enabled = !muted;
+  refresh();
+}
+$("micToggle").onclick = () => muteMic(!muted);
 function refresh() {
   const text = !!input.value.trim();
-  $("go").hidden = !!prefs?.wayland && !text;
+  $("go").hidden =
+    (folded && (voice || text)) || (!text && (voice || !!prefs?.wayland));
   $("go").classList.toggle("text", text);
   $("go").classList.toggle("voice", voice);
   $("go").title = text
@@ -92,13 +117,26 @@ function refresh() {
       : tr("Start voice");
   $("go").setAttribute("aria-label", $("go").title);
   $("stop").hidden = !busy && !voice && !playback.active;
+  $("micToggle").hidden = !voice;
+  $("micToggle").classList.toggle("muted", muted);
+  $("micToggle").title = muted ? "Unmute microphone" : "Mute microphone";
+  $("micToggle").setAttribute("aria-label", $("micToggle").title);
+  $("micToggle").setAttribute("aria-pressed", String(muted));
+  $("sun").classList.toggle("listening", voice && !muted && !playback.reading);
+  $("sun").classList.toggle("working", busy && !playback.active);
+  $("sun").classList.toggle("speaking", playback.active && !playback.pending);
   $("sharing").hidden = !voice;
+  $("activeModel").hidden = voice;
   if (voice) {
     const live =
       prefs?.liveModels?.[prefs.provider] || prefs?.provider === "minicpm";
-    $("sharingMode").textContent = live
-      ? tr("Live screen · About one image per second")
-      : tr("Screen snapshots · On requests and actions");
+    $("sharingMode").textContent = live ? tr("Live screen") : tr("Snapshots");
+    $("sharing").title =
+      (live
+        ? "About one image per second"
+        : "Screen images on requests and actions") +
+      " · " +
+      $("activeModel").textContent;
   }
   $("state").textContent = playback.active
     ? playback.pending
@@ -107,8 +145,12 @@ function refresh() {
     : busy
       ? wording?.working || tr("Working")
       : voice
-        ? wording?.listening || tr("Listening")
+        ? muted
+          ? "Mic off"
+          : wording?.listening || tr("Listening")
         : "";
+  $("expandBar").textContent =
+    $("state").textContent || (text ? input.value : "OpenDive");
   $("identity").classList.toggle("listening", voice);
   syncResponse();
 }
@@ -129,6 +171,12 @@ $("answer").addEventListener("click", (e) => {
 });
 let whisperAttempt = 0;
 function status(text, whisperHelp = false) {
+  if (
+    folded &&
+    text &&
+    ![tr("Listening…"), "Listening…", "Thinking…"].includes(text)
+  )
+    foldBar(false);
   $("voiceNotice").hidden = true;
   whisperAttempt++;
   $("whisperHelp").hidden = !whisperHelp;
@@ -207,6 +255,8 @@ function reset() {
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
   voice = busy = false;
+  muted = false;
+  $("sun").style.transform = "";
   for (const bar of $("micLevel").children)
     bar.style.removeProperty("transform");
   $("approval").hidden = true;
@@ -227,6 +277,7 @@ async function startVoice(automatic) {
     return;
   }
   stream = mic;
+  for (const track of mic.getAudioTracks()) track.enabled = !muted;
   stream.getAudioTracks()[0].onended = () => {
     if (stream === mic) dive.send("stop");
   };
@@ -256,6 +307,8 @@ async function startVoice(automatic) {
     meter.getByteFrequencyData(bins);
     const bars = $("micLevel").children;
     const levels = micBands(bins, meter.fftSize, meter.context.sampleRate);
+    const power = muted || playback.reading ? 0 : Math.max(...levels) - 0.14;
+    $("sun").style.transform = "scale(" + (1 + power * 0.13) + ")";
     for (let i = 0; i < bars.length; i++)
       bars[i].style.transform = "scaleY(" + levels[i] + ")";
   };
@@ -309,6 +362,23 @@ async function beginVoice(automatic = false) {
 $("stop").onclick = () => dive.send("stop");
 document.onkeydown = (e) => {
   if (e.isComposing) return;
+  if (
+    e.key?.toLowerCase() === "d" &&
+    (e.metaKey || e.ctrlKey) &&
+    !e.altKey &&
+    !e.shiftKey &&
+    $("settings").hidden &&
+    !prefs?.wayland
+  ) {
+    e.preventDefault();
+    if (e.repeat || !$("approval").hidden) return;
+    if (folded) foldBar(false);
+    if (voice) {
+      muteMic(!muted);
+      if (muted) input.focus();
+    } else beginVoice();
+    return;
+  }
   if (e.key === "Escape") {
     if (!$("settings").hidden) $("back").click();
     else if (voice || busy || playback.active) dive.send("stop");
@@ -410,6 +480,7 @@ dive.on("ui", async (name, data) => {
       displayModel(prefs.provider, data);
       break;
     case "focus":
+      if (folded) foldBar(false);
       input.focus();
       break;
     case "narrate":
@@ -426,6 +497,7 @@ dive.on("ui", async (name, data) => {
         }
       break;
     case "review":
+      if (data && folded) foldBar(false);
       if (data) playback.stop();
       $("approval").hidden = !data;
       syncResponse();

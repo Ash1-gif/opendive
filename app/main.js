@@ -502,10 +502,11 @@ setupHandler("testScreen", async () => {
   return true;
 });
 const layout = new BarBounds();
-let showingSettings = false;
+let showingSettings = false,
+  foldedBar = false;
 function position(height) {
   const bounds = bar.getBounds();
-  const next = layout.fit(screen, bounds, height, showingSettings);
+  const next = layout.fit(screen, bounds, height, showingSettings, foldedBar);
   if (Object.keys(next).some((key) => next[key] !== bounds[key]))
     bar.setBounds(next);
 }
@@ -1305,7 +1306,7 @@ setupHandler("save", (_, prefs) => {
   stop();
   return settings();
 });
-ipcMain.on("resize", (event, height, settings) => {
+ipcMain.on("resize", (event, height, settings, folded = false) => {
   if (
     !bar ||
     bar.isDestroyed() ||
@@ -1315,6 +1316,7 @@ ipcMain.on("resize", (event, height, settings) => {
   )
     return;
   showingSettings = settings;
+  foldedBar = folded === true;
   position(height);
 });
 ipcMain.on("stop", () => stop());
