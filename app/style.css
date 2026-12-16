@@ -100,28 +100,16 @@ textarea:focus {
 }
 #sun {
   position: relative;
-  margin: 0 8px 0 1px;
   flex: none;
+  margin-right: 6px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 34% 15%,
-    #ffe4a0,
-    #ff934f 25%,
-    #ee4930 55%,
-    #a62249 92%
-  );
-  box-shadow:
-    inset 0 1px 3px #fff9db,
-    inset 0 -2px 3px #98273566,
-    0 2px 7px #c4392540;
 }
 #sun svg {
   display: block;
-  width: 36px;
-  height: 36px;
-  fill: white;
+  width: 40px;
+  height: 40px;
+  fill: url(#sunset);
   stroke: none;
-  transform: scale(0.86);
 }
 #sun::after {
   content: "";
@@ -146,9 +134,7 @@ textarea:focus {
   );
 }
 #sun.listening {
-  box-shadow:
-    inset 0 1px 3px #fff9db,
-    0 0 12px #fa743898;
+  background: radial-gradient(circle, #ff853322, transparent 71%);
 }
 #sun.working::after,
 #sun.speaking::after {
@@ -1195,29 +1181,91 @@ button:focus-visible {
   width: 17px;
 }
 #command #expandBar {
-  display: block;
-  height: 22px;
+  display: flex;
+  align-items: center;
+  height: 32px;
   max-width: 100%;
   width: auto;
-  padding: 0;
-  border-radius: 5px;
-  font-weight: 650;
+  gap: 6px;
+  padding: 0 4px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: -0.25px;
   color: var(--ink);
+}
+#compactText {
   white-space: nowrap;
-  text-overflow: ellipsis;
   overflow: hidden;
+  text-overflow: ellipsis;
+}
+#expandBar svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--muted);
 }
 #command.folded #gear,
-#command.folded #state,
-#command.folded #dot,
+#command.folded #identity,
+#command.folded #fold,
 #command.folded ~ #response {
   display: none;
 }
-#command.folded #fold svg {
-  transform: rotate(180deg);
+#command.folded {
+  min-height: 48px;
+  padding: 7px 8px 7px 11px;
+  gap: 4px;
 }
-#command.folded #identity {
-  padding: 0;
+#command.folded #sun {
+  margin: 0;
+}
+#command.folded #sun svg {
+  width: 32px;
+  height: 32px;
+}
+#command.folded #entry {
+  border-right: 1px solid var(--line);
+  margin-right: 5px;
+}
+#command.folded button:not(#expandBar) {
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+}
+#command #stop {
+  order: 1;
+  background: var(--ink);
+  color: var(--surface);
+}
+#command #stop:hover {
+  background: light-dark(#5b2838, #ffceb1);
+}
+#command #fold {
+  order: 2;
+}
+#command.folded #micToggle,
+#command.folded #muteReply {
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
+#command.folded #micToggle.muted {
+  color: light-dark(#b43d26, #ff9b80);
+}
+#command.folded #micToggle:hover,
+#command.folded #muteReply:hover {
+  background: var(--line);
+}
+#command.folded .waves i {
+  background: var(--accent);
+  width: 2.5px;
+}
+#command.folded #stop svg {
+  width: 19px;
+  height: 19px;
+}
+#command.folded #stop rect {
+  stroke: none;
 }
 #command:has(#sharing:not([hidden])) #dot {
   display: none;
@@ -1237,8 +1285,9 @@ button:focus-visible {
   #command:not(.folded):has(#sharing:not([hidden])) #gear {
     display: none;
   }
-  #command button:not(#go, #fold, #expandBar) {
+  #command:not(.folded) button:not(#go, #fold, #expandBar) {
     width: 30px;
+    height: 30px;
     padding: 4px;
   }
   #command:not(.folded):has(#sharing:not([hidden])) #state {

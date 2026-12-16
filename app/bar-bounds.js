@@ -37,7 +37,7 @@ class BarBounds {
     height = Math.min(
       area.height,
       720,
-      Math.max(compact.height, Math.ceil(height)),
+      Math.max(folded && !settings ? 72 : compact.height, Math.ceil(height)),
     );
     if (!current) {
       this.center = area.x + area.width / 2;

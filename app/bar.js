@@ -149,8 +149,12 @@ function refresh() {
           ? "Mic off"
           : wording?.listening || tr("Listening")
         : "";
-  $("expandBar").textContent =
-    $("state").textContent || (text ? input.value : "OpenDive");
+  $("compactText").textContent = voice
+    ? $("sharingMode").textContent
+    : $("state").textContent || (text ? "Resume typing" : "OpenDive");
+  $("expandBar").title = voice
+    ? $("sharing").title + " · Expand bar"
+    : "Expand bar";
   $("identity").classList.toggle("listening", voice);
   syncResponse();
 }

@@ -1307,7 +1307,7 @@ app
       assert.equal(await block, (rate / 50) * 2);
       await run('$("micToggle").click();$("fold").click()');
       await check(
-        'innerWidth===306 && voice && !stream.getAudioTracks()[0].enabled && $("stop").clientWidth>0 && $("sharing").clientWidth>0 && panel.scrollWidth<=panel.clientWidth',
+        'innerWidth===306 && innerHeight<=74 && voice && !stream.getAudioTracks()[0].enabled && $("stop").clientWidth>0 && $("stop").clientWidth===$("stop").clientHeight && $("compactText").innerText==="Live screen" && $("compactText").clientWidth>0 && panel.scrollWidth<=panel.clientWidth',
       );
       await run(
         'document.dispatchEvent(new KeyboardEvent("keydown",{ctrlKey:true,key:"d"}))',
