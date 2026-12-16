@@ -193,6 +193,21 @@ test("PCM chunks are contiguous and Stop immediately disconnects every node", ()
   assert(nodes.every((n) => n.stopped));
   assert.equal(audio.nodes.size, 0);
 });
+test("voice settings are provider-specific and the Gemini default stays implicit", () => {
+  const { replyVoice } = require("../app/providers");
+  assert.equal(replyVoice({ apiVoice: "Kore" }, "api"), "marin");
+  assert.equal(replyVoice({ geminiVoice: "Kore" }, "gemini"), "Kore");
+  assert.equal(replyVoice({ geminiVoice: "Kore" }, "routerlive"), undefined);
+  assert.equal(
+    google("", "").setup().setup.generationConfig.speechConfig,
+    undefined,
+  );
+  assert.equal(
+    google("", "", "", "Kore").setup().setup.generationConfig.speechConfig
+      .voiceConfig.prebuiltVoiceConfig.voiceName,
+    "Kore",
+  );
+});
 test("OpenAI Realtime uses voice only on request and ignores stale audio", async () => {
   class Socket extends EventEmitter {
     send(m) {
@@ -202,11 +217,12 @@ test("OpenAI Realtime uses voice only on request and ignores stale audio", async
   const audio = [];
   const client = new Live(
     "test",
-    { speaker: (d) => audio.push(d), status: () => {} },
+    { speaker: (d) => audio.push(d), replyVoice: "cedar", status: () => {} },
     Socket,
   );
   client.ws.emit("open");
   assert.deepEqual(client.ws.sent.session.output_modalities, ["audio"]);
+  assert.equal(client.ws.sent.session.audio.output.voice, "cedar");
   client.id = "current";
   client.pending = true;
   for (const response_id of ["old", "current"])
@@ -219,4 +235,169 @@ test("OpenAI Realtime uses voice only on request and ignores stale audio", async
       }),
     );
   assert.deepEqual(audio, ["AAACAA=="]);
+});
+
+test("Windows click errors distinguish preflight from dispatch without retrying or leaking handles", async () => {
+  const { Cua } = require("../app/cua");
+  const post =
+    "foreground_unavailable: exact target HWND 0x40162 or a verified same-process post-action window was not foreground after the click (actual foreground HWND 0xe0d26)";
+  for (const text of [
+    post,
+    "foreground_unavailable: Windows did not activate exact target HWND 0x1234 (actual foreground HWND 0x5678); no mouse input was sent",
+    "foreground_unavailable: exact target HWND 0x1234 disappeared before mouse input could be sent",
+    "foreground_unavailable: other 0x1234",
+  ]) {
+    const c = new Cua(".");
+    let calls = 0;
+    c.tools = new Map(
+      ["click", "get_screen_size"].map((name) => [name, { inputSchema: {} }]),
+    );
+    c.connect = c.cursor = async () => {};
+    const bounds = { width: 3840, height: 1080 };
+    c.client = {
+      callTool: async ({ name }) => {
+        if (name === "get_screen_size") return { structuredContent: bounds };
+        calls++;
+        return { isError: true, content: [{ type: "text", text }] };
+      },
+    };
+    const run = () =>
+      nativeStep(
+        c,
+        { action: "click", x: 500, y: 500 },
+        null,
+        bounds,
+        new AbortController().signal,
+        async () => {},
+      );
+    if (text === post)
+      assert.deepEqual(await run(), {
+        focusChanged: true,
+        effect: "unverifiable",
+      });
+    else
+      await assert.rejects(
+        run(),
+        (e) =>
+          !e.message.includes("0x") &&
+          (text.includes("other")
+            ? /could not confirm focus/
+            : /No click was sent/
+          ).test(e.message),
+      );
+    assert.equal(calls, 1);
+  }
+});
+
+test("Cua binds a verified center button to a local window snapshot and never falls back after input", async () => {
+  const nativeWindow = { pid: 123, window_id: 456 };
+  const item = {
+    role: "button",
+    x: 500,
+    y: 500,
+    nativeWindow,
+    target: {
+      control: { x: 400, y: 380, width: 200, height: 40, name: "Test" },
+    },
+  };
+  const button = {
+    label: "Test",
+    role: "Button",
+    frame: { x: 400, y: 380, w: 200, h: 40 },
+    enabled: true,
+    actions: ["invoke"],
+    element_token: "s00000001:1",
+  };
+  const bounds = { width: 1000, height: 800 };
+  for (const scenario of [
+    "exact",
+    "unavailable",
+    "stale",
+    "moved",
+    "ambiguous",
+    "disabled",
+    "cancel",
+    "off-center",
+    "right_click",
+  ]) {
+    const calls = [];
+    const c = {
+      connect: async () => {},
+      cursor: async () => {},
+      call: async (name, args) => {
+        calls.push([name, args]);
+        if (name === "get_screen_size") return bounds;
+        if (name === "get_window_state") {
+          assert.equal(args.include_screenshot, false);
+          assert.equal(args.window_id, nativeWindow.window_id);
+          return {
+            ...nativeWindow,
+            pid: scenario === "stale" ? 124 : 123,
+            ui_tree_revision: 777,
+            elements:
+              scenario === "ambiguous"
+                ? [button, button]
+                : scenario === "moved"
+                  ? [{ ...button, frame: { ...button.frame, x: 10 } }]
+                  : [{ ...button, enabled: scenario !== "disabled" }],
+          };
+        }
+        if (scenario === "unavailable") throw Error("background_unavailable");
+      },
+    };
+    const run = () =>
+      nativeStep(
+        c,
+        {
+          action: scenario === "right_click" ? scenario : "click",
+          x: scenario === "off-center" ? 525 : 500,
+          y: 500,
+        },
+        null,
+        bounds,
+        new AbortController().signal,
+        async () => {
+          if (scenario === "cancel") throw Error("cancelled");
+        },
+        item,
+      );
+    if (["stale", "disabled", "cancel", "unavailable"].includes(scenario))
+      await assert.rejects(run(), /changed|cancelled|background_unavailable/);
+    else await run();
+    const clicks = calls.filter(([n]) => n.includes("click"));
+    if (["stale", "disabled", "cancel"].includes(scenario)) {
+      assert.equal(clicks.length, 0);
+      continue;
+    }
+    assert.equal(clicks.length, 1);
+    if (["exact", "unavailable"].includes(scenario))
+      assert.deepEqual(clicks[0][1], {
+        element_token: button.element_token,
+        ui_tree_revision: 777,
+        delivery_mode: "background",
+      });
+    else assert.equal(clicks[0][1].scope, "desktop");
+  }
+});
+
+test("a mismatched desktop aspect ratio blocks pointer input", async () => {
+  const driver = {
+    connect: async () => {},
+    cursor: async () => {},
+    call: async (name) => {
+      assert.equal(name, "get_screen_size");
+      return { width: 1920, height: 1080 };
+    },
+  };
+  await assert.rejects(
+    nativeStep(
+      driver,
+      { action: "click", x: 500, y: 500 },
+      null,
+      { width: 3840, height: 1080 },
+      null,
+      assert.fail,
+    ),
+    /display changed/,
+  );
 });

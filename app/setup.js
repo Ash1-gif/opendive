@@ -340,10 +340,35 @@ $("localVoice").onchange = () => {
   $("autoListen").checked = false;
   return checkChatSpeech();
 };
+function updateReplyVoices() {
+  const id = selected();
+  $("replyOptions").hidden = !["api", "gemini", "routerlive"].includes(id);
+  for (const [provider, choices] of Object.entries(prefs.replyVoices || {})) {
+    const key = provider + "Voice";
+    $(key + "Row").hidden = id !== provider;
+    if (provider !== id) continue;
+    $(key).replaceChildren(
+      ...choices.map(
+        (name) =>
+          new Option(
+            name ? name[0].toUpperCase() + name.slice(1) : "Provider default",
+            name,
+          ),
+      ),
+    );
+    $(key).value = prefs[key];
+    $(key).disabled = !$("speakReplies").checked;
+  }
+  $("replyHint").textContent =
+    id === "routerlive"
+      ? "OpenRouter Live uses the provider’s default voice. Audio charges may apply."
+      : "Play AI-generated audio from your selected Live model. Audio charges may apply. Local commands stay silent.";
+}
 async function loadProvider(login = false, detect = false, refresh = false) {
   const ticket = ++generation;
   $("chooseSetup").disabled = login;
   const id = selected();
+  updateReplyVoices();
   const cred = prefs.credentials[id];
   // Switching providers must never opt someone into sharing their screen on launch.
   if (!refresh)
@@ -703,6 +728,7 @@ async function openSettings(saved, reconnect = false) {
   $("loginError").hidden = !prefs.startAtLoginError;
   $("loginError").textContent = prefs.startAtLoginError || "";
   $("showCursor").checked = prefs.showCursor;
+  $("cursorOptions").hidden = !prefs.showCursor;
   $("speakReplies").checked = prefs.speakReplies;
   $("cuaTheme").value = prefs.cuaTheme || "sunset";
   $("pointerMode").value = prefs.pointerMode;
@@ -823,7 +849,6 @@ dive
       $("gear").hidden = true;
       $("identity").hidden = false;
       $("activeModel").textContent = tr("Wayland · Local commands only");
-      input.placeholder = "label Hello";
       return;
     }
     if (!saved.onboarded) {
@@ -852,6 +877,7 @@ $("showCursor").onchange = async () => {
   try {
     await dive.invoke("showCursor", toggle.checked);
     prefs.showCursor = toggle.checked;
+    $("cursorOptions").hidden = !toggle.checked;
   } catch (e) {
     toggle.checked = prefs.showCursor;
     warning(message(e));
@@ -900,7 +926,7 @@ $("automaticUpdates").onchange = async () => {
 };
 
 $("studio").onclick = () => dive.invoke("studio").catch(fail);
-for (const key of ["speakReplies", "cuaTheme"]) {
+for (const key of ["speakReplies", "cuaTheme", "geminiVoice", "apiVoice"]) {
   const el = $(key);
   el.onchange = async () => {
     const field = key === "speakReplies" ? "checked" : "value";
@@ -913,6 +939,7 @@ for (const key of ["speakReplies", "cuaTheme"]) {
       fail(e);
     } finally {
       el.disabled = false;
+      if (key !== "cuaTheme") updateReplyVoices();
     }
   };
 }

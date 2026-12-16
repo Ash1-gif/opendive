@@ -242,7 +242,10 @@ test(
       )
       .replace(
         firstDesktopCall,
-        `$writer.WriteLine([ActiveWindow].Name + ':' + $request.self)
+        `# PowerShell resolves fields and methods case-insensitively.
+$view = [Runtime.Serialization.FormatterServices]::GetUninitializedObject([ActiveWindow])
+if (!$view.PSObject.Methods['ReadKeyboardTarget'] -or !$view.PSObject.Properties['keyboard']) { exit 2 }
+$writer.WriteLine([ActiveWindow].Name + ':' + $request.self)
 exit 0`,
       );
     const result = spawnSync(file, [...args.slice(0, -1), probe], {

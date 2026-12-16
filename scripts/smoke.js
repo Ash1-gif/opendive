@@ -182,6 +182,24 @@ app
     );
     await check('!$("settings").hidden && $("provider").value==="gemini"');
     await check(
+      '!$("replyOptions").hidden && $("speakReplies").checked && !$("geminiVoice").disabled',
+    );
+    await run('$("geminiVoice").value="Kore"; $("geminiVoice").onchange()');
+    assert.equal(
+      await run('dive.invoke("settings").then(p=>p.geminiVoice)'),
+      "Kore",
+    );
+    await run('$("speakReplies").click()');
+    await check('!$("speakReplies").disabled && $("geminiVoice").disabled');
+    assert.equal(
+      await run('dive.invoke("settings").then(p=>p.speakReplies)'),
+      false,
+    );
+    await run('$("speakReplies").click()');
+    await check(
+      '!$("geminiVoice").disabled && $("geminiVoice").value==="Kore"',
+    );
+    await check(
       '$("language").value==="auto" && $("language").options.length>150',
     );
     // Exercise the native height limit with a Preferences page that must scroll.
@@ -207,7 +225,10 @@ app
       await run(
         'document.querySelector("#optionsPage details").open = true; resizeBar()',
       );
-      await check("innerWidth === 480 && Math.abs(innerHeight - 514) <= 1");
+      await check("innerWidth === 544 && Math.abs(innerHeight - 514) <= 1");
+      await check(
+        '$("settings").scrollWidth <= $("settings").clientWidth && [...$("settings").querySelectorAll("select")].every(s => !CSS.supports("appearance","base-select") || getComputedStyle(s).appearance === "base-select")',
+      );
       await run('$("settings").scrollTop = $("settings").scrollHeight');
       assert(
         await run(
@@ -227,10 +248,7 @@ app
       await run('dive.invoke("settings").then(p=>p.shareControls)'),
       false,
     );
-    assert.equal(
-      await run('$("pointerMode").value'),
-      process.platform === "win32" ? "standard" : "sensitive",
-    );
+    assert.equal(await run('$("pointerMode").value'), "adaptive");
     await run(
       '$("pointerMode").value="controller"; $("pointerMode").onchange()',
     );
@@ -268,6 +286,7 @@ app
     for (const enabled of [false, true]) {
       await run('$("showCursor").click()');
       await check('!$("showCursor").disabled');
+      assert.equal(await run('$("cursorOptions").hidden'), !enabled);
       assert.equal(
         await run('dive.invoke("settings").then(p=>p.showCursor)'),
         enabled,
@@ -328,7 +347,7 @@ app
     for (let i = 0; i < 100 && bar.getBounds().height <= 300; i++)
       await wait(50);
     assert(bar.getBounds().height > 300);
-    await check("window.innerWidth === 480");
+    await check("window.innerWidth === 544");
     if (process.env.OPENDIVE_TEST_IMAGES)
       fs.writeFileSync(
         "/tmp/opendive-connect.png",
@@ -749,6 +768,10 @@ app
       "qwen3-vl:8b-instruct",
     );
     await check('input.lang==="ar" && input.placeholder.includes("مرر")');
+    await run('input.value="  ";preview("   ");clearPreview()');
+    await check(
+      'input.matches(":placeholder-shown") && input.placeholder.includes("مرر") && input.clientWidth>100',
+    );
     assert.equal(
       await run('dive.invoke("settings").then(p=>p.language)'),
       "ar",
@@ -759,9 +782,9 @@ app
     );
     assert(!overlay.isVisible());
     // Exercise the real renderer and the frameless native window together.
-    // An invisible 480px window could still intercept desktop clicks.
-    await check("innerWidth === 432 && innerHeight <= 86");
-    assert.equal(bar.getBounds().width, 432);
+    // An invisible 544px window could still intercept desktop clicks.
+    await check("innerWidth === 472 && innerHeight <= 86");
+    assert.equal(bar.getBounds().width, 472);
     await check(
       '["#command img","#prompt","#identity","#go"].every(selector=>{ const r=document.querySelector(selector).getBoundingClientRect();return r.left>=8 && r.right<=innerWidth-8 && r.bottom<=innerHeight-8 && r.top>=8 })',
     );
@@ -769,7 +792,7 @@ app
     await run(
       'displayModel("ollama", "very-long-id-".repeat(30)); status("مرحبا ".repeat(200))',
     );
-    await check("innerHeight > 200 && innerHeight < 310 && innerWidth === 432");
+    await check("innerHeight > 200 && innerHeight < 310 && innerWidth === 472");
     await check(
       'panel.scrollWidth <= panel.clientWidth && $("answer").scrollHeight > $("answer").clientHeight && $("activeModel").title === $("activeModel").textContent',
     );
@@ -810,10 +833,10 @@ app
     await run('$("dismiss").click()');
     await check('innerHeight <= 86 && $("response").hidden');
     await run('$("gear").click()');
-    await check('innerWidth === 480 && !$("settings").hidden');
+    await check('innerWidth === 544 && !$("settings").hidden');
     await run('$("back").click()');
     await check(
-      "innerWidth === 432 && innerHeight <= 86 && document.activeElement === input",
+      "innerWidth === 472 && innerHeight <= 86 && document.activeElement === input",
     );
     console.log(
       "Compact bar, long reply, model label and settings round trip passed",
@@ -1161,6 +1184,10 @@ app
         .createFromBitmap(pixels, { width, height })
         .toDataURL();
     };
+    const field = { x: 0.4, y: 0.4, width: 0.2, height: 0.2 };
+    const typing = { action: "type", text: "hello" };
+    assert(patchMatches(image(0), image(80), typing, field));
+    assert(!patchMatches(image(0), image(300), typing, field));
     const samples = [image(40), image(80), image(300)];
     const feedback = new Guard({
       access: { close() {} },

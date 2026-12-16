@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
   pointerMode,
+  usesPointer,
   movedDuringAction,
   watchMovement,
   alignWindowsPointer,
@@ -174,20 +175,20 @@ test("Windows pauses typed commands on another key, focus change, pointer input,
 });
 
 test("pointer modes have bounded defaults even with malformed preferences", () => {
-  for (const mode of [
-    null,
-    undefined,
-    "",
-    "off",
-    "constructor",
-    ["controller"],
-    999,
-  ]) {
+  for (const mode of [null, "", "off", "constructor", ["controller"], 999]) {
     assert.equal(pointerMode(mode, "win32"), "standard");
     assert.equal(pointerMode(mode, "darwin"), "sensitive");
     assert.equal(pointerMode(mode, "linux"), "sensitive");
   }
   assert.equal(pointerMode("controller", "win32"), "controller");
+});
+test("adaptive mode preserves the pointer for implicit clicks and scrolling", () => {
+  assert.equal(pointerMode(undefined), "adaptive");
+  assert.equal(usesPointer({ action: "click", x: 0, y: 0 }), false);
+  assert.equal(usesPointer({ action: "right_click" }), true);
+  assert.equal(usesPointer({ action: "scroll", dy: 120 }), true);
+  assert.equal(usesPointer({ action: "type" }), false);
+  assert.equal(movedDuringAction("adaptive", point(0), point(11)), true);
 });
 
 test("action drift is relative to the target, including diagonal movement", () => {

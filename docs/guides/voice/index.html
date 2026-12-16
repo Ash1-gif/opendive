@@ -78,6 +78,7 @@
     </div>
 <main id="main"><div class="wrap guide-body"><aside><nav aria-label="On this page">
 <a class="eyebrow" href="../">← All guides</a><a href="#what-does-each-provider-receive">What does each provider receive?</a>
+<a href="#what-do-the-voice-settings-change">What do the voice settings change?</a>
 <a href="#why-can-opendive-hear-me-but-not-speak">Why can OpenDive hear me but not speak?</a>
 <a href="#what-can-i-do-for-free">What can I do for free?</a><a href="../../download/">Download OpenDive ↓</a>
 </nav></aside>
@@ -95,12 +96,12 @@
 <tbody><tr>
 <td>Gemini Live through Google or OpenRouter</td>
 <td>Audio and primary-screen updates while listening, including during silence</td>
-<td>Optional</td>
+<td>On by default</td>
 </tr>
 <tr>
 <td>OpenAI Realtime API</td>
 <td>Live audio, prompts and selected screen images</td>
-<td>Optional</td>
+<td>On by default</td>
 </tr>
 <tr>
 <td>ChatGPT via Codex</td>
@@ -118,10 +119,12 @@
 <td>Text feedback</td>
 </tr>
 </tbody></table></div>
+<h2 id="what-do-the-voice-settings-change">What do the voice settings change?</h2>
+<p>Whisper converts speech into text. The Live model generates your reply. Its voice setting changes how it sounds. The microphone indicator reads five frequency bands from the same input stream and settles when the room is quiet.</p>
 <h2 id="why-can-opendive-hear-me-but-not-speak">Why can OpenDive hear me but not speak?</h2>
 <ol>
 <li>Check the connection name. A ChatGPT sign-in and the OpenAI Realtime API are separate connections.</li>
-<li>For Gemini Live, OpenRouter Live or OpenAI Realtime, open <strong>Settings → Preferences</strong> and enable <strong>Speak replies</strong> before connecting.</li>
+<li>For Gemini Live, OpenRouter Live or OpenAI Realtime, check <strong>Settings → Connection → Speak replies</strong>. Playback is on by default unless you turned it off. A provider may bill for audio. Select a voice for direct Gemini Live or OpenAI Realtime. OpenRouter Live uses its default voice.</li>
 <li>Check your audio output. Start listening and ask a question that needs a model response, such as “What is the heading on this page?” A built-in command can finish with just text feedback.</li>
 <li>Press <strong>Stop</strong> in the bar or tray to end playback and sharing.</li>
 </ol>

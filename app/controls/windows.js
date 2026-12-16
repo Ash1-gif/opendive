@@ -39,6 +39,11 @@ public sealed class ControlInfo {
   }
 }
 
+public sealed class KeyboardTarget {
+  public string id;
+  public double x,y,width,height;
+}
+
 public sealed class ActiveWindow {
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr window, out int pid);
@@ -51,9 +56,12 @@ public sealed class ActiveWindow {
   struct Pixel { public int x, y; }
 
   public string window;
+  public KeyboardTarget keyboard;
   public List<ControlInfo> controls = new List<ControlInfo>();
   readonly IntPtr handle;
   readonly int owner, self;
+  public long window_id { get { return handle.ToInt64(); } }
+  public int pid { get { return owner; } }
   readonly AutomationElement root;
   readonly CacheRequest cache = new CacheRequest();
   readonly TreeWalker walker = TreeWalker.ControlViewWalker;
@@ -96,6 +104,37 @@ public sealed class ActiveWindow {
     return handle != IntPtr.Zero && GetForegroundWindow() == handle &&
       GetWindowThreadProcessId(handle, out pid) != 0 && pid == owner &&
       IsWindowVisible(handle) && IsWindowEnabled(handle) && !IsIconic(handle);
+  }
+
+  // Observe focus without reading the field name, contents or selection.
+  // Only a supported, visible control inside this foreground window may
+  // narrow the screenshot comparison. Never treat a web document as a field.
+  public void ReadKeyboardTarget() {
+    try {
+      var field = AutomationElement.FocusedElement;
+      if (field == null) return;
+      var info = field.Current;
+      var type = info.ControlType;
+      if (type != ControlType.Edit && type != ControlType.Button &&
+          type != ControlType.ComboBox) return;
+      if (info.IsPassword || !info.IsEnabled || info.IsOffscreen ||
+          !info.HasKeyboardFocus || info.ProcessId <= 0 || info.ProcessId == self) return;
+      var b = info.BoundingRectangle;
+      if (b.IsEmpty || b.Width < 4 || b.Height < 4) return;
+      var node = field;
+      for (int i=0; node != null && i<40; i++) {
+        if (Automation.Compare(node,root)) {
+          keyboard = new KeyboardTarget {
+            id = Identity(field,window + ":" + info.ProcessId + ":" + type.Id),
+            x=b.X, y=b.Y, width=b.Width, height=b.Height
+          };
+          return;
+        }
+        node = TreeWalker.RawViewWalker.GetParent(node);
+      }
+    } catch (ElementNotAvailableException) { }
+      catch (InvalidOperationException) { }
+      catch (COMException) { }
   }
 
   bool Allowed(AutomationElement element) {
@@ -153,7 +192,12 @@ public sealed class ActiveWindow {
     return remaining <= 0 || timer.ElapsedMilliseconds >= 600 || controls.Count >= 96;
   }
 
-  public void Walk() { Visit(root, 0); }
+  public void Walk() {
+    // The first focused-element query can start the accessibility provider.
+    // Give the tree its own bounded scan within the overall read deadline.
+    timer.Restart();
+    Visit(root, 0);
+  }
 
   void Visit(AutomationElement parent, int depth) {
     if (depth >= 32 || Done()) return;
@@ -211,7 +255,8 @@ if ($request.window) {
   if ($request.window -cne $view.window) { exit 1 }
   $view.Probe($request.x, $request.y)
 } else {
-  $view.Walk()
+  $view.ReadKeyboardTarget()
+  if (!$request.keyboard) { $view.Walk() }
 }
 if (!$view.Active()) { exit 1 }
 $writer.WriteLine((ConvertTo-Json -InputObject $view -Depth 4 -Compress))
@@ -258,7 +303,27 @@ function snapshotData(value) {
     return null;
   const controls = value.controls.map(item).filter(Boolean);
   if (new Set(controls.map((c) => c.id)).size !== controls.length) return null;
-  return { window: value.window, controls };
+  const { pid, window_id } = value;
+  const k = value.keyboard;
+  let keyboard;
+  if (
+    token(k?.id) &&
+    [k.x, k.y, k.width, k.height].every(Number.isFinite) &&
+    k.width >= 4 &&
+    k.height >= 4
+  )
+    keyboard = { id: k.id, x: k.x, y: k.y, width: k.width, height: k.height };
+  const nativeWindow = [pid, window_id].every(
+    (v) => Number.isSafeInteger(v) && v > 0,
+  )
+    ? { pid, window_id }
+    : undefined;
+  return {
+    window: value.window,
+    controls,
+    ...(nativeWindow && { nativeWindow }),
+    ...(keyboard && { keyboard }),
+  };
 }
 
 function sameTarget(reply, window, expected) {
@@ -309,11 +374,12 @@ function openHelper(start) {
 function createAdapter(start = process.platform === "win32" && spawn) {
   function run(method, options) {
     const { window, control, signal, check } = options ?? {};
-    const reading = method === "snapshot",
+    const reading = method === "snapshot" || method === "keyboard",
       press = method === "press";
     const failure = reading ? null : false;
     if (!start || signal?.aborted) return Promise.resolve(failure);
     const request = { self: process.pid };
+    if (method === "keyboard") request.keyboard = true;
     let expected;
     if (!reading) {
       expected = item(control);
@@ -341,7 +407,7 @@ function createAdapter(start = process.platform === "win32" && spawn) {
         resolve(value);
       };
       const cancel = () => finish(failure);
-      const timeout = 1850,
+      const timeout = reading ? 3000 : 1850,
         deadline = performance.now() + timeout;
       const timer = setTimeout(cancel, timeout);
       try {
@@ -396,6 +462,7 @@ function createAdapter(start = process.platform === "win32" && spawn) {
   }
   return {
     snapshot: (options) => run("snapshot", options),
+    keyboard: (options) => run("keyboard", options),
     matches: (options) => run("matches", options),
     press: (options) => run("press", options),
   };

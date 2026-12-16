@@ -1,3 +1,4 @@
+const { createParser } = require("eventsource-parser");
 const maxBytes = 1024 * 1024;
 
 function invalid() {
@@ -24,10 +25,10 @@ async function* events(body, signal) {
   const cancel = () => reader.cancel().catch(() => {});
   signal?.addEventListener("abort", cancel, { once: true });
   const decoder = new TextDecoder("utf-8", { fatal: true });
-  let size = 0,
-    partial = "",
-    data = "",
-    lastCR = false;
+  let size = 0;
+  let trailingCR = false;
+  const messages = [];
+  const parser = createParser({ onEvent: (message) => messages.push(message) });
   try {
     while (true) {
       signal?.throwIfAborted();
@@ -38,25 +39,19 @@ async function* events(body, signal) {
       if (size > maxBytes) throw Error("The model response was too large.");
       let text = decoder.decode(value, { stream: true });
       if (!text) continue;
-      if (lastCR && text[0] === "\n") text = text.slice(1);
-      lastCR = text.endsWith("\r");
-      let start = 0;
-      for (const sep of text.matchAll(/\r\n?|\n/g)) {
-        const line = partial + text.slice(start, sep.index);
-        partial = "";
-        start = sep.index + sep[0].length;
-        if (line.startsWith("data:") || line === "data") {
-          data += "\n" + line.slice(line[5] === " " ? 6 : 5);
-        } else if (/^event:\s*error\s*$/i.test(line)) {
+      // The parser holds a final CR for a possible LF. A provider can end
+      // with CR alone and keep the socket open for accounting events.
+      if (trailingCR && text.startsWith("\n")) text = text.slice(1);
+      trailingCR = text.endsWith("\r");
+      parser.feed(trailingCR ? text + "\n" : text);
+      for (const { event, data } of messages) {
+        signal?.throwIfAborted();
+        if (event?.trim().toLowerCase() === "error")
           throw Error("The model stream failed.");
-        } else if (!line && data) {
-          signal?.throwIfAborted();
-          if (data.trim() === "[DONE]") return;
-          yield parse(data);
-          data = "";
-        }
+        if (data.trim() === "[DONE]") return;
+        yield parse(data);
       }
-      partial += text.slice(start);
+      messages.length = 0;
     }
   } finally {
     signal?.removeEventListener("abort", cancel);

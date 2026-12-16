@@ -38,7 +38,7 @@ function region(frame, step, marker, compare = false) {
   }
   return image.crop({ x, y, width: w, height: h });
 }
-function patchMatches(old, current, step) {
+function patchMatches(old, current, step, field) {
   if (!old || !current) return false;
   if (old === current) return !nativeImage.createFromDataURL(old).isEmpty();
   const previous = nativeImage.createFromDataURL(old);
@@ -46,8 +46,27 @@ function patchMatches(old, current, step) {
   const size = previous.getSize(),
     other = next.getSize();
   if (size.width !== other.width || size.height !== other.height) return false;
-  const a = region(previous, step, null, true),
-    b = region(next, step, null, true);
+  const sample = (image) => {
+    if (!field) return region(image, step, null, true);
+    const x = Math.max(0, Math.floor(field.x * size.width) - 6);
+    const y = Math.max(0, Math.floor(field.y * size.height) - 6);
+    return image.crop({
+      x,
+      y,
+      width:
+        Math.min(
+          size.width,
+          Math.ceil((field.x + field.width) * size.width) + 6,
+        ) - x,
+      height:
+        Math.min(
+          size.height,
+          Math.ceil((field.y + field.height) * size.height) + 6,
+        ) - y,
+    });
+  };
+  const a = sample(previous),
+    b = sample(next);
   const first = a.toBitmap(),
     second = b.toBitmap();
   if (!first.length || first.length !== second.length) return false;

@@ -124,12 +124,22 @@ function studio(cua, active) {
         return;
       }
       win = new BrowserWindow({
-        width: 980,
-        height: 770,
+        width: 850,
+        height: 640,
         minWidth: 660,
         minHeight: 475,
         show: false,
-        backgroundColor: "#201922",
+        backgroundColor: "#211923",
+        titleBarStyle: "hidden",
+        ...(process.platform === "darwin"
+          ? { trafficLightPosition: { x: 16, y: 15 } }
+          : {
+              titleBarOverlay: {
+                color: "#211923",
+                symbolColor: "#ffede2",
+                height: 44,
+              },
+            }),
         autoHideMenuBar: true,
         title: "OpenDive · Apps & tools",
         icon: path.join(__dirname, "../assets/icon.png"),

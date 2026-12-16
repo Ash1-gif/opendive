@@ -368,6 +368,17 @@ video {
 #setup .button:hover {
   background: #fff1df;
 }
+.home-scene .platforms {flex-wrap:wrap}
+.store-link {text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.store-link:hover {color:var(--red)}
+.install-options {display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
+#setup .install-options .button {margin-top:0}
+.ms-badge,.ms-badge img {display:block}
+.ms-badge:focus-visible,.ms-badge:hover {outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
+.install-options small {flex:1 1 190px}
+@media(max-width:850px) {
+  #setup .install-options {justify-content:center}
+}
 .split {
   grid-template-columns: 1fr 1.2fr;
   gap: 10%;

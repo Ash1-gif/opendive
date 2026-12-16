@@ -68,6 +68,8 @@ const {
   saveConfig,
   codexModels,
   liveModels,
+  replyVoices,
+  replyVoice,
   defaults,
 } = require("./providers");
 const { Updates } = require("./updates");
@@ -91,6 +93,7 @@ const { portalDisplay, portalSource } = require("./gnome");
 const { Login, LOGIN_FLAG } = require("./login");
 const {
   pointerMode,
+  usesPointer,
   movedDuringAction,
   watchMovement,
   releaseWindowsBar,
@@ -217,6 +220,7 @@ const shared = () => {
 const apiKey = () => readKey(provider(), config, safeStorage, providerEnv);
 const guard = new Guard({
   access: platformAccess(),
+  active: () => driver.active?.(),
   bounds: () => {
     if (
       compositor ||
@@ -336,13 +340,15 @@ setupHandler("driverSetting", async (event, key, value) => {
     throw Error("Invalid sender");
   if (!(
     (key === "speakReplies" && typeof value === "boolean") ||
+    (key === "geminiVoice" && replyVoices.gemini.includes(value)) ||
+    (key === "apiVoice" && replyVoices.api.includes(value)) ||
     (key === "cuaTheme" && ["sunset", "default"].includes(value))
   ))
     throw Error("Invalid preference");
   const next = { ...config, [key]: value };
   fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
   config = next;
-  if (key === "speakReplies") stop();
+  if (key !== "cuaTheme") stop();
   else if (cua.ready) await cua.cursor();
 });
 setupHandler("pointerMode", (_, mode) => {
@@ -391,7 +397,10 @@ function settings() {
     slow: !!config.slow,
     showCursor: config.showCursor !== false,
     cuaTheme: config.cuaTheme || "sunset",
-    speakReplies: config.speakReplies === true,
+    speakReplies: config.speakReplies !== false,
+    replyVoices,
+    geminiVoice: replyVoice(config, "gemini"),
+    apiVoice: replyVoice(config, "api"),
     driverAvailable: cua.available,
     reviewMode: config.reviewMode || "all",
     shareControls: config.shareControls === true,
@@ -633,7 +642,13 @@ function listeningTip() {
     : tr("OpenDive · Listening");
 }
 function finish(message) {
-  if (guard.unverifiedClick)
+  if (guard.awaitingScreen)
+    message = tr(
+      guard.focusClick
+        ? "Click sent. Check the new window before continuing."
+        : "Check the new window before continuing.",
+    );
+  else if (guard.unverifiedClick)
     message = tr(
       "No visible change near the click. Check the result before continuing.",
     );
@@ -659,10 +674,11 @@ function finish(message) {
 // Only monitor physical input while a model is deciding what to do.
 const cursor = () =>
   compositor ? driver.cursor() : screen.getCursorScreenPoint();
-let monitor;
+let monitor, pointerAtWait;
 function disarm() {
   clearInterval(monitor);
   monitor = null;
+  pointerAtWait = null;
 }
 function arm() {
   disarm();
@@ -683,7 +699,12 @@ function arm() {
       }
       if (id !== monitor) return;
       if (bar.isDestroyed()) return disarm();
-      const reason = pauseReason(moved(current), driver, bar);
+      pointerAtWait ??= current;
+      const reason = pauseReason(
+        pointerMode(config.pointerMode) !== "adaptive" && moved(current),
+        driver,
+        bar,
+      );
       if (reason) {
         live?.interrupt();
         finish(tr(reason));
@@ -751,13 +772,21 @@ function mark(s) {
   clearTimeout(clearMarks);
   if (s.action !== "numbers") clearMarks = setTimeout(clearOverlay, 7000);
 }
-async function openProgram(name) {
+const browserContext = (check) =>
+  process.platform === "win32"
+    ? {
+        browser: () => app.getApplicationInfoForProtocol("https://"),
+        active: driver.active,
+        check,
+      }
+    : undefined;
+async function openProgram(name, check) {
   if (folders.includes(name)) {
     const error = await shell.openPath(app.getPath(name));
     if (error) throw Error("Could not open the " + name + " folder.");
     return;
   }
-  await launch(cua, name, guard.signal, true);
+  await launch(cua, name, guard.signal, true, browserContext(check));
 }
 let executing;
 async function act(steps, localOnly = false) {
@@ -777,6 +806,9 @@ async function runBatch(steps, localOnly, resolveStep) {
   }
 }
 async function execute(steps, localOnly, resolveStep) {
+  if (guard.awaitingScreen)
+    return "Skipped. The foreground window changed. Inspect the next screen before continuing.";
+  const origin = pointerAtWait;
   disarm();
   if (!localOnly) shortcuts.reset();
   const token = epoch;
@@ -785,13 +817,20 @@ async function execute(steps, localOnly, resolveStep) {
   const mode = pointerMode(config.pointerMode);
   let last = await cursor(),
     result = "";
+  if (
+    origin &&
+    steps.some(usesPointer) &&
+    movedDuringAction(mode, origin, last)
+  )
+    throw Error("Paused · Pointer moved");
+  let trackPointer = true;
   const check = async (reviewed = false) => {
     if (token !== epoch) throw Error("Cancelled");
     const current = await cursor();
     if (reviewed) last = current;
     if (token !== epoch) throw Error("Cancelled");
     const reason = pauseReason(
-      movedDuringAction(mode, last, current),
+      trackPointer && movedDuringAction(mode, last, current),
       driver,
       bar,
     );
@@ -799,6 +838,7 @@ async function execute(steps, localOnly, resolveStep) {
     return current;
   };
   for (const [index, step] of steps.entries()) {
+    trackPointer = true;
     let s = step;
     if (resolveStep) {
       await check();
@@ -808,8 +848,24 @@ async function execute(steps, localOnly, resolveStep) {
       validate([s]);
     }
     const a = s.action;
+    // Let Cua resolve an explicit target before deciding if motion matters.
+    // Keep the original cursor reference for desktop delivery and workflows.
+    const adaptive = mode === "adaptive" && !resolveStep && !localOnly;
+    if (
+      adaptive &&
+      !usesPointer(s) &&
+      ["click", "type", "press", "open", "launch", "wait"].includes(a)
+    )
+      trackPointer = false;
     if (token !== epoch) throw Error("Cancelled");
     const pointerInput = a.includes("click") || a === "scroll";
+    // Bind input to the window present BEFORE the approval panel opens.
+    const focus = driver.active?.();
+    const changed = () => focus && driver.active() !== focus;
+    const checkFocus = async (reviewed = false) => {
+      await check(reviewed);
+      if (changed()) throw Error("Paused · Focus changed.");
+    };
 
     if (!["label", "line", "box", "open", "launch", "record"].includes(a))
       await check();
@@ -829,17 +885,23 @@ async function execute(steps, localOnly, resolveStep) {
         if (!(await guard.approve({ step: { action: a, text }, signal })))
           throw Error("Action cancelled");
         await delay(85);
-        await check(true);
+        await checkFocus(true);
       };
-      if (a === "cua") return modelTool(cua, s, signal, review);
+      if (a === "cua") {
+        const output = await modelTool(cua, s, signal, review);
+        signal.throwIfAborted();
+        return changed() ? guard.focusChanged(s) : output;
+      }
       if (!localOnly) await review(s.text);
-      await launch(cua, s.text, signal);
+      await launch(cua, s.text, signal, false, browserContext(checkFocus));
       await delay(220);
+      signal.throwIfAborted();
+      if (!localOnly && changed()) return guard.focusChanged(s);
       continue;
     }
     const before = localOnly
       ? {}
-      : await guard.before(s, check, {
+      : await guard.before(s, checkFocus, {
           requireReview: !!resolveStep,
           nativeInput: true,
         });
@@ -883,9 +945,11 @@ async function execute(steps, localOnly, resolveStep) {
       continue;
     }
     if (a === "open") {
-      await openProgram(s.text);
+      await openProgram(s.text, checkFocus);
       if (!localOnly) await delay(220);
       await verify();
+      signal.throwIfAborted();
+      if (!localOnly && changed()) return guard.focusChanged(s);
       if (guard.unverified) break;
       continue;
     }
@@ -918,14 +982,10 @@ async function execute(steps, localOnly, resolveStep) {
         await check();
       }
     }
-    const focus = driver.active?.();
-    const checkFocus = async (reviewed = false) => {
-      await check(reviewed);
-      if (focus && driver.active() !== focus)
-        throw Error("Paused · Focus changed.");
-    };
-    const stable = async () => {
+    const stable = async (background = false) => {
+      if (pointerInput && !background) trackPointer = true;
       await checkFocus();
+      if (before.keyboard) await guard.checkKeyboard(before, s, checkFocus);
       if (!localOnly && a.includes("click")) {
         await guard.recheck(before, s, { check: checkFocus });
         await checkFocus();
@@ -936,15 +996,36 @@ async function execute(steps, localOnly, resolveStep) {
       s.text === "escape" &&
       globalShortcut.isRegistered("Escape");
     if (escape) globalShortcut.unregister("Escape");
+    let delivery;
     try {
-      await nativeStep(cua, s, last, bounds, signal, stable);
+      delivery = await nativeStep(
+        cua,
+        s,
+        last,
+        bounds,
+        signal,
+        stable,
+        before.item,
+      );
     } finally {
       if (escape && token === epoch && (busy || voice)) watchEscape();
     }
     signal.throwIfAborted();
     if (pointerInput || a === "move") last = await cursor();
     if (!localOnly) await delay(65);
+    signal.throwIfAborted();
+    if (
+      localOnly &&
+      a.includes("click") &&
+      (delivery?.focusChanged || changed())
+    )
+      return tr("Click sent. Check the new window before continuing.");
+    if (!localOnly && (delivery?.focusChanged || changed())) {
+      return guard.focusChanged(s);
+    }
     await verify();
+    signal.throwIfAborted();
+    if (!localOnly && changed()) return guard.focusChanged(s);
     if (guard.unverified) break;
   }
   return result;
@@ -1008,8 +1089,11 @@ function connect() {
     audioEnabled: !!config.routerAudio,
     localVoice: mode === "chatgpt" && !!config.localVoice,
     language: languageCode(config.language),
+    replyVoice:
+      config.speakReplies !== false ? replyVoice(config, mode) : undefined,
     speaker:
-      config.speakReplies && ["api", "gemini", "routerlive"].includes(mode)
+      config.speakReplies !== false &&
+      ["api", "gemini", "routerlive"].includes(mode)
         ? (data) => ui("speaker", data)
         : undefined,
     preferences: [

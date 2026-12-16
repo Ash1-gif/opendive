@@ -61,6 +61,7 @@ function controlMap(snapshot, bounds) {
       h,
       x: Math.round(left + w / 2),
       y: Math.round(top + h / 2),
+      ...(snapshot.nativeWindow && { nativeWindow: snapshot.nativeWindow }),
       target: { window: snapshot.window, control },
     });
   }

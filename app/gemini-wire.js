@@ -11,7 +11,7 @@ function prompt(preferences) {
   );
 }
 
-function google(key, model, preferences) {
+function google(key, model, preferences, voiceName) {
   return {
     url:
       "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" +
@@ -20,7 +20,14 @@ function google(key, model, preferences) {
     setup: (handle) => ({
       setup: {
         model: "models/" + model,
-        generationConfig: { responseModalities: ["AUDIO"] },
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          ...(voiceName && {
+            speechConfig: {
+              voiceConfig: { prebuiltVoiceConfig: { voiceName } },
+            },
+          }),
+        },
         systemInstruction: { parts: [{ text: prompt(preferences) }] },
         inputAudioTranscription: {},
         outputAudioTranscription: {},

@@ -75,7 +75,9 @@
             <path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg
           ><svg class="arrow" viewBox="0 0 24 24">
             <path d="M12 20V4m-7 7 7-7 7 7" /></svg
-          ><span class="waves"><i></i><i></i><i></i><i></i><i></i></span>
+          ><span class="waves" id="micLevel" aria-hidden="true"
+            ><i></i><i></i><i></i><i></i><i></i
+          ></span>
         </button>
       </form>
       <div id="approval" role="status" hidden>Waiting for approval</div>
@@ -225,6 +227,24 @@
             autocomplete="off"
             spellcheck="false"
           />
+          <div id="replyOptions" hidden>
+            <label class="row" for="speakReplies"
+              >Speak replies<input type="checkbox" id="speakReplies"
+            /></label>
+            <p id="replyHint"></p>
+            <label class="row" id="geminiVoiceRow" hidden
+              >Gemini Live voice<select
+                id="geminiVoice"
+                aria-describedby="replyHint"
+              ></select
+            ></label>
+            <label class="row" id="apiVoiceRow" hidden
+              >OpenAI Realtime voice<select
+                id="apiVoice"
+                aria-describedby="replyHint"
+              ></select
+            ></label>
+          </div>
           <div class="languagePicker">
             <label for="language">Language</label>
             <select id="language" aria-describedby="languageHint"></select>
@@ -300,37 +320,43 @@
           <p id="loginError" role="alert" hidden></p>
           <div class="driverCard">
             <strong>Cua Driver</strong
-            ><button type="button" id="studio">Browse apps ↗</button>
-            <p id="driverHint">Say “Open Firefox” or choose an app by name.</p>
+            ><button type="button" id="studio">Apps &amp; tools ↗</button>
+            <p id="driverHint">
+              OpenDive uses Cua automatically. Open this panel to check the
+              connection or test a tool.
+            </p>
           </div>
-          <label class="row" for="speakReplies"
-            >Speak replies<input type="checkbox" id="speakReplies"
-          /></label>
-          <p>
-            Stream the model’s own voice with Gemini Live, OpenRouter Live or
-            OpenAI Realtime API. Audio may incur provider charges. Other
-            connections use text.
-          </p>
-          <label class="row" for="cuaTheme"
-            >Cursor theme<select id="cuaTheme">
-              <option value="sunset">OpenDive · Sunset</option>
-              <option value="default">Cua · Original</option>
-            </select></label
-          >
           <label class="row" for="showCursor"
             >Show agent cursor<input type="checkbox" id="showCursor"
           /></label>
+          <div id="cursorOptions">
+            <label class="row" for="cuaTheme"
+              >Cursor theme<select id="cuaTheme">
+                <option value="sunset">OpenDive · Sunset</option>
+                <option value="default">Cua · Original</option>
+              </select></label
+            >
+            <label class="row" for="slow"
+              >Slower agent cursor<input type="checkbox" id="slow"
+            /></label>
+            <p>
+              Lengthen Cua’s cursor animation from 180 to 540 ms. This only
+              changes the visual indicator.
+            </p>
+          </div>
           <label class="row" for="pointerMode">
             Pointer tolerance
             <select id="pointerMode" aria-describedby="pointerHint">
+              <option value="adaptive">Adaptive · Follow target</option>
               <option value="sensitive">Sensitive · 5 px</option>
               <option value="standard">Standard · 10 px</option>
               <option value="controller">Controller · 16 px</option>
             </select>
           </label>
           <p id="pointerHint">
-            Choose Controller for stick drift. Larger movements still pause
-            OpenDive. Changes apply immediately.
+            Adaptive lets you move the mouse while the model thinks or Cua
+            clicks a verified button in the background. Desktop clicks and
+            scrolling still check the pointer.
           </p>
           <div class="permission">
             <div>
@@ -379,13 +405,6 @@
             placeholder="How should OpenDive work with you?"
             rows="3"
           ></textarea>
-          <label class="row"
-            >Slower mouse movement <input type="checkbox" id="slow"
-          /></label>
-          <p>
-            While working, OpenDive moves to the tray. Use the shortcut to bring
-            it back, or choose Stop from the tray.
-          </p>
           <details>
             <summary>Local commands & shortcuts</summary>
             <p>

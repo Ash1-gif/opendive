@@ -9,7 +9,7 @@ In standard mode, **Cua Driver is the only engine OpenDive uses to launch applic
 - **Built-in command.** Type `scroll down` over a document. OpenDive recognizes the phrase locally and asks Cua Driver to scroll. No model is needed.
 - **Model request.** Ask a vision model to click a named button. OpenDive checks the proposed target and applies your approval settings. Cua Driver sends the click if the checks pass.
 
-OpenDive handles voice, screen capture, labels, folder shortcuts and approvals. For example, `label Hello` tests the overlay. To test Cua Driver, use `open Firefox` if Firefox appears in Browse apps.
+OpenDive handles voice, screen capture, labels, folder shortcuts and approvals. For example, `label Hello` tests the overlay. To test Cua Driver, use `open Firefox` if Firefox is installed. **Settings → Preferences → Apps & tools** shows the driver connection. The app list and tool console are optional.
 
 If the driver cannot perform an action, OpenDive reports the problem. It does not retry through a second input engine. The [experimental niri and Sway mode](../linux/) is a separate, local-only mode that uses `wlrctl` for scrolling.
 
@@ -25,13 +25,13 @@ For speech, check microphone access separately in **Settings → Permissions**. 
 
 ## How can I see the AI cursor?
 
-Under **Settings → Preferences**, enable **Show agent cursor** and choose a cursor theme. **Slower mouse movement** makes a path easier to follow. The indicator can disappear between actions. The system pointer can move, and a window can come to the front.
+Under **Settings → Preferences**, enable **Show agent cursor** and choose a cursor theme. **Slower agent cursor** makes a path easier to follow. The indicator can disappear between actions. The system pointer can move, and a window can come to the front.
 
 ## Why did a click pause?
 
 - **The target changed near the click.** OpenDive checks the screen again after a brief pause. If it still cannot verify the target, it stops before sending the click. Wait for the screen to settle, check the intended control and ask again.
 - **Target looks different.** If the same verified control changes appearance, OpenDive can show an updated preview for a single click. Check the marker and approve only if the action still matches your request. The second preview appears before any click is sent.
-- **Pointer moved.** OpenDive detected motion during a task. If you use a controller, check for stick drift and review **Pointer tolerance**. Larger movements can still pause the action.
+- **Pointer moved.** **Adaptive** lets you move the mouse while the model thinks or Cua clicks a verified button in the background. Movement can still interrupt desktop input, especially a click or scroll at the current pointer. Choose **Controller** under **Pointer tolerance** for stick drift.
 - **Waiting for approval.** Bring OpenDive forward from the tray and inspect the proposed target before choosing **Allow once**. Cancel if the target or text looks wrong.
 
 ## What does Stop do?

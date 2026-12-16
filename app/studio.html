@@ -11,19 +11,57 @@
   </head>
   <body>
     <header>
-      <img src="../assets/icon.svg" width="38" alt="" />
-      <h1>Apps & tools</h1>
-      <span id="version">Connecting…</span
-      ><button data-help="reference">Cua docs ↗</button>
+      <img src="../assets/icon.svg" width="24" alt="" />
+      OpenDive <span>/</span>
+      <h1>Apps &amp; tools</h1>
     </header>
     <nav>
-      <button id="apps" aria-pressed="true">Applications</button
-      ><button id="tools" aria-pressed="false">Advanced tools</button
-      ><button data-help="themes">Cursor themes ↗</button
-      ><button id="refresh">Refresh</button>
+      <button id="overview" aria-pressed="true">Overview</button>
+      <button id="apps" aria-pressed="false">Applications</button>
+      <button id="tools" aria-pressed="false">Advanced tools</button>
+      <button id="cancel" hidden>Stop</button>
+      <button id="refresh">Refresh</button>
     </nav>
-    <section id="hint"></section>
-    <div class="search">
+    <section id="summary">
+      <div class="guide">
+        <div class="intro">
+          <div class="eyebrow">
+            <span id="connection">Connecting…</span
+            ><span id="version">Cua Driver</span>
+          </div>
+          <h2>Just ask OpenDive.</h2>
+          <p>
+            Say or type “Open browser” in the command bar. OpenDive finds the
+            app and uses Cua Driver automatically.
+          </p>
+        </div>
+        <div class="options">
+          <button data-view="apps">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="2" />
+              <rect x="14" y="3" width="7" height="7" rx="2" />
+              <rect x="3" y="14" width="7" height="7" rx="2" />
+              <rect x="14" y="14" width="7" height="7" rx="2" />
+            </svg>
+            <span
+              >Browse apps<small>Find or launch an app manually</small></span
+            >
+          </button>
+          <button data-view="tools">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m5 6 6 6-6 6m8 0h7" />
+            </svg>
+            <span
+              >Test a tool<small
+                >Inspect parameters and review a call</small
+              ></span
+            >
+          </button>
+        </div>
+        <p id="hint"></p>
+      </div>
+    </section>
+    <div class="search" hidden>
       <input
         type="search"
         placeholder="Find an installed application"
@@ -31,7 +69,7 @@
         id="search"
       /><small id="count"></small>
     </div>
-    <main>
+    <main hidden>
       <aside id="items"></aside>
       <article id="detail">
         <h2 id="heading"></h2>
@@ -48,15 +86,16 @@
             control apps or use the network.
           </p>
         </div>
-        <button id="run" hidden>Run once</button
-        ><button id="cancel" hidden>Stop</button>
-        <div role="status" id="status"></div>
+        <button id="run" hidden>Run once</button>
         <div id="output"></div>
       </article>
     </main>
+    <div role="status" id="status"></div>
     <footer>
-      <span>Local session · Results stay out of chat</span
-      ><button data-help="platforms">Platform support ↗</button>
+      <span>Results stay out of chat</span>
+      <button data-help="themes">Cursor themes ↗</button>
+      <button data-help="platforms">Platform support ↗</button>
+      <button data-help="reference">Cua docs ↗</button>
     </footer>
     <script src="studio.js"></script>
   </body>

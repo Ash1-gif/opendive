@@ -27,6 +27,7 @@ function loadCommand(t, Client, driver = {}, cursor) {
   stub("../app/linux", { linux: () => driver });
   stub("../app/controls/platform", { platformAccess: () => ({ close() {} }) });
   stub("../app/providers", {
+    replyVoice: require("../app/providers").replyVoice,
     takeProviderEnvironment: () => ({}),
     availableKey: () => "chatgpt",
     readKey: () => "",

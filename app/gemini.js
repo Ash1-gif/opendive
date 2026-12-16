@@ -119,6 +119,7 @@ class Gemini {
       key,
       this.model,
       this.preferences,
+      this.speaker ? this.replyVoice : undefined,
     );
     this.rate = this.wire.rate;
     this.seen = new Set();

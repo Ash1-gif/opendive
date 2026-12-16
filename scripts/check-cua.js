@@ -40,6 +40,7 @@ async function test() {
     "press_key",
     "type_text",
     "get_screen_size",
+    "get_window_state",
     "scroll",
     "move_cursor",
     "set_agent_cursor_theme",

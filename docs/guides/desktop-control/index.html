@@ -89,7 +89,7 @@
 <li><strong>Built-in command.</strong> Type <code>scroll down</code> over a document. OpenDive recognizes the phrase locally and asks Cua Driver to scroll. No model is needed.</li>
 <li><strong>Model request.</strong> Ask a vision model to click a named button. OpenDive checks the proposed target and applies your approval settings. Cua Driver sends the click if the checks pass.</li>
 </ul>
-<p>OpenDive handles voice, screen capture, labels, folder shortcuts and approvals. For example, <code>label Hello</code> tests the overlay. To test Cua Driver, use <code>open Firefox</code> if Firefox appears in Browse apps.</p>
+<p>OpenDive handles voice, screen capture, labels, folder shortcuts and approvals. For example, <code>label Hello</code> tests the overlay. To test Cua Driver, use <code>open Firefox</code> if Firefox is installed. <strong>Settings → Preferences → Apps &amp; tools</strong> shows the driver connection. The app list and tool console are optional.</p>
 <p>If the driver cannot perform an action, OpenDive reports the problem. It does not retry through a second input engine. The <a href="../linux/">experimental niri and Sway mode</a> is a separate, local-only mode that uses <code>wlrctl</code> for scrolling.</p>
 <h2 id="what-access-does-opendive-need">What access does OpenDive need?</h2>
 <div class="table-frame" tabindex="0" role="region" aria-label="Desktop control and permissions"><table>
@@ -114,12 +114,12 @@
 </tbody></table></div>
 <p>For speech, check microphone access separately in <strong>Settings → Permissions</strong>. You can also use typed commands.</p>
 <h2 id="how-can-i-see-the-ai-cursor">How can I see the AI cursor?</h2>
-<p>Under <strong>Settings → Preferences</strong>, enable <strong>Show agent cursor</strong> and choose a cursor theme. <strong>Slower mouse movement</strong> makes a path easier to follow. The indicator can disappear between actions. The system pointer can move, and a window can come to the front.</p>
+<p>Under <strong>Settings → Preferences</strong>, enable <strong>Show agent cursor</strong> and choose a cursor theme. <strong>Slower agent cursor</strong> makes a path easier to follow. The indicator can disappear between actions. The system pointer can move, and a window can come to the front.</p>
 <h2 id="why-did-a-click-pause">Why did a click pause?</h2>
 <ul>
 <li><strong>The target changed near the click.</strong> OpenDive checks the screen again after a brief pause. If it still cannot verify the target, it stops before sending the click. Wait for the screen to settle, check the intended control and ask again.</li>
 <li><strong>Target looks different.</strong> If the same verified control changes appearance, OpenDive can show an updated preview for a single click. Check the marker and approve only if the action still matches your request. The second preview appears before any click is sent.</li>
-<li><strong>Pointer moved.</strong> OpenDive detected motion during a task. If you use a controller, check for stick drift and review <strong>Pointer tolerance</strong>. Larger movements can still pause the action.</li>
+<li><strong>Pointer moved.</strong> <strong>Adaptive</strong> lets you move the mouse while the model thinks or Cua clicks a verified button in the background. Movement can still interrupt desktop input, especially a click or scroll at the current pointer. Choose <strong>Controller</strong> under <strong>Pointer tolerance</strong> for stick drift.</li>
 <li><strong>Waiting for approval.</strong> Bring OpenDive forward from the tray and inspect the proposed target before choosing <strong>Allow once</strong>. Cancel if the target or text looks wrong.</li>
 </ul>
 <h2 id="what-does-stop-do">What does Stop do?</h2>

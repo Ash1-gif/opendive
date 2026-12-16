@@ -73,3 +73,56 @@ test("Only a unique app in the native catalog can be launched by its display nam
   await assert.rejects(launch(client, "Photo LAB 2026"), /Multiple/);
   assert.equal(calls.length, 1);
 });
+
+test("the system default browser wins over Edge and follows the actual Chrome window, not the launcher PID", async () => {
+  const signal = new AbortController().signal;
+  const path = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+  const apps = [{ name: "Microsoft Edge", launch_path: "edge" }];
+  const calls = [];
+  let focus = 5n,
+    started = false;
+  const chrome = {
+    app_name: "chrome.exe",
+    pid: 22,
+    window_id: 66,
+    is_on_screen: true,
+  };
+  const desktop = {
+    browser: async () => ({ path }),
+    active: () => focus,
+    check: async () => {},
+  };
+  const cua = {
+    apps: async () => apps,
+    launch: async (a) => calls.push(a),
+    call: async (n, args) => {
+      if (n === "list_windows")
+        return {
+          windows: started ? [chrome, { ...chrome, window_id: 77 }] : [chrome],
+        };
+      calls.push([n, args]);
+      if (n === "launch_app") {
+        started = true;
+        return { pid: 99, windows: [] };
+      }
+      if (n === "bring_to_front") focus = BigInt(args.window_id);
+    },
+  };
+  const step = local("Ouvre le navigateur", "fr", "win32");
+  assert.equal(step.text, "browser");
+  await launch(cua, step.text, signal, true, desktop);
+  assert.deepEqual(calls, [
+    ["launch_app", { path }],
+    ["bring_to_front", { pid: 22, window_id: 77 }],
+  ]);
+  await launch(cua, "edge", signal, true, desktop);
+  assert.deepEqual(calls.at(-1), apps[0]);
+  await assert.rejects(
+    launch(cua, "browser", signal, true, {
+      ...desktop,
+      browser: async () => ({ path: "chrome.exe --bad" }),
+    }),
+    /default web browser/,
+  );
+  assert.equal(calls.length, 3);
+});

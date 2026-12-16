@@ -1,10 +1,12 @@
 const $ = (id) => document.getElementById(id);
 let catalog,
   apps,
-  mode = "apps",
+  mode = "overview",
   current,
   running = false;
 const call = window.studio;
+document.body.classList.toggle("mac", window.studioPlatform === "darwin");
+const views = ["overview", "apps", "tools"];
 function status(text) {
   $("status").textContent = text;
 }
@@ -67,19 +69,28 @@ function filter() {
     $("items").append(b);
     first ??= item;
   }
-  $("count").textContent = $("items").childElementCount + " results";
+  const count = $("items").childElementCount;
+  $("count").textContent = count + (count === 1 ? " result" : " results");
+  $("items").scrollTop = 0;
   show(first, $("items").firstChild);
 }
 function lock(flag) {
   running = flag;
-  for (const id of ["search", "refresh", "apps", "tools", "args", "run"])
+  for (const id of ["search", "refresh", ...views, "args", "run"])
     $(id).disabled = flag;
+  for (const b of document.querySelectorAll("[data-view]")) b.disabled = flag;
   $("cancel").hidden = !flag;
 }
 async function load(next) {
   if (running) return;
   mode = next;
-  for (const id of ["apps", "tools"])
+  current = apps = catalog = null;
+  $("count").textContent = "";
+  $("summary").hidden = mode !== "overview";
+  document.querySelector("main").hidden = document.querySelector(
+    ".search",
+  ).hidden = mode === "overview";
+  for (const id of views)
     $(id).setAttribute("aria-pressed", String(mode === id));
   $("search").value = "";
   $("search").placeholder =
@@ -92,9 +103,15 @@ async function load(next) {
   $("tool").hidden = $("run").hidden = true;
   $("output").replaceChildren();
   lock(true);
-  status("Loading…");
+  status(mode === "overview" ? "" : "Loading…");
+  $("connection").textContent = "Connecting…";
+  $("connection").classList.remove("online");
+  $("version").textContent = "Cua Driver";
+  $("hint").textContent = "";
   try {
     catalog = await call("catalog");
+    $("connection").textContent = "Connected";
+    $("connection").classList.add("online");
     $("version").textContent = "Cua Driver " + catalog.version;
     $("tools").textContent = "Advanced tools · " + catalog.tools.length;
     $("hint").textContent =
@@ -107,15 +124,27 @@ async function load(next) {
           "Wayland support depends on your compositor. GNOME may require the Cua Shell helper.",
       }[catalog.platform] || "");
     if (mode === "apps") apps = await call("apps");
-    lock(false);
-    filter();
+    status("");
   } catch (e) {
-    status(e.message);
+    if (!catalog) $("connection").textContent = "Unavailable";
+    status(
+      e.message.replace(
+        /^Error invoking remote method 'studio:request': Error: /,
+        "",
+      ),
+    );
+  } finally {
     lock(false);
+    if (mode !== "overview") {
+      $("search").disabled = !(mode === "apps" ? apps : catalog);
+      if (!$("search").disabled) filter();
+      $("search").focus();
+    }
   }
 }
-$("apps").onclick = () => load("apps");
-$("tools").onclick = () => load("tools");
+for (const id of views) $(id).onclick = () => load(id);
+for (const b of document.querySelectorAll("[data-view]"))
+  b.onclick = () => load(b.dataset.view);
 $("refresh").onclick = () => load(mode);
 $("search").oninput = filter;
 $("cancel").onclick = () => call("cancel");
@@ -140,7 +169,7 @@ $("run").onclick = async () => {
         img.alt = "Cua Driver result";
         $("output").append(img);
       }
-      $("status").scrollIntoView({ block: "nearest" });
+      $("output").scrollIntoView({ block: "start" });
     }
   } catch (e) {
     status(e.message);

@@ -87,10 +87,10 @@ function fixture(answers, overrides = {}) {
     platform: "darwin",
     arch: "arm64",
     request: async (url) => {
-      assert.match(
-        url,
-        /^https:\/\/api.github.com\/repos\/elreco\/opendive\/releases\?/,
-      );
+      const endpoint = new URL(url);
+      assert.equal(endpoint.origin, "https://api.github.com");
+      assert.equal(endpoint.pathname, "/repos/elreco/opendive/releases");
+      assert.ok(endpoint.search);
       return Response.json([mac]);
     },
     dialog: {

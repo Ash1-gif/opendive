@@ -1,4 +1,4 @@
-const compact = { width: 432, height: 84 };
+const compact = { width: 472, height: 84 };
 
 // Keep the bar's top center as its anchor. A panel that grows near a
 // display edge may have to shift, but closing it should undo that shift.
@@ -23,10 +23,10 @@ class BarBounds {
   }
 
   place(area, current, height, settings = false) {
-    const width = Math.min(area.width, settings ? 480 : compact.width);
+    const width = Math.min(area.width, settings ? 544 : compact.width);
     height = Math.min(
       area.height,
-      670,
+      720,
       Math.max(compact.height, Math.ceil(height)),
     );
     if (!current) {

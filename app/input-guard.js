@@ -1,8 +1,15 @@
 // Distances use the logical screen coordinates reported by the desktop.
-const limits = { sensitive: 5, standard: 10, controller: 16 };
+const limits = { adaptive: 10, sensitive: 5, standard: 10, controller: 16 };
 function pointerMode(value, platform = process.platform) {
+  if (value === undefined) return "adaptive";
   if (typeof value === "string" && Object.hasOwn(limits, value)) return value;
   return platform === "win32" ? "standard" : "sensitive";
+}
+function usesPointer(step) {
+  return (
+    step.x == null &&
+    (step.action.includes("click") || step.action === "scroll")
+  );
 }
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -192,6 +199,7 @@ function pauseReason(moved, driver, bar) {
 }
 
 module.exports = {
+  usesPointer,
   releaseWindowsBar,
   releaseReason,
   pauseReason,

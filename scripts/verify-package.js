@@ -1,5 +1,5 @@
 // Cross-packaging needs the destination's optional Koffi dependency too.
-const { existsSync } = require("node:fs");
+const { copyFileSync, existsSync, mkdirSync } = require("node:fs");
 const { join } = require("node:path");
 const { verifySources } = require("./verify-sources");
 module.exports = async ({
@@ -31,9 +31,7 @@ module.exports = async ({
   const entries = verifySources(
     join(root, "app.asar"),
     packager.projectDir,
-    electronPlatformName === "linux"
-      ? ["assets/icon.png", "packaging/omarchy/opendive.lua"]
-      : [],
+    electronPlatformName === "linux" ? ["packaging/omarchy/opendive.lua"] : [],
   );
   const extra = entries.find(
     (s) => !/^\/(app|assets|node_modules|package\.json)(\/|$)/.test(s),
@@ -50,6 +48,7 @@ module.exports = async ({
   if (buildTool)
     throw Error("Unexpected build dependency in app: " + buildTool);
   for (const file of [
+    "/assets/icon.png",
     "/app/bar-bounds.js",
     "/app/reply.js",
     "/node_modules/marked/lib/marked.umd.js",
@@ -71,6 +70,13 @@ module.exports = async ({
       throw Error("Missing application file: " + file);
   }
   if (electronPlatformName === "linux") {
+    // Keep the standalone icon for desktop launchers. Listing it in
+    // extraResources removes the copy used by the approval and tools windows.
+    mkdirSync(join(root, "assets"), { recursive: true });
+    copyFileSync(
+      join(packager.projectDir, "assets/icon.png"),
+      join(root, "assets/icon.png"),
+    );
     if (!existsSync(join(root, "app.asar.unpacked", "app", "gnome-portal.py")))
       throw Error(
         "The GNOME desktop portal helper must be available to Python.",
