@@ -5,21 +5,35 @@ const assert = require("node:assert/strict");
 // in its own process, so the platform override stays here.
 Object.defineProperty(process, "platform", { value: "win32" });
 const sent = [];
+let obstruction;
+const raised = [];
 const user32 = {
   func: (signature) =>
-    signature.includes("SendInput")
-      ? (count, input) => {
-          sent.push(Buffer.from(input));
-          return count;
+    signature.includes("GetWindowRect")
+      ? (_, buffer) => {
+          buffer.writeInt32LE(-400, 0);
+          buffer.writeInt32LE(300, 12);
+          return 1;
         }
-      : () => 1,
+      : signature.includes("GetAncestor")
+        ? (win, mode) => (mode === 2 ? win : null)
+        : signature.includes("WindowFromPoint")
+          ? (p) => (obstruction?.(p) ? 2n : 1n)
+          : signature.includes("SetWindowPos")
+            ? (...args) => raised.push(args)
+            : signature.includes("SendInput")
+              ? (count, input) => {
+                  sent.push(Buffer.from(input));
+                  return count;
+                }
+              : () => 1,
 };
 const koffi = require.resolve("koffi");
 require.cache[koffi] = {
   id: koffi,
   filename: koffi,
   loaded: true,
-  exports: { load: () => user32 },
+  exports: { load: () => user32, struct: (fields) => fields },
 };
 const driver = require("../app/native");
 const { typeWindowsText } = require("../app/input-guard");
@@ -123,4 +137,20 @@ test("a takeover during Windows typing stops the next character", async () => {
     sent.splice(0).map((b) => b.readUInt16LE(10)),
     [97, 97],
   );
+});
+
+test("Windows checks approval visibility at the preview and buttons and raises without focus", () => {
+  assert.equal(driver.reviewExposed(1n), true);
+  for (const block of [
+    (p) => p.y < 80,
+    (p) => p.y > 100 && p.y < 200,
+    (p) => p.y > 250 && p.x < -300,
+    (p) => p.y > 250 && p.x > -100,
+  ]) {
+    obstruction = block;
+    assert.equal(driver.reviewExposed(1n), false);
+  }
+  obstruction = null;
+  assert.equal(driver.raiseReview(1n), true);
+  assert.deepEqual(raised, [[1n, -1, 0, 0, 0, 0, 0x213]]);
 });

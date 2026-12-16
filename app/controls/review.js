@@ -123,7 +123,8 @@ function approve(
           : null;
       const monitor = bounds
         ? screen.getDisplayMatching(bounds)
-        : screen.getAllDisplays().find((d) => d.id === display?.id) ||
+        : (!anchor && display) ||
+          screen.getAllDisplays().find((d) => d.id === display?.id) ||
           screen.getPrimaryDisplay();
       return reviewBounds(monitor.workArea, bounds);
     };
