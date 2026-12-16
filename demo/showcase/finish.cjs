@@ -52,8 +52,16 @@ function music(name, duration) {
     }
   }
   if (name === "orders") {
-    phrase(0, 19, 0.45, 0, 0.063);
-    for (const t of [4, 9.2, 12.4, 15.7]) {
+    phrase(0, 9.44, 0.393, 0, 0.057);
+    phrase(9.44, 24.9, 0.322, 0, 0.106);
+    for (const [i, midi] of [41, 53, 60, 65, 69, 72, 76].entries())
+      note(24.9 + i * 0.064, midi, 2.52, 0.11);
+    for (let i = 0; i < 24; i++) {
+      const t = 9.44 + i * 0.644;
+      note(t, 41 + [0, -5, -3, -7][Math.floor(i / 2) % 4], 0.34, 0.101);
+      note(t + 0.32, 93, 0.054, 0.021);
+    }
+    for (const t of [3.5, 5.86, 12.26, 14.44, 17.73, 21.42, 24.9]) {
       note(t, 77, 0.36, 0.065);
       note(t + 0.085, 84, 0.42, 0.05);
     }
@@ -69,21 +77,20 @@ function music(name, duration) {
 for (const [film, duration, voices] of [
   [
     "orders",
-    19,
+    28,
     [
-      [0, 0.46],
-      [2, 7.05],
-      [3, 11.06],
-      [4, 13.2],
+      [0, 0.13],
+      [1, 2.26],
+      [2, 7.89],
     ],
   ],
   [
     "mix",
     16,
     [
-      [6, 0.36],
-      [7, 5.78],
-      [6, 11.12],
+      [3, 0.36],
+      [4, 5.78],
+      [3, 11.12],
     ],
   ],
 ]) {
@@ -106,7 +113,7 @@ for (const [film, duration, voices] of [
     filters.push(
       "[" +
         (i + 2) +
-        ":a]aresample=44100,highpass=f=85,atempo=1.08,volume=1.25,adelay=" +
+        ":a]aresample=44100,highpass=f=85,volume=1.08,adelay=" +
         Math.round(1000 * at) +
         ":all=1[v" +
         i +
@@ -148,14 +155,11 @@ execFileSync("ffmpeg", [
   "-v",
   "error",
   "-y",
-  "-ss",
-  "2.2",
-  "-t",
-  "12.7",
+
   "-i",
   path.join(out, "orders.mp4"),
   "-filter_complex",
-  "fps=8,scale=720:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
+  "setpts=.50*PTS,fps=8,scale=672:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
   "-loop",
   "0",
   path.join(out, "opendive.gif"),

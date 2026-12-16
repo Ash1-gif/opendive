@@ -8,13 +8,13 @@
 
 **OpenDive is een gratis AI-assistent voor macOS, Windows en Linux.** Zeg of typ welke apps OpenDive moet openen, waar het moet klikken en wat het in verschillende vensters moet typen. Gebruik [ChatGPT](#connections) via Codex of kies [Gemini Live](#connections). Met [Ollama](#local) en [Whisper](#local) kun je offline werken.
 
-**[Downloaden en installeren](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Eerste keer starten](#quick-start) · [OpenDive en OpenAI Skydive vergeleken](#compare)
+**[Downloaden en installeren](#download)** · [Amazon · OpenDive · 28 s](https://elreco.github.io/opendive/#demo) · [Eerste keer starten](#quick-start) · [OpenDive en OpenAI Skydive vergeleken](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 28 s"></a>
 </p>
 
-[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
+[▶ Amazon · OpenDive · 28 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Verbinding kiezen](#connections) · [Lokale modellen](#local) · [Vertraging en architectuur](#latency) · [Kosten](#costs) · [Bouwen vanuit de broncode](#build-from-source)
 
@@ -36,7 +36,7 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 [![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
+[**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
 [![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 

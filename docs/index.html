@@ -3,16 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>OpenDive — Control your desktop by voice or text</title>
+    <title>OpenDive — Open-source alternative to OpenAI Skydive</title>
     <meta
       name="description"
-      content="Control macOS, Windows and Linux by voice or text. OpenDive is a free, open-source desktop AI agent. Use ChatGPT, Gemini Live or local models with Ollama."
+      content="Control Windows, macOS and Linux by voice or text. OpenDive is a free, open-source alternative to OpenAI Skydive with ChatGPT, Gemini Live and offline models."
     />
     <link rel="canonical" href="https://elreco.github.io/opendive/" />
     <meta name="theme-color" content="#fff8ea" />
     <meta
       property="og:title"
-      content="OpenDive — Control your desktop by voice or text"
+      content="OpenDive — Open-source alternative to OpenAI Skydive"
     />
     <meta
       property="og:description"
@@ -53,13 +53,15 @@
             "name": "OpenDive",
             "url": "https://elreco.github.io/opendive/",
             "description": "OpenDive is a free, open-source alternative to OpenAI Skydive. Control apps by voice or text on macOS, Windows and Linux with a local or hosted AI model.",
+            "softwareVersion": "0.7.3",
+            "sameAs": "https://github.com/elreco/opendive",
             "applicationCategory": "UtilitiesApplication",
             "applicationSubCategory": "Desktop automation",
             "softwareHelp": "https://github.com/elreco/opendive#quick-start",
             "operatingSystem": ["macOS", "Windows", "Linux"],
             "author": {
               "@type": "Person",
-              "name": "elreco",
+              "name": "Alexandre Le Corre",
               "url": "https://github.com/elreco"
             },
             "license": "https://github.com/elreco/opendive/blob/main/LICENSE",
@@ -72,12 +74,12 @@
             "image": "https://elreco.github.io/opendive/social.png",
             "video": {
               "@type": "VideoObject",
-              "name": "OpenDive · Track an Amazon order",
-              "description": "Illustrated demo. When will the headphones arrive? OpenDive spots the right order, points to Track package and reads the delivery window on screen.",
+              "name": "OpenDive · Turn Amazon orders into an expense report",
+              "description": "Illustrated demo. OpenDive skips a cancelled order, adds two deliveries to an expense sheet and drafts a $348 reimbursement email. You review the changes and the email stays in Drafts.",
               "thumbnailUrl": "https://elreco.github.io/opendive/demo/orders.jpg",
               "contentUrl": "https://elreco.github.io/opendive/demo/orders.mp4",
               "uploadDate": "2026-12-16",
-              "duration": "PT19S",
+              "duration": "PT28S",
               "inLanguage": "en"
             },
             "screenshot": "https://elreco.github.io/opendive/screenshots/command.png",
@@ -117,6 +119,8 @@
       }
     </script>
     <link rel="stylesheet" href="navigation.css" />
+    <link rel="stylesheet" href="stage.css" />
+    <link rel="stylesheet" href="players.css" />
     <script src="navigation.js" defer></script>
   </head>
   <body>
@@ -165,9 +169,13 @@
       </div>
     </div>
     <main id="main">
-      <div class="sunset">
+      <div class="sunset home-scene">
         <div class="hero wrap">
           <div class="intro">
+            <a class="compare-link" href="openai-skydive-alternative/"
+              >Open-source alternative to OpenAI Skydive
+              <span aria-hidden="true">↗</span></a
+            >
             <h1>Your desktop,<br /><em>by voice.</em></h1>
             <p>
               Open apps, click, scroll, and type with your voice or keyboard.
@@ -186,22 +194,41 @@
               Free &amp; open source <span>·</span> macOS, Windows &amp; Linux
             </div>
           </div>
-        </div>
-        <div class="preview" aria-label="Example voice commands">
-          <button
-            id="examples"
-            type="button"
-            title="Show another example"
-            aria-describedby="hint"
-          >
-            <img src="icon.svg" width="37" height="37" alt="" />
-            <span id="phrase" aria-live="polite">Find my next meeting</span>
-            <span id="hint" class="sr-only"
-              >Show another voice command example</span
-            ><span class="wave" aria-hidden="true"
-              ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
-            ></span>
-          </button>
+          <div class="studio">
+            <span class="sr-only"
+              >Animated example of OpenDive working across notes, a 3D modeler,
+              wireframes, a calendar, a video editor and analytics.</span
+            >
+            <div class="orbit" aria-hidden="true">
+              <div class="ember"><img src="sun.svg" alt="" /></div>
+              <div class="fly">
+                <svg viewBox="0 0 46 48">
+                  <path
+                    d="M4 3 Q2 3 3 7L13 42Q15 48 18 42L24 27 41 22Q46 20 41 18Z"
+                  />
+                </svg>
+              </div>
+            </div>
+            <div class="preview" aria-label="Example voice commands">
+              <button
+                id="examples"
+                type="button"
+                title="Show another example"
+                aria-describedby="hint"
+              >
+                <img src="icon.svg" width="37" height="37" alt="" />
+                <span id="phrase" aria-live="polite"
+                  >Help me launch my game</span
+                >
+                <span id="hint" class="sr-only"
+                  >Show another voice command example</span
+                ><span class="wave" aria-hidden="true"
+                  ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                  ><i></i
+                ></span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -210,11 +237,12 @@
         <h2>See OpenDive <em>in action.</em></h2>
         <div class="feature" id="orders">
           <div>
-            <div class="tag">01 &nbsp; / &nbsp; 19 seconds</div>
-            <h3>Track an Amazon order</h3>
+            <div class="tag">01 &nbsp; / &nbsp; 28 seconds</div>
+            <h3>Turn Amazon orders into an expense report</h3>
             <p>
-              When will the headphones arrive? OpenDive spots the right order,
-              points to Track package and reads the delivery window on screen.
+              OpenDive skips a cancelled order, adds two deliveries to an
+              expense sheet and drafts a $348 reimbursement email. You review
+              the changes and the email stays in Drafts.
             </p>
             <a href="demo/orders.mp4" download
               >Download the clip <span>↓</span></a
@@ -227,7 +255,7 @@
             width="1440"
             height="810"
             poster="demo/orders.jpg"
-            aria-label="Track an Amazon order · illustrated demo"
+            aria-label="Turn Amazon orders into an expense report · illustrated demo"
           >
             <source src="demo/orders.mp4" type="video/mp4" />
             <track
@@ -275,7 +303,7 @@
           <p>
             These original OpenDive animations use sample data, simulated
             screens, synthetic voice commands and an original soundtrack. The
-            replies appear as text. The order and delivery details are
+            replies appear as text. The orders, spreadsheet and email are
             fictional. No Amazon account was accessed. The music demo uses
             OpenDive’s local command parser.
           </p>
@@ -410,13 +438,10 @@ npm start</code></pre>
           <details>
             <summary>How does it compare with OpenAI Skydive?</summary>
             <p>
-              OpenDive gives you a choice of hosted and local models in an
-              independent desktop app. You can inspect, modify and share its
-              code under the MIT license.
-              <a
-                href="https://github.com/elreco/opendive#opendive-vs-openai-skydive"
-                >Compare the two apps</a
-              >.
+              OpenAI Skydive runs inside ChatGPT for Mac. OpenDive is an
+              independent, MIT-licensed app for Windows, Linux and macOS. You
+              can use local models or connect a hosted provider.
+              <a href="openai-skydive-alternative/">Compare the two apps</a>.
             </p>
           </details>
         </div>
@@ -432,6 +457,8 @@ npm start</code></pre>
       >
       <a href="https://github.com/elreco/opendive">GitHub ↗</a>
     </footer>
-    <script src="site.js?v=4"></script>
+    <script src="site.js?v=5"></script>
+    <script src="stage.js"></script>
+    <script src="players.js"></script>
   </body>
 </html>

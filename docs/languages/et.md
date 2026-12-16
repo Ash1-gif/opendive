@@ -8,13 +8,13 @@
 
 **OpenDive on tasuta tehisintellekti abil töötav töölauaabiline macOS-i, Windowsi ja Linuxi jaoks.** Ütle või kirjuta, milliseid rakendusi avada, kuhu klõpsata ja mida eri akendesse sisestada. Kasuta [ChatGPT](#models)-d Codexi kaudu või vali [Gemini Live](#models). Võrguühenduseta saad töötada [Ollama](#local) ja [Whisper](#local)iga.
 
-**[Allalaadimine](#install)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Alustamine](#start) · [OpenDive ja OpenAI Skydive’i võrdlus](#compare)
+**[Allalaadimine](#install)** · [Amazon · OpenDive · 28 s](https://elreco.github.io/opendive/#demo) · [Alustamine](#start) · [OpenDive ja OpenAI Skydive’i võrdlus](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 28 s"></a>
 </p>
 
-[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
+[▶ Amazon · OpenDive · 28 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Kohalikud käsud](#commands) · [Ühendused ja mudelid](#models) · [Kasutamine võrguühenduseta](#local) · [Kui kiiresti OpenDive reageerib?](#latency) · [Kulud](#cost) · [Käivitamine lähtekoodist](#build-from-source)
 
@@ -38,7 +38,7 @@ Macis vali **Settings → Permissions → Microphone → Allow**. Kui oled loa j
 
 [![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
+[**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
 [![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 

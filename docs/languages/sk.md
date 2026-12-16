@@ -8,13 +8,13 @@
 
 **OpenDive je bezplatný AI asistent pre macOS, Windows a Linux.** Povedzte mu alebo napíšte, ktoré aplikácie má otvoriť, kam má kliknúť a čo má napísať do jednotlivých okien. Vyberte si [ChatGPT](#connections) cez Codex alebo [Gemini Live](#connections). S nástrojmi [Ollama](#local) a [Whisper](#local) môžete pracovať aj bez internetu.
 
-**[Stiahnutie a inštalácia](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Prvé spustenie](#quick-start) · [Porovnanie OpenDive a OpenAI Skydive](#compare)
+**[Stiahnutie a inštalácia](#download)** · [Amazon · OpenDive · 28 s](https://elreco.github.io/opendive/#demo) · [Prvé spustenie](#quick-start) · [Porovnanie OpenDive a OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 28 s"></a>
 </p>
 
-[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
+[▶ Amazon · OpenDive · 28 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Výber pripojenia](#connections) · [Lokálne modely](#local) · [Oneskorenie a architektúra](#latency) · [Náklady](#costs) · [Zostavenie zo zdrojového kódu](#build-from-source)
 
@@ -36,7 +36,7 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 [![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
+[**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
 [![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 

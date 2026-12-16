@@ -2,9 +2,11 @@
 
 **[Read the interactive article →](https://elreco.github.io/opendive/inside-opendive/)** &nbsp; · &nbsp; [Explore the 35 predictions](https://elreco.github.io/opendive/inside-opendive/#try-title)
 
-*Saad Kamal · December 15, 2026 · Adapted for OpenDive*
+*Adapted for OpenDive by Alexandre Le Corre · December 16, 2026*
 
 Say **“Scroll down.”** Now say **“Point to the mute button.”**
+
+_This edition keeps the first-person account and measurements from the [original benchmark](https://github.com/elreco/opendive#credits). The timings describe the original test machine._
 
 They sound like equally small requests. On my Mac, the first one took about a third of a second after I stopped talking. The second needs a picture. When I timed that part separately on seven controls in the original benchmark, even the quickest local model I tried took over a second.
 

@@ -1,8 +1,8 @@
 const examples = [
-  "Find my next meeting",
-  "Open my downloads",
-  "Point to the mute button",
-  "Scroll down a little",
+  "Help me launch my game",
+  "Review my design notes",
+  "Schedule the playtest",
+  "Chart this week’s players",
 ];
 let index = 0;
 document.getElementById("examples").onclick = () => {

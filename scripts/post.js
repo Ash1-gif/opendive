@@ -26,7 +26,7 @@ if (titleBreak < 0) throw Error("Choose a line break for the cover title.");
 const cover = skyline
   .replace('width="1600" height="900"', 'width="1280" height="640"')
   .replace('viewBox="0 0 1600 900"', 'viewBox="0 0 1280 640"')
-  .replace("<defs>", '<g transform="scale(.8 .711111)"><defs>')
+  .replace("<defs>", '<g transform="translate(0 -40) scale(.8)"><defs>')
   .replace(
     "</svg>",
     `
@@ -144,7 +144,7 @@ save(
 <link rel="stylesheet" href="../navigation.css">
 <script defer src="explorer.js?v=3"></script>
 <script defer src="../navigation.js"></script>
-<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description, author: { "@type": "Person", name: "Saad Kamal", url: "https://github.com/saadkamal" }, datePublished: "2026-12-15", image: url + "cover.png", url, mainEntityOfPage: url })}</script>
+<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description, author: { "@type": "Organization", name: "OpenDive contributors", url: repo }, editor: { "@type": "Person", name: "Alexandre Le Corre", url: "https://github.com/elreco" }, datePublished: "2026-12-15", dateModified: "2026-12-16", image: url + "cover.png", url, mainEntityOfPage: url })}</script>
 </head>
 <body class="reading">
 <svg width="0" height="0" style="position:absolute" class="symbols"${navigation}

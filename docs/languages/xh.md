@@ -8,13 +8,13 @@
 
 **IOpenDive ngumncedisi we-AI wasimahla we-macOS, Windows ne-Linux.** Mcele ngelizwi okanye ngokubhala ukuba avule ii-app, acofe amaqhosha aze achwetheze kwiifestile ezahlukeneyo. Sebenzisa i[ChatGPT](#connections) ngeCodex okanye ukhethe i[Gemini Live](#connections). Ukuba awunayo i-intanethi, sebenzisa i[Ollama](#local) ne[Whisper](#local).
 
-**[Khuphela](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Qalisa ukusebenzisa](#quick-start) · [Umahluko phakathi kweOpenDive neOpenAI Skydive](#compare)
+**[Khuphela](#download)** · [Amazon · OpenDive · 28 s](https://elreco.github.io/opendive/#demo) · [Qalisa ukusebenzisa](#quick-start) · [Umahluko phakathi kweOpenDive neOpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 28 s"></a>
 </p>
 
-[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
+[▶ Amazon · OpenDive · 28 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Imiyalelo yasekhompyutheni](#commands) · [Khetha uqhagamshelwano](#connections) · [Iimodeli zasekhompyutheni](#local) · [Isantya sokuphendula](#latency) · [Iindleko](#costs) · [Yakha ngekhowudi yemvelaphi](#build-from-source)
 
@@ -71,7 +71,7 @@ Cofa **Stop** ebharini okanye kwitreyi ukuvala umsinga ngaphambi kokuchwetheza u
 
 [![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
+[**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
 [![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 

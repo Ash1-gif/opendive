@@ -4,14 +4,14 @@
   <a href="https://elreco.github.io/opendive/"><img src="../banner.png" width="600" alt="OpenDive"></a>
 </p>
 
-# OpenDive — La meilleure alternative open source à OpenAI Skydive
+# OpenDive — Une alternative open source à OpenAI Skydive
 
 **OpenDive est un agent IA gratuit pour macOS, Windows et Linux.** Demandez-lui à la voix ou par écrit d’ouvrir des applications, de cliquer ou de saisir du texte dans différentes fenêtres. Utilisez [ChatGPT](#models) via Codex ou choisissez [Gemini Live](#models). Avec [Ollama](#local) et [Whisper](#local), vous pouvez travailler hors ligne.
 
-**[Téléchargement](#install)** · [Suivre une commande Amazon · 19 s](https://elreco.github.io/opendive/#demo) · [Premiers pas](#start) · [OpenDive et OpenAI Skydive](#compare)
+**[Téléchargement](#install)** · [Créer une note de frais depuis Amazon · 28 s](https://elreco.github.io/opendive/#demo) · [Premiers pas](#start) · [OpenDive et OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Suivre une commande Amazon · 19 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Créer une note de frais depuis Amazon · 28 s"></a>
 </p>
 
 OpenDive retrouve le casque dans une commande fictive, montre le bouton de suivi et affiche le créneau de livraison.
@@ -36,9 +36,9 @@ Sur Mac, ouvrez **Settings → Permissions → Microphone** et cliquez sur **All
 
 ## OpenDive · Démos illustrées
 
-[![Suivre une commande Amazon](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[![Créer une note de frais depuis Amazon](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[**Suivre une commande Amazon · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
+[**Créer une note de frais depuis Amazon · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
 [![Piloter un lecteur de musique](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 

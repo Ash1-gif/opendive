@@ -8,13 +8,13 @@
 
 **OpenDive, macOS, Windows और Linux के लिए एक मुफ़्त AI डेस्कटॉप एजेंट है।** इसे बोलकर या लिखकर ऐप खोलने, अलग-अलग विंडो में क्लिक करने और टाइप करने को कहें। Codex के ज़रिए [ChatGPT](#connections) इस्तेमाल करें या [Gemini Live](#connections) चुनें। ऑफ़लाइन काम करने के लिए [Ollama](#local) और [Whisper](#local) चुनें।
 
-**[डाउनलोड](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [पहली बार इस्तेमाल](#quick-start) · [OpenDive और OpenAI Skydive की तुलना](#compare)
+**[डाउनलोड](#download)** · [Amazon · OpenDive · 28 s](https://elreco.github.io/opendive/#demo) · [पहली बार इस्तेमाल](#quick-start) · [OpenDive और OpenAI Skydive की तुलना](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 28 s"></a>
 </p>
 
-[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
+[▶ Amazon · OpenDive · 28 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [कनेक्शन और मॉडल](#connections) · [अपने कंप्यूटर पर चलाएँ](#local) · [जवाब मिलने की गति](#latency) · [खर्च](#costs) · [सोर्स कोड से बनाएँ](#build-from-source)
 
@@ -36,7 +36,7 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 [![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
+[**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
 [![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 

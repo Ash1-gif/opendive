@@ -34,7 +34,7 @@ async function render() {
     return [time, action.text];
   });
   for (const [film, duration, poster] of [
-    ["orders", 19, 9.8],
+    ["orders", 28, 10],
     ["mix", 16, 4.4],
   ]) {
     const out = path.join(tmp, film);

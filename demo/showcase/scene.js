@@ -146,13 +146,6 @@ function book() {
     -0.13,
   );
 }
-function box() {
-  path("M0 -95L100 -47V59L0 110L-100 59V-47Z", "#fbb669");
-  path("M0 3L100 -47V59L0 110Z", "#b6663a");
-  path("M0 -95L100 -47L0 3L-100 -47Z", "#ffe2a6");
-  path("M-66 -64L-37 -77L63 -29V9L35 23V-15Z", "#e09349");
-  path("M-80 13Q-53 53 -16 49M-25 43L-14 49L-20 58", null, ink, 6);
-}
 function bar(t, command, answer, on, dark) {
   const bg = dark ? "#291c2b" : cream,
     fg = dark ? cream : ink;
@@ -181,160 +174,596 @@ function bar(t, command, answer, on, dark) {
     text("OpenDive", 902, 129, 24, dark ? peach : red, 720, "right");
   });
 }
-function pin(t, x, y, start) {
-  const a = phase(t, start, start + 0.38);
-  if (!a) return;
-  group(x, y, a, () => {
-    const k = (t - start) % 1;
+// The studio story uses invented orders. All three applications render from
+// the same records, including the spreadsheet formula and the draft total.
+const orders = [
+  {
+    name: "Studio camera",
+    price: 259,
+    draw: camera,
+    color: "#ffe2b7",
+    date: "Dec 12",
+  },
+  {
+    name: "Wild Places",
+    price: 45,
+    draw: book,
+    color: "#f2eada",
+    date: "Dec 14",
+    cancelled: true,
+  },
+  {
+    name: "Headphones",
+    price: 89,
+    draw: headphones,
+    color: "#ffd7bf",
+    date: "Dec 15",
+  },
+];
+const delivered = orders.filter((order) => !order.cancelled);
+const usd = (n) => "$" + n.toFixed(2);
+const total = usd(delivered.reduce((sum, o) => sum + o.price, 0));
+const paper = "#fffcf8",
+  green = "#266148",
+  edge = "#eadfd8",
+  melon = "#ff9d67";
+
+function camera() {
+  rect(-80, -56, 32, 14, 4, "#352c37");
+  rect(38, -59, 37, 17, 5, "#483943");
+  for (let i = 0; i < 8; i++)
+    line(43 + i * 4, -56, 43 + i * 4, -47, "#9f8275", 1);
+  rect(
+    -94,
+    -47,
+    188,
+    109,
+    14,
+    grad(-94, 0, 94, 0, "#56434a", "#211d24", "#4d3940", "#28232e"),
+  );
+  rect(
+    -94,
+    -47,
+    188,
+    29,
+    9,
+    grad(-67, -48, 42, -19, "#9d837a", "#f9e3cd", "#c6aca3", "#f3dfc5"),
+  );
+  rect(-92, -26, 184, 8, 2, "#bfa393");
+  rect(-87, -14, 35, 69, 9, "#433944");
+  for (let i = 0; i < 8; i++)
+    line(-82 + i * 3.5, -8, -82 + i * 3.5, 50, "#2b2530", 1);
+  rect(-39, -42, 37, 17, 3, "#51444d");
+  rect(-35, -39, 28, 10, 2, "#312e32");
+  circle(70, 0, 6, "#ec582d");
+  group(6, 10, 1, () => {
+    circle(0, 4, 58, "#251b26");
     circle(
       0,
       0,
-      21 + 22 * k,
-      null,
-      "rgba(196,47,19," + (1 - k) * 0.68 + ")",
-      4,
+      55,
+      grad(-45, -42, 29, 40, "#e7c596", "#332432", "#927267", "#211924"),
     );
-    circle(0, 0, 15, red, "white", 4);
+    for (let i = 50; i > 37; i -= 3) circle(0, 0, i, "#261e2b", "#695252", 1);
+    circle(
+      0,
+      0,
+      35,
+      grad(-18, -31, 17, 28, "#efab72", "#381b32", "#120d1b", "#775452"),
+    );
+    circle(0, 0, 23, "#201928", "#ab6e58", 1);
+    circle(0, 0, 16, "#100e16");
+    circle(-12, -13, 8, "#ffeac984");
+    circle(8, 6, 3, "#fbdac5aa");
+  });
+}
+function checkmark(x, y, r, fill = green) {
+  circle(x, y, r, fill);
+  group(x, y, r / 12, () => path("M-5 0L-1 4L6 -4", null, "white", 2.5));
+}
+function fade(alpha, draw) {
+  if (alpha <= 0) return;
+  c.save();
+  c.globalAlpha *= clamp(alpha);
+  draw();
+  c.restore();
+}
+function cursor(t, points, taps = [], human = false) {
+  let [at, x, y] = points[0];
+  if (t < at) return;
+  for (let i = 1; i < points.length; i++) {
+    const [start, u, v] = points[i - 1],
+      [end, a, b] = points[i];
+    const p = phase(t, start, end);
+    x = u + (a - u) * p;
+    y =
+      v +
+      (b - v) * p -
+      Math.sin(p * Math.PI) * Math.min(42, Math.abs(a - u) * 0.12);
+    if (p < 1) break;
+  }
+  group(x, y, 1, () => {
+    for (const tap of taps) {
+      const f = clamp((t - tap) / 0.5);
+      if (f)
+        fade(1 - f, () =>
+          circle(0, 0, 10 + 32 * f, null, human ? "white" : red, 4),
+        );
+    }
+    c.save();
+    c.shadowBlur = 6;
+    c.shadowOffsetY = 3;
+    c.shadowColor = "#29142977";
+    if (human)
+      path("M0 0L2 40L11 30L19 47L26 43L18 26L32 26Z", "#141219", "white", 3);
+    else {
+      path(
+        "M0 0L12 -40 Q14 -45 16 -41L21 -24L38 -19Q43 -18 38 -15Z",
+        grad(0, 0, 8, -39, "#ffba48", "#ff7035", "#e92740"),
+        "white",
+        3,
+      );
+      rect(33, -77, 151, 43, 21, ink, "#ffffffaa", 1.5);
+      c.shadowColor = "transparent";
+      c.drawImage(logo, 40, -73, 34, 34);
+      text("OpenDive", 79, -48, 20, cream, 670);
+    }
+    c.restore();
+  });
+}
+function pane(draw) {
+  shadow(() => rect(79, 48, 1282, 487, 28, paper));
+  c.save();
+  rect(79, 48, 1282, 487, 28, paper);
+  c.clip();
+  draw();
+  c.restore();
+}
+function traffic() {
+  ["#fc775c", "#ffbe66", "#81cd95"].forEach((col, i) =>
+    circle(115 + i * 23, 86, 7, col),
+  );
+}
+function store(t) {
+  pane(() => {
+    rect(79, 48, 1282, 78, 0, ink);
+    traffic();
+    text("amazon", 211, 91, 36, "white", 780);
+    path("M213 100Q277 122 343 96l-5 9M343 96l-12 0", null, "#ffb045", 4);
+    rect(390, 64, 647, 46, 12, cream);
+    text("Search Amazon", 410, 95, 22, muted, 500);
+    rect(971, 64, 66, 46, 11, "#ffc467");
+    circle(1000, 84, 9, null, ink, 3);
+    line(1007, 91, 1015, 99, ink, 3);
+    text("Returns & Orders", 1155, 95, 23, cream, 650, "center");
+    path("M1276 76H1282L1289 94H1312L1317 81H1287", null, cream, 3);
+    circle(1292, 102, 3, cream);
+    circle(1310, 102, 3, cream);
+    text("Your Orders", 122, 184, 40, ink, 750);
+    text("3 orders   /   December", 1317, 180, 23, muted, 560, "right");
+    orders.forEach((item, i) => {
+      const x = 121 + 405 * i;
+      const hit = phase(t, [3.2, 4.35, 5.6][i], [3.55, 4.7, 5.95][i]);
+      const selected = !item.cancelled && hit > 0;
+      const y = 216 - 6 * hit;
+      fade(1 - (item.cancelled ? 0.51 * hit : 0), () => {
+        rect(x, y, 387, 284, 21, "white", edge, 2);
+        c.save();
+        rect(
+          x + 1,
+          y + 1,
+          385,
+          146,
+          [20, 20, 0, 0],
+          grad(x, y, x + 380, y + 155, "#fff6ec", item.color),
+        );
+        c.clip();
+        circle(x + 198, y + 152, 143, "#fff6e660");
+        c.save();
+        c.translate(x + 191, y + 126);
+        c.scale(1, 0.12);
+        circle(0, 0, 82, "#78262922");
+        c.restore();
+        group(
+          x + 192,
+          y + 77,
+          0.78 + hit * 0.07,
+          item.draw,
+          -0.075 + 0.035 * Math.sin(t * 1.25 + i),
+        );
+        c.restore();
+        text(item.name, x + 21, y + 191, 28, ink, 720);
+        text(usd(item.price), x + 365, y + 191, 25, ink, 680, "right");
+        const label = item.cancelled ? "Cancelled" : "Delivered";
+        rect(
+          x + 21,
+          y + 213,
+          135,
+          44,
+          22,
+          item.cancelled ? "#f6e5df" : "#dff1e4",
+        );
+        text(
+          label,
+          x + 88,
+          y + 243,
+          21,
+          item.cancelled ? red : green,
+          680,
+          "center",
+        );
+        text(item.date, x + 363, y + 242, 22, muted, 500, "right");
+        if (selected)
+          fade(hit, () => {
+            rect(x, y, 387, 284, 21, null, "#d44a27", 3.5);
+            checkmark(x + 347, y + 37, 19, red);
+          });
+      });
+    });
+  });
+  fade(phase(t, 2.4, 2.65) - phase(t, 9.3, 9.7), () =>
+    cursor(t, [
+      [2.4, 608, 504],
+      [3.22, 282, 455],
+      [3.73, 282, 455],
+      [4.35, 678, 455],
+      [4.82, 678, 455],
+      [5.6, 1096, 455],
+      [6.3, 1096, 455],
+      [7.3, 1090, 351],
+    ]),
+  );
+}
+function sheet(t) {
+  const list = delivered.map((o) => [o.date, o.name, "Amazon", usd(o.price)]);
+  list.push(["", "Total", "", "=SUM(D2:D3)"]);
+  const rows = ["Date", "Item", "Vendor", "Amount"];
+  const borders = [162, 370, 795, 1060, 1311];
+  const times = [15, 15.93, 16.86];
+  pane(() => {
+    rect(79, 48, 1282, 78, 0, "#234b3b");
+    traffic();
+    rect(209, 67, 35, 39, 5, "#ecf8e6");
+    line(215, 80, 237, 80, green, 2);
+    line(215, 89, 237, 89, green, 2);
+    line(215, 97, 237, 97, green, 2);
+    line(225, 74, 225, 100, green, 2);
+    text("Studio expenses", 261, 97, 31, "white", 690);
+    text("December", 1312, 96, 23, "#e2efe6", 530, "right");
+    const totalReady = t >= 17.7;
+    const row = t < 15.93 ? 0 : t < 16.86 ? 1 : 2;
+    const column =
+      row === 2
+        ? 3
+        : Math.min(3, Math.floor(clamp((t - times[row]) / 0.84) * 4));
+    const formula = "=SUM(D2:D3)";
+    rect(115, 142, 111, 46, 10, "#f3f5ef", "#d6ded6", 1);
+    text("ABCD"[column] + (row + 2), 171, 173, 23, ink, 680, "center");
+    text("fx", 267, 174, 31, green, "italic", "center");
+    rect(305, 142, 1006, 46, 10, "white", edge, 1);
+    if (row === 2)
+      text(
+        formula.slice(
+          0,
+          Math.floor(clamp((t - 16.86) / 0.78) * formula.length),
+        ),
+        327,
+        174,
+        25,
+        green,
+        640,
+      );
+    const top = 209,
+      rh = 68;
+    rect(115, top, 1196, 4 * rh, 8, "#fff", edge, 2);
+    rect(115, top, 1196, rh, [8, 8, 0, 0], "#ebeee7");
+    rect(115, top, 47, rh * 4, [8, 0, 0, 8], "#f3f5f0");
+    for (const x of borders.slice(0, -1))
+      line(x, top, x, top + 4 * rh, "#dedfda", 1.5);
+    for (let j = 0; j < 4; j++) {
+      const y = top + j * rh;
+      if (j) line(115, y, 1311, y, "#dedfda", 1.5);
+      text(String(j + 1), 138, y + 42, 21, muted, 550, "center");
+      for (let i = 0; i < 4; i++) {
+        const right = i === 3;
+        const str = j ? list[j - 1][i] : rows[i];
+        const amount =
+          j === 0 || (j === 3 && totalReady)
+            ? 1
+            : clamp(
+                (t -
+                  times[j - 1] -
+                  (j === 3 ? (i === 3 ? 0.08 : 0) : i * 0.21)) /
+                  (j === 3 && i === 3 ? 0.72 : 0.18),
+              );
+        const shown =
+          j === 3 && i === 3 && totalReady
+            ? total
+            : str.slice(0, Math.ceil(amount * str.length));
+        if (j === 3 && i === 3 && totalReady)
+          rect(1061, y + 1, 249, rh - 2, 0, "#d8f3da");
+        text(
+          shown,
+          right ? 1288 : borders[i] + 20,
+          y + 44,
+          j ? 28 : 25,
+          j === 3 || !j ? green : ink,
+          j === 3 ? 780 : !j ? 690 : 530,
+          right ? "right" : "left",
+        );
+      }
+    }
+    if (t > 12.2) {
+      let x = borders[column],
+        y = top + (row + 1) * rh,
+        w = borders[column + 1] - x;
+      rect(x, y, w, rh, 1, null, green, 3.5);
+      rect(x + w - 6, y + rh - 6, 11, 11, 2, green);
+    }
+    text("December", 177, 517, 20, green, 690);
+    line(164, 532, 296, 532, green, 5);
+  });
+  fade(phase(t, 11.8, 12.05) - phase(t, 12.4, 12.73), () =>
+    cursor(
+      t,
+      [
+        [11.8, 690, 430],
+        [12.25, 242, 308],
+      ],
+      [12.26],
+    ),
+  );
+  fade(phase(t, 17.4, 17.65) - phase(t, 18.55, 18.8), () =>
+    cursor(t, [
+      [17.4, 873, 324],
+      [17.99, 1090, 440],
+    ]),
+  );
+}
+function draft(t) {
+  const complete = t >= 24.85;
+  const lines = [
+    "Hi Finance,",
+    "Could you reimburse " + total + " for the studio gear?",
+    "Camera  " +
+      usd(delivered[0].price) +
+      "    +    Headphones  " +
+      usd(delivered[1].price),
+    "Both orders were delivered. Thanks!",
+  ];
+  pane(() => {
+    rect(79, 48, 1282, 78, 0, ink);
+    traffic();
+    rect(206, 71, 41, 31, 5, null, cream, 3);
+    path("M209 74L226 88L244 74", null, cream, 3);
+    text("Mail", 264, 97, 31, "white", 700);
+    text(
+      complete ? "Draft saved" : "New message",
+      1305,
+      95,
+      24,
+      "#ffddba",
+      580,
+      "right",
+    );
+    rect(79, 126, 259, 409, 0, "#f7efe8");
+    line(338, 126, 338, 535, edge, 2);
+    ["Inbox", "Starred", "Sent", "Drafts"].forEach((label, i) => {
+      const y = 188 + 61 * i;
+      if (i === 3) rect(98, y - 39, 219, 57, 15, "#ffdbc6");
+      group(133, y - 9, 1, () => {
+        const d = [
+          "M-15 2L-10 -10H10L15 2V11H-15ZM-15 2H-5L-3 5H3L5 2H15",
+          "M0 -15L4 -5L15 -4L7 3L9 14L0 8L-9 14L-7 3L-15 -4L-4 -5Z",
+          "M-13 -12L15 0L-13 12L-9 0ZM-9 0H3",
+          "M-10 -13H4L11 -6V13H-10ZM4 -13V-6H11M-5 0H5M-5 6H2",
+        ][i];
+        path(d, null, i === 3 ? red : muted, 2.4);
+      });
+      text(label, 164, y, 25, i === 3 ? red : muted, i === 3 ? 720 : 530);
+      if (i === 3) text("1", 293, y, 23, red, 700, "right");
+    });
+    line(379, 193, 1316, 193, edge, 2);
+    line(379, 255, 1316, 255, edge, 2);
+    text("To", 381, 172, 23, muted, 520);
+    rect(496, 140, 132, 44, 21, "#f4e9e2");
+    circle(521, 162, 16, "#814251");
+    text("F", 521, 169, 17, cream, 700, "center");
+    text("Finance", 547, 170, 20, ink, 610);
+    text("Subject", 381, 234, 23, muted, 520);
+    text("Studio gear reimbursement", 503, 234, 28, ink, 690);
+    let length = Math.round(clamp((t - 21.87) / 2.93) * lines.join("").length);
+    lines.forEach((s, i) => {
+      const visible = s.slice(0, Math.max(0, length));
+      const y = 302 + 42 * i;
+      text(visible, 380, y, 28, ink, 510);
+      if (
+        length >= 0 &&
+        length < s.length &&
+        !complete &&
+        t >= 19.62 &&
+        (length || Math.floor(t * 2) % 2)
+      ) {
+        const x = 383 + c.measureText(visible).width;
+        line(x, y - 24, x, y + 4, ink, 2.5);
+      }
+      length -= s.length;
+    });
+    rect(378, 463, 140, 51, 24, ink);
+    text("Send", 430, 497, 23, "white", 600, "center");
+    path("M469 479L491 488L469 498L472 488ZM472 488H481", null, cream, 2.3);
+    if (complete) {
+      checkmark(1083, 488, 14);
+      text("Saved to Drafts", 1111, 497, 24, green, 690);
+    }
+  });
+}
+function approve(t, start, mail) {
+  const p = t - start,
+    alpha = phase(p, 0, 0.24) - phase(p, 1.9, 2.11);
+  fade(alpha, () => {
+    rect(0, 0, 1440, 810, 0, "#1b0e233f");
+    group(720, 293 + 15 * (1 - alpha), 0.97 + 0.03 * alpha, () => {
+      shadow(() =>
+        rect(
+          -355,
+          -187,
+          710,
+          374,
+          27,
+          grad(-360, -187, 240, 136, "#422938", "#221822"),
+          "#805b63",
+          2,
+        ),
+      );
+      c.drawImage(logo, -320, -159, 43, 43);
+      text("OpenDive", -267, -127, 27, cream, 690);
+      text("Review this action", 319, -129, 24, "#ffb188", 550, "right");
+      text("Type text", -318, -57, 32, cream, 730);
+      const msg = mail
+        ? [
+            "Hi Finance,",
+            "Could you reimburse " + total + " for the studio gear?",
+          ]
+        : [
+            "Dec 12     Studio camera      Amazon     $259.00",
+            "Dec 15     Headphones          Amazon       $89.00",
+          ];
+      msg.forEach((l, i) => text(l, -318, -13 + i * 35, 24, "#ffefe3", 510));
+      text(
+        "Check the active app before continuing. Esc cancels.",
+        -318,
+        72,
+        21,
+        "#dcc9c8",
+        480,
+      );
+      rect(-317, 98, 137, 59, 15, "#503a49");
+      text("Cancel", -249, 136, 24, cream, 580, "center");
+      text("Ctrl + Shift + Enter", 6, 136, 22, "#e1cfc7", 480, "center");
+      rect(132, 98, 184, 59, 15, p > 1.63 ? "#f26038" : "#c6371e");
+      text("Allow once", 224, 136, 24, cream, 640, "center");
+    });
+    cursor(
+      p,
+      [
+        [0.75, 660, 490],
+        [1.59, 988, 434],
+        [1.85, 988, 434],
+      ],
+      [1.71],
+      true,
+    );
+  });
+}
+function desk(t) {
+  const cues = [
+    [0, "Check my Amazon orders."],
+    [2.26, "Add the delivered studio gear to my expense sheet,"],
+    [5.66, "then draft a reimbursement email."],
+    [7.89, "Don’t send it."],
+    [9.44, "2 delivered orders. I skipped the cancelled book."],
+    [11.42, "Adding the camera and headphones to Expenses…"],
+    [12.73, "Waiting for approval to fill the sheet…"],
+    [14.68, "Entering two expenses…"],
+    [16.82, "Calculating the total…"],
+    [17.82, "Two orders total " + total + "."],
+    [19.08, "Preparing a draft for Finance…"],
+    [19.71, "Waiting for approval to write the draft…"],
+    [21.72, "Typing the reimbursement request…"],
+    [24.9, total + " logged. Email drafted and left unsent."],
+  ];
+  const [start, msg] = cues.filter(([at]) => at <= t).at(-1);
+  const on = t < 9.44;
+  const stage = t < 11.42 ? 0 : t < 19.08 ? 1 : 2;
+  const done = t >= 24.9;
+  const size = 32;
+  group(720, 649, 1, () => {
+    shadow(() =>
+      rect(
+        -531,
+        -73,
+        1062,
+        146,
+        34,
+        grad(-500, -73, 255, 144, "#392333", "#211823"),
+        "#73515b",
+        2,
+      ),
+    );
+    c.drawImage(logo, -500, -44, 58, 58);
+    const title = done
+      ? "Done"
+      : on
+        ? "Listening…"
+        : msg.startsWith("Waiting")
+          ? "Review this action"
+          : ["Reading orders", "Editing Expenses", "Writing in Mail"][stage];
+    text(title, -422, -18, 27, done ? "#9ad2ad" : "#ffb78d", 630);
+    const partial = on
+      ? msg.slice(
+          0,
+          Math.ceil(
+            msg.length *
+              clamp(
+                (t - start + 0.12) /
+                  [1.66, 2.98, 1.92, 1.08][
+                    cues.findIndex((q) => q[0] === start)
+                  ],
+              ),
+          ),
+        )
+      : msg;
+    text(partial, -421, 33, size, cream, 600);
+    if (done) checkmark(460, -16, 30, green);
+    else {
+      circle(462, -16, 32, grad(435, -39, 489, 6, "#ff8240", "#c53125"));
+      for (let i = -2; i < 3; i++) {
+        let h =
+          4 +
+          (11 - Math.abs(i) * 3) *
+            (on ? 0.65 + 0.35 * Math.sin(20 * t + i) : 0.72);
+        line(462 + i * 7, -16 - h, 462 + i * 7, -16 + h, cream, 3.8);
+      }
+    }
+    for (let i = 0; i < 3; i++)
+      rect(413 + i * 35, 35, 28, 5, 3, i <= stage ? melon : "#765564");
   });
 }
 function order(t) {
+  const a = phase(t, 11.31, 12.12),
+    b = phase(t, 18.79, 19.59);
+  // Animate the sheet and mail windows over the outgoing view, then settle.
+  function layer(fn, p, incoming) {
+    const f = incoming ? 1 - p : p;
+    fade(incoming ? clamp((1 - f) * 2.1) : 1 - f, () =>
+      group(
+        720 + (incoming ? 310 : -228) * f,
+        292 + f * (incoming ? 44 : -14),
+        1 - 0.13 * f,
+        () => {
+          c.translate(-720, -292);
+          fn(t);
+        },
+        f * (incoming ? 0.064 : -0.05),
+      ),
+    );
+  }
   c.save();
   const zoom =
-    1 +
-    0.09 * (phase(t, 1, 4.7) - phase(t, 5.7, 7.2)) +
-    0.12 * (phase(t, 7.2, 9.3) - phase(t, 11, 12.7)) +
-    0.04 * phase(t, 14, 18.9);
-  const focus = t < 7.2 ? 320 : 1020;
-  c.translate(focus, 440);
-  c.scale(zoom, zoom);
-  c.translate(-focus, -440);
-
-  const tracking = t >= 12.4;
-  shadow(() => rect(94, 57, 1252, 500, 30, cream));
-  c.save();
-  rect(94, 57, 1252, 500, 30, cream);
-  c.clip();
-  rect(94, 57, 1252, 86, 0, ink);
-  text("amazon", 143, 106, 38, "white", 790);
-  path("M146 115Q198 136 277 112l-10 10M277 112l-14 -1", null, "#ffab3d", 4);
-  rect(365, 75, 590, 49, 12, cream);
-  text("Search Amazon", 386, 108, 23, muted, 470);
-  rect(894, 75, 61, 49, 10, "#ffc174");
-  circle(922, 97, 9, null, ink, 3);
-  line(929, 104, 937, 112, ink, 3);
-  text("Returns & Orders", 1009, 108, 22, cream, 600);
-  rect(1217, 82, 89, 34, 17, "#6b4250");
-  text("DEMO", 1262, 106, 17, "#ffdcc9", 730, "center");
-  const shift = phase(t, 12.25, 12.83);
-  c.save();
-  c.beginPath();
-  c.rect(94, 143, 1252, 414);
-  c.clip();
-  c.translate(-1252 * shift, 0);
-  text("Your Orders", 150, 208, 42, ink, 740);
-  text("2 orders   ·   Last 30 days", 1288, 205, 23, muted, 540, "right");
-  for (const [index, name] of [
-    "Wild Places",
-    "Wireless headphones",
-  ].entries()) {
-    let y = 229 + index * 159;
-    rect(147, y, 1146, 144, 20, "#fff", "#eadbd2", 2);
-    rect(161, y + 10, 147, 124, 14, index ? "#ffebe0" : "#f4eedf");
-    group(234, y + 74, 0.64, index ? headphones : book);
-    text(
-      index ? "Arriving today" : "Delivered yesterday",
-      339,
-      y + 48,
-      30,
-      index ? "#1a694d" : ink,
-      730,
-    );
-    text(name, 339, y + 91, 27, ink, 600);
-    text(
-      index ? "Coral   ·   Over-ear" : "Hardcover",
-      339,
-      y + 120,
-      20,
-      muted,
-      500,
-    );
-    if (index) {
-      rect(940, y + 39, 305, 65, 34, tracking ? "#ecac0a" : "#ffd34d");
-      text("Track package", 1093, y + 82, 27, ink, 660, "center");
-    } else {
-      rect(940, y + 39, 305, 65, 34, cream, "#d4c2b7", 2);
-      text("View order", 1093, y + 82, 26, ink, 620, "center");
-    }
-  }
-  const h = phase(t, 3.8, 4.2) * (1 - phase(t, 7.3, 7.64));
-  if (h) {
-    c.globalAlpha = h;
-    rect(327, 400, 221, 51, 13, "#ffbd632a", red, 3);
-    c.globalAlpha = 1;
-  }
-  pin(t, 946, 458, 9.17);
-  if (t > 11.76) {
-    const k = phase(t, 11.76, 12.35);
-    group(1040 + 75 * k, 535 - 65 * k, 1, () =>
-      path("M0 0L32 23L17 25L9 39Z", ink, cream, 3),
-    );
-  }
-  c.translate(1252, 0);
-  text("Package tracking", 150, 210, 41, ink, 720);
-  group(310, 368, 0.99, box, -0.08);
-  text("Arriving today", 518, 298, 54, "#196344", 730);
-  text("Between 4 PM and 6 PM", 520, 348, 34, ink, 600);
-  line(530, 432, 1207, 432, "#e7d8d1", 10);
-  const k = phase(t, 12.76, 14.4);
-  line(530, 432, 530 + k * 451, 432, "#236449", 10);
-  for (const [i, s] of [
-    "Ordered",
-    "Shipped",
-    "Out for delivery",
-    "Delivered",
-  ].entries()) {
-    const x = 530 + 225.6 * i;
-    circle(x, 432, 15, i <= k * 2 ? "#226649" : "#dbccc3", cream, 3);
-    text(
-      s,
-      x,
-      490,
-      23,
-      i === 2 ? "#14634b" : ink,
-      i === 2 ? 750 : 500,
-      "center",
-    );
-  }
+    0.044 * (phase(t, 1.3, 3.8) - phase(t, 8, 10)) +
+    0.052 * (phase(t, 15.2, 17.74) - phase(t, 18.05, 18.8)) +
+    0.05 * phase(t, 22, 25.9);
+  c.translate(720, 293);
+  c.scale(1 + zoom, 1 + zoom);
+  c.translate(-720, -293);
+  if (a < 1) layer(store, a, false);
+  if (a > 0 && b < 1) layer(sheet, b || a, !b);
+  if (b > 0) layer(draft, b, true);
   c.restore();
-  c.restore();
-  c.restore();
-  const line1 =
-    t < 6.9
-      ? "When will my headphones arrive?"
-      : t < 11
-        ? "Point to Track package."
-        : t < 13.1
-          ? "Click."
-          : "When should I be home?";
-  const response =
-    t < 3.2
-      ? "Listening…"
-      : t < 4
-        ? "Reading the order details…"
-        : t < 6.9
-          ? "Your headphones are due today."
-          : t < 9.18
-            ? "Listening…"
-            : t < 11
-              ? "I’ve marked the tracking button."
-              : t < 12.33
-                ? "Listening…"
-                : t < 13.1
-                  ? "Opening tracking…"
-                  : t < 15.7
-                    ? "Checking the delivery window…"
-                    : "Today, between 4 PM and 6 PM.";
-  bar(t, line1, response, response === "Listening…", false);
+  approve(t, 12.73, false);
+  approve(t, 19.71, true);
+  desk(t);
 }
 function music(t, keys) {
   let playing = false,

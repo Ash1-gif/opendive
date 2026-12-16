@@ -1,11 +1,15 @@
 const { app, nativeImage } = require("electron");
 const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+app.setPath("userData", path.join(os.tmpdir(), "opendive-preview"));
+app.disableHardwareAcceleration();
 const { Resvg } = require("@resvg/resvg-js");
 
 // README links have no native controls. Keep the video poster clean for the
 // HTML player and render a separate play control for the GitHub link.
 for (const [name, duration] of [
-  ["orders", "0:19"],
+  ["orders", "0:28"],
   ["mix", "0:16"],
 ]) {
   const poster = fs.readFileSync(`docs/demo/${name}.jpg`, "base64");

@@ -8,13 +8,13 @@
 
 **OpenDive waa kaaliye AI oo bilaash ah oo ku shaqeeya macOS, Windows iyo Linux.** Cod ama qoraal ku weydii inuu furo barnaamijyo, gujiyo badhamo ama wax ku qoro daaqado kala duwan. Adeegso [ChatGPT](#connections) adigoo maraya Codex ama dooro [Gemini Live](#connections). Si aad u shaqayso internet la’aan, adeegso [Ollama](#local) iyo [Whisper](#local).
 
-**[Soo dejiso](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Bilowga](#quick-start) · [Isbarbardhigga OpenDive iyo OpenAI Skydive](#compare)
+**[Soo dejiso](#download)** · [Amazon · OpenDive · 28 s](https://elreco.github.io/opendive/#demo) · [Bilowga](#quick-start) · [Isbarbardhigga OpenDive iyo OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 28 s"></a>
 </p>
 
-[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
+[▶ Amazon · OpenDive · 28 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Amarrada gudaha](#commands) · [Dooro isku xidhka](#connections) · [Moodeellada gudaha](#local) · [Xawaaraha jawaabta](#latency) · [Kharashyada](#costs) · [Ka dhis koodhka isha](#build-from-source)
 
@@ -71,7 +71,7 @@ Dooro **Stop** baarka ama saxanka nidaamka si aad u joojiso gudbinta ka hor inta
 
 [![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
+[**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
 [![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 

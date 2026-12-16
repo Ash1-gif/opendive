@@ -2,17 +2,17 @@
   <a href="https://elreco.github.io/opendive/"><img src="docs/banner.png" width="600" alt="OpenDive — Your desktop, by voice or text."></a>
 </p>
 
-# OpenDive — control your desktop by voice or text
+# OpenDive — an open-source alternative to OpenAI Skydive
 
 **OpenDive is a free AI desktop agent for macOS, Windows and Linux.** Tell it what to do by voice or text. It can open apps, point to buttons, click, scroll and type across windows. Use ChatGPT through Codex, stream your screen with Gemini Live or [run offline with Ollama and Whisper](docs/local.md).
 
-**[Download OpenDive](#download)** · [19-second demo](https://elreco.github.io/opendive/#demo) · [Quick start](#quick-start) · [Compare with Skydive](#opendive-vs-openai-skydive) · [FAQ](#frequently-asked-questions) · [74 languages](docs/languages/README.md)
+**[Download OpenDive](#download)** · [28-second demo](https://elreco.github.io/opendive/#demo) · [Quick start](#quick-start) · [Compare with Skydive](#opendive-vs-openai-skydive) · [FAQ](#frequently-asked-questions) · [74 languages](docs/languages/README.md)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="docs/demo/opendive.gif" width="640" alt="OpenDive finds the tracking button for a sample Amazon order."></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="docs/demo/opendive.gif" width="640" alt="OpenDive adds two Amazon purchases to an expense sheet and drafts a reimbursement email."></a>
 </p>
 
-**“When will my headphones arrive?”** See how OpenDive can point to the tracking button and display the delivery window in a [simulated Amazon order](#track-an-amazon-order).
+**“Check my Amazon orders. Add the delivered studio gear to my expense sheet, then draft a reimbursement email. Don’t send it.”** Watch the [illustrated demo](#turn-amazon-orders-into-an-expense-report) with sample data.
 
 <p align="center">
   <a href="https://github.com/elreco/opendive/actions/workflows/ci.yml"><img alt="Build and test" src="https://github.com/elreco/opendive/actions/workflows/ci.yml/badge.svg"></a>
@@ -116,15 +116,15 @@ Both apps let you control your desktop by voice or text. With OpenDive, you choo
 
 Skydive availability varies by region. See [OpenAI’s access guide](https://learn.chatgpt.com/docs/features/skydive) and [launch announcement](https://openai.com/index/meet-skydive/) for the December 2026 details.
 
-[Tokenstrom’s comparison of open-source Skydive alternatives](https://tokenstrom.com/posts/skydive-for-free-the-open-source-clones-compared-and-where-local-hits/) recommends OpenDive for Windows and Linux. You can [check the latency measurements](#how-fast-is-it) and [inspect the test setup](https://elreco.github.io/opendive/inside-opendive/).
+[Compare setups for your platform](https://elreco.github.io/opendive/openai-skydive-alternative/) or [see how latency was measured](#how-fast-is-it).
 
-## Track an Amazon order
+## Turn Amazon orders into an expense report
 
-When will the headphones arrive? OpenDive spots the right order, points to Track package and reads the delivery window on screen.
+OpenDive skips a cancelled order, adds two deliveries to an expense sheet and drafts a $348 reimbursement email. You review the changes and the email stays in Drafts.
 
-[![Track an Amazon order](docs/demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[![Turn Amazon orders into an expense report](docs/demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[**Track an Amazon order · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
+[**Turn Amazon orders into an expense report · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
 ## Play an evening mix
 

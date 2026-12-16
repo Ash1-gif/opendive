@@ -1,6 +1,6 @@
 # OpenDive
 
-> OpenDive is a free, MIT-licensed desktop AI agent for macOS, Windows and Linux. Use voice or text to open apps, point to controls, click, scroll and enter text across windows.
+> OpenDive is a free, MIT-licensed alternative to OpenAI Skydive for macOS, Windows and Linux. Use voice or text to open apps, point to controls, click, scroll and enter text across windows.
 
 OpenDive is an independent project maintained at [elreco/opendive](https://github.com/elreco/opendive). You can use it without an OpenDive account or a ChatGPT subscription. Built-in commands run locally. Hosted models may use a subscription allowance or incur API charges.
 
@@ -9,7 +9,7 @@ OpenDive is an independent project maintained at [elreco/opendive](https://githu
 - [Downloads and installation](https://elreco.github.io/opendive/download/) — Get the Windows installer, macOS DMG, Linux AppImage or archives for x64 and ARM64.
 - [Releases](https://github.com/elreco/opendive/releases)
 - [First command](https://github.com/elreco/opendive/blob/main/docs/commands.md) — Choose Skip for now, type `label Hello` and press Enter. Try `open downloads` next. Neither command needs a model or API key.
-- [OpenDive vs. OpenAI Skydive](https://github.com/elreco/opendive#opendive-vs-openai-skydive) — Platforms, access, model choice and screen sharing.
+- [OpenDive vs. OpenAI Skydive](https://elreco.github.io/opendive/openai-skydive-alternative/) — Platforms, access, model choice and screen sharing.
 
 ## Choose a setup
 
@@ -21,7 +21,7 @@ OpenDive is an independent project maintained at [elreco/opendive](https://githu
 
 ## Demos and tests
 
-- [Track an Amazon order](https://elreco.github.io/opendive/#demo) — Illustrated demo, 19 seconds. When will the headphones arrive? OpenDive spots the right order, points to Track package and reads the delivery window on screen.
+- [Turn Amazon orders into an expense report](https://elreco.github.io/opendive/#demo) — Illustrated demo, 28 seconds. OpenDive skips a cancelled order, adds two deliveries to an expense sheet and drafts a $348 reimbursement email. You review the changes and the email stays in Drafts.
 - [Play an evening mix](https://elreco.github.io/opendive/#mix) — Illustrated demo, 16 seconds. Play a record, skip to the next track and pause it. OpenDive turns three spoken commands into keyboard shortcuts for a music player.
 - [Linux test results](https://github.com/elreco/opendive/tree/main/demo/desktop)
 - [Five model runs on the same task](https://github.com/elreco/opendive/tree/main/demo)
