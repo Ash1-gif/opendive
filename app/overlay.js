@@ -1,5 +1,19 @@
+const pointer =
+  document.getElementById("cursor-template").content.firstElementChild;
 dive.on("clear", () => document.body.replaceChildren());
 dive.on("mark", (s) => {
+  if (s.action === "diveCursor") {
+    if (!pointer.isConnected) document.body.append(pointer);
+    pointer.style.left = 100 * s.x + "%";
+    pointer.style.top = 100 * s.y + "%";
+    pointer.classList.toggle("left", innerWidth * (1 - s.x) < 125);
+    pointer.classList.toggle("below", innerHeight * s.y < 55);
+    pointer.classList.toggle("click", s.click);
+    if (s.click)
+      for (const effect of pointer.getAnimations({ subtree: true }))
+        effect.currentTime = 0;
+    return;
+  }
   if (s.action === "numbers") {
     document.body.replaceChildren(
       ...s.points.map(({ x, y }, i) => {

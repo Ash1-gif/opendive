@@ -27,9 +27,109 @@
       .line svg {
         overflow: visible;
       }
+      #dive-cursor {
+        pointer-events: none;
+        position: absolute;
+        width: 0;
+        height: 0;
+        --dx: 1;
+        --dy: -1;
+        filter: drop-shadow(0 2px 3px #24102855);
+      }
+      #dive-cursor svg {
+        position: absolute;
+        left: -2px;
+        top: -2px;
+        transform-origin: 2px 2px;
+        transform: scale(var(--dx), var(--dy));
+      }
+      #dive-cursor span {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 24px;
+        padding: 0 9px 0 4px;
+        border: 1px solid #fff9;
+        border-radius: 20px;
+        background: #291b2b;
+        color: #fff9f3;
+        font: 600 12px/1 system-ui;
+        letter-spacing: -0.3px;
+        left: 22px;
+        bottom: 20px;
+      }
+      #dive-cursor.left {
+        --dx: -1;
+      }
+      #dive-cursor.left span {
+        left: auto;
+        right: 22px;
+      }
+      #dive-cursor.below {
+        --dy: 1;
+      }
+      #dive-cursor.below span {
+        top: 20px;
+        bottom: auto;
+      }
+      #dive-cursor.click::before {
+        content: "";
+        position: absolute;
+        inset: -16px;
+        border-radius: 50%;
+        border: 2px solid #ff552c;
+        box-shadow:
+          0 0 0 1px #fffb,
+          inset 0 0 0 1px #fffb;
+        animation: click-pulse 0.62s cubic-bezier(0.15, 0.6, 0.35, 1) both;
+      }
+      @keyframes click-pulse {
+        from {
+          transform: scale(0.35);
+          opacity: 1;
+        }
+        to {
+          transform: scale(1.45);
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #dive-cursor.click::before {
+          animation: none;
+        }
+      }
     </style>
   </head>
   <body>
+    <template id="cursor-template">
+      <div id="dive-cursor" aria-hidden="true">
+        <svg width="30" height="32" viewBox="0 0 30 32">
+          <defs>
+            <linearGradient id="sunset" x2=".45" y2="1">
+              <stop stop-color="#ffb745" />
+              <stop offset=".52" stop-color="#ff682d" />
+              <stop offset="1" stop-color="#ec284e" />
+            </linearGradient>
+          </defs>
+          <path
+            fill="url(#sunset)"
+            stroke="white"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            d="M2 2 26 13 Q28 14 25 15 L16 17 12 27 Q11 29 10 26Z"
+          />
+        </svg>
+        <span
+          ><img
+            src="../assets/icon.svg"
+            width="18"
+            height="18"
+            alt=""
+          />OpenDive</span
+        >
+      </div>
+    </template>
     <script src="label.js"></script>
     <script src="overlay.js"></script>
   </body>

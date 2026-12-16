@@ -301,6 +301,13 @@ const updates = new Updates({
 });
 setupHandler("checkUpdates", () => updates.check());
 // Like update checks, pointer tolerance is available without a provider.
+setupHandler("showCursor", (_, enabled) => {
+  if (typeof enabled !== "boolean") throw Error("Choose on or off.");
+  const next = { ...config, showCursor: enabled };
+  fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
+  config = next;
+  if (!enabled && cursorVisible) clearOverlay();
+});
 setupHandler("pointerMode", (_, mode) => {
   if (mode !== pointerMode(mode)) throw Error("Unknown pointer tolerance.");
   const next = { ...config, pointerMode: mode };
@@ -344,6 +351,7 @@ function settings() {
     languages: languageCatalog(),
     preferences: config.preferences || "",
     slow: !!config.slow,
+    showCursor: config.showCursor !== false,
     reviewMode: config.reviewMode || "all",
     shareControls: config.shareControls === true,
     pointerMode: pointerMode(config.pointerMode),
@@ -513,7 +521,9 @@ function watchEscape() {
       escapeTime = now;
     });
 }
+let cursorVisible = false;
 function clearOverlay() {
+  cursorVisible = false;
   clearTimeout(clearMarks);
   if (overlay && !overlay.isDestroyed()) {
     overlay.hide();
@@ -553,6 +563,7 @@ function listeningTip() {
     : tr("OpenDive · Listening");
 }
 function finish(message) {
+  if (cursorVisible && /^Paused ·/.test(message)) clearOverlay();
   if (guard.unverifiedClick)
     message = tr(
       "No visible change near the click. Check the result before continuing.",
@@ -628,6 +639,13 @@ async function capture() {
   return img;
 }
 async function media(kind, arg) {
+  // A local cursor must never count as a visible effect of an action.
+  if (cursorVisible) {
+    const token = epoch;
+    clearOverlay();
+    await delay(55);
+    if (token !== epoch) throw Error("Cancelled");
+  }
   if (driver.gnome && kind === "record") shared();
   if (compositor && kind !== "record") {
     let img = await capture();
@@ -663,7 +681,35 @@ async function media(kind, arg) {
     ui("media", { id, kind, arg, fresh: driver.gnome && kind === "record" });
   });
 }
+// Reuse the non-focusable, click-through annotation surface. Never replace
+// numbers or labels and never move the system pointer to paint this cue.
+function showCursor(point, bounds, action) {
+  if (
+    config.showCursor === false ||
+    !overlay ||
+    overlay.isDestroyed() ||
+    (overlay.isVisible() && !cursorVisible)
+  )
+    return;
+  const x = (point.x - bounds.x) / bounds.width;
+  const y = (point.y - bounds.y) / bounds.height;
+  if (!(x >= 0 && x < 1 && y >= 0 && y < 1)) return;
+  if (!cursorVisible) {
+    overlay.setBounds(shared().bounds);
+    overlay.showInactive();
+    cursorVisible = true;
+  }
+  overlay.webContents.send("mark", {
+    action: "diveCursor",
+    x,
+    y,
+    click: action.includes("click"),
+  });
+  clearTimeout(clearMarks);
+  clearMarks = setTimeout(clearOverlay, 780);
+}
 function mark(s) {
+  if (cursorVisible) clearOverlay();
   if (!overlay || overlay.isDestroyed()) return;
   if (!overlay.isVisible()) overlay.setBounds(shared().bounds);
   overlay.showInactive();
@@ -709,6 +755,9 @@ async function runBatch(steps, localOnly, resolveStep) {
   const token = (executing = epoch);
   try {
     return await execute(steps, localOnly, resolveStep);
+  } catch (error) {
+    if (executing === token && cursorVisible) clearOverlay();
+    throw error;
   } finally {
     if (executing === token) executing = undefined;
   }
@@ -774,6 +823,15 @@ async function execute(steps, localOnly, resolveStep) {
     if (before.pressed) {
       await delay(55);
       await verify();
+      if (token === epoch)
+        showCursor(
+          {
+            x: bounds.x + (s.x * bounds.width) / 1000,
+            y: bounds.y + (s.y * bounds.height) / 1000,
+          },
+          bounds,
+          a,
+        );
       if (guard.unverified) break;
       continue;
     }
@@ -842,7 +900,10 @@ async function execute(steps, localOnly, resolveStep) {
         await driver.move(
           mac || compositor ? last : screen.dipToScreenPoint(last),
         );
-        if (frames > 1) await delay(12);
+        if (frames > 1) {
+          if (token === epoch) showCursor(last, bounds, "move");
+          await delay(12);
+        }
       }
       if (a.includes("click")) await delay(15);
       if (
@@ -942,6 +1003,8 @@ async function execute(steps, localOnly, resolveStep) {
     }
     if (!localOnly) await delay(config.slow ? 250 : 55);
     await verify();
+    if (token === epoch && (pointerInput || a === "move"))
+      showCursor(last, bounds, a);
     if (guard.unverified) break;
   }
   return result;

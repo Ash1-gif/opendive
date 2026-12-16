@@ -702,6 +702,7 @@ async function openSettings(saved, reconnect = false) {
   $("loginUnavailable").hidden = !!prefs.startAtLoginAvailable;
   $("loginError").hidden = !prefs.startAtLoginError;
   $("loginError").textContent = prefs.startAtLoginError || "";
+  $("showCursor").checked = prefs.showCursor;
   $("pointerMode").value = prefs.pointerMode;
   $("appVersion").textContent = "OpenDive " + prefs.version;
   $("updateRow").hidden = !prefs.packaged;
@@ -836,6 +837,19 @@ $("checkUpdates").onclick = async () => {
     await dive.invoke("checkUpdates");
   } catch (e) {
     warning(message(e));
+  }
+};
+$("showCursor").onchange = async () => {
+  const toggle = $("showCursor");
+  toggle.disabled = true;
+  try {
+    await dive.invoke("showCursor", toggle.checked);
+    prefs.showCursor = toggle.checked;
+  } catch (e) {
+    toggle.checked = prefs.showCursor;
+    warning(message(e));
+  } finally {
+    toggle.disabled = false;
   }
 };
 $("pointerMode").onchange = async () => {

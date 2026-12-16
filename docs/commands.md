@@ -100,6 +100,12 @@ Focus a scratch document before testing. Commands use the active application's k
 | `type Hello, world!` | Type the text after the first space. Start the command with `type` to preserve its content. |
 | `press primary+a` | Send Command+A on Mac or Ctrl+A on Windows and Linux. Other modifiers include `ctrl`, `alt`, `shift` and `meta`. |
 
+## OpenDive cursor
+
+A sunset pointer briefly marks where OpenDive moves, scrolls or clicks. A ring marks a click, including when a native button is activated without moving your mouse. The indicator lets clicks pass through and stays out of the way of numbered controls and labels. It does not create a second input device.
+
+Turn **Settings → Preferences → Show OpenDive cursor** off to hide it. This takes effect immediately, even without a connection. **Slower mouse movement** makes each movement easier to follow.
+
 ## Gamepads and pointer drift
 
 If OpenDive says “Paused · Pointer moved” while your hands are off the stick, open **Settings → Preferences → Pointer tolerance**. Changes apply immediately, even if you skipped connection setup. This setting is available in [OpenDive 0.7.0](../README.md#download) on all three desktops.

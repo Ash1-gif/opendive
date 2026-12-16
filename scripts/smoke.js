@@ -58,6 +58,8 @@ const driver =
     ? require("../app/linux").linux()
     : require("../app/native");
 if (process.platform === "linux") require("../app/linux").linux = () => driver;
+// Keep physical input on the host out of the simulated takeover scenarios.
+if (process.platform === "win32") driver.mouseDown = () => false;
 require("../app/codex").Server = class {
   async account() {
     return false;
@@ -230,6 +232,15 @@ app
       ).pointerMode,
       "controller",
     );
+    assert.equal(await run('$("showCursor").checked'), true);
+    for (const enabled of [false, true]) {
+      await run('$("showCursor").click()');
+      await check('!$("showCursor").disabled');
+      assert.equal(
+        await run('dive.invoke("settings").then(p=>p.showCursor)'),
+        enabled,
+      );
+    }
     // The login entry is opt-in and must be removable again. Linux writes an
     // autostart file; other platforms use Electron login items and skip here.
     assert.equal(await run('$("startAtLogin").checked'), false);
@@ -585,6 +596,33 @@ app
       })`),
     );
     overlay.webContents.send("clear");
+    for (const x of [0.01, 0.99])
+      for (const y of [0.01, 0.99]) {
+        overlay.webContents.send("mark", {
+          action: "diveCursor",
+          x,
+          y,
+          click: true,
+        });
+        assert(
+          await overlay.webContents
+            .executeJavaScript(`new Promise(resolve=>requestAnimationFrame(()=>{
+        const cursor=document.getElementById("dive-cursor");
+        const badge=cursor.querySelector("span").getBoundingClientRect();
+        resolve(cursor.classList.contains("click") && getComputedStyle(cursor).pointerEvents==="none" &&
+          badge.left>=0 && badge.top>=0 && badge.bottom<=innerHeight && badge.right<=innerWidth &&
+          Math.abs(cursor.getBoundingClientRect().left-innerWidth*${x})<1 &&
+          Math.abs(cursor.getBoundingClientRect().top-innerHeight*${y})<1);
+      }))`),
+        );
+      }
+    overlay.webContents.send("clear");
+    assert(
+      await overlay.webContents.executeJavaScript(
+        '!document.getElementById("dive-cursor")',
+      ),
+    );
+    console.log("Cursor placement, edge flips and removal passed");
     const times = [];
     for (let i = 0; i < 20; i++) {
       const begin = performance.now();
@@ -982,6 +1020,54 @@ app
       console.log(
         "Controller drift accepted and deliberate takeover stopped input",
       );
+      // Submit a real local action without moving or clicking on the real desktop.
+      const saved = {
+        click: driver.click,
+        move: driver.move,
+        physicalCursor: driver.physicalCursor,
+      };
+      const { systemPreferences } = require("electron");
+      const trusted = systemPreferences.isTrustedAccessibilityClient;
+      try {
+        const { x, y } = screen.getPrimaryDisplay().bounds;
+        const point = { x: x + 115, y: y + 100 };
+        screen.getCursorScreenPoint = () => point;
+        if (process.platform === "darwin")
+          systemPreferences.isTrustedAccessibilityClient = () => true;
+        if (process.platform === "win32") {
+          driver.physicalCursor = () => screen.dipToScreenPoint(point);
+        }
+        let clicks = 0;
+        driver.move = assert.fail;
+        driver.click = () => {
+          clicks++;
+        };
+        await run('$("answer").textContent=""');
+        await send("click");
+        await check('!busy && $("answer").textContent===wording.done');
+        assert.equal(clicks, 1);
+        assert(overlay.isVisible() && !overlay.isFocused());
+        assert(
+          await overlay.webContents.executeJavaScript(
+            '!!document.querySelector("#dive-cursor.click")',
+          ),
+        );
+        await run('dive.invoke("showCursor", false)');
+        assert(!overlay.isVisible());
+        await run('$("answer").textContent=""');
+        await send("click");
+        await check('!busy && $("answer").textContent===wording.done');
+        assert.equal(clicks, 2);
+        assert(!overlay.isVisible());
+        await run('dive.invoke("showCursor", true)');
+        console.log(
+          "Cursor follows simulated input without taking focus and respects opt-out",
+        );
+      } finally {
+        Object.assign(driver, saved);
+        if (process.platform === "darwin")
+          systemPreferences.isTrustedAccessibilityClient = trusted;
+      }
       await require("./smoke-workflows")({ bar, driver, send, check });
     } finally {
       screen.getCursorScreenPoint = originalCursor;

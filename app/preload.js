@@ -29,6 +29,7 @@ contextBridge.exposeInMainWorld("dive", {
         "automaticUpdates",
         "startAtLogin",
         "pointerMode",
+        "showCursor",
         "account",
         "routerModels",
         "gatewayModels",
