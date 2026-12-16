@@ -8,9 +8,9 @@ on:
         options: [all, win-x64, win-arm64, mac-x64, mac-arm64, linux-x64, linux-arm64]
         default: all
       apple_silicon_runner:
-        description: Native Apple Silicon runner for the Mac ARM64 package
+        description: Apple Silicon build host (Intel cross-build only during ARM capacity outages)
         type: choice
-        options: [macos-15, macos-26]
+        options: [macos-15, macos-26, macos-15-intel]
         default: macos-15
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
           REQUEST: ${{ inputs.target }}
           APPLE_RUNNER: ${{ inputs.apple_silicon_runner }}
         run: |
-          [[ "$APPLE_RUNNER" == macos-15 || "$APPLE_RUNNER" == macos-26 ]] || exit 1
+          [[ "$APPLE_RUNNER" == macos-15 || "$APPLE_RUNNER" == macos-26 || "$APPLE_RUNNER" == macos-15-intel ]] || exit 1
           builds=$(jq -cn --arg request "$REQUEST" --arg apple "$APPLE_RUNNER" '[
             { os: "windows-latest", target: "win", arch: "x64" },
             { os: "windows-11-arm", target: "win", arch: "arm64" },
@@ -55,9 +55,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          architecture: ${{ matrix.arch }}
+          architecture: ${{ matrix.os == 'macos-15-intel' && 'x64' || matrix.arch }}
           cache: npm
-      - run: node -e "require('node:assert').equal(process.arch, process.env.ARCH)"
+      - name: Verify the build host
+        run: node -e "require('node:assert').equal(process.arch, '${{ matrix.os == 'macos-15-intel' && 'x64' || matrix.arch }}')"
       - run: npm ci
       - name: Warm up Python before the timed GNOME helper test
         if: runner.os == 'Windows' && runner.arch == 'ARM64'
@@ -83,6 +84,17 @@ jobs:
           if [[ $ARCH == arm64 ]]; then manifest="latest-linux-arm64.yml"; fi
           grep -F "url: $prefix.AppImage" "$manifest"
           grep -F "sha512: $(openssl dgst -sha512 -binary "$prefix.AppImage" | openssl base64 -A)" "$manifest"
+      - name: Stage locked Apple Silicon dependencies after Intel smoke tests
+        if: matrix.os == 'macos-15-intel' && matrix.arch == 'arm64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          staging="$RUNNER_TEMP/arm-deps"
+          mkdir "$staging"
+          cp package.json package-lock.json "$staging/"
+          (cd "$staging" && npm ci --omit=dev --ignore-scripts --cpu=arm64)
+          mv node_modules/@koromix/koffi-darwin-x64 "$RUNNER_TEMP/"
+          cp -R "$staging/node_modules/@koromix/koffi-darwin-arm64" node_modules/@koromix/
       - name: Build macOS packages and check the ad hoc signature
         if: runner.os == 'macOS'
         run: |
@@ -90,6 +102,9 @@ jobs:
           npm run dist -- --mac "--$ARCH" --publish never --config.mac.identity=-
           ditto -x -k dist/*.zip "$RUNNER_TEMP/check"
           app="$RUNNER_TEMP/check/OpenDive.app"
+          lipo "$app/Contents/MacOS/OpenDive" -verify_arch "$([ "$ARCH" = arm64 ] && echo arm64 || echo x86_64)"
+          module="$app/Contents/Resources/app.asar.unpacked/node_modules/@koromix/koffi-darwin-$ARCH/darwin_${ARCH}/koffi.node"
+          lipo "$module" -verify_arch "$([ "$ARCH" = arm64 ] && echo arm64 || echo x86_64)"
           codesign --verify --deep --strict "$app"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = app.opendive.desktop
           hdiutil verify dist/*.dmg
