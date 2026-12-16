@@ -6,13 +6,13 @@
 
 **OpenDive is a free AI desktop agent for macOS, Windows and Linux.** Tell it what to do by voice or text. It can open apps, point to buttons, click, scroll and type across windows. Use ChatGPT through Codex, stream your screen with Gemini Live or [run offline with Ollama and Whisper](docs/local.md).
 
-**[Download OpenDive](#download)** · [33-second demo](https://elreco.github.io/opendive/#demo) · [Quick start](#quick-start) · [Compare with Skydive](#opendive-vs-openai-skydive) · [FAQ](#frequently-asked-questions) · [74 languages](docs/languages/README.md)
+**[Download OpenDive](#download)** · [19-second demo](https://elreco.github.io/opendive/#demo) · [Quick start](#quick-start) · [Compare with Skydive](#opendive-vs-openai-skydive) · [FAQ](#frequently-asked-questions) · [74 languages](docs/languages/README.md)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="docs/demo/opendive.gif" width="640" alt="Asked to pull up reviews for a pink camera, OpenDive opens the review and spots that it covers the white version."></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="docs/demo/opendive.gif" width="640" alt="OpenDive finds the tracking button for a sample Amazon order."></a>
 </p>
 
-**“Can you pull up the reviews?”** I was shopping for a pink camera. OpenDive found the only review and pointed out that it was for the white version. [How I recorded it](#shopping-by-voice).
+**“When will my headphones arrive?”** See how OpenDive can point to the tracking button and display the delivery window in a [simulated Amazon order](#track-an-amazon-order).
 
 <p align="center">
   <a href="https://github.com/elreco/opendive/actions/workflows/ci.yml"><img alt="Build and test" src="https://github.com/elreco/opendive/actions/workflows/ci.yml/badge.svg"></a>
@@ -118,25 +118,23 @@ Skydive availability varies by region. See [OpenAI’s access guide](https://lea
 
 [Tokenstrom’s comparison of open-source Skydive alternatives](https://tokenstrom.com/posts/skydive-for-free-the-open-source-clones-compared-and-where-local-hits/) recommends OpenDive for Windows and Linux. You can [check the latency measurements](#how-fast-is-it) and [inspect the test setup](https://elreco.github.io/opendive/inside-opendive/).
 
-## Shopping by voice
+## Track an Amazon order
 
-I asked OpenDive to open Chrome, find a pink Instax Mini 13 at JB Hi-Fi and check the review. Then I asked it to add the camera to my cart and show me the result. I stopped before checkout.
+When will the headphones arrive? OpenDive spots the right order, points to Track package and reads the delivery window on screen.
 
-[![Watch the 33-second OpenDive demo of shopping by voice on Linux](docs/demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[![Track an Amazon order](docs/demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[**Watch with captions · 33 seconds**](https://elreco.github.io/opendive/#demo) · [Download the MP4](https://elreco.github.io/opendive/demo/shopping.mp4) · [Latency tests](#how-fast-is-it)
+[**Track an Amazon order · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-I recorded this on Linux with ChatGPT and GPT-6.3 Astra in Fast mode. The run took 73 seconds. I trimmed the pauses and added a generated voiceover and music.
+## Play an evening mix
 
-## From 2048 to a new wallpaper
+Play a record, skip to the next track and pause it. OpenDive turns three spoken commands into keyboard shortcuts for a music player.
 
-**“Hey OpenDive, can you open Chrome?”** I play a few moves, hand over the game, then ask OpenDive to put a screenshot of the board beside a poem in LibreOffice. We plan a night of stargazing in Excalidraw and pick a new desktop background from the Webb gallery.
+[![Play an evening mix](docs/demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![Play the 3 minute 40 second OpenDive desktop demo on Linux](docs/demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
+[**Play an evening mix · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
-[**Watch with captions · 3 min 40 s**](https://elreco.github.io/opendive/#stargazing) · [MP4](https://elreco.github.io/opendive/demo/stargazing.mp4) · [How I recorded it and image credits](https://elreco.github.io/opendive/#recording)
-
-I edited together several real Linux runs, shortened the waits and added a voiceover. For unedited timings, see [the latency tests](#how-fast-is-it).
+These two animations use fictional examples, synthetic voice commands and an original score. [Demo source](demo/showcase/) · [Measured performance](#how-fast-is-it)
 
 ## Inside OpenDive
 
@@ -334,7 +332,7 @@ If you try OpenDive on a new desktop, I’d love to hear which shortcuts worked 
 
 ## Credits
 
-OpenDive is an independent fork of [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors. The engineering article, measurements and original demo footage come from that project. The videos have been edited for OpenDive. The interactive article uses OpenDive illustrations. The original model inputs are isolated in the test fixtures.
+OpenDive is an independent fork of [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors. The engineering article, measurements and benchmark recordings come from that project. The Amazon and music demos were created for OpenDive. The interactive article uses OpenDive illustrations. The original model inputs are isolated in the test fixtures.
 
 ## License
 

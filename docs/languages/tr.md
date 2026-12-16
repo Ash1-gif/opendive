@@ -8,13 +8,13 @@
 
 **OpenDive, macOS, Windows ve Linux için ücretsiz bir yapay zekâ asistanıdır.** Hangi uygulamaları açacağını, nereye tıklayacağını ve farklı pencerelere ne yazacağını sesle veya metinle belirtin. [ChatGPT](#connections)’yi Codex üzerinden kullanın ya da [Gemini Live](#connections)’ı seçin. [Ollama](#local) ve [Whisper](#local) ile çevrimdışı çalışabilirsiniz.
 
-**[İndirme](#download)** · [Sesle alışveriş · 33 s](https://elreco.github.io/opendive/#demo) · [İlk kurulum](#quick-start) · [OpenDive ve OpenAI Skydive karşılaştırması](#compare)
+**[İndirme](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [İlk kurulum](#quick-start) · [OpenDive ve OpenAI Skydive karşılaştırması](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Sesle alışveriş · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“Yorumları gösterebilir misin?”** OpenDive, pembe fotoğraf makinesinin sayfasındaki tek yorumun beyaz modelle ilgili olduğunu fark ediyor.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Yerel komutlar](#commands) · [Bağlantı ve model seçimi](#connections) · [Yerel modelleri çalıştırma](#local) · [Yanıt süresi](#latency) · [Ücretler](#costs) · [Kaynak koddan derleme](#build-from-source)
 
@@ -67,17 +67,15 @@ Mac’te **Settings → Permissions → Microphone → Allow** seçeneğini kull
 
 Yerel komutları yazmadan önce etkin akışı kapatmak için çubuktan veya sistem tepsisinden **Stop** seçin. Genel kısayollar çalışıyorsa <kbd>Esc</kbd> görevi durdurur, bir saniye içinde ikinci kez basmak çubuğu gizler. Hyprland’da [Super + Alt + Esc](../../packaging/omarchy/opendive.lua) kısayolunu tanımlayın veya `opendive --stop` çalıştırın. Gönderilmiş tuş vuruşları ve tıklamalar geri alınmaz.
 
-## Sesle alışveriş
+## OpenDive · ▶
 
-Videoda OpenDive, JB Hi‑Fi’de pembe bir Instax Mini 13 buluyor, incelemeleri açıyor ve istek üzerine kamerayı sepete ekliyor. Linux’ta GPT-6.3 Astra ve **Fast** modu ile gerçek işlem 73 saniye sürdü. Videodan beklemeler çıkarıldı, seslendirme ve müzik eklendi.
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Sesle alışveriş · 33 s](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**Sesle alışveriş · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![3:40 · 2048 → LibreOffice → Excalidraw → yeni bir masaüstü duvar kâğıdı](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**3:40 · 2048 → LibreOffice → Excalidraw → yeni bir masaüstü duvar kâğıdı**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 ### OpenDive ekranları
 

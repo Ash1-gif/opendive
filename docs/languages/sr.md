@@ -8,13 +8,13 @@
 
 **OpenDive је бесплатан помоћник заснован на вештачкој интелигенцији за macOS, Windows и Linux.** Реци му или напиши које апликације да отвори, где да кликне и шта да упише у различите прозоре. Користи [ChatGPT](#connections) преко Codex-а или изабери [Gemini Live](#connections). За рад без интернета користи [Ollama](#local) и [Whisper](#local).
 
-**[Преузимање и инсталација](#download)** · [Демонстрација · 33 s](https://elreco.github.io/opendive/#demo) · [Прво покретање](#quick-start) · [Поређење апликација OpenDive и OpenAI Skydive](#compare)
+**[Преузимање и инсталација](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Прво покретање](#quick-start) · [Поређење апликација OpenDive и OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Демонстрација · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**„Можеш ли да ми покажеш рецензије?“** OpenDive примећује да се једина рецензија на страници ружичастог фотоапарата односи на бели модел.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Избор везе](#connections) · [Локални модели](#local) · [Кашњење и архитектура](#latency) · [Трошкови](#costs) · [Компајлирање из изворног кода](#build-from-source)
 
@@ -32,15 +32,15 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 [GNOME / Wayland · Компајлирање из изворног кода](../linux.md#gnome-on-wayland)
 
-## Демонстрација
+## OpenDive · ▶
 
-[![OpenDive купује гласним путем на Линуксу](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-На демонстрацији OpenDive проналази розе Instax Mini 13 у продавници JB Hi-Fi, отвара рецензију и на захтев додаје фотоапарат у корпу. Снимак је настао на Linux-у користећи ChatGPT и GPT-6.3 Astra у режиму Fast. Извршавање је трајало 73 секунде. У снимку од 33 секунде скраћене су паузе и додати су синтетички глас и музика. [Погледај са титловима](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[![Друга демонстрација · 3:40 · 2048 → LibreOffice → Excalidraw → позадина](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[Друга демонстрација · 3:40 · 2048 → LibreOffice → Excalidraw → позадина](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="quick-start"></a>
 

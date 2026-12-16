@@ -8,13 +8,13 @@
 
 **OpenDive is ’n gratis KI-assistent vir macOS, Windows en Linux.** Vra dit met jou stem of in teks om programme oop te maak, te klik en in verskillende vensters te tik. Kies [ChatGPT](#connections) via Codex of [Gemini Live](#connections), of werk vanlyn met [Ollama](#local) en [Whisper](#local).
 
-**[Aflaaie](#download)** · [Koop met jou stem · 33 s](https://elreco.github.io/opendive/#demo) · [Begin met OpenDive](#quick-start) · [OpenDive en OpenAI Skydive](#compare)
+**[Aflaaie](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Begin met OpenDive](#quick-start) · [OpenDive en OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Koop met jou stem · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“Kan jy die resensies wys?”** OpenDive wys dat die enigste resensie van die pienk kamera oor die wit weergawe gaan.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Tik plaaslike opdragte](#commands) · [Kies ’n verbinding](#connections) · [Gebruik plaaslike modelle](#local) · [Hoe vinnig reageer OpenDive?](#latency) · [Koste](#costs) · [Bou uit bronkode](#build-from-source)
 
@@ -67,17 +67,15 @@ Open **Settings → Connection → Language**. Kies **Automatic** om tale af te 
 
 Kies **Stop** in die balk of stelselarea voordat jy plaaslike opdragte gebruik en enige stroom wil afsluit. **Esc** stop ’n taak as stelselwye kortpaaie werk. ’n Tweede druk binne ’n sekonde versteek die balk. Op Hyprland, stel [Super + Alt + Esc](../../packaging/omarchy/opendive.lua) in of voer `opendive --stop` uit. Reeds uitgevoerde klikke en tikwerk bly van krag.
 
-## Koop met jou stem
+## OpenDive · ▶
 
-In die video kry OpenDive ’n pienk Instax Mini 13 by JB Hi-Fi. Op versoek maak dit die resensies oop en voeg dit die kamera by die mandjie. Die demonstrasie op Linux met GPT-6.3 Astra in **Fast**-modus het 73 sekondes geduur. Pouses is uitgeknip en stemvertelling en musiek is bygevoeg.
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Koop met jou stem · 33 s](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**Koop met jou stem · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![3:40 · 2048 → LibreOffice → Excalidraw → nuwe werkskermagtergrond](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**3:40 · 2048 → LibreOffice → Excalidraw → nuwe werkskermagtergrond**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 ### Vensters in OpenDive
 

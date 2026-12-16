@@ -8,13 +8,13 @@
 
 **OpenDive yɛ AI boafo a wubetumi de adi dwuma kwa wɔ macOS, Windows ne Linux so.** Fa wo nne anaa nkyerɛwee ka kyerɛ no sɛ ɛmmue dwumadi bi, ɛnklik anaa ɛnkyerɛw wɔ mfɛnsere ahorow mu. Fa [ChatGPT](#connections) di dwuma fa Codex so, paw [Gemini Live](#connections) anaa fa [Ollama](#local) ne [Whisper](#local) di dwuma a intanɛt nni hɔ.
 
-**[Twe OpenDive](#download)** · [Fa nne tɔ ade · 33 s](https://elreco.github.io/opendive/#demo) · [Hyɛ ase](#quick-start) · [OpenDive ne OpenAI Skydive](#compare)
+**[Twe OpenDive](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Hyɛ ase](#quick-start) · [OpenDive ne OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Fa nne tɔ ade · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“Wubetumi akyerɛ me nea adetɔfo aka?”** OpenDive hu sɛ nea adetɔfo aka wɔ kamera a ɛyɛ pink no ho no fa nea ɛyɛ fitaa no ho.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Ahyɛde a ɛyɛ adwuma wɔ kɔmputa no so](#commands) · [Paw nkitahodi](#connections) · [AI a ɛyɛ adwuma wɔ wo kɔmputa no so](#local) · [Mmuae no ahoɔhare](#latency) · [Ɛka](#costs) · [Fa koodu no yɛ OpenDive](#build-from-source)
 
@@ -67,17 +67,15 @@ Bue **Settings → Connection → Language**. Paw **Automatic** na kasa nsesa an
 
 Mia **Stop** wɔ adwumahyɛbea no anaa sistɛm tray mu ansa na woakyerɛw ahyɛde, sɛ wopɛ sɛ wugyae nkyɛmu a. <kbd>Esc</kbd> gyae adwuma sɛ ɔkwan tiawa no yɛ adwuma. Mia bio wɔ simasin baako mu na ɛde adwumahyɛbea no sie. Wɔ Hyprland so, hyehyɛ [Super + Alt + Esc](../../packaging/omarchy/opendive.lua) anaa fa `opendive --stop`. Nea ayɛ dada no, Stop ntumi nsan mfa.
 
-## Fa nne tɔ ade
+## OpenDive · ▶
 
-Wɔ video no mu no, OpenDive huu Instax Mini 13 a ne kɔla yɛ pink wɔ JB Hi-Fi. Ebuee adetɔfo nsɛm, na wɔsrɛɛ no no, ɛde mfiri no too kɛntɛn mu. GPT-6.3 Astra wɔ **Fast** mu wɔ Linux so gyee simasin 73. Wotwaa bere a wɔde twɛn no so na wɔde nne ne nnwom kaa ho.
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Fa nne tɔ ade · 33 s](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**Fa nne tɔ ade · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![3:40 · 2048 → LibreOffice → Excalidraw → skrin akyigyina foforo](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**3:40 · 2048 → LibreOffice → Excalidraw → skrin akyigyina foforo**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 ### OpenDive mfɛnsere
 

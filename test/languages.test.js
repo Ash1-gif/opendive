@@ -227,8 +227,8 @@ test("README animations and play previews link to their own players", () => {
       file,
     );
     for (const [demo, anchor] of [
-      ["shopping", "demo"],
-      ["stargazing", "stargazing"],
+      ["orders", "demo"],
+      ["mix", "mix"],
     ]) {
       const link = `/demo/${demo}-preview.jpg)](https://elreco.github.io/opendive/#${anchor})`;
       assert.ok(page.includes(link), file + " → " + demo);
@@ -276,7 +276,7 @@ test("translated READMEs keep installation, provider and support details current
       "../costs.md",
       "../../CONTRIBUTING.md",
       "../../LICENSE",
-      "#stargazing",
+      "#mix",
     ])
       assert.ok(page.includes(term), file + " → " + term);
     const rows = page.split("\n").filter((line) => line.startsWith("|"));

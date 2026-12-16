@@ -8,13 +8,13 @@
 
 **OpenDive ialah ejen AI desktop percuma untuk macOS, Windows dan Linux.** Gunakan suara atau teks untuk memintanya membuka aplikasi, mengklik butang dan menaip dalam tetingkap yang berbeza. Gunakan [ChatGPT](#connections) melalui Codex atau pilih [Gemini Live](#connections). Untuk bekerja di luar talian, gunakan [Ollama](#local) dan [Whisper](#local).
 
-**[Muat turun](#download)** · [Membeli-belah dengan suara · 33 s](https://elreco.github.io/opendive/#demo) · [Permulaan pantas](#quick-start) · [Perbandingan OpenDive dengan OpenAI Skydive](#compare)
+**[Muat turun](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Permulaan pantas](#quick-start) · [Perbandingan OpenDive dengan OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Membeli-belah dengan suara · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“Boleh tunjukkan ulasan pembeli?”** OpenDive mendapati bahawa satu-satunya ulasan pada halaman kamera merah jambu adalah untuk model putih.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Pilih sambungan dan model](#connections) · [Jalankan secara setempat](#local) · [Kelajuan tindak balas](#latency) · [Kos penggunaan](#costs) · [Bina daripada kod sumber](#build-from-source)
 
@@ -32,15 +32,15 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 [GNOME / Wayland · Bina daripada kod sumber](../linux.md#gnome-on-wayland)
 
-## Membeli-belah dengan suara
+## OpenDive · ▶
 
-Saya meminta OpenDive mencari Instax Mini 13 merah jambu di JB Hi-Fi, membuka ulasan dan memasukkan kamera itu ke troli sebelum berhenti. Video bersari kata sepanjang 33 saat. Percubaan sebenar pada Linux menggunakan ChatGPT dan GPT-6.3 Astra **Fast** mengambil masa 73 saat. Saya memendekkan jeda dan menambah alih suara sintetik serta muzik. [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Membeli-belah dengan suara](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[![Demo meja kerja · 3 minit 40 saat · 2048 → LibreOffice → Excalidraw → latar belakang](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[Demo meja kerja · 3 minit 40 saat · 2048 → LibreOffice → Excalidraw → latar belakang](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="quick-start"></a>
 

@@ -8,13 +8,13 @@
 
 **OpenDive adalah agen AI desktop gratis untuk macOS, Windows, dan Linux.** Minta lewat suara atau teks untuk membuka aplikasi, mengeklik tombol, atau mengetik di berbagai jendela. Gunakan [ChatGPT](#connections) melalui Codex atau pilih [Gemini Live](#connections). Untuk bekerja tanpa internet, gunakan [Ollama](#local) dan [Whisper](#local).
 
-**[Unduh](#download)** · [Belanja dengan suara · 33 s](https://elreco.github.io/opendive/#demo) · [Mulai cepat](#quick-start) · [Perbandingan OpenDive dan OpenAI Skydive](#compare)
+**[Unduh](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Mulai cepat](#quick-start) · [Perbandingan OpenDive dan OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Belanja dengan suara · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“Bisa tampilkan ulasannya?”** OpenDive menemukan satu ulasan di halaman kamera merah muda dan menunjukkan bahwa ulasan itu membahas model putih.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Pilih koneksi dan model](#connections) · [Jalankan secara lokal](#local) · [Kecepatan respons](#latency) · [Biaya](#costs) · [Bangun dari kode sumber](#build-from-source)
 
@@ -32,15 +32,15 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 [GNOME / Wayland · Bangun dari kode sumber](../linux.md#gnome-on-wayland)
 
-## Belanja dengan suara
+## OpenDive · ▶
 
-Saya meminta OpenDive mencari Instax Mini 13 merah muda di JB Hi-Fi, membuka ulasan, lalu menambahkannya ke keranjang. Sesi berhenti sebelum pembelian. Video berteks berdurasi 33 detik. Pengujian di Linux dengan ChatGPT dan GPT-6.3 Astra **Fast** berjalan 73 detik. Saya memotong jeda serta menambahkan narasi sintetis dan musik. [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Belanja dengan suara](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[![Demo desktop · 3 menit 40 detik · 2048 → LibreOffice → Excalidraw → latar belakang](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[Demo desktop · 3 menit 40 detik · 2048 → LibreOffice → Excalidraw → latar belakang](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="quick-start"></a>
 

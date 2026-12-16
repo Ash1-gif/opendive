@@ -8,13 +8,13 @@
 
 **OpenDive ndi wothandizira wa AI waulere pa macOS, Windows ndi Linux.** Muuzeni ndi mawu kapena pomulembera kuti atsegule mapulogalamu, adine mabatani ndi kulemba m’mawindo osiyanasiyana. Gwiritsani ntchito [ChatGPT](#connections) kudzera mu Codex kapena sankhani [Gemini Live](#connections). Popanda intaneti, gwiritsani ntchito [Ollama](#local) ndi [Whisper](#local).
 
-**[Tsitsani pulogalamu](#download)** · [Kugula polankhula · 33 s](https://elreco.github.io/opendive/#demo) · [Kuyamba kugwiritsa ntchito](#quick-start) · [Kuyerekezera OpenDive ndi OpenAI Skydive](#compare)
+**[Tsitsani pulogalamu](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Kuyamba kugwiritsa ntchito](#quick-start) · [Kuyerekezera OpenDive ndi OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Kugula polankhula · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“Ungandionetse zimene ogula ananena?”** OpenDive yazindikira kuti ndemanga imodzi yokha pa tsamba la kamera yapinki ikunena za kamera yoyera.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Malamulo a m’kompyuta](#commands) · [Sankhani kulumikiza](#connections) · [Mitundu yoyenda m’kompyuta](#local) · [Liwiro la mayankho](#latency) · [Mtengo](#costs) · [Mangani ndi khodi](#build-from-source)
 
@@ -67,17 +67,15 @@ Tsegulani **Settings → Connection → Language**. **Automatic** imasintha zila
 
 Dinani **Stop** pa bala kapena pa thireyi kutha kugawana musanalembe. <kbd>Esc</kbd> imayimitsa ntchito ngati njira yachidule ikugwira. Kuyidinanso mkati mwa sekondi kumabisa bala. Pa Hyprland ikani [Super + Alt + Esc](../../packaging/omarchy/opendive.lua) kapena yendetsani `opendive --stop`. Zomwe zinachitika kale zimatsalabe.
 
-## Kugula polankhula
+## OpenDive · ▶
 
-Mu vidiyo OpenDive inapeza Instax Mini 13 yapinki ku JB Hi-Fi, inatsegula ndemanga, kenako inaika kamera m’ngolo itapemphedwa. Mayeso pa Linux ndi GPT-6.3 Astra mu **Fast** anatenga masekondi 73. Nthawi yodikirira inadulidwa, ndipo mawu ofotokozera ndi nyimbo zinawonjezedwa.
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Kugula polankhula · 33 s](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**Kugula polankhula · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![3:40 · 2048 → LibreOffice → Excalidraw → chithunzi chatsopano cha pa desiki](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**3:40 · 2048 → LibreOffice → Excalidraw → chithunzi chatsopano cha pa desiki**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 ### Mawindo a OpenDive
 

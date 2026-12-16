@@ -8,13 +8,13 @@
 
 **OpenDive என்பது macOS, Windows மற்றும் Linux கணினிகளுக்கான இலவச AI உதவியாளர்.** செயலிகளைத் திறக்கவும் வெவ்வேறு சாளரங்களில் கிளிக் செய்யவும் தட்டச்சு செய்யவும் குரல் அல்லது எழுத்து மூலம் கேட்கலாம். Codex வழியாக [ChatGPT](#connections)-ஐப் பயன்படுத்துங்கள் அல்லது [Gemini Live](#connections)-ஐத் தேர்ந்தெடுங்கள். இணையமின்றி வேலை செய்ய [Ollama](#local) மற்றும் [Whisper](#local)-ஐப் பயன்படுத்துங்கள்.
 
-**[பதிவிறக்கம்](#download)** · [குரல் மூலம் பொருள் வாங்குதல் · 33 s](https://elreco.github.io/opendive/#demo) · [விரைவாகத் தொடங்குங்கள்](#quick-start) · [OpenDive மற்றும் OpenAI Skydive ஒப்பீடு](#compare)
+**[பதிவிறக்கம்](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [விரைவாகத் தொடங்குங்கள்](#quick-start) · [OpenDive மற்றும் OpenAI Skydive ஒப்பீடு](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="குரல் மூலம் பொருள் வாங்குதல் · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“விமர்சனங்களைக் காட்ட முடியுமா?”** இளஞ்சிவப்பு கேமராவின் பக்கத்தில் உள்ள ஒரே விமர்சனம் வெள்ளை நிற மாடலைப் பற்றியது என்பதை OpenDive சுட்டிக்காட்டுகிறது.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [இணைப்பும் மாதிரியும்](#connections) · [உங்கள் கணினியிலேயே இயக்குதல்](#local) · [பதில் வேகம்](#latency) · [செலவு](#costs) · [மூலக் குறியீட்டிலிருந்து உருவாக்குதல்](#build-from-source)
 
@@ -32,15 +32,15 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 [GNOME / Wayland · மூலக் குறியீட்டிலிருந்து உருவாக்குதல்](../linux.md#gnome-on-wayland)
 
-## குரல் மூலம் பொருள் வாங்குதல்
+## OpenDive · ▶
 
-JB Hi-Fi தளத்தில் இளஞ்சிவப்பு Instax Mini 13 கேமராவைத் தேடவும், மதிப்புரைகளைத் திறக்கவும், அதை வண்டியில் சேர்க்கவும் சொன்னேன். வாங்குவதற்கு முன் நின்றது. வசன வரிகள் உள்ள காணொளி 33 வினாடிகள். Linux இல் ChatGPT மற்றும் GPT-6.3 Astra **Fast** மூலம் நடந்த வேலை 73 வினாடிகள். காத்திருந்த பகுதிகளைக் குறைத்து, செயற்கைக் குரலும் இசையும் சேர்த்தேன். [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![குரல் மூலம் பொருள் வாங்குதல்](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[![டெஸ்க்டாப் செயல்விளக்கம் · 3 நிமிடம் 40 வினாடிகள் · 2048 → LibreOffice → Excalidraw → பின்னணிப் படம்](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[டெஸ்க்டாப் செயல்விளக்கம் · 3 நிமிடம் 40 வினாடிகள் · 2048 → LibreOffice → Excalidraw → பின்னணிப் படம்](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="quick-start"></a>
 

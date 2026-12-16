@@ -8,13 +8,13 @@
 
 **OpenDive mataimaki ne na AI kyauta don macOS, Windows da Linux.** Ka faɗa ko ka rubuta masa ya buɗe manhajoji, ya danna maɓallai ko ya rubuta a tagogi daban-daban. Yi amfani da [ChatGPT](#connections) ta hanyar Codex ko ka zaɓi [Gemini Live](#connections). Idan babu intanet, yi amfani da [Ollama](#local) da [Whisper](#local).
 
-**[Sauke manhajar](#download)** · [Sayayya da murya · 33 s](https://elreco.github.io/opendive/#demo) · [Fara amfani](#quick-start) · [Kwatanta OpenDive da OpenAI Skydive](#compare)
+**[Sauke manhajar](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Fara amfani](#quick-start) · [Kwatanta OpenDive da OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Sayayya da murya · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“Za ka iya nuna mini ra’ayoyin masu saye?”** OpenDive ya lura cewa ra’ayi ɗaya tak da ke shafin kyamarar ruwan hoda ya shafi farar kyamara.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Umarnin cikin kwamfuta](#commands) · [Zaɓi haɗi](#connections) · [Samfuran cikin kwamfuta](#local) · [Saurin amsawa](#latency) · [Kuɗi](#costs) · [Gina daga lambar tushe](#build-from-source)
 
@@ -67,17 +67,15 @@ Buɗe **Settings → Connection → Language**. Bar **Automatic** don sauya hars
 
 Danna **Stop** a sanda ko tire don yanke watsa kafin ka rubuta umarni. Idan gajeriyar hanya tana aiki <kbd>Esc</kbd> yana tsayar da aiki, idan ka sake dannawa cikin daƙiƙa ɗaya yana ɓoye sandar. A Hyprland saita [Super + Alt + Esc](../../packaging/omarchy/opendive.lua) ko gudanar da `opendive --stop`. Dannawa ko rubutun da aka riga aka yi suna nan.
 
-## Sayayya da murya
+## OpenDive · ▶
 
-A bidiyon OpenDive ya samo kyamarar Instax Mini 13 mai ruwan hoda a JB Hi-Fi, ya buɗe sharhi, ya saka ta cikin kwando bisa umarni. Gwajin Linux da GPT-6.3 Astra a **Fast** ya ɗauki daƙiƙa 73. An rage tazara kuma an ƙara murya da kiɗa.
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Sayayya da murya · 33 s](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**Sayayya da murya · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![3:40 · 2048 → LibreOffice → Excalidraw → sabon bangon tebur](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**3:40 · 2048 → LibreOffice → Excalidraw → sabon bangon tebur**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 ### Tagogin OpenDive
 

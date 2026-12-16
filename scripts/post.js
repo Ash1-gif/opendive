@@ -108,6 +108,16 @@ const article = marked
   .replace("<!-- explorer -->", explore);
 if (position !== names.length || !article.includes("observations"))
   throw Error("Update post navigation or interactive figure");
+// Use the same navigation and SVG symbols as the download page.
+const navigation = fs
+  .readFileSync(path.join(folder, "../download/index.html"), "utf8")
+  .split('<div class="sunset">')[0]
+  .split('<svg class="symbols"')[1]
+  .trimEnd()
+  .replace('data-page="setup"', 'data-page="blog"')
+  .replace('href="#platforms"', 'href="../download/"')
+  .replace(' aria-current="page"', "")
+  .replace('data-section="blog"', 'data-section="blog" aria-current="page"');
 const brand = `<a class="brand" href="../"><img src="../icon.svg" width="32" height="32" alt="">OpenDive</a>`;
 save(
   "index.html",
@@ -131,12 +141,14 @@ save(
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icon.svg">
 <link rel="stylesheet" href="post.css">
-<script defer src="explorer.js?v=2"></script>
+<link rel="stylesheet" href="../navigation.css">
+<script defer src="explorer.js?v=3"></script>
+<script defer src="../navigation.js"></script>
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description, author: { "@type": "Person", name: "Saad Kamal", url: "https://github.com/saadkamal" }, datePublished: "2026-12-15", image: url + "cover.png", url, mainEntityOfPage: url })}</script>
 </head>
-<body>
+<body class="reading">
+<svg width="0" height="0" style="position:absolute" class="symbols"${navigation}
 <header>
-<nav aria-label="Site">${brand}<a href="${repo}/tree/main/docs/inside-opendive">View source ↗</a></nav>
 <div class="mast"><div class="kicker">Engineering &nbsp; / &nbsp; Desktop AI</div><h1>${title}</h1><div class="byline">${date}</div></div>
 </header>
 <main>
@@ -148,7 +160,7 @@ ${names.map((n, i) => `<a href="#${slugs[i]}">${n}</a>`).join("\n")}
 ${article}
 </article>
 </main>
-<footer>${brand}<a href="${repo}#build-from-source">Build OpenDive ↓</a><a href="#top">Back to top ↑</a></footer>
+<footer>${brand}<a href="${repo}/tree/main/docs/inside-opendive">View source ↗</a><a href="${repo}#build-from-source">Build OpenDive ↓</a><a href="#top">Back to top ↑</a></footer>
 </body>
 </html>
 `,

@@ -8,13 +8,13 @@
 
 **OpenDive ir bezmaksas mākslīgā intelekta palīgs macOS, Windows un Linux datoriem.** Ar balsi vai tekstu lūdziet atvērt lietotnes, noklikšķināt uz pogām vai ievadīt tekstu dažādos logos. Izmantojiet [ChatGPT](#models) ar Codex starpniecību vai izvēlieties [Gemini Live](#models). Bezsaistē izmantojiet [Ollama](#local) un [Whisper](#local).
 
-**[Lejupielāde](#install)** · [Iepirkšanās ar balss komandām · 33 s](https://elreco.github.io/opendive/#demo) · [Pirmie soļi](#start) · [OpenDive un OpenAI Skydive salīdzinājums](#compare)
+**[Lejupielāde](#install)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Pirmie soļi](#start) · [OpenDive un OpenAI Skydive salīdzinājums](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Iepirkšanās ar balss komandām · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“Vai vari parādīt atsauksmes?”** OpenDive pamana, ka vienīgā atsauksme rozā fotoaparāta lapā ir par balto modeli.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Vietējās komandas](#commands) · [Savienojumi un modeļi](#models) · [Darbs bezsaistē](#local) · [Cik ātri reaģē OpenDive?](#latency) · [Izmaksas](#cost) · [Palaišana no pirmkoda](#build-from-source)
 
@@ -34,17 +34,15 @@ Windows, Mac un Linux AppImage versijā izvēlieties **Check for Updates** sist�
 
 Mac datorā izvēlieties **Settings → Permissions → Microphone → Allow**. Ja iepriekš atteicāt piekļuvi, ieslēdziet OpenDive sadaļā **Privacy & Security → Microphone**, aizveriet un atkal atveriet lietotni.
 
-## Iepirkšanās ar balss komandām
+## OpenDive · ▶
 
-Demonstrācijā OpenDive atrod rozā Instax Mini 13 veikalā JB Hi-Fi, atver atsauksmi un pēc lūguma ieliek kameru grozā. Ieraksts veikts Linux vidē, izmantojot ChatGPT un GPT-6.3 Astra režīmā Fast. Darbības aizņēma 73 sekundes. 33 sekunžu klipā izgrieztas pauzes un pievienots sintezēts balss komentārs un mūzika.
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Skatīties ar subtitriem](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**Skatīties ar subtitriem · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![2048 → LibreOffice → Excalidraw → ESA/Webb · 3:40](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**2048 → LibreOffice → Excalidraw → ESA/Webb · 3:40**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="start"></a>
 

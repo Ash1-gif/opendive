@@ -66,7 +66,7 @@ summary:hover {
   top: -150%;
   padding: 12px;
   background: white;
-  z-index: 4;
+  z-index: 40;
 }
 .skip:focus {
   top: 12px;
@@ -121,11 +121,8 @@ svg {
   opacity: 0.11;
   mix-blend-mode: multiply;
 }
-header,
 footer,
 .brand,
-nav,
-.github,
 .actions,
 .watch,
 .button,
@@ -138,47 +135,24 @@ summary {
   display: flex;
   align-items: center;
 }
-header,
 footer,
 .measure,
 .terminal > div,
 summary {
   justify-content: space-between;
 }
-header {
-  height: 104px;
-}
+
 .brand {
   font-size: 27px;
   font-weight: 790;
   letter-spacing: -0.057em;
   gap: 11px;
 }
-nav {
-  gap: clamp(22px, 3.2vw, 56px);
-  font-size: 16px;
-  font-weight: 580;
-}
-.github {
-  gap: 9px;
-  font-weight: 650;
-  font-size: 15px;
-  border: 1px solid #49253570;
-  border-radius: 100px;
-  padding: 10px 18px;
-}
-.github:hover {
-  border-color: currentColor;
-}
-.out {
-  width: 17px;
-  height: 17px;
-  transform: rotate(-45deg);
-}
+
 .hero {
   display: flex;
   align-items: center;
-  height: calc(79% - 104px);
+  height: calc(79% - 22px);
   padding-bottom: 3%;
 }
 .intro {
@@ -558,9 +532,7 @@ footer .brand {
     mask-image: linear-gradient(transparent, #000 29%);
     z-index: -1;
   }
-  header {
-    height: 86px;
-  }
+
   .brand {
     font-size: 24px;
   }
@@ -568,10 +540,7 @@ footer .brand {
     width: 34px;
     height: 34px;
   }
-  nav {
-    font-size: 15px;
-    gap: 19px;
-  }
+
   .hero {
     height: auto;
     text-align: center;
@@ -634,30 +603,7 @@ footer .brand {
   .wrap {
     width: 89%;
   }
-  header {
-    height: 74px;
-  }
-  .github {
-    font-size: 14px;
-    padding: 7px 13px;
-  }
-  .github svg {
-    width: 18px;
-  }
-  header {
-    height: auto;
-    flex-wrap: wrap;
-    padding-top: 18px;
-    row-gap: 16px;
-  }
-  nav {
-    display: flex;
-    order: 3;
-    justify-content: space-between;
-    width: 100%;
-    font-size: 14px;
-    gap: 8px;
-  }
+
   .sunset {
     padding-bottom: 365px;
   }
@@ -745,9 +691,6 @@ footer .brand {
   }
 }
 @media (max-width: 375px) {
-  .github .out {
-    display: none;
-  }
   .actions {
     gap: 12px;
   }

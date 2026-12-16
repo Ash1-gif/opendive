@@ -8,13 +8,13 @@
 
 **OpenDive એ macOS, Windows અને Linux માટે મફત AI સહાયક છે.** એપ ખોલવા, અલગ અલગ વિન્ડોમાં ક્લિક કરવા કે લખાણ ટાઇપ કરવા માટે બોલીને અથવા લખીને સૂચના આપો. Codex મારફતે [ChatGPT](#connections) વાપરો અથવા [Gemini Live](#connections) પસંદ કરો. ઇન્ટરનેટ વિના કામ કરવા [Ollama](#local) અને [Whisper](#local) વાપરો.
 
-**[ડાઉનલોડ](#download)** · [બોલીને ખરીદી · 33 s](https://elreco.github.io/opendive/#demo) · [ઝડપી શરૂઆત](#quick-start) · [OpenDive અને OpenAI Skydive ની સરખામણી](#compare)
+**[ડાઉનલોડ](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [ઝડપી શરૂઆત](#quick-start) · [OpenDive અને OpenAI Skydive ની સરખામણી](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="બોલીને ખરીદી · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“રિવ્યૂ બતાવશો?”** ગુલાબી કેમેરાના પેજ પર એક જ રિવ્યૂ છે. OpenDive ધ્યાન દોરે છે કે આ રિવ્યૂ સફેદ મૉડલનો છે.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [કનેક્શન અને મોડેલ](#connections) · [પોતાના કમ્પ્યુટર પર ચલાવો](#local) · [પ્રતિભાવની ઝડપ](#latency) · [ખર્ચ](#costs) · [સોર્સ કોડ પરથી બનાવો](#build-from-source)
 
@@ -32,15 +32,15 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 [GNOME / Wayland · સોર્સ કોડ પરથી બનાવો](../linux.md#gnome-on-wayland)
 
-## બોલીને ખરીદી
+## OpenDive · ▶
 
-મેં JB Hi-Fi પર ગુલાબી Instax Mini 13 શોધવા, રિવ્યૂ ખોલવા અને કૅમેરો કાર્ટમાં મૂકવા કહ્યું. ખરીદી પહેલાં કામ અટક્યું. કૅપ્શનવાળો વીડિયો 33 સેકન્ડનો છે. Linux પર ChatGPT અને GPT-6.3 Astra **Fast** સાથે વાસ્તવિક કામ 73 સેકન્ડ ચાલ્યું. મેં વીડિયોમાં રાહ ઓછી કરી અને કૃત્રિમ અવાજ તથા સંગીત ઉમેર્યાં. [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![બોલીને ખરીદી](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[![ડેસ્કટોપ ડેમો · 3 મિનિટ 40 સેકન્ડ · 2048 → LibreOffice → Excalidraw → વૉલપેપર](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[ડેસ્કટોપ ડેમો · 3 મિનિટ 40 સેકન્ડ · 2048 → LibreOffice → Excalidraw → વૉલપેપર](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="quick-start"></a>
 

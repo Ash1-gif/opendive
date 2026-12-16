@@ -8,13 +8,13 @@
 
 **Το OpenDive είναι ένας δωρεάν βοηθός τεχνητής νοημοσύνης για macOS, Windows και Linux.** Ζητήστε του με τη φωνή σας ή γραπτώς να ανοίξει εφαρμογές, να κάνει κλικ και να πληκτρολογήσει σε διαφορετικά παράθυρα. Επιλέξτε [ChatGPT](#connections) μέσω Codex ή [Gemini Live](#connections). Για χρήση χωρίς σύνδεση στο διαδίκτυο, επιλέξτε [Ollama](#local) και [Whisper](#local).
 
-**[Λήψη και εγκατάσταση](#download)** · [Επίδειξη · 33 s](https://elreco.github.io/opendive/#demo) · [Πρώτη εκκίνηση](#quick-start) · [Σύγκριση OpenDive και OpenAI Skydive](#compare)
+**[Λήψη και εγκατάσταση](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Πρώτη εκκίνηση](#quick-start) · [Σύγκριση OpenDive και OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Επίδειξη · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**«Μπορείς να μου δείξεις τις κριτικές;»** Το OpenDive εντοπίζει τη μοναδική κριτική στη σελίδα της ροζ φωτογραφικής μηχανής και επισημαίνει ότι αφορά το λευκό μοντέλο.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Επιλογή σύνδεσης](#connections) · [Τοπικά μοντέλα](#local) · [Χρόνοι απόκρισης και αρχιτεκτονική](#latency) · [Κόστος](#costs) · [Μεταγλώττιση από τον πηγαίο κώδικα](#build-from-source)
 
@@ -32,15 +32,15 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 [GNOME / Wayland · Μεταγλώττιση από τον πηγαίο κώδικα](../linux.md#gnome-on-wayland)
 
-## Επίδειξη
+## OpenDive · ▶
 
-[![OpenDive ψώνια με φωνή στο Linux](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-Στην επίδειξη το OpenDive βρίσκει μια ροζ Instax Mini 13 στο JB Hi-Fi, ανοίγει μια κριτική και προσθέτει την κάμερα στο καλάθι όταν του ζητηθεί. Η εγγραφή έγινε σε Linux με ChatGPT και GPT-6.3 Astra σε λειτουργία Fast. Η εκτέλεση κράτησε 73 δευτερόλεπτα. Το βίντεο των 33 δευτερολέπτων περικόπτει τις παύσεις και περιλαμβάνει συνθετική αφήγηση και μουσική. [Δείτε με υπότιτλους](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[![Δεύτερη επίδειξη · 3:40 · 2048 → LibreOffice → Excalidraw → ταπετσαρία](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[Δεύτερη επίδειξη · 3:40 · 2048 → LibreOffice → Excalidraw → ταπετσαρία](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="quick-start"></a>
 

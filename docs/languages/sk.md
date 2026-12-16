@@ -8,13 +8,13 @@
 
 **OpenDive je bezplatný AI asistent pre macOS, Windows a Linux.** Povedzte mu alebo napíšte, ktoré aplikácie má otvoriť, kam má kliknúť a čo má napísať do jednotlivých okien. Vyberte si [ChatGPT](#connections) cez Codex alebo [Gemini Live](#connections). S nástrojmi [Ollama](#local) a [Whisper](#local) môžete pracovať aj bez internetu.
 
-**[Stiahnutie a inštalácia](#download)** · [Ukážka · 33 s](https://elreco.github.io/opendive/#demo) · [Prvé spustenie](#quick-start) · [Porovnanie OpenDive a OpenAI Skydive](#compare)
+**[Stiahnutie a inštalácia](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Prvé spustenie](#quick-start) · [Porovnanie OpenDive a OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Ukážka · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**„Môžeš mi ukázať recenzie?“** OpenDive si všimne, že jediná recenzia na stránke ružového fotoaparátu sa týka bieleho modelu.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Výber pripojenia](#connections) · [Lokálne modely](#local) · [Oneskorenie a architektúra](#latency) · [Náklady](#costs) · [Zostavenie zo zdrojového kódu](#build-from-source)
 
@@ -32,15 +32,15 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 [GNOME / Wayland · Zostavenie zo zdrojového kódu](../linux.md#gnome-on-wayland)
 
-## Ukážka
+## OpenDive · ▶
 
-[![OpenDive nakupovanie hlasom na Linux](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-V ukážke OpenDive nájde ružový fotoaparát Instax Mini 13 v obchode JB Hi-Fi, otvorí recenziu a na požiadanie vloží fotoaparát do košíka. Nahrávka vznikla v Linuxe s ChatGPT a GPT-6.3 Astra v režime Fast. Priebeh trval 73 sekúnd. V 33-sekundovom videu sú vystrihnuté pauzy a pridaný syntetický hlas aj hudba. [Pozrieť s titulkami](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[![Druhá ukážka · 3:40 · 2048 → LibreOffice → Excalidraw → tapeta](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[Druhá ukážka · 3:40 · 2048 → LibreOffice → Excalidraw → tapeta](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="quick-start"></a>
 

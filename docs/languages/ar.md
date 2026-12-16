@@ -8,13 +8,13 @@
 
 **OpenDive وكيل ذكاء اصطناعي مجاني لسطح المكتب يعمل على macOS وWindows وLinux.** اطلب منه صوتيًا أو كتابةً أن يفتح التطبيقات وينقر ويكتب في نوافذ مختلفة. استخدم [ChatGPT](#connections) عبر Codex أو اختر [Gemini Live](#connections). وللعمل دون اتصال بالإنترنت، استخدم [Ollama](#local) و[Whisper](#local).
 
-**[التنزيل](#download)** · [التسوّق بالصوت · ٣٣ ثانية](https://elreco.github.io/opendive/#demo) · [الإعداد الأول](#quick-start) · [مقارنة بين OpenDive وOpenAI Skydive](#compare)
+**[التنزيل](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [الإعداد الأول](#quick-start) · [مقارنة بين OpenDive وOpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="التسوّق بالصوت · ٣٣ ثانية"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**«هل يمكنك عرض آراء المشترين؟»** وجد OpenDive مراجعة واحدة في صفحة الكاميرا الوردية ولاحظ أنها تخصّ النسخة البيضاء.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [الأوامر المحلية](#commands) · [اختيار الاتصال](#connections) · [تشغيل النماذج محليًا](#local) · [سرعة الاستجابة](#latency) · [التكاليف](#costs) · [البناء من المصدر](#build-from-source)
 
@@ -67,17 +67,15 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 اضغط **Stop** في الشريط أو علبة النظام لإيقاف البث قبل إدخال أوامر محلية. إذا عملت الاختصارات العامة، يوقف <kbd>Esc</kbd> المهمة ويُخفي الضغط الثاني خلال ثانية الشريط. في Hyprland اضبط [Super + Alt + Esc](../../packaging/omarchy/opendive.lua) أو شغّل `opendive --stop`. لا يتراجع الإيقاف عن نقرة أو كتابة نُفّذت.
 
-## التسوّق بالصوت
+## OpenDive · ▶
 
-في العرض، وجد OpenDive كاميرا Instax Mini 13 وردية في متجر JB Hi-Fi وفتح المراجعات وأضافها إلى السلة عند الطلب. استغرقت التجربة في Linux مع GPT-6.3 Astra ووضع **Fast** نحو 73 ثانية. اختُصرت فترات الانتظار وأُضيف تعليق صوتي وموسيقى.
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![التسوّق بالصوت · 33 s](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**التسوّق بالصوت · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![3:40 · 2048 → LibreOffice → Excalidraw → خلفية جديدة لسطح المكتب](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**3:40 · 2048 → LibreOffice → Excalidraw → خلفية جديدة لسطح المكتب**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 ### واجهات OpenDive
 

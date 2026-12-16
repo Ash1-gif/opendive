@@ -8,13 +8,13 @@
 
 **OpenDive er en gratis KI-agent for macOS, Windows og Linux.** Be den med stemmen eller skriftlig om å åpne apper, klikke og skrive i forskjellige vinduer. Bruk [ChatGPT](#connections) via Codex eller velg [Gemini Live](#connections). Med [Ollama](#local) og [Whisper](#local) kan du jobbe uten nett.
 
-**[Nedlasting og installasjon](#download)** · [Demonstrasjon · 33 s](https://elreco.github.io/opendive/#demo) · [Første oppstart](#quick-start) · [Sammenligning av OpenDive og OpenAI Skydive](#compare)
+**[Nedlasting og installasjon](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Første oppstart](#quick-start) · [Sammenligning av OpenDive og OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Demonstrasjon · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**«Kan du vise meg anmeldelsene?»** OpenDive finner én anmeldelse på siden for det rosa kameraet og påpeker at den gjelder den hvite modellen.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Velg en tilkobling](#connections) · [Lokale modeller](#local) · [Forsinkelse og arkitektur](#latency) · [Kostnader](#costs) · [Bygg fra kildekoden](#build-from-source)
 
@@ -32,15 +32,15 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 [GNOME / Wayland · Bygg fra kildekoden](../linux.md#gnome-on-wayland)
 
-## Demonstrasjon
+## OpenDive · ▶
 
-[![OpenDive shopping av røst på Linux](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-I demonstrasjonen finner OpenDive et rosa Instax Mini 13 hos JB Hi-Fi, åpner en anmeldelse og legger kameraet i handlekurven når det blir bedt om det. Opptaket ble gjort på Linux med ChatGPT og GPT-6.3 Astra i Fast-modus. Kjøringen tok 73 sekunder. Klippet på 33 sekunder har klippet bort pauser og fått syntetisk fortellerstemme og musikk. [Se med undertekster](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[![Andre demonstrasjon · 3:40 · 2048 → LibreOffice → Excalidraw → skrivebordsbakgrunn](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[Andre demonstrasjon · 3:40 · 2048 → LibreOffice → Excalidraw → skrivebordsbakgrunn](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="quick-start"></a>
 

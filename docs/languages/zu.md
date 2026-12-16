@@ -8,13 +8,13 @@
 
 **I-OpenDive ingumsizi we-AI wamahhala we-macOS, Windows ne-Linux.** Yicele ngezwi noma ngokubhala ukuthi ivule izinhlelo, ichofoze izinkinobho futhi ithayiphe emafasiteleni ahlukene. Sebenzisa i-[ChatGPT](#connections) nge-Codex noma ukhethe i-[Gemini Live](#connections). Uma ungenayo i-inthanethi, sebenzisa i-[Ollama](#local) ne-[Whisper](#local).
 
-**[Ukulanda](#download)** · [Ukuthenga ngezwi · 33 s](https://elreco.github.io/opendive/#demo) · [Ukuqalisa](#quick-start) · [Ukuqhathanisa i-OpenDive ne-OpenAI Skydive](#compare)
+**[Ukulanda](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Ukuqalisa](#quick-start) · [Ukuqhathanisa i-OpenDive ne-OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Ukuthenga ngezwi · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“Ungangibonisa imibono yabathengi?”** I-OpenDive ibona ukuthi ukuphela kombono osekhasini lekhamera ephinki ukhuluma ngemodeli emhlophe.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Imiyalo yasendaweni](#commands) · [Khetha uxhumano](#connections) · [Amamodeli asekhompyutheni](#local) · [Ijubane lokuphendula](#latency) · [Izindleko](#costs) · [Yakha ngekhodi yomthombo](#build-from-source)
 
@@ -67,17 +67,15 @@ Vula **Settings → Connection → Language**. Shiya **Automatic** uma ushintsha
 
 Cindezela **Stop** kubha noma kuthreyi ukuze uqede ukusakaza ngaphambi kokuthayipha. <kbd>Esc</kbd> imisa umsebenzi uma isinqamuleli sisebenza. Ukuchofoza futhi phakathi komzuzwana kufihla ibha. Ku-Hyprland setha [Super + Alt + Esc](../../packaging/omarchy/opendive.lua) noma sebenzisa `opendive --stop`. Izinyathelo esezenzekile azibuyiselwa emuva.
 
-## Ukuthenga ngezwi
+## OpenDive · ▶
 
-Embukisweni i-OpenDive ithole ikhamera ephinki i-Instax Mini 13 e-JB Hi-Fi, yavula izibuyekezo, yayifaka kubhasikidi lapho icelwa. Umsebenzi we-Linux nge-GPT-6.3 Astra nange-**Fast** uthathe imizuzwana engu-73. Izikhawu zisikiwe, kwafakwa ukulandisa nomculo.
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Ukuthenga ngezwi · 33 s](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**Ukuthenga ngezwi · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![3:40 · 2048 → LibreOffice → Excalidraw → isithombe sangemuva esisha](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**3:40 · 2048 → LibreOffice → Excalidraw → isithombe sangemuva esisha**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 ### Amawindi e-OpenDive
 

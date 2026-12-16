@@ -8,13 +8,13 @@
 
 **OpenDive، macOS، Windows اور Linux کے لیے ایک مفت AI ڈیسک ٹاپ اسسٹنٹ ہے۔** اسے بول کر یا لکھ کر ایپس کھولنے، مختلف ونڈوز میں کلک کرنے اور ٹائپ کرنے کو کہیں۔ Codex کے ذریعے [ChatGPT](#connections) استعمال کریں یا [Gemini Live](#connections) منتخب کریں۔ انٹرنیٹ کے بغیر کام کرنے کے لیے [Ollama](#local) اور [Whisper](#local) استعمال کریں۔
 
-**[ڈاؤن لوڈ](#download)** · [آواز سے خریداری · ۳۳ سیکنڈ](https://elreco.github.io/opendive/#demo) · [پہلی بار چلائیں](#quick-start) · [OpenDive اور OpenAI Skydive کا موازنہ](#compare)
+**[ڈاؤن لوڈ](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [پہلی بار چلائیں](#quick-start) · [OpenDive اور OpenAI Skydive کا موازنہ](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="آواز سے خریداری · ۳۳ سیکنڈ"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“کیا تم مجھے خریداروں کی رائے دکھا سکتے ہو؟”** OpenDive نے گلابی کیمرے کے صفحے پر موجود واحد تبصرہ دیکھ کر بتایا کہ یہ سفید ماڈل کے بارے میں ہے۔
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [مقامی احکامات](#commands) · [کنکشن کا انتخاب](#connections) · [مقامی ماڈل چلائیں](#local) · [جواب کی رفتار](#latency) · [لاگت](#costs) · [سورس سے بنائیں](#build-from-source)
 
@@ -67,17 +67,15 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 مقامی حکم لکھنے سے پہلے جاری شیئرنگ بند کرنے کے لیے بار یا ٹرے میں **Stop** دبائیں۔ عالمی شارٹ کٹ کام کرے تو <kbd>Esc</kbd> کام روکتا ہے اور ایک سیکنڈ میں دوسری دبائیں بار چھپاتی ہے۔ Hyprland میں [Super + Alt + Esc](../../packaging/omarchy/opendive.lua) مقرر کریں یا `opendive --stop` چلائیں۔ ہو چکا کلک یا ٹائپ واپس نہیں ہوتا۔
 
-## آواز سے خریداری
+## OpenDive · ▶
 
-ڈیمو میں OpenDive نے JB Hi-Fi پر گلابی Instax Mini 13 ڈھونڈا، تبصرے کھولے اور کہنے پر کیمرہ ٹوکری میں ڈال دیا۔ Linux پر GPT-6.3 Astra اور **Fast** کے ساتھ کام میں 73 سیکنڈ لگے۔ ویڈیو سے وقفے تراشے ہیں اور آواز اور موسیقی شامل کی ہے۔
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![آواز سے خریداری · 33 s](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**آواز سے خریداری · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![3:40 · 2048 → LibreOffice → Excalidraw → نیا ڈیسک ٹاپ وال پیپر](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**3:40 · 2048 → LibreOffice → Excalidraw → نیا ڈیسک ٹاپ وال پیپر**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 ### OpenDive کی ونڈوز
 

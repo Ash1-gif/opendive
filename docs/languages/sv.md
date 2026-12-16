@@ -8,13 +8,13 @@
 
 **OpenDive är en kostnadsfri AI-agent för macOS, Windows och Linux.** Säg eller skriv vilka appar den ska öppna, var den ska klicka och vad den ska skriva i olika fönster. Använd [ChatGPT](#connections) via Codex eller välj [Gemini Live](#connections). Med [Ollama](#local) och [Whisper](#local) kan du arbeta utan internetanslutning.
 
-**[Nedladdning och installation](#download)** · [Demonstration · 33 s](https://elreco.github.io/opendive/#demo) · [Första starten](#quick-start) · [Jämförelse mellan OpenDive och OpenAI Skydive](#compare)
+**[Nedladdning och installation](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Första starten](#quick-start) · [Jämförelse mellan OpenDive och OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Demonstration · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**”Kan du visa recensionerna?”** OpenDive hittar en enda recension på sidan för den rosa kameran och påpekar att den gäller den vita modellen.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Välj en anslutning](#connections) · [Lokala modeller](#local) · [Svarstider och arkitektur](#latency) · [Kostnader](#costs) · [Bygg från källkoden](#build-from-source)
 
@@ -32,15 +32,15 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 [GNOME / Wayland · Bygg från källkoden](../linux.md#gnome-on-wayland)
 
-## Demonstration
+## OpenDive · ▶
 
-[![OpenDive shopping via röst på Linux](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-I demonstrationen hittar OpenDive en rosa Instax Mini 13 hos JB Hi-Fi, öppnar en recension och lägger på begäran kameran i varukorgen. Inspelningen gjordes på Linux med ChatGPT och GPT-6.3 Astra i Fast-läge. Körningen tog 73 sekunder. Klippet på 33 sekunder har kortare pauser och har fått syntetisk berättarröst och musik. [Se med undertexter](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[![Andra demonstrationen · 3:40 · 2048 → LibreOffice → Excalidraw → skrivbordsbakgrund](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[Andra demonstrationen · 3:40 · 2048 → LibreOffice → Excalidraw → skrivbordsbakgrund](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="quick-start"></a>
 

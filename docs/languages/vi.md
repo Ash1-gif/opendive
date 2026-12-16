@@ -8,13 +8,13 @@
 
 **OpenDive là trợ lý AI miễn phí cho macOS, Windows và Linux.** Hãy nói hoặc gõ yêu cầu để OpenDive mở ứng dụng, nhấp nút và nhập văn bản trong nhiều cửa sổ. Dùng [ChatGPT](#connections) qua Codex hoặc chọn [Gemini Live](#connections). Bạn có thể làm việc ngoại tuyến với [Ollama](#local) và [Whisper](#local).
 
-**[Tải xuống](#download)** · [Mua sắm bằng giọng nói · 33 s](https://elreco.github.io/opendive/#demo) · [Bắt đầu nhanh](#quick-start) · [So sánh OpenDive và OpenAI Skydive](#compare)
+**[Tải xuống](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Bắt đầu nhanh](#quick-start) · [So sánh OpenDive và OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Mua sắm bằng giọng nói · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“Cho mình xem các bài đánh giá được không?”** OpenDive tìm thấy một bài đánh giá duy nhất trên trang máy ảnh màu hồng và nhận ra bài đó nói về phiên bản màu trắng.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Chọn kết nối và mô hình](#connections) · [Chạy trên máy cá nhân](#local) · [Tốc độ phản hồi](#latency) · [Chi phí](#costs) · [Biên dịch từ mã nguồn](#build-from-source)
 
@@ -32,15 +32,15 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 [GNOME / Wayland · Biên dịch từ mã nguồn](../linux.md#gnome-on-wayland)
 
-## Mua sắm bằng giọng nói
+## OpenDive · ▶
 
-Tôi nhờ OpenDive tìm máy ảnh Instax Mini 13 màu hồng trên JB Hi-Fi, mở phần đánh giá rồi thêm vào giỏ hàng. Phiên làm việc dừng trước khi mua. Video có phụ đề dài 33 giây. Lần chạy trên Linux với ChatGPT và GPT-6.3 Astra **Fast** mất 73 giây. Tôi cắt bớt thời gian chờ và thêm giọng đọc tổng hợp cùng nhạc. [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Mua sắm bằng giọng nói](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[![Demo thao tác trên máy tính · 3 phút 40 giây · 2048 → LibreOffice → Excalidraw → hình nền](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[Demo thao tác trên máy tính · 3 phút 40 giây · 2048 → LibreOffice → Excalidraw → hình nền](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="quick-start"></a>
 

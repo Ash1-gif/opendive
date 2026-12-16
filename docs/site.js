@@ -26,19 +26,6 @@ copy.onclick = async () => {
   reset = setTimeout(() => (copy.textContent = "Copy commands"), 2500);
 };
 
-const desktop = document.querySelector("#stargazing video");
-for (const link of document.querySelectorAll(".chapters a")) {
-  link.onclick = (event) => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
-      return;
-    event.preventDefault();
-    desktop.currentTime = Number(link.hash.slice(3));
-    desktop.play().catch(() => {
-      location.href = link.href;
-    });
-    desktop.scrollIntoView({ block: "nearest" });
-  };
-}
 for (const video of document.querySelectorAll("video")) {
   video.addEventListener("play", () => {
     for (const other of document.querySelectorAll("video")) {

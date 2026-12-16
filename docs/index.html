@@ -42,7 +42,7 @@
       title="OpenDive project guide"
     />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="site.css?v=3" />
+    <link rel="stylesheet" href="site.css?v=4" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -72,12 +72,12 @@
             "image": "https://elreco.github.io/opendive/social.png",
             "video": {
               "@type": "VideoObject",
-              "name": "OpenDive demo · Shopping by voice on Linux",
-              "description": "OpenDive finds a pink Instax Mini 13 on JB Hi-Fi, opens the reviews and adds the camera to the cart. Edited for time.",
-              "thumbnailUrl": "https://elreco.github.io/opendive/demo/shopping.jpg",
-              "contentUrl": "https://elreco.github.io/opendive/demo/shopping.mp4",
-              "uploadDate": "2026-12-15",
-              "duration": "PT33S",
+              "name": "OpenDive · Track an Amazon order",
+              "description": "Illustrated demo. When will the headphones arrive? OpenDive spots the right order, points to Track package and reads the delivery window on screen.",
+              "thumbnailUrl": "https://elreco.github.io/opendive/demo/orders.jpg",
+              "contentUrl": "https://elreco.github.io/opendive/demo/orders.mp4",
+              "uploadDate": "2026-12-16",
+              "duration": "PT19S",
               "inLanguage": "en"
             },
             "screenshot": "https://elreco.github.io/opendive/screenshots/command.png",
@@ -94,12 +94,13 @@
           },
           {
             "@type": "VideoObject",
-            "name": "OpenDive on Linux · From 2048 to a new wallpaper",
-            "description": "A narrated Linux desktop recording of OpenDive using Chromium, LibreOffice Writer, Excalidraw and the Webb gallery. Edited for time.",
-            "uploadDate": "2026-12-15",
-            "duration": "PT3M40S",
-            "thumbnailUrl": "https://elreco.github.io/opendive/demo/stargazing.jpg",
-            "contentUrl": "https://elreco.github.io/opendive/demo/stargazing.mp4"
+            "name": "OpenDive · Play an evening mix",
+            "description": "Illustrated demo. Play a record, skip to the next track and pause it. OpenDive turns three spoken commands into keyboard shortcuts for a music player.",
+            "thumbnailUrl": "https://elreco.github.io/opendive/demo/mix.jpg",
+            "contentUrl": "https://elreco.github.io/opendive/demo/mix.mp4",
+            "uploadDate": "2026-12-16",
+            "duration": "PT16S",
+            "inLanguage": "en"
           },
           {
             "@type": "SoftwareSourceCode",
@@ -115,6 +116,8 @@
         ]
       }
     </script>
+    <link rel="stylesheet" href="navigation.css" />
+    <script src="navigation.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -140,24 +143,29 @@
         />
       </symbol>
     </svg>
+    <div class="topbar" data-page="home">
+      <div class="nav-inner">
+        <a class="brand" href="./"
+          ><img src="sun.svg" width="38" height="38" alt="" />OpenDive</a
+        >
+        <nav aria-label="Primary">
+          <a data-section="demo" href="#demo">Demos</a
+          ><a data-section="setup" href="download/">Downloads</a
+          ><a data-section="latency" href="#latency">Speed</a
+          ><a data-section="questions" href="#questions">FAQ</a
+          ><a data-section="blog" href="inside-opendive/">Blog</a>
+        </nav>
+        <a class="github" href="https://github.com/elreco/opendive"
+          ><svg aria-hidden="true"><use href="#github" /></svg>GitHub<svg
+            class="out"
+            aria-hidden="true"
+          >
+            <use href="#arrow" /></svg
+        ></a>
+      </div>
+    </div>
     <main id="main">
       <div class="sunset">
-        <header class="wrap">
-          <a class="brand" href="./"
-            ><img src="sun.svg" width="38" height="38" alt="" />OpenDive</a
-          >
-          <nav aria-label="Primary">
-            <a href="#demo">Demos</a><a href="download/">Downloads</a
-            ><a href="#questions">FAQ</a><a href="inside-opendive/">Blog</a>
-          </nav>
-          <a class="github" href="https://github.com/elreco/opendive"
-            ><svg aria-hidden="true"><use href="#github" /></svg>GitHub<svg
-              class="out"
-              aria-hidden="true"
-            >
-              <use href="#arrow" /></svg
-          ></a>
-        </header>
         <div class="hero wrap">
           <div class="intro">
             <h1>Your desktop,<br /><em>by voice.</em></h1>
@@ -198,18 +206,17 @@
       </div>
 
       <section class="wrap demos" id="demo">
-        <div class="eyebrow">On screen</div>
+        <div class="eyebrow">Illustrated demos</div>
         <h2>See OpenDive <em>in action.</em></h2>
-        <div class="feature">
+        <div class="feature" id="orders">
           <div>
-            <div class="tag">01 &nbsp; / &nbsp; 33 seconds</div>
-            <h3>Shopping by voice</h3>
+            <div class="tag">01 &nbsp; / &nbsp; 19 seconds</div>
+            <h3>Track an Amazon order</h3>
             <p>
-              “Can you pull up the reviews?” OpenDive finds one review for a
-              pink camera and spots a detail that’s easy to miss. The buyer
-              reviewed the white version.
+              When will the headphones arrive? OpenDive spots the right order,
+              points to Track package and reads the delivery window on screen.
             </p>
-            <a href="demo/shopping.mp4" download
+            <a href="demo/orders.mp4" download
               >Download the clip <span>↓</span></a
             >
           </div>
@@ -219,35 +226,29 @@
             preload="none"
             width="1440"
             height="810"
-            poster="demo/shopping.jpg"
-            aria-label="Shopping by voice on Linux"
+            poster="demo/orders.jpg"
+            aria-label="Track an Amazon order · illustrated demo"
           >
-            <source src="demo/shopping.mp4" type="video/mp4" />
+            <source src="demo/orders.mp4" type="video/mp4" />
             <track
               kind="captions"
               srclang="en"
               label="English"
-              src="demo/shopping.vtt"
+              src="demo/orders.vtt"
               default
             />
-            <a href="demo/shopping.mp4">Watch the MP4</a>
+            <a href="demo/orders.mp4">Watch the MP4</a>
           </video>
         </div>
-        <div class="feature" id="stargazing">
+        <div class="feature" id="mix">
           <div>
-            <div class="tag">02 &nbsp; / &nbsp; 3 min 40 seconds</div>
-            <h3>A night under the stars</h3>
+            <div class="tag">02 &nbsp; / &nbsp; 16 seconds</div>
+            <h3>Play an evening mix</h3>
             <p>
-              Follow a voice session across four apps. Play 2048, format a
-              document, sketch a plan for stargazing, then pick a new wallpaper
-              from the Webb gallery.
+              Play a record, skip to the next track and pause it. OpenDive turns
+              three spoken commands into keyboard shortcuts for a music player.
             </p>
-            <div class="chapters">
-              <a href="demo/stargazing.mp4#t=0">0:00 Game</a
-              ><a href="demo/stargazing.mp4#t=34">0:34 Writer</a
-              ><a href="demo/stargazing.mp4#t=89">1:29 Sketch</a
-              ><a href="demo/stargazing.mp4#t=149">2:29 Wallpaper</a>
-            </div>
+            <a href="demo/mix.mp4" download>Download the clip <span>↓</span></a>
           </div>
           <video
             controls
@@ -255,43 +256,32 @@
             preload="none"
             width="1440"
             height="810"
-            poster="demo/stargazing.jpg"
-            aria-label="OpenDive moves between apps on Linux"
+            poster="demo/mix.jpg"
+            aria-label="Play an evening mix · illustrated demo"
           >
-            <source src="demo/stargazing.mp4" type="video/mp4" />
+            <source src="demo/mix.mp4" type="video/mp4" />
             <track
               kind="captions"
               srclang="en"
               label="English"
-              src="demo/stargazing.vtt"
+              src="demo/mix.vtt"
               default
             />
-            <a href="demo/stargazing.mp4">Watch the MP4</a>
+            <a href="demo/mix.mp4">Watch the MP4</a>
           </video>
         </div>
         <details id="recording">
-          <summary>Recording notes and credits</summary>
+          <summary>About these demos</summary>
           <p>
-            Adapted from the
-            <a href="https://github.com/elreco/opendive#credits"
-              >original recordings</a
-            >
-            on Linux using ChatGPT and GPT-6.3 Astra in Fast mode. The clips
-            include a generated voiceover, music, and shorter pauses. The first
-            run took 73 seconds. The second combines multiple takes with zooms.
-            <a href="demo/stargazing.mp4" download>Download the desktop demo</a>
-            · <a href="demo/stargazing.vtt" download>English captions</a>
+            These original OpenDive animations use sample data, simulated
+            screens, synthetic voice commands and an original soundtrack. The
+            replies appear as text. The order and delivery details are
+            fictional. No Amazon account was accessed. The music demo uses
+            OpenDive’s local command parser.
           </p>
-          <p>
-            Wallpaper and video cover from
-            <a href="https://esawebb.org/images/weic2218a/"
-              >Pillars of Creation (MIRI Image)</a
-            >
-            by NASA, ESA, CSA, STScI, J. DePasquale (STScI), A. Pagan (STScI).
-            Cropped to fit the desktop.
-            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a
-            >.
-          </p>
+          <a href="https://github.com/elreco/opendive/tree/main/demo/showcase"
+            >View the demo source ↗</a
+          >
         </details>
       </section>
 
@@ -442,6 +432,6 @@ npm start</code></pre>
       >
       <a href="https://github.com/elreco/opendive">GitHub ↗</a>
     </footer>
-    <script src="site.js"></script>
+    <script src="site.js?v=4"></script>
   </body>
 </html>

@@ -8,13 +8,13 @@
 
 **OpenDive 是適用於 macOS、Windows 和 Linux 的免費 AI 桌面助理。** 用語音或文字下指令，就能讓它開啟應用程式、點選按鈕，並在不同視窗輸入文字。你可以透過 Codex 使用 [ChatGPT](#connections)，或選擇 [Gemini Live](#connections)。搭配 [Ollama](#local) 和 [Whisper](#local) 就能離線使用。
 
-**[下載](#download)** · [用語音購物 · 33 秒](https://elreco.github.io/opendive/#demo) · [快速入門](#quick-start) · [OpenDive 與 OpenAI Skydive 比較](#compare)
+**[下載](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [快速入門](#quick-start) · [OpenDive 與 OpenAI Skydive 比較](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="用語音購物 · 33 秒"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**「可以幫我打開商品評價嗎？」** OpenDive 找到粉紅色相機頁面上唯一一則評價，並提醒你，這則評價寫的是白色款。
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [選擇連線與模型](#connections) · [在本機執行](#local) · [反應速度](#latency) · [使用費用](#costs) · [從原始碼建置](#build-from-source)
 
@@ -32,15 +32,15 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 [GNOME / Wayland · 從原始碼建置](../linux.md#gnome-on-wayland)
 
-## 用語音購物
+## OpenDive · ▶
 
-示範中，我請 OpenDive 在 JB Hi-Fi 尋找粉紅色 Instax Mini 13 相機、開啟評論，再把相機加入購物車，並在結帳前停下來。字幕版長 33 秒。以 Linux、ChatGPT 與 GPT-6.3 Astra **Fast** 模式執行時共花了 73 秒，我剪去等待時間並加入合成旁白與音樂。[MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![用語音購物](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[![桌面示範 · 3 分 40 秒 · 2048 → LibreOffice → Excalidraw → 桌布](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[桌面示範 · 3 分 40 秒 · 2048 → LibreOffice → Excalidraw → 桌布](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="quick-start"></a>
 

@@ -1,9 +1,7 @@
 .sunset {
   --scene-height: clamp(632px, 52vw, 940px);
 }
-nav [aria-current] {
-  color: var(--red);
-}
+
 .landing {
   padding-top: clamp(12px, 1.9vw, 50px);
 }

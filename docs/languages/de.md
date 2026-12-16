@@ -8,13 +8,13 @@
 
 **OpenDive ist ein kostenloser KI-Agent für macOS, Windows und Linux.** Sag oder schreib ihm, welche Apps er öffnen, wo er klicken und was er in einzelne Fenster eingeben soll. Nutze [ChatGPT](#models) über Codex oder [Gemini Live](#models). Mit [Ollama](#local) und [Whisper](#local) kannst du offline arbeiten.
 
-**[Download](#install)** · [Einkaufen per Sprache · 33 s](https://elreco.github.io/opendive/#demo) · [Erste Schritte](#start) · [OpenDive und OpenAI Skydive im Vergleich](#compare)
+**[Download](#install)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Erste Schritte](#start) · [OpenDive und OpenAI Skydive im Vergleich](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Einkaufen per Sprache · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**„Kannst du mir die Bewertungen zeigen?“** OpenDive findet auf der Seite der rosa Kamera eine einzige Bewertung und weist darauf hin, dass sie sich auf das weiße Modell bezieht.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Lokale Befehle](#commands) · [Anbieter und Modelle](#models) · [Offline arbeiten](#local) · [Wie schnell reagiert OpenDive?](#latency) · [Kosten](#cost) · [Aus dem Quellcode starten](#build-from-source)
 
@@ -34,17 +34,15 @@ Unter Windows, auf dem Mac und im Linux-AppImage findest du **Check for Updates*
 
 Wähle auf dem Mac **Settings → Permissions → Microphone → Allow**. Falls du den Zugriff abgelehnt hast, aktiviere OpenDive in **Privacy & Security → Microphone**. Beende und öffne die App erneut.
 
-## Einkaufen per Sprache
+## OpenDive · ▶
 
-In der Demo findet OpenDive eine rosa Instax Mini 13 bei JB Hi-Fi, öffnet eine Rezension und legt die Kamera auf Nachfrage in den Warenkorb. Die Aufnahme entstand unter Linux mit ChatGPT und GPT-6.3 Astra im Modus Fast. Der Durchlauf dauerte 73 Sekunden. Im 33-Sekunden-Clip wurden Pausen herausgeschnitten und eine synthetische Sprecherstimme sowie Musik ergänzt.
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Mit Untertiteln ansehen](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**Mit Untertiteln ansehen · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![2048 → LibreOffice → Excalidraw → ESA/Webb · 3:40](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**2048 → LibreOffice → Excalidraw → ESA/Webb · 3:40**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="start"></a>
 

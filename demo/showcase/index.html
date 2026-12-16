@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8" /><title>OpenDive demo renderer</title>
+<meta
+  http-equiv="Content-Security-Policy"
+  content="default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'"
+/>
+<style>
+  @font-face {
+    font-family: DM;
+    src: url(../../docs/fonts/dm-sans.woff2);
+    font-weight: 100 1000;
+  }
+  @font-face {
+    font-family: Instrument;
+    font-style: italic;
+    src: url(../../docs/fonts/instrument-serif-italic.woff2);
+  }
+  body {
+    margin: 0;
+    font: 32px DM;
+  }
+</style>
+<img src="../../docs/skyline.svg" id="sky" hidden /><img
+  src="../../docs/icon.svg"
+  id="icon"
+  hidden
+/>
+<canvas width="1440" height="810"></canvas>
+<script src="scene.js"></script>

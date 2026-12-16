@@ -8,13 +8,13 @@
 
 **OpenDive ke mothusi oa AI oa mahala bakeng sa macOS, Windows le Linux.** Mo kope ka lentsoe kapa ka mongolo ho bula mananeo, ho tobetsa likonopo le ho thaepa lifensetereng tse fapaneng. Sebelisa [ChatGPT](#connections) ka Codex kapa khetha [Gemini Live](#connections). Ha u se na inthanete, sebelisa [Ollama](#local) le [Whisper](#local).
 
-**[Khoasolla](#download)** · [Reka ka lentsoe · 33 s](https://elreco.github.io/opendive/#demo) · [Qala ho sebelisa](#quick-start) · [Papiso ea OpenDive le OpenAI Skydive](#compare)
+**[Khoasolla](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Qala ho sebelisa](#quick-start) · [Papiso ea OpenDive le OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Reka ka lentsoe · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“Na u ka mpontša maikutlo a bareki?”** OpenDive e hlokomela hore maikutlo a moreki a le mong leqepheng la k’hamera e pinki a bua ka k’hamera e tšoeu.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Litaelo tsa lehae](#commands) · [Khetha khokahanyo](#connections) · [Mehlala e sebetsang k’homphieutheng](#local) · [Lebelo la karabo](#latency) · [Litšenyehelo](#costs) · [Haha ka khoutu](#build-from-source)
 
@@ -67,17 +67,15 @@ Bula **Settings → Connection → Language**. Sebelisa **Automatic** ho fetola 
 
 Tobetsa **Stop** bareng kapa tereing ho emisa ho arolelana pele u thaepa. <kbd>Esc</kbd> e emisa mosebetsi haeba tsela e khaoletsang e sebetsa. Tobetsa hape ka motsotsoana ho pata bara. Ho Hyprland seta [Super + Alt + Esc](../../packaging/omarchy/opendive.lua) kapa sebelisa `opendive --stop`. Liketso tse seng li entsoe li sala joalo.
 
-## Reka ka lentsoe
+## OpenDive · ▶
 
-Pontšong OpenDive e fumane Instax Mini 13 e pinki ho JB Hi-Fi, ea bula maikutlo a bareki, ea kenya kh’amera ka kariking ha e kōptjoa. Teko ho Linux ka GPT-6.3 Astra le **Fast** e nkile metsotsoana e 73. Ho ema ho khutsufalitsoe, ho kentsoe lentsoe le ’mino.
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Reka ka lentsoe · 33 s](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**Reka ka lentsoe · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![3:40 · 2048 → LibreOffice → Excalidraw → setšoantšo se secha sa bokamorao](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**3:40 · 2048 → LibreOffice → Excalidraw → setšoantšo se secha sa bokamorao**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 ### Lifensetere tsa OpenDive
 

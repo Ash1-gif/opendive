@@ -8,13 +8,13 @@
 
 **OpenDive یک دستیار هوش مصنوعی رایگان برای macOS، Windows و Linux است.** با صدا یا متن از آن بخواهید برنامه‌ها را باز کند، کلیک کند و در پنجره‌های مختلف بنویسد. از [ChatGPT](#connections) از طریق Codex استفاده کنید یا [Gemini Live](#connections) را انتخاب کنید. برای کار آفلاین از [Ollama](#local) و [Whisper](#local) استفاده کنید.
 
-**[دانلود](#download)** · [خرید با صدا · ۳۳ ثانیه](https://elreco.github.io/opendive/#demo) · [راه‌اندازی اولیه](#quick-start) · [مقایسهٔ OpenDive و OpenAI Skydive](#compare)
+**[دانلود](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [راه‌اندازی اولیه](#quick-start) · [مقایسهٔ OpenDive و OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="خرید با صدا · ۳۳ ثانیه"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**«می‌توانی نظرهای خریداران را نشانم بدهی؟»** OpenDive تنها نظر صفحهٔ دوربین صورتی را پیدا می‌کند و متوجه می‌شود که دربارهٔ مدل سفید است.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [فرمان‌های محلی](#commands) · [انتخاب اتصال](#connections) · [اجرای مدل‌های محلی](#local) · [سرعت پاسخ](#latency) · [هزینه‌ها](#costs) · [ساخت از کد منبع](#build-from-source)
 
@@ -67,17 +67,15 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 برای بستن جریان پیش از نوشتن فرمان محلی، در نوار یا سینی **Stop** را بزنید. اگر میان‌بر سراسری فعال است، <kbd>Esc</kbd> کار را متوقف می‌کند و فشار دوم ظرف یک ثانیه نوار را پنهان می‌کند. در Hyprland، [Super + Alt + Esc](../../packaging/omarchy/opendive.lua) را تنظیم کنید یا `opendive --stop` را اجرا کنید. کلیک یا تایپ انجام‌شده برنمی‌گردد.
 
-## خرید با صدا
+## OpenDive · ▶
 
-در دمو، OpenDive دوربین صورتی Instax Mini 13 را در JB Hi-Fi پیدا کرد، نظرها را باز کرد و به درخواست کاربر آن را به سبد افزود. آزمون لینوکس با GPT-6.3 Astra و حالت **Fast** ۷۳ ثانیه طول کشید. مکث‌ها کوتاه شده‌اند و گفتار و موسیقی افزوده شده است.
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![خرید با صدا · 33 s](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**خرید با صدا · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![3:40 · 2048 → LibreOffice → Excalidraw → پس‌زمینهٔ تازهٔ دسکتاپ](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**3:40 · 2048 → LibreOffice → Excalidraw → پس‌زمینهٔ تازهٔ دسکتاپ**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 ### نماهای OpenDive
 

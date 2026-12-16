@@ -2,11 +2,11 @@
 
 # OpenDive in your language
 
-Choose one of 74 translated READMEs below, or [read in English](../../README.md). Each guide explains what OpenDive spotted in the shopping demo, compares OpenDive with OpenAI Skydive and shows you how to try two commands without an account.
+Choose one of 74 translated READMEs below, or [read in English](../../README.md). Each guide links to the illustrated demos, compares OpenDive with OpenAI Skydive and shows you how to try two commands without an account.
 
 You’ll also find downloads, permissions, offline voice setup, model choices, costs, latency, troubleshooting and build instructions. Setting names match the English interface.
 
-[Watch the Linux demo](https://elreco.github.io/opendive/#stargazing) · [Local commands](../commands.md) · [Report a problem](https://github.com/elreco/opendive/issues/new?template=bug.yml)
+[Watch the music demo](https://elreco.github.io/opendive/#mix) · [Local commands](../commands.md) · [Report a problem](https://github.com/elreco/opendive/issues/new?template=bug.yml)
 
 [العربية](ar.md) · [বাংলা](bn.md) · [简体中文](zh.md) · [Deutsch](de.md) · [Español](es.md) · [Français](fr.md) · [हिन्दी](hi.md) · [日本語](ja.md) · [Kiswahili](sw.md) · [Português](pt.md) · [Русский](ru.md) · [اردو](ur.md)
 

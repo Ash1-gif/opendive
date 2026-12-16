@@ -8,13 +8,13 @@
 
 **OpenDive — безплатний ШІ-агент для macOS, Windows і Linux.** Скажіть або напишіть, які програми відкрити, де клацнути та що ввести в різних вікнах. Використовуйте [ChatGPT](#connections) через Codex або виберіть [Gemini Live](#connections). З [Ollama](#local) та [Whisper](#local) можна працювати без інтернету.
 
-**[Завантаження й установлення](#download)** · [Демонстрація · 33 с](https://elreco.github.io/opendive/#demo) · [Перший запуск](#quick-start) · [Порівняння OpenDive та OpenAI Skydive](#compare)
+**[Завантаження й установлення](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Перший запуск](#quick-start) · [Порівняння OpenDive та OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Демонстрація · 33 с"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**«Покажеш відгуки?»** OpenDive знаходить єдиний відгук на сторінці рожевого фотоапарата й помічає, що він стосується білої моделі.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Вибір підключення](#connections) · [Локальні моделі](#local) · [Затримка й архітектура](#latency) · [Вартість](#costs) · [Збирання з вихідного коду](#build-from-source)
 
@@ -32,15 +32,15 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 [GNOME / Wayland · Збирання з вихідного коду](../linux.md#gnome-on-wayland)
 
-## Демонстрація
+## OpenDive · ▶
 
-[![OpenDive покупки голосом на Linux](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-У демонстрації OpenDive знаходить рожевий Instax Mini 13 у магазині JB Hi-Fi, відкриває відгук і на прохання додає камеру до кошика. Відео записано в Linux із ChatGPT та GPT-6.3 Astra в режимі Fast. Виконання тривало 73 секунди. У 33-секундному ролику паузи вирізано й додано синтезований голос і музику. [Дивитися із субтитрами](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[![Друге демо · 3:40 · 2048 → LibreOffice → Excalidraw → шпалери](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[Друге демо · 3:40 · 2048 → LibreOffice → Excalidraw → шпалери](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="quick-start"></a>
 

@@ -8,13 +8,13 @@
 
 **OpenDive è un agente IA gratuito per macOS, Windows e Linux.** Chiedigli a voce o per iscritto di aprire app, fare clic e digitare in finestre diverse. Usa [ChatGPT](#connections) tramite Codex o scegli [Gemini Live](#connections). Con [Ollama](#local) e [Whisper](#local) puoi lavorare anche offline.
 
-**[Download e installazione](#download)** · [Dimostrazione · 33 s](https://elreco.github.io/opendive/#demo) · [Primo avvio](#quick-start) · [OpenDive e OpenAI Skydive a confronto](#compare)
+**[Download e installazione](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Primo avvio](#quick-start) · [OpenDive e OpenAI Skydive a confronto](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Dimostrazione · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**«Mi mostri le recensioni?»** OpenDive trova una sola recensione nella pagina della fotocamera rosa e segnala che riguarda il modello bianco.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Scelta della connessione](#connections) · [Modelli locali](#local) · [Latenza e architettura](#latency) · [Costi](#costs) · [Compilazione da codice sorgente](#build-from-source)
 
@@ -32,15 +32,15 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 [GNOME / Wayland · Compilazione da codice sorgente](../linux.md#gnome-on-wayland)
 
-## Dimostrazione
+## OpenDive · ▶
 
-[![OpenDive shopping per voce su Linux](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-Nella dimostrazione, OpenDive trova una Instax Mini 13 rosa su JB Hi-Fi, apre una recensione e aggiunge la macchina fotografica al carrello quando gli viene chiesto. La registrazione è stata fatta su Linux con ChatGPT e GPT-6.3 Astra in modalità Fast. L’esecuzione è durata 73 secondi. Nel video di 33 secondi sono state tagliate le pause e aggiunti una voce sintetica e un accompagnamento musicale. [Guarda con i sottotitoli](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[![Seconda dimostrazione · 3:40 · 2048 → LibreOffice → Excalidraw → sfondo](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[Seconda dimostrazione · 3:40 · 2048 → LibreOffice → Excalidraw → sfondo](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="quick-start"></a>
 

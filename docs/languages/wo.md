@@ -8,13 +8,13 @@
 
 **OpenDive ndimbal la bu AI bu ñuy jëfandikoo ci macOS, Windows ak Linux te doo fey dara.** Waxal walla nga bind ngir mu ubbi porogaraam yi, bës ci butoŋ yi te bind ci palanteer yu wuute. Jëfandikool [ChatGPT](#connections) jaarale ko ci Codex walla tànnal [Gemini Live](#connections). Boo amul internet, jëfandikool [Ollama](#local) ak [Whisper](#local).
 
-**[Yebbil OpenDive](#download)** · [Jënd ak sa baat · 33 s](https://elreco.github.io/opendive/#demo) · [Tàmbali liggéey](#quick-start) · [Wuute gi nekk ci diggante OpenDive ak OpenAI Skydive](#compare)
+**[Yebbil OpenDive](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Tàmbali liggéey](#quick-start) · [Wuute gi nekk ci diggante OpenDive ak OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Jënd ak sa baat · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“Mën nga ma won li jëndkat yi wax?”** OpenDive gis na ne benn xalaat bi ci xëtu kamera bu ros bi, ci kamera bu weex bi lañu koy wax.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Ndigeel yi dox ci ordinatër bi](#commands) · [Tànnal jokkoo](#connections) · [Model yi dox ci ordinatër bi](#local) · [Gaawaayu tontu](#latency) · [Njëg](#costs) · [Defar OpenDive ak kóod bi](#build-from-source)
 
@@ -67,17 +67,15 @@ Ubbil **Settings → Connection → Language**. Tànnal **Automatic** ngir soppi
 
 Bësal **Stop** ci barr bi walla ci bérabu màndarga yi ngir taxawal séddoo laata ngay bind. <kbd>Esc</kbd> dafay taxawal liggéey su gàttal bi doxee. Bës ko beneen yoon ci benn saa ngir nëbb barr bi. Ci Hyprland, tëral [Super + Alt + Esc](../../packaging/omarchy/opendive.lua) walla tambali `opendive --stop`. Li mu jëf ba noppi du dellu ginnaaw.
 
-## Jënd ak sa baat
+## OpenDive · ▶
 
-Ci wideo bi OpenDive gis na Instax Mini 13 bu roos ci JB Hi-Fi, ubbi xalaati jëfandikukat yi, teg kamera bi ci pañe bi ba ñu ko ko waxee. Nattu bi ci Linux ak GPT-6.3 Astra ak **Fast** jël na 73 saa. Ñu wàññi négandiku yi, dolli leeral ak misik.
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Jënd ak sa baat · 33 s](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**Jënd ak sa baat · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![3:40 · 2048 → LibreOffice → Excalidraw → nataalu biro bu bees](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**3:40 · 2048 → LibreOffice → Excalidraw → nataalu biro bu bees**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 ### Palanteeri OpenDive
 

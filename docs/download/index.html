@@ -20,9 +20,11 @@
     />
     <meta name="theme-color" content="#fff8ea" />
     <link rel="icon" href="../icon.svg" />
-    <link rel="stylesheet" href="../site.css?v=3" />
-    <link rel="stylesheet" href="download.css?v=3" />
+    <link rel="stylesheet" href="../site.css?v=4" />
+    <link rel="stylesheet" href="download.css?v=4" />
     <script src="download.js" defer></script>
+    <link rel="stylesheet" href="../navigation.css" />
+    <script src="../navigation.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#platforms">Skip to all downloads</a>
@@ -41,15 +43,18 @@
         <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
       </symbol>
     </svg>
-    <div class="sunset">
-      <header class="wrap">
+    <div class="topbar" data-page="setup">
+      <div class="nav-inner">
         <a class="brand" href="../"
           ><img src="../sun.svg" width="38" height="38" alt="" />OpenDive</a
         >
         <nav aria-label="Primary">
-          <a href="../#demo">Demos</a
-          ><a href="#platforms" aria-current="page">Downloads</a
-          ><a href="../#questions">FAQ</a><a href="../inside-opendive/">Blog</a>
+          <a data-section="demo" href="../#demo">Demos</a
+          ><a data-section="setup" href="#platforms" aria-current="page"
+            >Downloads</a
+          ><a data-section="latency" href="../#latency">Speed</a
+          ><a data-section="questions" href="../#questions">FAQ</a
+          ><a data-section="blog" href="../inside-opendive/">Blog</a>
         </nav>
         <a class="github" href="https://github.com/elreco/opendive"
           ><svg aria-hidden="true"><use href="#github" /></svg>GitHub<svg
@@ -58,7 +63,9 @@
           >
             <use href="#arrow" /></svg
         ></a>
-      </header>
+      </div>
+    </div>
+    <div class="sunset">
       <div class="wrap landing">
         <a
           class="eyebrow"

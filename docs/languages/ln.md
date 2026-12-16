@@ -8,13 +8,13 @@
 
 **OpenDive ezali mosungi ya AI ya ofele mpo na macOS, Windows mpe Linux.** Na mongongo to na makomi, sɛngá yango efungola baprogramɛ, efinya babutɔ to ekoma na maninisa ndenge na ndenge. Salelá [ChatGPT](#connections) na nzela ya Codex to poná [Gemini Live](#connections). Soki ozali na internet te, salelá [Ollama](#local) mpe [Whisper](#local).
 
-**[Kozwa OpenDive](#download)** · [Kosomba na mongongo · 33 s](https://elreco.github.io/opendive/#demo) · [Kobanda kosalela](#quick-start) · [Bokeseni kati na OpenDive mpe OpenAI Skydive](#compare)
+**[Kozwa OpenDive](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Kobanda kosalela](#quick-start) · [Bokeseni kati na OpenDive mpe OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Kosomba na mongongo · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“Okoki kolakisa ngai makanisi ya basombi?”** OpenDive emoni ete likanisi kaka moko oyo ezali na lokasa ya kamera ya langi ya rose elobeli kamera ya mpɛmbɛ.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Mitindo ya ordinatɛrɛ](#commands) · [Poná boyokani](#connections) · [Bamodelɛ ya ordinatɛrɛ](#local) · [Noki ya eyano](#latency) · [Ntalo](#costs) · [Kotonga na code](#build-from-source)
 
@@ -67,17 +67,15 @@ Fungolá **Settings → Connection → Language**. Tiká **Automatic** mpo na ko
 
 Finá **Stop** na barre to esika ya bilembo mpo na kokata bokaboli liboso ya kokoma. <kbd>Esc</kbd> etɛlɛmisaka mosala soki nzela ya mokuse esalaka. Kofina yango lisusu na segɔnde moko ebombaka barre. Na Hyprland tyá [Super + Alt + Esc](../../packaging/omarchy/opendive.lua) to bandisá `opendive --stop`. Misala oyo esalemi esili.
 
-## Kosomba na mongongo
+## OpenDive · ▶
 
-Na video OpenDive ezwaki Instax Mini 13 ya langi ya roze na JB Hi-Fi, efungolaki makanisi ya basombi, etyaki kamera na kitunga ntango basɛngaki. Komeka na Linux na GPT-6.3 Astra mpe **Fast** ezwaki segɔnde 73. Bakati bisika ya kozela, babakisi mongongo mpe miziki.
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Kosomba na mongongo · 33 s](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**Kosomba na mongongo · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![3:40 · 2048 → LibreOffice → Excalidraw → elilingi ya sika ya nsima ya biro](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**3:40 · 2048 → LibreOffice → Excalidraw → elilingi ya sika ya nsima ya biro**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 ### Maninisa ya OpenDive
 

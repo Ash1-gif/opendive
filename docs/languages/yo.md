@@ -8,13 +8,13 @@
 
 **OpenDive jẹ́ olùrànlọ́wọ́ AI ọ̀fẹ́ fún macOS, Windows àti Linux.** Fi ohùn tàbí àkọsílẹ̀ sọ fún un pé kí ó ṣí àwọn ohun èlò, tẹ bọ́tìnì, kí ó sì tẹ ọ̀rọ̀ sí orí àwọn fèrèsé ọ̀tọ̀ọ̀tọ̀. Lo [ChatGPT](#connections) nípasẹ̀ Codex tàbí yan [Gemini Live](#connections). Lo [Ollama](#local) àti [Whisper](#local) láti ṣiṣẹ́ láìsí ìkànnì ayélujára.
 
-**[Ìgbàsílẹ̀](#download)** · [Rírà pẹ̀lú ohùn · 33 s](https://elreco.github.io/opendive/#demo) · [Bí a ṣe bẹ̀rẹ̀](#quick-start) · [Ìfiwéra OpenDive àti OpenAI Skydive](#compare)
+**[Ìgbàsílẹ̀](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Bí a ṣe bẹ̀rẹ̀](#quick-start) · [Ìfiwéra OpenDive àti OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Rírà pẹ̀lú ohùn · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“Ṣé o lè fi èrò àwọn oníbàárà hàn mí?”** OpenDive ṣàkíyèsí pé èrò kan ṣoṣo tó wà lójú ìwé kámẹ́rà aláwọ̀ pọ́ńkì dá lórí èyí tó funfun.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Àṣẹ inú kọ̀ǹpútà](#commands) · [Yan ìsopọ̀](#connections) · [Àwòṣe inú kọ̀ǹpútà](#local) · [Bí ìdáhùn ṣe yára](#latency) · [Iye owó](#costs) · [Kọ láti inú kóòdù](#build-from-source)
 
@@ -67,17 +67,15 @@ Lórí Mac, yan **Settings → Permissions → Microphone → Allow**. Bí a kò
 
 Tẹ **Stop** lórí igi tàbí ní àgbègbè àmì ètò láti parí pínpín kí o tó kọ àṣẹ. <kbd>Esc</kbd> dá iṣẹ́ dúró bí abuja bá ṣiṣẹ́. Tẹ̀ ẹ́ lẹ́ẹ̀kejì láàárín ìṣẹ́jú àáyá kan láti bo igi. Lórí Hyprland ṣètò [Super + Alt + Esc](../../packaging/omarchy/opendive.lua) tàbí ṣiṣẹ́ `opendive --stop`. Ìṣe tó ti ṣẹlẹ̀ kò padà sẹ́yìn.
 
-## Rírà pẹ̀lú ohùn
+## OpenDive · ▶
 
-Nínú fídíò OpenDive rí Instax Mini 13 aláwọ̀ pínkì ní JB Hi-Fi, ó ṣí àyẹ̀wò àwọn oníbàárà, ó sì fi kámẹ́rà sínú agbọ̀n nígbà tí a ní kó ṣe bẹ́ẹ̀. Ìdánwò Linux pẹ̀lú GPT-6.3 Astra àti **Fast** gba ìṣẹ́jú àáyá 73. A gé ìdúró kúrò, a fi ohùn ìtàn àti orin kún un.
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Rírà pẹ̀lú ohùn · 33 s](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**Rírà pẹ̀lú ohùn · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![3:40 · 2048 → LibreOffice → Excalidraw → àwòrán ẹ̀yìn ojú iṣẹ́ tuntun](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**3:40 · 2048 → LibreOffice → Excalidraw → àwòrán ẹ̀yìn ojú iṣẹ́ tuntun**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 ### Àwọn fèrèsé OpenDive
 

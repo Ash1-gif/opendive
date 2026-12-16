@@ -8,13 +8,13 @@
 
 **OpenDive est un agent IA gratuit pour macOS, Windows et Linux.** Demandez-lui à la voix ou par écrit d’ouvrir des applications, de cliquer ou de saisir du texte dans différentes fenêtres. Utilisez [ChatGPT](#models) via Codex ou choisissez [Gemini Live](#models). Avec [Ollama](#local) et [Whisper](#local), vous pouvez travailler hors ligne.
 
-**[Téléchargement](#install)** · [Faire ses achats à la voix · 33 s](https://elreco.github.io/opendive/#demo) · [Premiers pas](#start) · [OpenDive et OpenAI Skydive](#compare)
+**[Téléchargement](#install)** · [Suivre une commande Amazon · 19 s](https://elreco.github.io/opendive/#demo) · [Premiers pas](#start) · [OpenDive et OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Faire ses achats à la voix · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Suivre une commande Amazon · 19 s"></a>
 </p>
 
-**« Tu peux me montrer les avis ? »** OpenDive repère le seul avis sur la page de l’appareil photo rose et signale qu’il concerne le modèle blanc.
+OpenDive retrouve le casque dans une commande fictive, montre le bouton de suivi et affiche le créneau de livraison.
 
 [Commandes locales](#commands) · [Connexions et modèles](#models) · [Utilisation hors ligne](#local) · [Temps de réponse](#latency) · [Coûts](#cost) · [Lancer depuis les sources](#build-from-source)
 
@@ -34,17 +34,15 @@ Sous Windows, sur Mac et avec l’AppImage Linux, choisissez **Check for Updates
 
 Sur Mac, ouvrez **Settings → Permissions → Microphone** et cliquez sur **Allow**. Si vous avez refusé l’accès, activez OpenDive dans **Privacy & Security → Microphone**, quittez l’application et relancez-la.
 
-## Faire ses achats à la voix
+## OpenDive · Démos illustrées
 
-Dans la démonstration, OpenDive trouve un Instax Mini 13 rose chez JB Hi-Fi, ouvre un avis et ajoute l’appareil photo au panier sur demande. La vidéo a été enregistrée sous Linux avec ChatGPT et GPT-6.3 Astra en mode Fast. L’exécution a duré 73 secondes. Le montage de 33 secondes coupe les pauses et ajoute une voix de synthèse et de la musique.
+[![Suivre une commande Amazon](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Regarder avec les sous-titres](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Suivre une commande Amazon · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**Regarder avec les sous-titres · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![Piloter un lecteur de musique](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![2048 → LibreOffice → Excalidraw → ESA/Webb · 3:40](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**2048 → LibreOffice → Excalidraw → ESA/Webb · 3:40**](https://elreco.github.io/opendive/#stargazing)
+[**Piloter un lecteur de musique · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="start"></a>
 

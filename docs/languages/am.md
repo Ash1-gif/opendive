@@ -8,13 +8,13 @@
 
 **OpenDive በmacOS፣ Windows እና Linux ላይ የሚሠራ ነፃ የAI ረዳት ነው።** መተግበሪያዎችን እንዲከፍት፣ እንዲጫን ወይም በተለያዩ መስኮቶች እንዲጽፍ በድምፅ ወይም በጽሑፍ ይጠይቁት። [ChatGPT](#connections)ን በCodex በኩል ወይም [Gemini Live](#connections)ን ይጠቀሙ። ያለ በይነመረብ ለመሥራት [Ollama](#local) እና [Whisper](#local)ን ይምረጡ።
 
-**[ማውረድ](#download)** · [በድምፅ መግዛት · 33 s](https://elreco.github.io/opendive/#demo) · [የመጀመሪያ ማዋቀር](#quick-start) · [OpenDive እና OpenAI Skydive](#compare)
+**[ማውረድ](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [የመጀመሪያ ማዋቀር](#quick-start) · [OpenDive እና OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="በድምፅ መግዛት · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“የገዢዎችን አስተያየት ልታሳየኝ ትችላለህ?”** OpenDive በሮዝ ካሜራው ገጽ ላይ ያለው ብቸኛው አስተያየት ስለ ነጩ ካሜራ መሆኑን ጠቁሟል።
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [የአካባቢ ትዕዛዞች](#commands) · [ግንኙነት መምረጥ](#connections) · [በኮምፒውተርዎ ላይ ሞዴል ማስኬድ](#local) · [የምላሽ ፍጥነት](#latency) · [ወጪ](#costs) · [ከምንጭ ኮድ መገንባት](#build-from-source)
 
@@ -67,17 +67,15 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 
 ከመጻፍዎ በፊት ልቀት ለማቆም ከአሞሌው ወይም ከትሪው **Stop** ይጫኑ። <kbd>Esc</kbd> አቋራጭ ከሠራ ሥራውን ያቆማል፣ በሰከንድ ውስጥ ዳግም መጫን አሞሌውን ይደብቃል። Hyprland ላይ [Super + Alt + Esc](../../packaging/omarchy/opendive.lua) ያዋቅሩ ወይም `opendive --stop` ያስኪዱ። የተፈጸመ ጠቅታ ወይም ጽሑፍ በዚህ አይመለስም።
 
-## በድምፅ መግዛት
+## OpenDive · ▶
 
-በማሳያው OpenDive በJB Hi-Fi ሮዝ Instax Mini 13 አግኝቶ የገዢዎችን አስተያየት ከፈተ፣ ሲጠየቅም ካሜራውን ወደ ቅርጫት ጨመረ። በLinux ላይ በGPT-6.3 Astra እና **Fast** ሙከራው 73 ሰከንድ ወሰደ። የቪዲዮው እረፍቶች ተቆርጠዋል፣ ትረካና ሙዚቃ ተጨምሯል።
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![በድምፅ መግዛት · 33 s](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**በድምፅ መግዛት · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![3:40 · 2048 → LibreOffice → Excalidraw → አዲስ የዴስክቶፕ ዳራ](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**3:40 · 2048 → LibreOffice → Excalidraw → አዲስ የዴስክቶፕ ዳራ**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 ### የOpenDive መስኮቶች
 

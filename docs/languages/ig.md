@@ -8,13 +8,13 @@
 
 **OpenDive bụ onye enyemaka AI n’efu maka macOS, Windows na Linux.** Jiri olu ma ọ bụ ederede gwa ya ka o meghee ngwa, pịa bọtịnụ ma ọ bụ pịnye ihe na windo dị iche iche. Jiri [ChatGPT](#connections) site na Codex ma ọ bụ họrọ [Gemini Live](#connections). Iji rụọ ọrụ na-enweghị ịntanetị, jiri [Ollama](#local) na [Whisper](#local).
 
-**[Budata OpenDive](#download)** · [Jiri olu zụọ ihe · 33 s](https://elreco.github.io/opendive/#demo) · [Malite iji ya](#quick-start) · [Ntụnyere OpenDive na OpenAI Skydive](#compare)
+**[Budata OpenDive](#download)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Malite iji ya](#quick-start) · [Ntụnyere OpenDive na OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Jiri olu zụọ ihe · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**“Ị nwere ike igosi m ihe ndị zụrụ ya kwuru?”** OpenDive chọpụtara na naanị otu onye dere echiche ya na peeji nke igwefoto pink ahụ, nakwa na ọ na-ekwu maka nke na-acha ọcha.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Iwu nke kọmputa](#commands) · [Họrọ njikọ](#connections) · [Ụdị AI n’ime kọmputa](#local) · [Oge nzaghachi](#latency) · [Ụgwọ](#costs) · [Wuo ya site na koodu](#build-from-source)
 
@@ -67,17 +67,15 @@ Mepee **Settings → Connection → Language**. Hapụ **Automatic** ka asụs�
 
 Pịa **Stop** n’ogwe ma ọ bụ n’ebe ngosi iji mechie nkekọrịta tupu ide iwu. <kbd>Esc</kbd> na-akwụsị ọrụ ma ụzọ mkpirisi na-arụ ọrụ. Ịpị ya ọzọ n’ime otu sekọnd na-ezo ogwe. Na Hyprland, dozie [Super + Alt + Esc](../../packaging/omarchy/opendive.lua) ma ọ bụ gbaa `opendive --stop`. Ihe a pịrị ma ọ bụ e dere agaghị alaghachi azụ site na ya.
 
-## Jiri olu zụọ ihe
+## OpenDive · ▶
 
-Na vidiyo OpenDive chọtara Instax Mini 13 pink na JB Hi-Fi, mepee nyocha ndị ahịa, tinye igwefoto na nkata mgbe a gwara ya. Nnwale Linux jiri GPT-6.3 Astra na **Fast** were sekọnd 73. E belatara oge ichere ma tinye nkọwa olu na egwu.
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Jiri olu zụọ ihe · 33 s](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**Jiri olu zụọ ihe · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![3:40 · 2048 → LibreOffice → Excalidraw → ndabere desktọpụ ọhụrụ](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**3:40 · 2048 → LibreOffice → Excalidraw → ndabere desktọpụ ọhụrụ**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 ### Windo OpenDive
 

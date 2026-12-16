@@ -1,0 +1,204 @@
+@font-face {
+  font-family: DM;
+  src: url(fonts/dm-sans.woff2) format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+:root {
+  --bar-size: 104px;
+  --compact-bar: 72px;
+  scroll-padding-top: calc(var(--compact-bar) + 10px);
+}
+.sunset {
+  padding-top: var(--bar-size);
+}
+.topbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  color: #2b192a;
+  font:
+    580 16px/1.5 DM,
+    system-ui,
+    sans-serif;
+  transition:
+    box-shadow 0.22s,
+    background-color 0.22s;
+}
+.topbar .nav-inner {
+  height: var(--bar-size);
+  width: min(84%, 1250px);
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: height 0.22s;
+}
+.topbar.is-scrolled,
+.reading .topbar {
+  background-color: #fff9f0ee;
+  box-shadow:
+    0 1px 0 #572a301a,
+    0 6px 20px #40142508;
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+}
+.topbar.is-scrolled .nav-inner {
+  height: var(--compact-bar);
+}
+.topbar .brand,
+.topbar .github,
+.topbar nav {
+  display: flex;
+  align-items: center;
+}
+.topbar .brand {
+  margin: 0;
+  gap: 11px;
+  font-size: 27px;
+  font-weight: 790;
+  letter-spacing: -0.057em;
+}
+.topbar .github {
+  font-size: 15px;
+  font-weight: 650;
+  gap: 9px;
+  padding: 10px 18px;
+  border: 1px solid #49253570;
+  border-radius: 30px;
+}
+.topbar svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.topbar .out {
+  width: 17px;
+  height: 17px;
+  transform: rotate(-45deg);
+}
+.topbar nav {
+  gap: clamp(20px, 2.7vw, 46px);
+}
+.topbar a {
+  color: inherit;
+  text-decoration: none;
+}
+.topbar nav a {
+  position: relative;
+  padding-block: 10px;
+}
+.topbar nav a:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 2px;
+  height: 2px;
+  background: #d54522;
+  border-radius: 2px;
+  transform: scaleX(0);
+  transition: transform 0.18s ease-out;
+}
+.topbar a:hover,
+.topbar nav a.active,
+.topbar nav a[aria-current] {
+  color: #ac311a;
+}
+.topbar .github:hover {
+  border-color: currentColor;
+}
+.topbar nav a.active:after,
+.topbar nav a[aria-current]:after {
+  transform: scaleX(1);
+}
+.reading {
+  padding-top: var(--bar-size);
+}
+.reading aside nav {
+  top: calc(var(--compact-bar) + 28px);
+  max-height: calc(100vh - var(--compact-bar) - 48px);
+  overflow-y: auto;
+}
+.reading header {
+  background-size: cover;
+}
+@media (max-width: 1100px) {
+  .topbar .nav-inner {
+    width: 87%;
+  }
+}
+@media (max-width: 900px) {
+  :root {
+    --bar-size: 86px;
+  }
+  .topbar .brand {
+    font-size: 23px;
+    gap: 8px;
+  }
+  .topbar .brand img {
+    width: 32px;
+    height: 32px;
+  }
+  .topbar nav {
+    gap: 16px;
+    font-size: 15px;
+  }
+  .topbar .github {
+    padding: 8px 13px;
+  }
+  .topbar .github .out {
+    display: none;
+  }
+}
+@media (max-width: 735px) {
+  :root {
+    --bar-size: 112px;
+    --compact-bar: 98px;
+  }
+  .topbar .nav-inner {
+    width: 89%;
+    flex-wrap: wrap;
+    padding: 9px 0 4px;
+    align-content: space-around;
+  }
+  .topbar nav {
+    width: 100%;
+    order: 3;
+    gap: 0;
+    justify-content: space-between;
+    font-size: 14px;
+  }
+  .topbar .github {
+    font-size: 14px;
+    padding: 6px 12px;
+  }
+  .topbar svg {
+    width: 18px;
+    height: 18px;
+  }
+  .topbar nav a {
+    padding: 8px 0;
+  }
+  .topbar .brand {
+    font-size: 22px;
+  }
+  .topbar .brand img {
+    width: 31px;
+    height: 31px;
+  }
+}
+@media (max-width: 360px) {
+  .topbar nav {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar,
+  .topbar .nav-inner,
+  .topbar nav a:after {
+    transition: none;
+  }
+}

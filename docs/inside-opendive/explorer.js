@@ -31,20 +31,3 @@ screenPicker.addEventListener("change", drawPoint);
 modelPicker.addEventListener("change", drawPoint);
 drawPoint();
 document.querySelector(".explorer").hidden = false;
-if ("IntersectionObserver" in window) {
-  const links = document.querySelectorAll('aside a[href^="#"]');
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries)
-        if (entry.isIntersecting) {
-          for (const link of links) {
-            if (link.hash === "#" + entry.target.id)
-              link.setAttribute("aria-current", "location");
-            else link.removeAttribute("aria-current");
-          }
-        }
-    },
-    { rootMargin: "0px 0px -55% 0px" },
-  );
-  document.querySelectorAll("article h2").forEach((h) => observer.observe(h));
-}

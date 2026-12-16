@@ -21,8 +21,8 @@ OpenDive is an independent project maintained at [elreco/opendive](https://githu
 
 ## Demos and tests
 
-- [Shopping by voice](https://elreco.github.io/opendive/#demo) — OpenDive finds a camera and checks its review on Linux. Edited to 33 seconds with voiceover.
-- [Desktop demo](https://elreco.github.io/opendive/#stargazing) — 2048, LibreOffice Writer, Excalidraw and a new wallpaper on Linux. Edited with voiceover.
+- [Track an Amazon order](https://elreco.github.io/opendive/#demo) — Illustrated demo, 19 seconds. When will the headphones arrive? OpenDive spots the right order, points to Track package and reads the delivery window on screen.
+- [Play an evening mix](https://elreco.github.io/opendive/#mix) — Illustrated demo, 16 seconds. Play a record, skip to the next track and pause it. OpenDive turns three spoken commands into keyboard shortcuts for a music player.
 - [Linux test results](https://github.com/elreco/opendive/tree/main/demo/desktop)
 - [Five model runs on the same task](https://github.com/elreco/opendive/tree/main/demo)
 

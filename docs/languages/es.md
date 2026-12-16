@@ -8,13 +8,13 @@
 
 **OpenDive es un agente de IA gratuito para el escritorio de macOS, Windows y Linux.** Pídele por voz o por escrito que abra aplicaciones, haga clic o escriba en distintas ventanas. Usa [ChatGPT](#models) a través de Codex o elige [Gemini Live](#models). Con [Ollama](#local) y [Whisper](#local) puedes trabajar sin conexión.
 
-**[Descargar](#install)** · [De compras por voz · 33 s](https://elreco.github.io/opendive/#demo) · [Primeros pasos](#start) · [OpenDive frente a OpenAI Skydive](#compare)
+**[Descargar](#install)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Primeros pasos](#start) · [OpenDive frente a OpenAI Skydive](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="De compras por voz · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**«¿Me enseñas las reseñas?»** OpenDive encuentra una sola reseña en la página de la cámara rosa y avisa de que corresponde al modelo blanco.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Comandos locales](#commands) · [Conexiones y modelos](#models) · [Cómo trabajar sin conexión](#local) · [¿Cuánto tarda en responder?](#latency) · [Costes](#cost) · [Ejecutar desde el código fuente](#build-from-source)
 
@@ -34,17 +34,15 @@ En Windows, Mac y la AppImage de Linux, elige **Check for Updates** en la bandej
 
 En Mac abre **Settings → Permissions → Microphone** y pulsa **Allow**. Si ya denegaste el permiso, activa OpenDive en **Privacy & Security → Microphone**, sal de la aplicación y vuelve a abrirla.
 
-## De compras por voz
+## OpenDive · ▶
 
-En la demostración, OpenDive encuentra una Instax Mini 13 rosa en JB Hi-Fi, abre una reseña y añade la cámara al carrito cuando se lo piden. La grabación se hizo en Linux con ChatGPT y GPT-6.3 Astra en modo Fast. La ejecución duró 73 segundos. En el vídeo de 33 segundos se recortaron las pausas y se añadieron una voz generada y música.
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Ver con subtítulos](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**Ver con subtítulos · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![2048 → LibreOffice → Excalidraw → ESA/Webb · 3:40](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**2048 → LibreOffice → Excalidraw → ESA/Webb · 3:40**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="start"></a>
 

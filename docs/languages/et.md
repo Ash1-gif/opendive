@@ -8,13 +8,13 @@
 
 **OpenDive on tasuta tehisintellekti abil töötav töölauaabiline macOS-i, Windowsi ja Linuxi jaoks.** Ütle või kirjuta, milliseid rakendusi avada, kuhu klõpsata ja mida eri akendesse sisestada. Kasuta [ChatGPT](#models)-d Codexi kaudu või vali [Gemini Live](#models). Võrguühenduseta saad töötada [Ollama](#local) ja [Whisper](#local)iga.
 
-**[Allalaadimine](#install)** · [Ostlemine häälkäskudega · 33 s](https://elreco.github.io/opendive/#demo) · [Alustamine](#start) · [OpenDive ja OpenAI Skydive’i võrdlus](#compare)
+**[Allalaadimine](#install)** · [Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo) · [Alustamine](#start) · [OpenDive ja OpenAI Skydive’i võrdlus](#compare)
 
 <p align="center">
-  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Ostlemine häälkäskudega · 33 s"></a>
+  <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Amazon · OpenDive · 19 s"></a>
 </p>
 
-**„Kas saad arvustusi näidata?“** OpenDive leiab roosa kaamera lehelt ühe arvustuse ja märkab, et see käib valge mudeli kohta.
+[▶ Amazon · OpenDive · 19 s](https://elreco.github.io/opendive/#demo)  ·  [♫ OpenDive Sessions · 16 s](https://elreco.github.io/opendive/#mix)
 
 [Kohalikud käsud](#commands) · [Ühendused ja mudelid](#models) · [Kasutamine võrguühenduseta](#local) · [Kui kiiresti OpenDive reageerib?](#latency) · [Kulud](#cost) · [Käivitamine lähtekoodist](#build-from-source)
 
@@ -34,17 +34,15 @@ Windowsis, Macis ja Linuxi AppImage’is vali süsteemisalvest või menüüst **
 
 Macis vali **Settings → Permissions → Microphone → Allow**. Kui oled loa juba keelanud, luba OpenDive menüüs **Privacy & Security → Microphone**, sulge rakendus ja ava see uuesti.
 
-## Ostlemine häälkäskudega
+## OpenDive · ▶
 
-Demos leiab OpenDive JB Hi-Fi poest roosa Instax Mini 13 kaamera, avab arvustuse ja lisab kaamera soovi korral ostukorvi. Salvestus tehti Linuxis ChatGPT ja GPT-6.3 Astra režiimiga Fast. Tegelik katse kestis 73 sekundit. 33-sekundilisest klipist lõigati pausid välja ning lisati sünteetiline jutustus ja muusika.
+[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
 
-[![Vaata subtiitritega](../demo/shopping-preview.jpg)](https://elreco.github.io/opendive/#demo)
+[**Amazon · OpenDive · 19 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
 
-[**Vaata subtiitritega · 33 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/shopping.mp4)
+[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
 
-[![2048 → LibreOffice → Excalidraw → ESA/Webb · 3:40](../demo/stargazing-preview.jpg)](https://elreco.github.io/opendive/#stargazing)
-
-[**2048 → LibreOffice → Excalidraw → ESA/Webb · 3:40**](https://elreco.github.io/opendive/#stargazing)
+[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
 
 <a id="start"></a>
 

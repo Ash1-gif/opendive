@@ -5,8 +5,8 @@ const { Resvg } = require("@resvg/resvg-js");
 // README links have no native controls. Keep the video poster clean for the
 // HTML player and render a separate play control for the GitHub link.
 for (const [name, duration] of [
-  ["shopping", "0:33"],
-  ["stargazing", "3:40"],
+  ["orders", "0:19"],
+  ["mix", "0:16"],
 ]) {
   const poster = fs.readFileSync(`docs/demo/${name}.jpg`, "base64");
   const preview = new Resvg(`
