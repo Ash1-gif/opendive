@@ -118,8 +118,7 @@
         "!node_modules/@ubjs/**"
       ],
       "extraResources": [
-        "packaging/omarchy/opendive.lua",
-        "assets/icon.png"
+        "packaging/omarchy/opendive.lua"
       ]
     },
     "artifactName": "OpenDive-${version}-${os}-${arch}.${ext}",
