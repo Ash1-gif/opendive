@@ -2,6 +2,7 @@
 // physical input to a contributor's desktop from npm test or npm run smoke.
 const assert = require("node:assert/strict");
 const path = require("node:path");
+const { once } = require("node:events");
 const { setTimeout: wait } = require("node:timers/promises");
 const { app, BrowserWindow, screen } = require("electron");
 const { Guard } = require("../app/controls/guard");
@@ -20,16 +21,28 @@ async function exercise() {
     path.join(__dirname, "../packaging/cua/sunset.cua-theme"),
   );
   try {
+    const painted = once(win, "ready-to-show", {
+      signal: AbortSignal.timeout(10000),
+    });
     await win.loadURL(
       "data:text/html," +
         encodeURIComponent(
           '<body style="margin:0;display:grid;place-items:center;height:100vh"><button style="width:240px;height:80px" onclick="this.textContent=String(++clicks)">Test</button><script>window.clicks=0</script>',
         ),
     );
+    await painted;
     win.show();
     await cua.connect();
-    const capture = async () =>
-      (await win.webContents.capturePage()).toDataURL();
+    const capture = async () => {
+      // The Xvfb compositor can still be presenting the previous surface
+      // after show() or a stylesheet change. Wait for a complete paint.
+      await win.webContents.executeJavaScript(
+        "new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))",
+      );
+      const image = await win.webContents.capturePage();
+      assert(!image.isEmpty());
+      return image.toDataURL();
+    };
     const step = { action: "click", x: 500, y: 500 };
     const initial = await capture();
     let reads = 0;
