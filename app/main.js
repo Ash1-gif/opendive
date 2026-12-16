@@ -375,6 +375,7 @@ function settings() {
   return {
     version: app.getVersion(),
     packaged: app.isPackaged,
+    windowsStore: !!process.windowsStore,
     automaticUpdates: !!config.automaticUpdates,
     provider: provider(),
     locale,
@@ -1621,6 +1622,11 @@ else
           click: () => updates.check(),
         },
         { type: "separator" },
+        {
+          label: "Privacy / Confidentialité · Report AI content",
+          click: () =>
+            shell.openExternal("https://elreco.github.io/opendive/privacy/"),
+        },
         { label: tr("Quit OpenDive"), click: () => app.quit() },
       ]),
     );

@@ -707,7 +707,12 @@ async function openSettings(saved, reconnect = false) {
   $("cuaTheme").value = prefs.cuaTheme || "sunset";
   $("pointerMode").value = prefs.pointerMode;
   $("appVersion").textContent = "OpenDive " + prefs.version;
-  $("updateRow").hidden = !prefs.packaged;
+  $("updateRow").hidden = !prefs.packaged || prefs.windowsStore;
+  if (prefs.windowsStore) {
+    $("updateStatus").textContent = "Microsoft Store";
+    $("startAtLogin").closest("label").hidden = true;
+    $("loginHint").hidden = $("loginUnavailable").hidden = true;
+  }
   $("automaticUpdates").checked = prefs.automaticUpdates;
   $("provider").value = prefs.provider;
   $("localVoice").checked = !!prefs.localVoice;

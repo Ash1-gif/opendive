@@ -65,6 +65,7 @@ class Login {
     this.file = path.join(config, "autostart", "opendive.desktop");
   }
   available() {
+    if (process.windowsStore) return false;
     if (this.platform === "linux") return true;
     return (
       (this.platform === "darwin" || this.platform === "win32") &&

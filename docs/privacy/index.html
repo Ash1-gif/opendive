@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy &amp; AI reporting · OpenDive</title>
+    <link rel="icon" href="../icon.svg" />
+    <style>
+      @font-face {
+        font-family: DM;
+        src: url(../fonts/dm-sans.woff2);
+      }
+      body {
+        font:
+          18px/1.6 DM,
+          system-ui;
+        background: #fff9f1;
+        color: #311e2e;
+        max-width: 760px;
+        margin: auto;
+        padding: 5vw 6vw;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header strong {
+        margin-right: auto;
+        font-size: 26px;
+        letter-spacing: -1px;
+      }
+      h1 {
+        font-size: clamp(36px, 6vw, 65px);
+        letter-spacing: -0.06em;
+        line-height: 1.04;
+        margin-bottom: 0.3em;
+      }
+      a {
+        color: #9e321b;
+        text-underline-offset: 4px;
+      }
+      h2 {
+        font-size: 1.35em;
+        margin: 1.4em 0 0.25em;
+      }
+      p {
+        margin: 0.5em 0 1em;
+      }
+      section {
+        border-bottom: 1px solid #e8ccbb;
+        padding-bottom: 2em;
+      }
+      small {
+        color: #73535c;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="../"><img src="../icon.svg" width="46" alt="OpenDive home" /></a
+      ><strong>OpenDive</strong><a href="#fr" lang="fr">Français</a
+      ><a href="#en">English</a>
+    </header>
+    <main>
+      <section id="en">
+        <h1>Privacy &amp; AI reporting</h1>
+        <small
+          >OpenDive for Windows · Gamekin · Alexandre Le Corre · 16 December
+          2026</small
+        >
+        <h2>What OpenDive can see</h2>
+        <p>
+          OpenDive uses desktop access to carry out commands. Built-in typed
+          commands can run without an AI service. Screen captures, window
+          titles, control labels and microphone audio can contain private
+          information. Close sensitive windows first. Stop ends the session but
+          cannot undo completed actions. Automatic listening is optional. If
+          enabled, sharing can start when you open the app, including from Game
+          Bar.
+        </p>
+        <h2>Where your data goes</h2>
+        <p>
+          Depending on your connection, requests go to a local model or a
+          service you choose, such as OpenAI, Google, OpenRouter or a custom
+          endpoint. To generate answers and perform actions, these services may
+          receive instructions, conversation context, tool results, screen
+          images, audio and transcripts. Live sessions can transmit updates
+          during silence. Provider and gateway policies govern retention,
+          transfers, billing and use of your data. Online services also receive
+          your IP address. Review the
+          <a href="https://github.com/elreco/opendive/blob/main/SECURITY.md"
+            >provider and permission details</a
+          >
+          before connecting. The Store manages updates for the Store edition.
+        </p>
+        <h2>Storage and choices</h2>
+        <p>
+          Saved API keys use operating system encryption. Settings, custom
+          instructions and saved workflow templates can remain in plain text
+          locally until removed. Use Settings to remove keys or change
+          providers, and Windows privacy settings to manage the microphone.
+          Resetting the app can remove local settings. Delete your own
+          recordings, clipboard history and exported files separately. Contact
+          the relevant service to manage data already sent to it.
+        </p>
+        <h2>Contact and reports</h2>
+        <p>
+          <a
+            href="https://github.com/elreco/opendive/issues/new?title=AI%20content%20report"
+            >Report inappropriate AI output</a
+          >
+          or
+          <a href="https://github.com/elreco/opendive/issues">request support</a
+          >. GitHub issues are public. Include only a redacted example, the
+          model and app version. Use the
+          <a href="https://github.com/elreco/opendive/security/advisories/new"
+            >private security channel</a
+          >
+          for a privacy or security incident. Never include API keys.
+        </p>
+      </section>
+      <section lang="fr" id="fr">
+        <h1>Confidentialité et signalement</h1>
+        <small
+          >OpenDive pour Windows · Gamekin · Alexandre Le Corre · 16 décembre
+          2026</small
+        >
+        <h2>Accès au bureau</h2>
+        <p>
+          OpenDive accède à votre bureau pour exécuter vos commandes. Les
+          commandes intégrées au clavier fonctionnent sans service IA. Les
+          captures, titres des fenêtres, noms des commandes et enregistrements
+          du micro peuvent contenir des informations personnelles. Fermez les
+          fenêtres sensibles. Stop met fin à la session sans annuler les actions
+          déjà réalisées. Si vous activez l’écoute automatique, le partage peut
+          débuter à l’ouverture, y compris depuis la Game Bar.
+        </p>
+        <h2>Destinataires</h2>
+        <p>
+          Vos requêtes sont traitées par un modèle local ou le service choisi,
+          par exemple OpenAI, Google, OpenRouter ou un serveur personnalisé.
+          Pour générer une réponse et agir, ces services peuvent recevoir vos
+          consignes, le contexte de la conversation, les résultats des outils,
+          des images de l’écran, de l’audio et des transcriptions. En mode Live,
+          les échanges peuvent continuer pendant les silences. Les règles du
+          prestataire et de ses intermédiaires régissent la conservation, les
+          transferts, la facturation et l’usage des données. Les services en
+          ligne reçoivent aussi votre adresse IP. Consultez le
+          <a href="https://github.com/elreco/opendive/blob/main/SECURITY.md"
+            >détail par connexion</a
+          >. Le Microsoft Store gère les mises à jour de son édition.
+        </p>
+        <h2>Conservation et choix</h2>
+        <p>
+          Les clés enregistrées sont chiffrées par le système. Les réglages,
+          instructions et modèles de tâches peuvent rester en clair sur votre PC
+          jusqu’à leur suppression. Retirez les clés ou changez de fournisseur
+          dans les préférences et gérez le micro dans Windows. La
+          réinitialisation de l’application peut effacer les préférences
+          locales. Supprimez séparément les enregistrements, fichiers exportés
+          et données du presse-papiers. Pour gérer les données déjà transmises,
+          contactez le service concerné.
+        </p>
+        <h2>Contact et signalements</h2>
+        <p>
+          <a
+            href="https://github.com/elreco/opendive/issues/new?title=Signalement%20IA"
+            >Signaler une réponse IA inappropriée</a
+          >
+          ou
+          <a href="https://github.com/elreco/opendive/issues"
+            >obtenir de l’aide</a
+          >. Les tickets GitHub sont publics. Indiquez uniquement la version, le
+          modèle et un exemple anonymisé. Pour un incident de sécurité ou de
+          confidentialité, utilisez le
+          <a href="https://github.com/elreco/opendive/security/advisories/new"
+            >canal privé</a
+          >. Ne communiquez jamais vos clés.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

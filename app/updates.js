@@ -118,7 +118,7 @@ class Updates {
   schedule(enabled) {
     clearTimeout(this.launchTimer);
     clearInterval(this.timer);
-    this.enabled = !!enabled && this.app.isPackaged;
+    this.enabled = !!enabled && this.app.isPackaged && !process.windowsStore;
     if (!this.enabled) return;
     this.launchTimer = setTimeout(() => this.check(false), 30000);
     this.timer = setInterval(() => this.check(false), day);
@@ -155,6 +155,11 @@ class Updates {
     return !!action && result.response === 0;
   }
   async check(manual = true) {
+    if (process.windowsStore) {
+      if (manual)
+        await this.shell.openExternal("ms-windows-store://downloadsandupdates");
+      return;
+    }
     if (this.checking) return;
     this.checking = true;
     if (manual) this.progress(this.tr("Checking for updates…"));
