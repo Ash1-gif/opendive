@@ -1654,6 +1654,18 @@ else
       app.quit();
     });
   });
+let finishing = false;
+app.on("before-quit", (e) => {
+  if (
+    process.platform !== "darwin" ||
+    finishing ||
+    (!cua.ready && !cua.closing)
+  )
+    return;
+  e.preventDefault();
+  finishing = true;
+  Promise.resolve(cua.close()).finally(() => app.quit());
+});
 app.on("will-quit", () => {
   cleanup();
   globalShortcut.unregisterAll();

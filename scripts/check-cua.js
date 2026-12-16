@@ -47,8 +47,17 @@ async function test() {
     "check_permissions",
   ])
     assert(tools.has(name), "Missing " + name);
+  console.log("Checking permissions");
   await client.call("check_permissions");
+  console.log("Checking cursor");
   const state = async () => client.call("get_agent_cursor_state");
+  if (client.overlayError) {
+    console.warn(client.overlayError);
+    assert.equal(process.platform, "darwin");
+    assert.match(client.overlayError, /Window Server/);
+    console.warn("No graphical session. Native cursor rendering unverified.");
+    return;
+  }
   let cursor;
   for (let i = 0; i < 20; i++) {
     cursor = await state();

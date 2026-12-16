@@ -70,7 +70,7 @@ function resolveApp(apps, query) {
       (a) => normalize(a.name) === normalize(possible),
     );
     if (matches.length > 1)
-      throw Error("Multiple matches. Choose the app in Driver Studio.");
+      throw Error("Multiple matches. Choose the app under Apps & tools.");
     if (matches.length) return matches[0];
   }
 }
@@ -133,17 +133,36 @@ class Cua {
       name: "OpenDive",
       version: "1.0.0",
     }));
+    let config = { command: this.exe, args: ["mcp", "--direct"], env };
+    // macOS overlays require the driver's AppKit service on the main thread.
+    if (process.platform === "darwin") {
+      const { EmbeddedCuaDriverHost } =
+        await import("@trycua/cua-driver/embedded");
+      if (this.client !== client) throw Error("Session ended");
+      const host = (this.host = new EmbeddedCuaDriverHost(
+        this.exe,
+        "app.opendive.desktop",
+      ));
+      const { mcp } = await host.start();
+      if (this.client !== client) throw Error("Session ended");
+      config = {
+        command: mcp.command,
+        args: mcp.args,
+        env: {
+          ...env,
+          ...Object.fromEntries(
+            mcp.environment.map(({ name, value }) => [name, value]),
+          ),
+        },
+      };
+    }
     const transport = new StdioClientTransport({
-      command: this.exe,
-      args: ["mcp", "--direct"],
-      env,
+      ...config,
       stderr: "ignore",
     });
     client.onclose = () => {
       if (client === this.client) {
-        this.ready = null;
-        this.client = null;
-        this.style = null;
+        this.close();
       }
     };
     await client.connect(transport, { timeout: 15000 });
@@ -169,43 +188,50 @@ class Cua {
     } = this.prefs();
     const style = JSON.stringify([showCursor, slow, cuaTheme]);
     if (style === this.style) return;
-    await this.request("set_agent_cursor_enabled", {
-      session: label,
-      enabled: showCursor,
-    });
-    if (showCursor) {
-      this.themeError = false;
-      if (cuaTheme === "sunset") {
-        try {
-          const cli = (...args) =>
-            promisify(execFile)(this.exe, ["cursor-theme", ...args], {
-              windowsHide: true,
-              timeout: 8000,
-              env: {
-                ...require("@modelcontextprotocol/sdk/client/stdio.js").getDefaultEnvironment(),
-                ...env,
-              },
-            });
-          if (!(await cli("list")).stdout.split(/\s+/).includes(sunset))
-            await cli("install", this.themeFile);
-        } catch {
-          this.themeError = true;
+    try {
+      await this.request("set_agent_cursor_enabled", {
+        session: label,
+        enabled: showCursor,
+      });
+      if (showCursor) {
+        this.themeError = false;
+        if (cuaTheme === "sunset") {
+          try {
+            const cli = (...args) =>
+              promisify(execFile)(this.exe, ["cursor-theme", ...args], {
+                windowsHide: true,
+                timeout: 8000,
+                env: {
+                  ...require("@modelcontextprotocol/sdk/client/stdio.js").getDefaultEnvironment(),
+                  ...env,
+                },
+              });
+            if (!(await cli("list")).stdout.split(/\s+/).includes(sunset))
+              await cli("install", this.themeFile);
+          } catch {
+            this.themeError = true;
+          }
         }
+        const theme =
+          cuaTheme === "sunset" && !this.themeError ? sunset : "cua.default";
+        await this.request("set_agent_cursor_theme", {
+          session: label,
+          theme_id: theme,
+        });
+        await this.request("set_agent_cursor_motion", {
+          session: label,
+          style: "signature_arc",
+          idle_hide_ms: 1700,
+          timing: "fixed",
+          glide_duration_ms: slow ? 540 : 180,
+          effects: { ripple: "on", glow: "on" },
+        });
       }
-      const theme =
-        cuaTheme === "sunset" && !this.themeError ? sunset : "cua.default";
-      await this.request("set_agent_cursor_theme", {
-        session: label,
-        theme_id: theme,
-      });
-      await this.request("set_agent_cursor_motion", {
-        session: label,
-        style: "signature_arc",
-        idle_hide_ms: 1700,
-        timing: "fixed",
-        glide_duration_ms: slow ? 540 : 180,
-        effects: { ripple: "on", glow: "on" },
-      });
+    } catch (e) {
+      // A host without a graphical session can still inspect the catalog.
+      if (!/agent cursor overlay is unavailable/i.test(e.message)) throw e;
+      this.themeError = true;
+      this.overlayError = e.message;
     }
     this.style = style;
   }
@@ -223,7 +249,7 @@ class Cua {
       const result = await this.client.callTool(
         { name, arguments: params },
         undefined,
-        { signal, timeout: 30000 },
+        { signal, timeout: name === "check_permissions" ? 90000 : 30000 },
       );
       signal?.throwIfAborted();
       return raw ? result : unpack(result);
@@ -253,7 +279,20 @@ class Cua {
     this.ready = null;
     this.client = null;
     this.style = null;
-    c?.close().catch(() => {});
+    const host = this.host;
+    this.host = null;
+    if (!c && !host) return this.closing;
+    this.closing = (async () => {
+      await c?.close().catch(() => {});
+      if (host) {
+        try {
+          await host.stop();
+        } finally {
+          host.uniffiDestroy();
+        }
+      }
+    })().catch(() => {});
+    return this.closing;
   }
 }
 module.exports = { Cua, resolveApp, appArgs, appsFrom, normalize };

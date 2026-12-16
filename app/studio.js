@@ -102,7 +102,7 @@ async function load(next) {
       ({
         win32: "Some elevated windows and background gestures are unavailable.",
         darwin:
-          "Allow Accessibility and Screen Recording for Cua Driver and OpenDive in System Settings.",
+          "Allow Accessibility and Screen Recording for OpenDive in System Settings.",
         linux:
           "Wayland support depends on your compositor. GNOME may require the Cua Shell helper.",
       }[catalog.platform] || "");

@@ -131,7 +131,7 @@ function studio(cua, active) {
         show: false,
         backgroundColor: "#201922",
         autoHideMenuBar: true,
-        title: "OpenDive · Driver Studio",
+        title: "OpenDive · Apps & tools",
         icon: path.join(__dirname, "../assets/icon.png"),
         webPreferences: {
           preload: path.join(__dirname, "studio-preload.js"),

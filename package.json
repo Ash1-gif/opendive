@@ -77,7 +77,9 @@
         "assets/**",
         "!node_modules/@tesseract.js-data/eng/4.0.0/**",
         "!node_modules/@koromix/koffi-darwin-*/**",
-        "!node_modules/@koromix/koffi-linux-*/**"
+        "!node_modules/@koromix/koffi-linux-*/**",
+        "!node_modules/@trycua/**",
+        "!node_modules/@ubjs/**"
       ]
     },
     "icon": "assets/icon.png",
@@ -109,7 +111,9 @@
         "assets/**",
         "!node_modules/@tesseract.js-data/eng/4.0.0/**",
         "!node_modules/koffi/**",
-        "!node_modules/@koromix/**"
+        "!node_modules/@koromix/**",
+        "!node_modules/@trycua/**",
+        "!node_modules/@ubjs/**"
       ],
       "extraResources": [
         "packaging/omarchy/opendive.lua",
@@ -138,6 +142,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "@tesseract.js-data/eng": "1.0.0",
+    "@trycua/cua-driver": "0.76.2",
     "electron-updater": "6.8.11",
     "koffi": "^3.5.0",
     "marked": "18.4.1",
