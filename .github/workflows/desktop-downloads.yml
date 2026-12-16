@@ -7,6 +7,11 @@ on:
         type: choice
         options: [all, win-x64, win-arm64, mac-x64, mac-arm64, linux-x64, linux-arm64]
         default: all
+      apple_silicon_runner:
+        description: Native Apple Silicon runner for the Mac ARM64 package
+        type: choice
+        options: [macos-15, macos-26]
+        default: macos-15
 
 permissions:
   contents: read
@@ -20,11 +25,13 @@ jobs:
       - id: select
         env:
           REQUEST: ${{ inputs.target }}
+          APPLE_RUNNER: ${{ inputs.apple_silicon_runner }}
         run: |
-          builds=$(jq -cn --arg request "$REQUEST" '[
+          [[ "$APPLE_RUNNER" == macos-15 || "$APPLE_RUNNER" == macos-26 ]] || exit 1
+          builds=$(jq -cn --arg request "$REQUEST" --arg apple "$APPLE_RUNNER" '[
             { os: "windows-latest", target: "win", arch: "x64" },
             { os: "windows-11-arm", target: "win", arch: "arm64" },
-            { os: "macos-15", target: "mac", arch: "arm64" },
+            { os: $apple, target: "mac", arch: "arm64" },
             { os: "macos-15-intel", target: "mac", arch: "x64" },
             { os: "ubuntu-22.04", target: "linux", arch: "x64" },
             { os: "ubuntu-22.04-arm", target: "linux", arch: "arm64" }
