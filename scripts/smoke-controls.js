@@ -136,27 +136,61 @@ module.exports = async function checkControls(bar) {
             for (let i = 0; i < 40 && !probe(handle); i++) await wait(50);
             if (!probe(handle)) {
               const user = require("koffi").load("user32.dll");
-              const desktop = user.func(
-                "void *OpenInputDesktop(unsigned int, int, unsigned int)",
-              )(0, 0, 1);
-              if (desktop) user.func("int CloseDesktop(void *)")(desktop);
-              const active = driver.active();
-              console.log("Review desktop", {
-                inputDesktop: !!desktop,
-                foreground: !!active,
-                visible: panel.isVisible(),
-                bounds: panel.getBounds(),
-              });
-              assert(
-                !desktop && !active,
-                "Preview not exposed on an interactive desktop",
-              );
-              // Session 0 has no input desktop. Only simulate exposure
-              // for this IPC plumbing check, never for a running OpenDive.
-              console.log(
-                "No input desktop. Simulating unobstructed review for IPC test.",
-              );
-              driver.reviewExposed = () => true;
+              const box = Buffer.alloc(16);
+              const rect = user.func("int GetWindowRect(void *, void *)");
+              const root = user.func("void *GetAncestor(void *, unsigned int)");
+              const at = user.func("void *WindowFromPoint(uint64_t)");
+              const ok = rect(handle, box);
+              const diagnostic = () => {
+                const b = panel.getBounds();
+                const stack = [];
+                const previous = user.func(
+                  "void *GetWindow(void *, unsigned int)",
+                );
+                let h = handle;
+                for (let i = 0; i < 6; i++) {
+                  h = previous(h, 3);
+                  if (!h) break;
+                  stack.push(h);
+                }
+                const samples = [
+                  [0.25, 0.22],
+                  [0.4, 0.52],
+                  [0.15, 0.88],
+                  [0.83, 0.88],
+                ].map(([x, y]) => {
+                  const w = at(
+                    BigInt(Math.round(b.x + b.width * x)) +
+                      (BigInt(Math.round(b.y + b.height * y)) << 32n),
+                  );
+                  return [w, w && root(w, 2)];
+                });
+                console.log("Review desktop", {
+                  ok,
+                  box,
+                  handle,
+                  anchor: bar.getNativeWindowHandle().readBigUInt64LE(),
+                  active: driver.active(),
+                  stack,
+                  samples,
+                  bar: bar.getBounds(),
+                  bounds: b,
+                  shown: panel.isVisible(),
+                });
+              };
+              diagnostic();
+              bar.hide();
+              panel.moveTop();
+              await wait(300);
+              try {
+                diagnostic();
+                assert(
+                  probe(handle),
+                  "Preview not exposed after hiding command bar",
+                );
+              } finally {
+                bar.showInactive();
+              }
             }
             accept();
           } finally {
