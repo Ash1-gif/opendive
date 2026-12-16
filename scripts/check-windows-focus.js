@@ -52,9 +52,20 @@ async function test() {
     await wait(250);
     w.show();
     w.focus();
+    await wait(350);
     const r = w.getBounds();
     assert(Math.abs(r.x + r.width / 2 - bounds.width / 2) <= 1);
     assert(Math.abs(r.y + r.height / 2 - bounds.height / 2) <= 1);
+    console.log(
+      "Test window",
+      r,
+      "visible",
+      w.isVisible(),
+      "active",
+      win.active() === self,
+      "exposed",
+      win.reviewExposed(self),
+    );
     process.send({ window_id: Number(self) });
     await once(process, "message");
     clearTimeout(timer);
@@ -76,7 +87,6 @@ async function test() {
     assert.equal(size.height, display.height);
     for (const button of [false, true]) {
       const target = spawn(process.execPath, [__filename, String(self)], {
-        windowsHide: true,
         stdio: ["ignore", "inherit", "inherit", "ipc"],
       });
       try {
@@ -97,6 +107,7 @@ async function test() {
             "Awaiting test foreground",
             i,
             win.active() === self,
+            win.active() === handle,
             win.reviewExposed(handle),
           );
           await cua
@@ -105,6 +116,19 @@ async function test() {
               if (!e.message.includes("foreground activation failed")) throw e;
             });
           await wait(500);
+        }
+        if (win.active() !== handle || !win.reviewExposed(handle)) {
+          const windows = await cua.call("list_windows", { pid: target.pid });
+          console.log(
+            "Test windows",
+            windows.windows.map((v) => [
+              v.window_id === window_id,
+              v.bounds,
+              v.is_on_screen,
+              v.minimized,
+              v.z_index,
+            ]),
+          );
         }
         const check = async () =>
           assert(
