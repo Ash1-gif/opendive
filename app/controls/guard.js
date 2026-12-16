@@ -148,7 +148,11 @@ class Guard {
     this.cached = null;
     return cached && performance.now() - cached.at < 180 ? cached.frame : null;
   }
-  async before(step, check, { requireReview = false } = {}) {
+  async before(
+    step,
+    check,
+    { requireReview = false, nativeInput = false } = {},
+  ) {
     const { signal, observation } = this;
     this.cached = null;
     signal.throwIfAborted();
@@ -196,7 +200,7 @@ class Guard {
     }
     await check();
     if (!item) return { frame };
-    if (centerButton(step, item)) {
+    if (!nativeInput && centerButton(step, item)) {
       // Native activation can await a slow app. Preserve takeover while it runs.
       let paused;
       const poll = setInterval(

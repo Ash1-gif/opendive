@@ -1,12 +1,14 @@
 {
   "name": "opendive",
   "productName": "OpenDive",
-  "version": "0.7.5",
+  "version": "1.0.0",
   "private": true,
   "description": "Control your desktop by voice or text",
   "author": "elreco and OpenDive contributors",
   "main": "app/main.js",
   "scripts": {
+    "test:driver": "node scripts/check-cua.js",
+    "driver": "node scripts/cua-package.js",
     "start": "node scripts/start.js",
     "test": "node --test",
     "pack": "electron-builder --dir",
@@ -79,6 +81,18 @@
       ]
     },
     "icon": "assets/icon.png",
+    "beforePack": "./scripts/cua-package.js",
+    "extraResources": [
+      "LICENSE",
+      {
+        "from": "vendor/${platform}-${arch}",
+        "to": "cua"
+      },
+      {
+        "from": "packaging/cua",
+        "to": "cua/notices"
+      }
+    ],
     "afterPack": "./scripts/verify-package.js",
     "linux": {
       "asarUnpack": [
@@ -103,9 +117,6 @@
       ]
     },
     "artifactName": "OpenDive-${version}-${os}-${arch}.${ext}",
-    "extraResources": [
-      "LICENSE"
-    ],
     "compression": "normal",
     "toolsets": {
       "nsis": "1.2.1"
@@ -125,12 +136,14 @@
     "prettier": "^3.10.3"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@tesseract.js-data/eng": "1.0.0",
     "electron-updater": "6.8.11",
     "koffi": "^3.5.0",
     "marked": "18.4.1",
     "tesseract-wasm": "0.11.0",
-    "ws": "^8.23.2"
+    "ws": "^8.23.2",
+    "zod": "4.6.7"
   },
   "license": "MIT",
   "repository": {

@@ -67,6 +67,14 @@ jobs:
       - name: Verify the build host
         run: node -e "require('node:assert').equal(process.arch, '${{ endsWith(matrix.os, '-intel') && 'x64' || matrix.arch }}')"
       - run: npm ci
+      - name: Prepare the official Cua runtime
+        run: npm run driver
+      - name: Check native Cua tools and cursor
+        if: runner.os != 'Linux'
+        run: npm run test:driver
+      - name: Check Cua on X11
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:driver
       - name: Warm up Python before the timed GNOME helper test
         if: runner.os == 'Windows' && runner.arch == 'ARM64'
         run: python -I -B --version

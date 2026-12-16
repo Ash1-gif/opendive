@@ -1,8 +1,8 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { EventEmitter } = require("node:events");
+
 const { local, validate, tool } = require("../app/commands");
-const { openWindowsApp } = require("../app/windows-apps");
+const { launch } = require("../app/cua-actions");
 
 test("only Windows advertises and accepts these installed apps", () => {
   const names =
@@ -49,150 +49,27 @@ test("paths, extra arguments and Store IDs cannot become launch commands", async
       /Unsupported app/,
     );
     await assert.rejects(
-      openWindowsApp(text, { run: assert.fail }),
-      /Unsupported app/,
+      launch(
+        { apps: async () => [], launch: assert.fail, call: assert.fail },
+        text,
+      ),
+      /No exact app match/,
     );
   }
 });
 
-const env = {
-  ProgramFiles: "C:\\Program Files",
-  "ProgramFiles(x86)": "C:\\Program Files (x86)",
-  LOCALAPPDATA: "D:\\Profile",
-  SystemRoot: "C:\\Windows",
-  PATH: "C:\\Other",
-};
-function launch(file, args = []) {
-  return (actual, argv, options) => {
-    assert.equal(actual, file);
-    assert.deepEqual(argv, args);
-    assert.equal(options.shell, false);
-    const child = new EventEmitter();
-    child.unref = () => {};
-    queueMicrotask(() => child.emit("spawn"));
-    return child;
+test("Only a unique app in the native catalog can be launched by its display name", async () => {
+  const entry = { name: "Photo Lab 2026", launch_path: "native-id" };
+  const calls = [];
+  const client = {
+    apps: async () => [entry],
+    launch: async (a) => calls.push(a),
+    call: assert.fail,
   };
-}
-test("Edge, Office and VS Code use fixed executable paths with no arguments", async () => {
-  for (const [name, file] of [
-    [
-      "edge",
-      "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-    ],
-    [
-      "word",
-      "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
-    ],
-    ["excel", "C:\\Program Files (x86)\\Microsoft Office\\Office16\\EXCEL.EXE"],
-    ["chrome", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"],
-    ["chrome", "D:\\Profile\\Google\\Chrome\\Application\\chrome.exe"],
-    ["vscode", "D:\\Profile\\Programs\\Microsoft VS Code\\Code.exe"],
-  ])
-    await openWindowsApp(name, {
-      env,
-      exists: (path) => path === file,
-      run: launch(file),
-    });
+  await launch(client, "Photo LAB 2026");
+  assert.deepEqual(calls, [entry]);
+  await assert.rejects(launch(client, "Photo LAB"), /No exact/);
+  client.apps = async () => [entry, entry];
+  await assert.rejects(launch(client, "Photo LAB 2026"), /Multiple/);
+  assert.equal(calls.length, 1);
 });
-
-test("Store apps require registration and launch only by their fixed identifier", async () => {
-  const explorer = "C:\\Windows\\explorer.exe";
-  for (const [name, id] of [
-    ["whatsapp", "5319275A.WhatsAppDesktop_cv1g1gvanyjgm!App"],
-    ["teams", "MSTeams_8wekyb3d8bbwe!MSTeams"],
-  ]) {
-    const exists = (path) => path === explorer;
-    await openWindowsApp(name, {
-      env,
-      exists,
-      installed: (family) => family === id.split("!")[0],
-      run: launch(explorer, ["shell:AppsFolder\\" + id]),
-    });
-    await assert.rejects(
-      openWindowsApp(name, {
-        env,
-        exists,
-        installed: () => false,
-        run: assert.fail,
-      }),
-      /was not found/,
-    );
-  }
-});
-
-test("missing files and invalid install folders never fall back to PATH", async () => {
-  for (const root of [
-    "",
-    "relative",
-    "C:relative",
-    "\\\\server\\share",
-    "D:\\Apps\\..",
-  ]) {
-    await assert.rejects(
-      openWindowsApp("edge", {
-        env: { ProgramFiles: root, PATH: env.PATH },
-        exists: assert.fail,
-        run: assert.fail,
-      }),
-      /was not found/,
-    );
-  }
-  await assert.rejects(
-    openWindowsApp("word", { env, exists: () => false, run: assert.fail }),
-    /was not found/,
-  );
-});
-
-test("launch errors omit local paths and never try another program", async () => {
-  for (const [name, label] of [
-    ["chrome", "Google Chrome"],
-    ["vscode", "VS Code"],
-  ]) {
-    let attempts = 0;
-    await assert.rejects(
-      openWindowsApp(name, {
-        env,
-        exists: () => true,
-        run(file) {
-          attempts++;
-          const child = new EventEmitter();
-          queueMicrotask(() => child.emit("error", Error("spawn " + file)));
-          return child;
-        },
-      }),
-      { message: "Could not open " + label + "." },
-    );
-    assert.equal(attempts, 1);
-  }
-});
-
-test("package lookup errors omit system details", async () => {
-  await assert.rejects(
-    openWindowsApp("teams", {
-      env,
-      installed() {
-        throw Error("private installation path");
-      },
-      run: assert.fail,
-    }),
-    { message: "Could not check whether Teams is installed." },
-  );
-});
-
-test(
-  "Windows can query a package without starting Explorer",
-  {
-    skip: process.platform !== "win32",
-  },
-  async () => {
-    // No launch root, whether or not the package is registered.
-    await assert.rejects(
-      openWindowsApp("whatsapp", {
-        env: {},
-        exists: assert.fail,
-        run: assert.fail,
-      }),
-      /was not found/,
-    );
-  },
-);

@@ -18,6 +18,16 @@ module.exports = async ({
           "Resources",
         )
       : join(appOutDir, "resources");
+  if (
+    !existsSync(
+      join(
+        root,
+        "cua",
+        electronPlatformName === "win32" ? "cua-driver.exe" : "cua-driver",
+      ),
+    )
+  )
+    throw Error("Missing Cua Driver");
   const entries = verifySources(
     join(root, "app.asar"),
     packager.projectDir,

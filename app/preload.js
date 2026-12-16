@@ -31,6 +31,8 @@ contextBridge.exposeInMainWorld("dive", {
         "startAtLogin",
         "pointerMode",
         "showCursor",
+        "driverSetting",
+        "studio",
         "account",
         "routerModels",
         "gatewayModels",

@@ -240,6 +240,8 @@ class LocalCommands {
 }
 const actions = [
   "open",
+  "launch",
+  "cua",
   "move",
   "click",
   "double_click",
@@ -304,10 +306,21 @@ function validate(steps) {
     if (!s || !actions.includes(s.action)) throw Error("Unsupported action");
     const { action: a, x, y, w, h } = s;
     if (
-      ["open", "type", "press", "label"].includes(a) &&
+      ["open", "type", "press", "label", "launch", "cua"].includes(a) &&
       (typeof s.text !== "string" || !s.text || s.text.length > 5000)
     )
       throw Error("Invalid text");
+    if (a === "cua") {
+      if (steps.length !== 1) throw Error("Use one native tool at a time");
+      require("./cua-actions").parseTool(s.text);
+    }
+    if (
+      a === "launch" &&
+      (!/^[\p{L}\p{N}][\p{L}\p{N} .()+&_-]{0,95}$/u.test(s.text) ||
+        /\.exe$/i.test(s.text) ||
+        s.text.includes("&&"))
+    )
+      throw Error("Use an installed app name");
     if (a === "open") {
       const name = appName(s.text);
       if (!appNames.includes(name)) throw Error("Unsupported app");

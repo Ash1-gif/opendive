@@ -87,6 +87,19 @@ function google(key, model, preferences) {
         interrupted: content?.interrupted,
         cancelled: e.toolCallCancellation?.ids,
         delta: content?.outputTranscription?.text,
+        ...(content?.modelTurn?.parts
+          ? {
+              pcm: content.modelTurn.parts
+                .map((p) => p.inlineData)
+                .filter(
+                  (b) =>
+                    b &&
+                    /^audio\/pcm(?:;\s*rate=24000)?$/i.test(b.mimeType) &&
+                    typeof b.data === "string",
+                )
+                .map((b) => b.data),
+            }
+          : {}),
         calls: e.toolCall?.functionCalls,
         done:
           content?.turnComplete && content.interactionStatus !== "IN_PROGRESS",
@@ -151,6 +164,9 @@ function router(key, model, preferences) {
           return { spoken: true };
         case "conversation.item.input_audio_transcription.completed":
           return { spoken: !!e.transcript?.trim(), transcript: e.transcript };
+        case "response.output_audio.delta":
+        case "response.audio.delta":
+          return { pcm: [e.delta] };
         case "response.output_audio_transcript.delta":
         case "response.output_text.delta":
           return { delta: e.delta };

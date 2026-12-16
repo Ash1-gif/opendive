@@ -53,6 +53,12 @@ for (const child of $("settings").children) barObserver.observe(child);
 // The live state already has a dedicated line. Avoid opening an answer
 // panel for a second copy of "Listening" on every quiet turn.
 let listeningMessage = false;
+const playback = new ReplyAudio();
+playback.change = (active) => {
+  $("muteReply").hidden = !active;
+  $("stop").hidden = !active && !busy && !voice;
+};
+$("muteReply").onclick = () => playback.stop();
 function syncResponse() {
   $("response").hidden =
     !$("approval").hidden ||
@@ -70,7 +76,7 @@ function refresh() {
       ? tr("End voice")
       : tr("Start voice");
   $("go").setAttribute("aria-label", $("go").title);
-  $("stop").hidden = !busy && !voice;
+  $("stop").hidden = !busy && !voice && !playback.nodes.size;
   $("state").textContent = voice
     ? prefs?.liveModels?.[prefs.provider] || prefs?.provider === "minicpm"
       ? tr("Sharing mic + screen")
@@ -168,6 +174,7 @@ function releaseDisplay() {
   opening = null;
 }
 function reset() {
+  playback.stop();
   release();
   context?.close();
   context = null;
@@ -348,7 +355,18 @@ dive.on("ui", async (name, data) => {
     case "focus":
       input.focus();
       break;
+    case "speaker":
+      if (!data) playback.stop();
+      else
+        try {
+          playback.play(data);
+        } catch {
+          playback.stop();
+          status("Audio unavailable. Check your output device.");
+        }
+      break;
     case "review":
+      if (data) playback.stop();
       $("approval").hidden = !data;
       syncResponse();
       break;

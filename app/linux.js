@@ -1,9 +1,9 @@
 // Linux input is deliberately unprivileged. Never interpolate a prompt into a shell.
-const { execFile, spawn } = require("node:child_process");
-const { homedir } = require("node:os");
+const { execFile } = require("node:child_process");
+
 const { gnome, isGnomeWayland } = require("./gnome");
 const { normalizeShortcut } = require("./commands");
-const { waylandCommands, scrollSteps } = require("./wayland");
+const { waylandCommands } = require("./wayland");
 
 function run(file, args, stdin, signal) {
   signal?.throwIfAborted();
@@ -98,55 +98,9 @@ function chord(value) {
     throw Error("Unsupported shortcut");
   return { mods: parts.map((k) => modifiers[k]), key: symbols[key] || key };
 }
-const apps = {
-  files: ["xdg-open", homedir()],
-  browser: ["xdg-open", "https://www.google.com"],
-  mail: ["xdg-email"],
-  calculator: ["gnome-calculator"],
-  calendar: ["gnome-calendar"],
-  notes: ["obsidian"],
-  chrome: ["chromium"],
-  music: ["spotify"],
-  spotify: ["spotify"],
-  slack: ["slack"],
-  camera: ["snapshot"],
-  settings: ["omarchy-menu"],
-  textedit: ["gnome-text-editor"],
-  notepad: ["gnome-text-editor"],
-};
-const gnomeApps = { ...apps, settings: ["gnome-control-center"] };
-function launch(name, list = apps) {
-  if (!Object.hasOwn(list, name)) throw Error("Unknown Linux application");
-  const [bin, ...args] = list[name];
-  return new Promise((resolve, reject) => {
-    const child = spawn(bin, args, { stdio: "ignore", detached: true });
-    child.once("error", () =>
-      reject(Error("Could not open " + bin + ". Is it installed?")),
-    );
-    child.once("spawn", () => {
-      child.unref();
-      resolve();
-    });
-  });
-}
 function linux(env = process.env, exec = run) {
-  if (isGnomeWayland(env)) {
-    const driver = gnome();
-    return {
-      ...driver,
-      launch: (name) => launch(name, gnomeApps),
-      async press(value) {
-        const names = normalizeShortcut(value).split("+");
-        chord(names.join("+"));
-        await driver.press(names);
-      },
-    };
-  }
+  if (isGnomeWayland(env)) return gnome();
   const hypr = Boolean(env.HYPRLAND_INSTANCE_SIGNATURE);
-  function supported() {
-    if (!hypr && env.WAYLAND_DISPLAY)
-      throw Error("Input requires GNOME, Hyprland or an X11 session.");
-  }
   async function dispatch(expr) {
     const output = await exec("hyprctl", ["dispatch", expr]);
     if (output.toString().trim() !== "ok")
@@ -155,7 +109,7 @@ function linux(env = process.env, exec = run) {
   return {
     hypr,
     wayland: waylandCommands(env, exec),
-    launch,
+
     typing: () => false,
     async release() {
       if (hypr) await dispatch("hl.dsp.focus({ last = true })");
@@ -184,65 +138,6 @@ function linux(env = process.env, exec = run) {
     },
     async screenshot(output) {
       return exec("grim", ["-o", output, "-t", "png", "-l", "1", "-"]);
-    },
-    async move({ x, y }) {
-      supported();
-      if (!Number.isSafeInteger(x) || !Number.isSafeInteger(y))
-        throw Error("Invalid pointer coordinates.");
-      if (hypr)
-        return dispatch("hl.dsp.cursor.move({ x = " + x + ", y = " + y + " })");
-      await exec("xdotool", ["mousemove", String(x), String(y)]);
-    },
-    async click(_, button, count) {
-      supported();
-      if (hypr) {
-        for (let i = 0; i < count; i++)
-          await exec("wlrctl", ["pointer", "click", button]);
-      } else
-        await exec("xdotool", [
-          "click",
-          "--repeat",
-          String(count),
-          button === "right" ? "3" : "1",
-        ]);
-    },
-    async scroll(dy) {
-      supported();
-      if (!dy) return;
-      const steps = scrollSteps(dy);
-      if (hypr) await exec("wlrctl", ["pointer", "scroll", String(steps), "0"]);
-      else
-        await exec("xdotool", [
-          "click",
-          "--repeat",
-          String(Math.abs(steps)),
-          "--delay",
-          "12",
-          dy > 0 ? "5" : "4",
-        ]);
-    },
-    async press(value) {
-      supported();
-      const { mods, key } = chord(value);
-      if (hypr) {
-        const wtypeMods = mods.map((m) => (m === "super" ? "logo" : m));
-        await exec("wtype", [
-          ...wtypeMods.flatMap((m) => ["-M", m]),
-          "-k",
-          key,
-          ...wtypeMods.reverse().flatMap((m) => ["-m", m]),
-        ]);
-      } else
-        await exec("xdotool", [
-          "key",
-          "--clearmodifiers",
-          [...mods, key].join("+"),
-        ]);
-    },
-    async type(text) {
-      supported();
-      if (hypr) await exec("wtype", ["-"], text);
-      else await exec("xdotool", ["type", "--delay", "0", "--file", "-"], text);
     },
   };
 }

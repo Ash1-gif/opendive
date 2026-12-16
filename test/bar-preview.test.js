@@ -109,6 +109,7 @@ function loadBar(options = {}) {
         getDisplayMedia: options.getDisplayMedia || (async () => stream),
       },
     },
+    ReplyAudio: require("../app/speaker"),
     AudioContext,
     AudioWorkletNode,
     dive: {

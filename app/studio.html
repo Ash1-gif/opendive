@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:"
+    />
+    <title>OpenDive · Apps & tools</title>
+    <link rel="stylesheet" href="studio.css" />
+  </head>
+  <body>
+    <header>
+      <img src="../assets/icon.svg" width="38" alt="" />
+      <h1>Apps & tools</h1>
+      <span id="version">Connecting…</span
+      ><button data-help="reference">Cua docs ↗</button>
+    </header>
+    <nav>
+      <button id="apps" aria-pressed="true">Applications</button
+      ><button id="tools" aria-pressed="false">Advanced tools</button
+      ><button data-help="themes">Cursor themes ↗</button
+      ><button id="refresh">Refresh</button>
+    </nav>
+    <section id="hint"></section>
+    <div class="search">
+      <input
+        type="search"
+        placeholder="Find an installed application"
+        aria-label="Search"
+        id="search"
+      /><small id="count"></small>
+    </div>
+    <main>
+      <aside id="items"></aside>
+      <article id="detail">
+        <h2 id="heading"></h2>
+        <p id="desc"></p>
+        <div id="tool" hidden>
+          <details>
+            <summary>Parameter reference</summary>
+            <pre id="schema"></pre>
+          </details>
+          <label for="args">Arguments · JSON</label
+          ><textarea id="args" rows="3" spellcheck="false"></textarea>
+          <p>
+            Review the arguments before running. Some tools can modify files,
+            control apps or use the network.
+          </p>
+        </div>
+        <button id="run" hidden>Run once</button
+        ><button id="cancel" hidden>Stop</button>
+        <div role="status" id="status"></div>
+        <div id="output"></div>
+      </article>
+    </main>
+    <footer>
+      <span>Local session · Results stay out of chat</span
+      ><button data-help="platforms">Platform support ↗</button>
+    </footer>
+    <script src="studio.js"></script>
+  </body>
+</html>

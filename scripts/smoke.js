@@ -89,6 +89,21 @@ app.whenReady().then(() => {
     });
   };
 });
+// Never dispatch actual pointer or keyboard input from synthetic desktop tests.
+const { Cua } = require("../app/cua");
+Cua.prototype.connect = async () => new Map();
+Cua.prototype.cursor = async () => {};
+Cua.prototype.call = async (name, args) => {
+  if (name === "get_screen_size")
+    return require("electron").screen.getPrimaryDisplay().bounds;
+  if (name === "click") return driver.click(args);
+  if (name === "scroll")
+    return driver.scroll(
+      args.amount * 120 * (args.direction === "down" ? 1 : -1),
+    );
+  if (name === "press_key") return driver.press(args.key);
+  assert.fail("Unexpected native tool: " + name);
+};
 require("../app/main");
 assert.equal(process.env.OPENDIVE_CUSTOM_API_KEY, undefined);
 let whisperReady = true;
@@ -636,33 +651,11 @@ app
       })`),
     );
     overlay.webContents.send("clear");
-    for (const x of [0.01, 0.99])
-      for (const y of [0.01, 0.99]) {
-        overlay.webContents.send("mark", {
-          action: "diveCursor",
-          x,
-          y,
-          click: true,
-        });
-        assert(
-          await overlay.webContents
-            .executeJavaScript(`new Promise(resolve=>requestAnimationFrame(()=>{
-        const cursor=document.getElementById("dive-cursor");
-        const badge=cursor.querySelector("span").getBoundingClientRect();
-        resolve(cursor.classList.contains("click") && getComputedStyle(cursor).pointerEvents==="none" &&
-          badge.left>=0 && badge.top>=0 && badge.bottom<=innerHeight && badge.right<=innerWidth &&
-          Math.abs(cursor.getBoundingClientRect().left-innerWidth*${x})<1 &&
-          Math.abs(cursor.getBoundingClientRect().top-innerHeight*${y})<1);
-      }))`),
-        );
-      }
-    overlay.webContents.send("clear");
     assert(
       await overlay.webContents.executeJavaScript(
-        '!document.getElementById("dive-cursor")',
+        '!document.querySelector("template")',
       ),
     );
-    console.log("Cursor placement, edge flips and removal passed");
     const times = [];
     for (let i = 0; i < 20; i++) {
       const begin = performance.now();
@@ -1108,19 +1101,14 @@ app
         let clicks = 0;
         driver.move = assert.fail;
         driver.click = () => {
-          if (!clicks) assert(overlay.isVisible() && !overlay.isFocused());
+          assert(!overlay.isVisible());
           clicks++;
         };
         await run('$("answer").textContent=""');
         await send("click");
         await check('!busy && $("answer").textContent===wording.done');
         assert.equal(clicks, 1);
-        assert(overlay.isVisible() && !overlay.isFocused());
-        assert(
-          await overlay.webContents.executeJavaScript(
-            '!!document.querySelector("#dive-cursor.click")',
-          ),
-        );
+        assert(!overlay.isVisible());
         await run('dive.invoke("showCursor", false)');
         assert(!overlay.isVisible());
         await run('$("answer").textContent=""');
@@ -1129,9 +1117,7 @@ app
         assert.equal(clicks, 2);
         assert(!overlay.isVisible());
         await run('dive.invoke("showCursor", true)');
-        console.log(
-          "Cursor follows simulated input without taking focus and respects opt-out",
-        );
+        console.log("Cua click dispatch does not create an Electron cursor");
       } finally {
         Object.assign(driver, saved);
         if (process.platform === "darwin")

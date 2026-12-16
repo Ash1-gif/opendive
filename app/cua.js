@@ -1,0 +1,259 @@
+const path = require("node:path");
+const fs = require("node:fs");
+const { execFile } = require("node:child_process");
+const { promisify } = require("node:util");
+const { Client } = require("@modelcontextprotocol/sdk/client/index.js");
+const {
+  StdioClientTransport,
+} = require("@modelcontextprotocol/sdk/client/stdio.js");
+const label = "OpenDive";
+const sunset = "app.opendive.dusk";
+const env = { DO_NOT_TRACK: "1" };
+for (const k of [
+  "DISPLAY",
+  "XAUTHORITY",
+  "XDG_RUNTIME_DIR",
+  "XDG_SESSION_TYPE",
+  "XDG_CURRENT_DESKTOP",
+  "DBUS_SESSION_BUS_ADDRESS",
+  "WAYLAND_DISPLAY",
+  "XDG_CONFIG_HOME",
+  "XDG_DATA_HOME",
+  "XDG_DATA_DIRS",
+  "LOCALAPPDATA",
+  "APPDATA",
+  "PROGRAMDATA",
+  "ProgramFiles",
+  "ProgramFiles(x86)",
+  "ProgramW6432",
+  "TEMP",
+  "TMP",
+  "TMPDIR",
+  "LANG",
+  "LC_ALL",
+])
+  if (process.env[k]) env[k] = process.env[k];
+if (process.platform === "linux" && env.WAYLAND_DISPLAY)
+  env.CUA_DRIVER_RS_ENABLE_WAYLAND = "1";
+const launchNames = {
+  __proto__: null,
+  chrome: ["Google Chrome"],
+  edge: ["Microsoft Edge"],
+  vscode: ["Visual Studio Code"],
+  word: ["Microsoft Word"],
+  teams: ["Microsoft Teams"],
+  notepad: ["Bloc-notes Windows", "Bloc-notes", "Notepad"],
+  notes:
+    process.platform === "win32"
+      ? ["Bloc-notes Windows", "Bloc-notes", "Notepad"]
+      : ["Notes"],
+  calculator: ["Calculatrice Windows", "Calculatrice", "Calculator"],
+  files: ["File Explorer", "Explorateur de fichiers", "Finder"],
+  settings: ["Settings", "Paramètres", "System Settings"],
+  textedit: ["TextEdit", "Notepad", "Bloc-notes"],
+};
+const normalize = (s) =>
+  s.normalize("NFKC").toLowerCase().trim().replace(/\s+/gu, " ");
+function appsFrom(data) {
+  return (
+    Array.isArray(data) ? data : data.apps || data.applications || []
+  ).filter(
+    (a) =>
+      typeof a.name === "string" &&
+      a.name.trim() &&
+      (a.launch_path || a.bundle_id || a.path || a.desktop_id || a.aumid),
+  );
+}
+function resolveApp(apps, query) {
+  for (const possible of [query, ...(launchNames[normalize(query)] || [])]) {
+    const matches = apps.filter(
+      (a) => normalize(a.name) === normalize(possible),
+    );
+    if (matches.length > 1)
+      throw Error("Multiple matches. Choose the app in Driver Studio.");
+    if (matches.length) return matches[0];
+  }
+}
+function appArgs(app, properties) {
+  for (const key of [
+    "aumid",
+    "launch_path",
+    "bundle_id",
+    "desktop_id",
+    "path",
+    "name",
+  ])
+    if (properties[key] && app[key]) return { [key]: app[key] };
+  throw Error("No native launch target for this app.");
+}
+function unpack(result) {
+  if (result.isError)
+    throw Error(
+      "Cua Driver · " +
+        (
+          result.content.find((b) => b.type === "text")?.text ||
+          "Request refused"
+        ).slice(0, 600),
+    );
+  if (result.structuredContent) return result.structuredContent;
+  const text = result.content
+    .filter((b) => b.type === "text")
+    .map((b) => b.text)
+    .join("\n");
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { text };
+  }
+}
+class Cua {
+  constructor(root, themeFile, prefs = () => ({})) {
+    this.exe = path.join(
+      root,
+      process.platform === "win32" ? "cua-driver.exe" : "cua-driver",
+    );
+    this.themeFile = themeFile;
+    this.prefs = prefs;
+    this.available = fs.existsSync(this.exe);
+  }
+  async connect() {
+    if (!this.available)
+      throw Error(
+        "Cua Driver missing. Run npm run driver or reinstall OpenDive.",
+      );
+    if (!this.ready)
+      this.ready = this.start().catch((e) => {
+        this.close();
+        throw e;
+      });
+    return this.ready;
+  }
+  async start() {
+    const client = (this.client = new Client({
+      name: "OpenDive",
+      version: "1.0.0",
+    }));
+    const transport = new StdioClientTransport({
+      command: this.exe,
+      args: ["mcp", "--direct"],
+      env,
+      stderr: "ignore",
+    });
+    client.onclose = () => {
+      if (client === this.client) {
+        this.ready = null;
+        this.client = null;
+        this.style = null;
+      }
+    };
+    await client.connect(transport, { timeout: 15000 });
+    const tools = new Map();
+    let cursor;
+    do {
+      const page = await client.listTools({ cursor });
+      for (const t of page.tools) tools.set(t.name, t);
+      cursor = page.nextCursor;
+    } while (cursor);
+    if (this.client !== client) throw Error("Session ended");
+    this.tools = tools;
+    this.version = client.getServerVersion()?.version;
+    await this.request("start_session", { session: label });
+    await this.cursor();
+    return tools;
+  }
+  async cursor() {
+    const {
+      showCursor = true,
+      slow = false,
+      cuaTheme = "sunset",
+    } = this.prefs();
+    const style = JSON.stringify([showCursor, slow, cuaTheme]);
+    if (style === this.style) return;
+    await this.request("set_agent_cursor_enabled", {
+      session: label,
+      enabled: showCursor,
+    });
+    if (showCursor) {
+      this.themeError = false;
+      if (cuaTheme === "sunset") {
+        try {
+          const cli = (...args) =>
+            promisify(execFile)(this.exe, ["cursor-theme", ...args], {
+              windowsHide: true,
+              timeout: 8000,
+              env: {
+                ...require("@modelcontextprotocol/sdk/client/stdio.js").getDefaultEnvironment(),
+                ...env,
+              },
+            });
+          if (!(await cli("list")).stdout.split(/\s+/).includes(sunset))
+            await cli("install", this.themeFile);
+        } catch {
+          this.themeError = true;
+        }
+      }
+      const theme =
+        cuaTheme === "sunset" && !this.themeError ? sunset : "cua.default";
+      await this.request("set_agent_cursor_theme", {
+        session: label,
+        theme_id: theme,
+      });
+      await this.request("set_agent_cursor_motion", {
+        session: label,
+        style: "signature_arc",
+        idle_hide_ms: 1700,
+        timing: "fixed",
+        glide_duration_ms: slow ? 540 : 180,
+        effects: { ripple: "on", glow: "on" },
+      });
+    }
+    this.style = style;
+  }
+  async request(name, args, signal, raw = false) {
+    signal?.throwIfAborted();
+    if (!this.client || !this.tools.has(name))
+      throw Error("Cua tool unavailable on this system: " + name);
+    const params = { ...args };
+    if (
+      this.tools.get(name).inputSchema.properties?.session &&
+      !Object.hasOwn(params, "session")
+    )
+      params.session = label;
+    try {
+      const result = await this.client.callTool(
+        { name, arguments: params },
+        undefined,
+        { signal, timeout: 30000 },
+      );
+      signal?.throwIfAborted();
+      return raw ? result : unpack(result);
+    } catch (e) {
+      if (signal?.aborted || e.code === -32001) this.close();
+      throw e;
+    }
+  }
+  async call(name, args = {}, signal, raw = false) {
+    await this.connect();
+    signal?.throwIfAborted();
+    return this.request(name, args, signal, raw);
+  }
+  async apps(signal) {
+    return appsFrom(await this.call("list_apps", {}, signal));
+  }
+  async launch(app, signal) {
+    await this.connect();
+    return this.request(
+      "launch_app",
+      appArgs(app, this.tools.get("launch_app").inputSchema.properties),
+      signal,
+    );
+  }
+  close() {
+    const c = this.client;
+    this.ready = null;
+    this.client = null;
+    this.style = null;
+    c?.close().catch(() => {});
+  }
+}
+module.exports = { Cua, resolveApp, appArgs, appsFrom, normalize };

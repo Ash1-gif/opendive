@@ -703,6 +703,8 @@ async function openSettings(saved, reconnect = false) {
   $("loginError").hidden = !prefs.startAtLoginError;
   $("loginError").textContent = prefs.startAtLoginError || "";
   $("showCursor").checked = prefs.showCursor;
+  $("speakReplies").checked = prefs.speakReplies;
+  $("cuaTheme").value = prefs.cuaTheme || "sunset";
   $("pointerMode").value = prefs.pointerMode;
   $("appVersion").textContent = "OpenDive " + prefs.version;
   $("updateRow").hidden = !prefs.packaged;
@@ -891,3 +893,21 @@ $("automaticUpdates").onchange = async () => {
     toggle.disabled = false;
   }
 };
+
+$("studio").onclick = () => dive.invoke("studio").catch(fail);
+for (const key of ["speakReplies", "cuaTheme"]) {
+  const el = $(key);
+  el.onchange = async () => {
+    const field = key === "speakReplies" ? "checked" : "value";
+    el.disabled = true;
+    try {
+      await dive.invoke("driverSetting", key, el[field]);
+      prefs[key] = el[field];
+    } catch (e) {
+      el[field] = prefs[key];
+      fail(e);
+    } finally {
+      el.disabled = false;
+    }
+  };
+}

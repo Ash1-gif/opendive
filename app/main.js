@@ -32,8 +32,8 @@ if (waylandOnly && !wayland) {
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { execFile, spawn } = require("node:child_process");
-const { promisify } = require("node:util");
+const { Cua } = require("./cua");
+const { nativeStep, launch, modelTool, guide } = require("./cua-actions");
 const { setTimeout: delay } = require("node:timers/promises");
 const {
   languageCatalog,
@@ -41,8 +41,8 @@ const {
   languageInstructions,
   whisperLanguage,
 } = require("./languages");
-const { LocalCommands, folders, programs, validate } = require("./commands");
-const { windowsApps, openWindowsApp } = require("./windows-apps");
+const { LocalCommands, folders, validate } = require("./commands");
+
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
 const LocalVision = require("./local-vision");
@@ -86,7 +86,7 @@ const {
   reviewing,
   reviewCount,
 } = require("./controls/review");
-const { paste } = require("./paste");
+
 const { portalDisplay, portalSource } = require("./gnome");
 const { Login, LOGIN_FLAG } = require("./login");
 const {
@@ -96,9 +96,6 @@ const {
   releaseWindowsBar,
   releaseReason,
   pauseReason,
-  alignWindowsPointer,
-  settlePointer,
-  typeWindowsText,
 } = require("./input-guard");
 const { language, translate } = require("./i18n");
 let locale = "en";
@@ -180,6 +177,27 @@ let bar,
   idleTimer,
   clearMarks,
   stopActiveWatch;
+const cua = new Cua(
+  app.isPackaged
+    ? path.join(process.resourcesPath, "cua")
+    : path.join(__dirname, "../vendor", process.platform + "-" + process.arch),
+  app.isPackaged
+    ? path.join(process.resourcesPath, "cua/notices/sunset.cua-theme")
+    : path.join(__dirname, "../packaging/cua/sunset.cua-theme"),
+  () => config,
+);
+const studio = require("./studio-main")(
+  cua,
+  () => busy || voice || reviewing(),
+);
+setupHandler("studio", (event) => {
+  if (
+    event.sender !== bar?.webContents ||
+    event.senderFrame !== bar.webContents.mainFrame
+  )
+    throw Error("Invalid sender");
+  studio.open();
+});
 let config = {},
   configPath,
   shortcut,
@@ -303,12 +321,29 @@ const updates = new Updates({
 });
 setupHandler("checkUpdates", () => updates.check());
 // Like update checks, pointer tolerance is available without a provider.
-setupHandler("showCursor", (_, enabled) => {
+setupHandler("showCursor", async (_, enabled) => {
   if (typeof enabled !== "boolean") throw Error("Choose on or off.");
   const next = { ...config, showCursor: enabled };
   fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
   config = next;
-  if (!enabled && cursorVisible) clearOverlay();
+  if (cua.ready) await cua.cursor();
+});
+setupHandler("driverSetting", async (event, key, value) => {
+  if (
+    event.sender !== bar?.webContents ||
+    event.senderFrame !== bar.webContents.mainFrame
+  )
+    throw Error("Invalid sender");
+  if (!(
+    (key === "speakReplies" && typeof value === "boolean") ||
+    (key === "cuaTheme" && ["sunset", "default"].includes(value))
+  ))
+    throw Error("Invalid preference");
+  const next = { ...config, [key]: value };
+  fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
+  config = next;
+  if (key === "speakReplies") stop();
+  else if (cua.ready) await cua.cursor();
 });
 setupHandler("pointerMode", (_, mode) => {
   if (mode !== pointerMode(mode)) throw Error("Unknown pointer tolerance.");
@@ -354,6 +389,9 @@ function settings() {
     preferences: config.preferences || "",
     slow: !!config.slow,
     showCursor: config.showCursor !== false,
+    cuaTheme: config.cuaTheme || "sunset",
+    speakReplies: config.speakReplies === true,
+    driverAvailable: cua.available,
     reviewMode: config.reviewMode || "all",
     shareControls: config.shareControls === true,
     pointerMode: pointerMode(config.pointerMode),
@@ -538,8 +576,7 @@ function watchEscape() {
       escapeTime = now;
     });
 }
-let cursorVisible = false,
-  cursorExcluded = false;
+
 function excludeFromCapture(win) {
   if (
     process.platform !== "win32" ||
@@ -554,7 +591,6 @@ function excludeFromCapture(win) {
   }
 }
 function clearOverlay() {
-  cursorVisible = false;
   clearTimeout(clearMarks);
   if (overlay && !overlay.isDestroyed()) {
     overlay.hide();
@@ -567,9 +603,11 @@ function cancel() {
   disarm();
   epoch++;
   ui("cancel");
+  ui("speaker", null);
   if (!numbers.active) clearOverlay();
 }
 function stop(message = "") {
+  studio.cancel();
   numbers.clear();
   shortcuts.reset();
   clearTimeout(idleTimer);
@@ -594,7 +632,6 @@ function listeningTip() {
     : tr("OpenDive · Listening");
 }
 function finish(message) {
-  if (cursorVisible && /^Paused ·/.test(message)) clearOverlay();
   if (guard.unverifiedClick)
     message = tr(
       "No visible change near the click. Check the result before continuing.",
@@ -670,13 +707,6 @@ async function capture() {
   return img;
 }
 async function media(kind, arg) {
-  // A local cursor must never count as a visible effect of an action.
-  if (cursorVisible && !cursorExcluded) {
-    const token = epoch;
-    clearOverlay();
-    await delay(55);
-    if (token !== epoch) throw Error("Cancelled");
-  }
   if (driver.gnome && kind === "record") shared();
   if (compositor && kind !== "record") {
     let img = await capture();
@@ -712,35 +742,7 @@ async function media(kind, arg) {
     ui("media", { id, kind, arg, fresh: driver.gnome && kind === "record" });
   });
 }
-// Reuse the non-focusable, click-through annotation surface. Never replace
-// numbers or labels and never move the system pointer to paint this cue.
-function showCursor(point, bounds, action) {
-  if (
-    config.showCursor === false ||
-    !overlay ||
-    overlay.isDestroyed() ||
-    (overlay.isVisible() && !cursorVisible)
-  )
-    return;
-  const x = (point.x - bounds.x) / bounds.width;
-  const y = (point.y - bounds.y) / bounds.height;
-  if (!(x >= 0 && x < 1 && y >= 0 && y < 1)) return;
-  if (!cursorVisible) {
-    overlay.setBounds(shared().bounds);
-    overlay.showInactive();
-    cursorVisible = true;
-  }
-  overlay.webContents.send("mark", {
-    action: "diveCursor",
-    x,
-    y,
-    click: action.includes("click"),
-  });
-  clearTimeout(clearMarks);
-  clearMarks = setTimeout(clearOverlay, 1650);
-}
 function mark(s) {
-  if (cursorVisible) clearOverlay();
   if (!overlay || overlay.isDestroyed()) return;
   if (!overlay.isVisible()) overlay.setBounds(shared().bounds);
   overlay.showInactive();
@@ -754,24 +756,7 @@ async function openProgram(name) {
     if (error) throw Error("Could not open the " + name + " folder.");
     return;
   }
-  if (linux) return driver.launch(name);
-  if (process.platform === "win32" && windowsApps.includes(name))
-    return openWindowsApp(name);
-  const target = programs[name][mac ? 0 : 1];
-  if (mac) await promisify(execFile)("/usr/bin/open", ["-a", target]);
-  else if (target.endsWith(".exe"))
-    await new Promise((resolve, reject) => {
-      const child = spawn(target, [], {
-        detached: true,
-        stdio: "ignore",
-      });
-      child.once("error", reject);
-      child.once("spawn", () => {
-        child.unref();
-        resolve();
-      });
-    });
-  else await shell.openExternal(target);
+  await launch(cua, name, guard.signal, true);
 }
 let executing;
 async function act(steps, localOnly = false) {
@@ -786,9 +771,6 @@ async function runBatch(steps, localOnly, resolveStep) {
   const token = (executing = epoch);
   try {
     return await execute(steps, localOnly, resolveStep);
-  } catch (error) {
-    if (executing === token && cursorVisible) clearOverlay();
-    throw error;
   } finally {
     if (executing === token) executing = undefined;
   }
@@ -827,9 +809,8 @@ async function execute(steps, localOnly, resolveStep) {
     const a = s.action;
     if (token !== epoch) throw Error("Cancelled");
     const pointerInput = a.includes("click") || a === "scroll";
-    let observed;
-    if (!["label", "line", "box", "open", "record"].includes(a))
-      observed = await check();
+
+    if (!["label", "line", "box", "open", "record"].includes(a)) await check();
     status(tr(a.replaceAll("_", " ") + "…"));
     // Approval may move the pointer. Preserve the original destination for
     // model clicks that omitted a position. Explicit built-in commands keep
@@ -841,31 +822,25 @@ async function execute(steps, localOnly, resolveStep) {
         throw Error("Pointer outside the primary display.");
       s = { ...s, x, y };
     }
-    // Preview the proposed position without injecting input. The click pulse
-    // is reserved for an action that actually reached the desktop.
-    if (pointerInput || a === "move") {
-      const proposed =
-        s.x == null
-          ? last
-          : {
-              x:
-                bounds.x +
-                Math.min(
-                  bounds.width - 1,
-                  Math.round((s.x * bounds.width) / 1000),
-                ),
-              y:
-                bounds.y +
-                Math.min(
-                  bounds.height - 1,
-                  Math.round((s.y * bounds.height) / 1000),
-                ),
-            };
-      showCursor(proposed, bounds, "move");
+    if (a === "cua" || a === "launch") {
+      const review = async (text) => {
+        if (!(await guard.approve({ step: { action: a, text }, signal })))
+          throw Error("Action cancelled");
+        await delay(85);
+        await check(true);
+      };
+      if (a === "cua") return modelTool(cua, s, signal, review);
+      if (!localOnly) await review(s.text);
+      await launch(cua, s.text, signal);
+      await delay(220);
+      continue;
     }
     const before = localOnly
       ? {}
-      : await guard.before(s, check, { requireReview: !!resolveStep });
+      : await guard.before(s, check, {
+          requireReview: !!resolveStep,
+          nativeInput: true,
+        });
     if (token !== epoch) throw Error("Cancelled");
     const verify = async () => {
       if (localOnly) return;
@@ -873,21 +848,6 @@ async function execute(steps, localOnly, resolveStep) {
       const feedback = await guard.after(s, index < steps.length - 1);
       if (feedback) result = [result, feedback].filter(Boolean).join(" ");
     };
-    if (before.pressed) {
-      await delay(55);
-      await verify();
-      if (token === epoch)
-        showCursor(
-          {
-            x: bounds.x + (s.x * bounds.width) / 1000,
-            y: bounds.y + (s.y * bounds.height) / 1000,
-          },
-          bounds,
-          a,
-        );
-      if (guard.unverified) break;
-      continue;
-    }
     if (["label", "box", "line"].includes(a)) {
       mark(s);
       continue;
@@ -933,152 +893,51 @@ async function execute(steps, localOnly, resolveStep) {
     }
     if (mac && !systemPreferences.isTrustedAccessibilityClient(false))
       throw Error("Allow Accessibility in Settings to control apps.");
-    if (s.x != null && (a === "move" || pointerInput)) {
-      const p = {
-        x:
-          bounds.x +
-          Math.min(bounds.width - 1, Math.round((s.x * bounds.width) / 1000)),
-        y:
-          bounds.y +
-          Math.min(bounds.height - 1, Math.round((s.y * bounds.height) / 1000)),
-      };
-      const start = last;
-      const frames = config.slow ? 16 : 1;
-      for (let i = 1; i <= frames; i++) {
-        await check();
-        last = {
-          x: Math.round(start.x + ((p.x - start.x) * i) / frames),
-          y: Math.round(start.y + ((p.y - start.y) * i) / frames),
-        };
-        await driver.move(
-          mac || compositor ? last : screen.dipToScreenPoint(last),
-        );
-        if (frames > 1) {
-          if (token === epoch) showCursor(last, bounds, "move");
-          await delay(12);
-        }
-      }
-      if (a.includes("click")) await delay(15);
-      if (
-        a.includes("click") ||
-        (a === "scroll" && process.platform === "win32")
-      )
-        observed = await check();
-    }
     if (pointerInput) {
-      if (visibility.park(last)) {
+      const target =
+        s.x == null
+          ? last
+          : {
+              x:
+                bounds.x +
+                Math.min(
+                  bounds.width - 1,
+                  Math.round((bounds.width * s.x) / 1000),
+                ),
+              y:
+                bounds.y +
+                Math.min(
+                  bounds.height - 1,
+                  Math.round((bounds.height * s.y) / 1000),
+                ),
+            };
+      if (visibility.park(target)) {
         await delay(35);
-        observed = await check();
-      }
-      if (process.platform === "win32") {
-        await settlePointer(
-          screen.dipToScreenPoint(last),
-          driver.physicalCursor,
-          check,
-          delay,
-        );
-        observed = await check();
-        alignWindowsPointer(
-          last,
-          observed,
-          screen,
-          driver.move,
-          mode,
-          driver.physicalCursor,
-        );
-      }
-    }
-    if (a.includes("click")) {
-      if (!localOnly) {
-        const destination = last;
-        await guard.recheck(
-          before,
-          s,
-          process.platform === "win32" && s.x != null
-            ? {
-                check,
-                restore: async () => {
-                  const current = await check();
-                  if (
-                    current.x !== destination.x ||
-                    current.y !== destination.y
-                  ) {
-                    last = destination;
-                    await driver.move(screen.dipToScreenPoint(last));
-                    await delay(125);
-                    await check();
-                  }
-                },
-              }
-            : null,
-        );
-        const current = await check();
-        if (process.platform === "win32")
-          alignWindowsPointer(
-            last,
-            current,
-            screen,
-            driver.move,
-            mode,
-            driver.physicalCursor,
-          );
-      }
-      await driver.click(
-        last,
-        a === "right_click" ? "right" : "left",
-        a === "double_click" ? 2 : 1,
-      );
-    }
-    if (a === "scroll") {
-      await check();
-      await driver.scroll(s.dy);
-    }
-    if (a === "press") {
-      // Otherwise our global stop shortcut intercepts Escape before it
-      // reaches the active app (e.g. leaving a text box in Excalidraw).
-      const sendEscape =
-        s.text.trim().toLowerCase() === "escape" &&
-        globalShortcut.isRegistered("Escape");
-      if (sendEscape) globalShortcut.unregister("Escape");
-      try {
-        await driver.press(s.text);
-      } finally {
-        if (sendEscape && token === epoch && (busy || voice)) watchEscape();
-      }
-    }
-    if (a === "type" && driver.gnome && !(await driver.typable(s.text)))
-      // Terminals paste from the selection, other apps from the clipboard.
-      await paste(s.text, {
-        places: [clipboard, clipboard.selection],
-        ClipboardItem,
-        signal,
-        beforeSend: async () => {
-          await delay(60);
-          await check();
-        },
-        send: async () => {
-          await driver.paste();
-          await delay(250);
-        },
-      });
-    else if (a === "type" && process.platform === "win32")
-      await typeWindowsText(s.text, driver, check, (ms) => {
-        if (!localOnly && token === epoch) live?.typingPause?.(ms);
-        return delay(ms);
-      });
-    else if (a === "type") {
-      for (const chunk of linux && !driver.gnome
-        ? [s.text]
-        : s.text.match(/.{1,60}/gsu)) {
         await check();
-        await driver.type(chunk);
-        await delay(12);
       }
     }
-    if (!localOnly) await delay(config.slow ? 250 : 55);
+    const focus = driver.active?.();
+    const stable = async () => {
+      await check();
+      if (focus && driver.active() !== focus)
+        throw Error("Paused · Focus changed.");
+      if (!localOnly && a.includes("click")) await guard.recheck(before, s);
+      await check();
+    };
+    const escape =
+      a === "press" &&
+      s.text === "escape" &&
+      globalShortcut.isRegistered("Escape");
+    if (escape) globalShortcut.unregister("Escape");
+    try {
+      await nativeStep(cua, s, last, bounds, signal, stable);
+    } finally {
+      if (escape && token === epoch && (busy || voice)) watchEscape();
+    }
+    signal.throwIfAborted();
+    if (pointerInput || a === "move") last = await cursor();
+    if (!localOnly) await delay(65);
     await verify();
-    if (token === epoch && (pointerInput || a === "move"))
-      showCursor(last, bounds, a);
     if (guard.unverified) break;
   }
   return result;
@@ -1142,7 +1001,15 @@ function connect() {
     audioEnabled: !!config.routerAudio,
     localVoice: mode === "chatgpt" && !!config.localVoice,
     language: languageCode(config.language),
-    preferences: [languageInstructions(config.language), config.preferences]
+    speaker:
+      config.speakReplies && ["api", "gemini", "routerlive"].includes(mode)
+        ? (data) => ui("speaker", data)
+        : undefined,
+    preferences: [
+      guide,
+      languageInstructions(config.language),
+      config.preferences,
+    ]
       .filter(Boolean)
       .join("\n"),
     cancel,
@@ -1291,6 +1158,7 @@ ipcMain.on("audio", (_, bytes) => {
   if (voice && !reviewing()) live?.audio(bytes);
 });
 ipcMain.handle("voice", async (_, automatic = false) => {
+  if (studio.running()) throw Error("Apps & tools is busy.");
   if (waylandOnly) throw Error(tr(localOnlyMessage));
   const requested = epoch;
   if (
@@ -1472,13 +1340,22 @@ async function waitInputRelease(token) {
 }
 ipcMain.on("command", async (event, input) => {
   if (!input.trim()) return;
+  if (studio.running()) return status("Apps & tools is busy.");
   if (waylandOnly) return waylandCommand(event, input);
   const command = numberCommand(input, numbers.active, config.language);
   if (command === undefined) numbers.clear();
-  const step =
+  let step =
     command === undefined
       ? shortcuts.match(input, config.language)
       : { action: "numbers", command };
+  if (!step) {
+    const match =
+      /^(?:ouvre|lance|open|launch|start)\s+([\p{L}\p{N}][\p{L}\p{N} .()+&_-]{0,95})$/iu.exec(
+        input.trim(),
+      );
+    if (match && !/\b(?:and|puis|et|then)\b/i.test(match[1]))
+      step = { action: "launch", text: match[1].trim() };
+  }
   const target = !step && pointTarget(input, config.language);
   const saved = isWorkflow(input);
   if (!saved && !step && !configured() && !target) {
@@ -1576,6 +1453,7 @@ function windowFor(file, options) {
   return win;
 }
 function cleanup() {
+  cua.close();
   numbers.clear();
   guard.reset();
   epoch++;
@@ -1678,7 +1556,7 @@ else
       ...(mac ? { type: "panel" } : type),
     });
     visibility = new Visibility(bar, excludeFromCapture(bar));
-    cursorExcluded = excludeFromCapture(overlay);
+    excludeFromCapture(overlay);
     if (waylandOnly)
       bar.on("blur", () => {
         previous = undefined;

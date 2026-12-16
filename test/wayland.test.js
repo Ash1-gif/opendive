@@ -92,10 +92,8 @@ test("the local adapter requires an explicit, unambiguous Wayland session", () =
 
 test("the opt-in never grants the model-facing driver Wayland input", async () => {
   const driver = linux(niri, async () => assert.fail("unexpected input"));
-  await assert.rejects(driver.type("hello"), /Hyprland/);
-  await assert.rejects(driver.press("enter"), /Hyprland/);
-  await assert.rejects(driver.click({}, "left", 1), /Hyprland/);
-  await assert.rejects(driver.scroll(100), /Hyprland/);
+  for (const name of ["type", "press", "click", "scroll"])
+    assert(!Object.hasOwn(driver, name));
 });
 
 for (const env of [niri, sway]) {

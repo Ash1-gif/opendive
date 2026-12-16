@@ -845,3 +845,38 @@ button:focus-visible {
     max-width: 100%;
   }
 }
+
+.driverCard {
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(115deg, #ff74351c, transparent);
+}
+.driverCard strong {
+  font-size: 16px;
+}
+#studio {
+  color: var(--accent);
+  float: right;
+  font-weight: 650;
+  padding: 0 4px;
+  background: transparent;
+}
+#driverHint {
+  clear: both;
+  margin: 7px 0 0;
+}
+#muteReply {
+  color: var(--accent);
+  width: 28px;
+  height: 32px;
+  flex-shrink: 0;
+  padding: 4px;
+}
+#muteReply svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+}

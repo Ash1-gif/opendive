@@ -283,6 +283,7 @@ class Gemini {
     }
   }
   begin() {
+    this.speaker?.(null);
     this.turn?.controller.abort();
     const turn = (this.turn = {
       rounds: 0,
@@ -399,6 +400,10 @@ class Gemini {
         : e.transcript;
       this.expect(turn, turn.heard);
     }
+    if (e.pcm?.length && this.speaker) {
+      for (const chunk of e.pcm) this.speaker(chunk);
+      this.deadline(turn);
+    }
     if (e.delta) {
       turn.reply += e.delta;
       this.status(turn.reply);
@@ -511,7 +516,7 @@ class Gemini {
       }
       // The app already knows when an exact one-step request is complete.
       // Acknowledge it without asking the model to act or narrate again.
-      if (single) {
+      if (single && !this.speaker) {
         for (const message of this.wire.results(results, null, true))
           this.send(message);
         this.turn = null;
@@ -536,6 +541,7 @@ class Gemini {
     }
   }
   barge() {
+    this.speaker?.(null);
     if (!this.turn) return;
     this.turn.controller.abort();
     this.turn = null;

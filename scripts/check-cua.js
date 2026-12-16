@@ -1,0 +1,76 @@
+const path = require("node:path");
+const assert = require("node:assert/strict");
+const { Cua } = require("../app/cua");
+const { execFileSync } = require("node:child_process");
+const { setTimeout: wait } = require("node:timers/promises");
+const root =
+  process.argv[2] ||
+  path.join(__dirname, "../vendor", process.platform + "-" + process.arch);
+const client = new Cua(
+  root,
+  path.join(__dirname, "../packaging/cua/sunset.cua-theme"),
+);
+async function test() {
+  assert(client.available, "Run npm run driver before checking Cua.");
+  const exeGuards = {
+    windowsHide: true,
+    env: { ...process.env, DO_NOT_TRACK: "1" },
+  };
+  execFileSync(
+    client.exe,
+    ["cursor-theme", "inspect", client.themeFile],
+    exeGuards,
+  );
+  const tools = await client.connect();
+  console.log(
+    "Cua Driver",
+    client.version,
+    "·",
+    tools.size,
+    "MCP tools on",
+    process.platform,
+    process.arch,
+  );
+  assert.equal(client.version, "0.76.3");
+  for (const name of [
+    "list_apps",
+    "list_windows",
+    "launch_app",
+    "click",
+    "press_key",
+    "type_text",
+    "get_screen_size",
+    "scroll",
+    "move_cursor",
+    "set_agent_cursor_theme",
+    "get_agent_cursor_state",
+    "check_permissions",
+  ])
+    assert(tools.has(name), "Missing " + name);
+  await client.call("check_permissions");
+  const state = async () => client.call("get_agent_cursor_state");
+  let cursor;
+  for (let i = 0; i < 20; i++) {
+    cursor = await state();
+    if (cursor.theme?.id === "app.opendive.dusk") break;
+    await wait(100);
+  }
+  assert.equal(cursor.theme?.id, "app.opendive.dusk");
+  console.log("Native theme, permissions and command catalog passed.");
+  for (const key of [
+    "click",
+    "type_text",
+    "scroll",
+    "get_screen_size",
+    "launch_app",
+  ]) {
+    const s = tools.get(key).inputSchema;
+    console.log(key, Object.keys(s.properties).join(","), s.required || []);
+  }
+}
+test()
+  .catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  })
+  .finally(() => client.close());

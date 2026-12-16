@@ -46,6 +46,17 @@
             <circle cx="9" cy="17" r="2.5" />
           </svg>
         </button>
+        <button
+          id="muteReply"
+          type="button"
+          title="Silence this reply"
+          aria-label="Silence this reply"
+          hidden
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9h4l5-4v14l-5-4H3z M16 9l6 6m-6 0 6-6" />
+          </svg>
+        </button>
         <button id="stop" type="button" hidden title="Stop" aria-label="Stop">
           <svg viewBox="0 0 24 24">
             <rect
@@ -287,8 +298,27 @@
             OpenDive from a closed state.
           </p>
           <p id="loginError" role="alert" hidden></p>
+          <div class="driverCard">
+            <strong>Cua Driver</strong
+            ><button type="button" id="studio">Browse apps ↗</button>
+            <p id="driverHint">Say “Open Firefox” or choose an app by name.</p>
+          </div>
+          <label class="row" for="speakReplies"
+            >Speak replies<input type="checkbox" id="speakReplies"
+          /></label>
+          <p>
+            Stream the model’s own voice with Gemini Live, OpenRouter Live or
+            OpenAI Realtime API. Audio may incur provider charges. Other
+            connections use text.
+          </p>
+          <label class="row" for="cuaTheme"
+            >Cursor theme<select id="cuaTheme">
+              <option value="sunset">OpenDive · Sunset</option>
+              <option value="default">Cua · Original</option>
+            </select></label
+          >
           <label class="row" for="showCursor"
-            >Show OpenDive cursor<input type="checkbox" id="showCursor"
+            >Show agent cursor<input type="checkbox" id="showCursor"
           /></label>
           <label class="row" for="pointerMode">
             Pointer tolerance
@@ -375,6 +405,7 @@
     <script src="i18n.js"></script>
     <script src="../node_modules/marked/lib/marked.umd.js"></script>
     <script src="reply.js"></script>
+    <script src="speaker.js"></script>
     <script src="bar.js"></script>
     <script src="gateway-url.js"></script>
     <script src="setup.js"></script>

@@ -89,6 +89,8 @@ function approve(
         : step.text;
   const action = tr(
     {
+      cua: "Cua Driver · Shared with model",
+      launch: "Open installed app",
       click: "Click",
       double_click: "Double-click",
       right_click: "Right-click",
