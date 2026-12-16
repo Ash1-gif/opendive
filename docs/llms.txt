@@ -4,6 +4,21 @@
 
 OpenDive is an independent project maintained at [elreco/opendive](https://github.com/elreco/opendive). You can use it without an OpenDive account or a ChatGPT subscription. Built-in commands run locally. Hosted models may use a subscription allowance or incur API charges.
 
+OpenDive 1.0.0 ships with Cua Driver 0.76.3 for native desktop actions. The app uses the permissions of your session. Elevated windows on Windows and some Wayland sessions restrict interaction. Screen and audio sharing depend on the provider. Press Stop to end the session. The 266 ms scroll measurement predates the Cua Driver integration and is not a benchmark for version 1.0.0.
+
+## Site guides
+
+- [Privacy & AI reporting · OpenDive](https://elreco.github.io/opendive/privacy/) — How OpenDive handles screenshots, microphone audio, keys and local settings. Report AI output or a privacy incident. Politique de confidentialité en français.
+- [OpenDive | Assistant vocal gratuit pour Windows, Mac et Linux](https://elreco.github.io/opendive/fr/) — Contrôlez votre ordinateur à la voix ou au clavier. OpenDive est une alternative open source à OpenAI Skydive avec ChatGPT, Gemini Live ou des modèles locaux.
+- [OpenDive setup guides | Voice, offline AI and desktop control](https://elreco.github.io/opendive/guides/) — Get started with OpenDive. Try commands without a model, choose a voice provider, check desktop permissions and set up offline speech recognition.
+- [Control your PC or Mac without an API key | OpenDive](https://elreco.github.io/opendive/guides/commands/) — Try typed commands to open apps, zoom, switch tabs and scroll without a model. Learn when OpenDive sends a request to an AI service.
+- [Gemini Live, ChatGPT or local voice control? | OpenDive](https://elreco.github.io/opendive/guides/voice/) — Compare voice input, spoken replies, screen sharing and provider costs in OpenDive. Fix silent replies and choose a connection for your desktop.
+- [Offline voice control with Ollama and Whisper | OpenDive](https://elreco.github.io/opendive/guides/offline/) — Set up local vision and speech recognition for OpenDive. Check that screenshots and audio stay on your computer and test with the network disconnected.
+- [How OpenDive uses Cua Driver on Windows, Mac and Linux](https://elreco.github.io/opendive/guides/desktop-control/) — Check app permissions, find installed apps, show the agent cursor and understand why OpenDive pauses before a click or when the pointer moves.
+- [Linux voice control on X11, GNOME and Hyprland | OpenDive](https://elreco.github.io/opendive/guides/linux/) — Choose an OpenDive Linux build and check X11 or Wayland support. Find the capture and input requirements for GNOME, Hyprland, niri and Sway.
+- [Turn Amazon orders into an expense report | OpenDive demo](https://elreco.github.io/opendive/demo/orders/) — Illustrated demo. OpenDive skips a cancelled order, adds two deliveries to an expense sheet and drafts a $348 reimbursement email. You review the changes and the email stays in Drafts.
+- [Play an evening mix | OpenDive demo](https://elreco.github.io/opendive/demo/mix/) — Illustrated demo. Play a record, skip to the next track and pause it. OpenDive turns three spoken commands into keyboard shortcuts for a music player.
+
 ## Get started
 
 - [Downloads and installation](https://elreco.github.io/opendive/download/) — Get the Windows installer, macOS DMG, Linux AppImage or archives for x64 and ARM64.
@@ -20,17 +35,15 @@ OpenDive is an independent project maintained at [elreco/opendive](https://githu
 - [All connections](https://github.com/elreco/opendive#choose-a-connection) — Includes OpenAI Realtime, OpenRouter, TrustedRouter, Vercel AI Gateway, DeepSeek and OpenAI-compatible endpoints.
 - [Action review](https://github.com/elreco/opendive/blob/main/docs/commands.md#reviewing-an-action) — Check proposed inputs before choosing Allow once. Built-in commands can act immediately. Supervise the session and use Stop in the bar or tray to end sharing.
 
-## Demos and tests
+## Tests
 
-- [Turn Amazon orders into an expense report](https://elreco.github.io/opendive/#demo) — Illustrated demo, 28 seconds. OpenDive skips a cancelled order, adds two deliveries to an expense sheet and drafts a $348 reimbursement email. You review the changes and the email stays in Drafts.
-- [Play an evening mix](https://elreco.github.io/opendive/#mix) — Illustrated demo, 16 seconds. Play a record, skip to the next track and pause it. OpenDive turns three spoken commands into keyboard shortcuts for a music player.
 - [Linux test results](https://github.com/elreco/opendive/tree/main/demo/desktop)
 - [Five model runs on the same task](https://github.com/elreco/opendive/tree/main/demo)
 
 ## Project resources
 
 - [Setup, models and troubleshooting in 74 languages](https://github.com/elreco/opendive/blob/main/docs/languages/README.md)
-- [Voice setup and scroll benchmark](https://github.com/elreco/opendive/blob/main/docs/fast-voice.md) — Gemini Live, local Whisper with a ChatGPT subscription, and offline vision. The 266 ms median measures a local scroll in an offscreen window. No cloud model handled that command.
+- [Voice setup and historical scroll benchmark](https://github.com/elreco/opendive/blob/main/docs/fast-voice.md) — Gemini Live, local Whisper with a ChatGPT subscription, and offline vision.
 - [Where the milliseconds go in OpenDive](https://elreco.github.io/opendive/inside-opendive/) — Architecture, local and hosted latency, live streaming and interactive pointing results.
 - [Local setup](https://github.com/elreco/opendive/blob/main/docs/local.md) — Ollama, MonstarX Studio, Whisper and MiniCPM Live.
 - [Latency results and methodology](https://github.com/elreco/opendive/blob/main/docs/latency.md)

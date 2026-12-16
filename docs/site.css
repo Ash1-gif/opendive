@@ -454,6 +454,7 @@ details p {
   margin-top: 0;
 }
 footer {
+  flex-wrap: wrap;
   padding-block: 38px;
   gap: 32px;
   font-size: 15px;
@@ -462,6 +463,10 @@ footer {
 footer .brand {
   margin-right: auto;
   font-size: 23px;
+}
+.transcript {
+  display: block;
+  margin-top: .65em;
 }
 @media (min-width: 1800px) {
   .hero {

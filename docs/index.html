@@ -3,7 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>OpenDive — Open-source alternative to OpenAI Skydive</title>
+    <title>OpenDive | Open-source voice control &amp; OpenAI Skydive alternative</title>
+<!-- site:start -->
+<meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta property="og:site_name" content="OpenDive">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:title" content="OpenDive | Open-source voice control &amp; OpenAI Skydive alternative">
+<meta name="twitter:description" content="Control Windows, macOS and Linux by voice or text. OpenDive is a free, open-source alternative to OpenAI Skydive with ChatGPT, Gemini Live and offline models.">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/dm-sans.woff2">
+<link rel="alternate" hreflang="en" href="https://elreco.github.io/opendive/">
+<link rel="alternate" hreflang="fr" href="https://elreco.github.io/opendive/fr/">
+<link rel="alternate" hreflang="x-default" href="https://elreco.github.io/opendive/">
+<link rel="preload" as="image" href="coast.svg" fetchpriority="high">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://elreco.github.io/opendive/#site","@type":"WebSite","name":"OpenDive","url":"https://elreco.github.io/opendive/","inLanguage":["en","fr"],"about":{"@id":"https://elreco.github.io/opendive/#app"}},{"@type":"WebPage","@id":"https://elreco.github.io/opendive/#page","url":"https://elreco.github.io/opendive/","name":"OpenDive | Open-source voice control & OpenAI Skydive alternative","description":"Control Windows, macOS and Linux by voice or text. OpenDive is a free, open-source alternative to OpenAI Skydive with ChatGPT, Gemini Live and offline models.","inLanguage":"en","isPartOf":{"@id":"https://elreco.github.io/opendive/#site"},"about":{"@id":"https://elreco.github.io/opendive/#app"},"mainEntity":{"@id":"https://elreco.github.io/opendive/#app"}}]}</script>
+<!-- site:end -->
     <meta
       name="description"
       content="Control Windows, macOS and Linux by voice or text. OpenDive is a free, open-source alternative to OpenAI Skydive with ChatGPT, Gemini Live and offline models."
@@ -42,7 +55,7 @@
       title="OpenDive project guide"
     />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="site.css?v=4" />
+    <link rel="stylesheet" href="site.css?v=5" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -57,7 +70,7 @@
             "sameAs": "https://github.com/elreco/opendive",
             "applicationCategory": "UtilitiesApplication",
             "applicationSubCategory": "Desktop automation",
-            "softwareHelp": "https://github.com/elreco/opendive#quick-start",
+            "softwareHelp": "https://elreco.github.io/opendive/guides/",
             "operatingSystem": ["macOS", "Windows", "Linux"],
             "author": {
               "@type": "Person",
@@ -73,6 +86,7 @@
             },
             "image": "https://elreco.github.io/opendive/social.png",
             "video": {
+              "@id": "https://elreco.github.io/opendive/demo/orders/#video",
               "@type": "VideoObject",
               "name": "OpenDive · Turn Amazon orders into an expense report",
               "description": "Illustrated demo. OpenDive skips a cancelled order, adds two deliveries to an expense sheet and drafts a $348 reimbursement email. You review the changes and the email stays in Drafts.",
@@ -98,6 +112,7 @@
           },
           {
             "@type": "VideoObject",
+            "@id": "https://elreco.github.io/opendive/demo/mix/#video",
             "name": "OpenDive · Play an evening mix",
             "description": "Illustrated demo. Play a record, skip to the next track and pause it. OpenDive turns three spoken commands into keyboard shortcuts for a music player.",
             "thumbnailUrl": "https://elreco.github.io/opendive/demo/mix.jpg",
@@ -180,8 +195,8 @@
             >
             <h1>Your desktop,<br /><em>by voice.</em></h1>
             <p>
-              Open apps, click, scroll, and type with your voice or keyboard.
-              Connect ChatGPT or Gemini Live, or run offline with local models.
+              OpenDive opens apps, clicks, scrolls and types for you. Use voice
+              or text with ChatGPT, Gemini Live or a local model.
             </p>
             <div class="actions">
               <a class="button" href="download/"
@@ -246,9 +261,8 @@
               expense sheet and drafts a $348 reimbursement email. You review
               the changes and the email stays in Drafts.
             </p>
-            <a href="demo/orders.mp4" download
-              >Download the clip <span>↓</span></a
-            >
+            <a href="demo/orders.mp4" download>Download the clip <span>↓</span></a>
+            <a class="transcript" href="demo/orders/">Watch with transcript →</a>
           </div>
           <video
             controls
@@ -279,6 +293,7 @@
               three spoken commands into keyboard shortcuts for a music player.
             </p>
             <a href="demo/mix.mp4" download>Download the clip <span>↓</span></a>
+            <a class="transcript" href="demo/mix/">Watch with transcript →</a>
           </div>
           <video
             controls
@@ -322,7 +337,8 @@
             <h2>Try a command <em>locally.</em></h2>
             <p>
               Get the app for Windows, macOS or Linux. No Node.js installation
-              is needed for the desktop download. To build it yourself, install
+              is needed for the desktop download. <a href="guides/">Choose a setup guide</a>
+              or build it yourself. Install
               Node.js 24 and npm, then run the commands shown here.
             </p>
             <a class="button" href="download/"
@@ -348,7 +364,7 @@ npm start</code></pre>
               your screen. Try <code>open downloads</code> next.
             </p>
             <a
-              href="https://github.com/elreco/opendive/blob/main/docs/commands.md"
+              href="guides/commands/"
               >Explore local commands →</a
             >
           </div>
@@ -388,16 +404,21 @@ npm start</code></pre>
       <section id="questions" class="wrap split">
         <div>
           <div class="eyebrow">FAQ</div>
-          <h2>Good to <em>know.</em></h2>
+          <h2>OpenDive <em>FAQ.</em></h2>
+          <p>Find setup instructions and troubleshooting in the <a href="guides/">OpenDive guides</a>.</p>
         </div>
         <div>
+          <details>
+            <summary>What is OpenDive?</summary>
+            <p>OpenDive is a free, open-source desktop assistant for Windows, macOS and Linux. It turns voice and text commands into actions in your apps. Try <code>label Hello</code> without an account or API key. For screen questions, choose a local vision model or a hosted service.</p>
+          </details>
           <details>
             <summary>How does OpenDive control my apps?</summary>
             <p>
               OpenDive uses Cua Driver to launch apps, click, scroll and type.
               Simple commands can run locally. A model can plan more complex
               actions. Find installed apps under Settings → Preferences →
-              Browse apps. <a href="https://github.com/elreco/opendive/blob/main/docs/cua-driver.md">See how desktop control works</a>.
+              Browse apps. <a href="guides/desktop-control/">See how desktop control works</a>.
             </p>
           </details>
           <details>
@@ -405,7 +426,7 @@ npm start</code></pre>
             <p>
               Turn on Speak replies in Preferences with Gemini Live,
               OpenRouter Live or the OpenAI Realtime API. Provider charges
-              may apply. Local commands give text feedback.
+              may apply. Local commands give text feedback. <a href="guides/voice/">Compare voice connections</a>.
             </p>
           </details>
           <details>
@@ -427,7 +448,7 @@ npm start</code></pre>
               Whisper for speech. Once the models are on your computer, you can
               disconnect from the internet.
               <a
-                href="https://github.com/elreco/opendive/blob/main/docs/local.md"
+                href="guides/offline/"
                 >Set up local voice control</a
               >.
             </p>
@@ -449,7 +470,7 @@ npm start</code></pre>
               OpenDive runs on macOS, Windows and Linux. For X11, Hyprland,
               GNOME on Wayland, niri or Sway, check the
               <a
-                href="https://github.com/elreco/opendive/blob/main/docs/linux.md"
+                href="guides/linux/"
                 >Linux setup guide</a
               >.
             </p>
@@ -470,14 +491,16 @@ npm start</code></pre>
       <a class="brand" href="./"
         ><img src="sun.svg" width="32" height="32" alt="" />OpenDive</a
       >
-      <a href="download/">Downloads</a
-      ><a href="https://github.com/elreco/opendive/blob/main/LICENSE"
+      <a href="download/">Downloads</a>
+      <a href="guides/">Guides</a><a href="privacy/">Privacy</a>
+      <a href="fr/" lang="fr" hreflang="fr">Français</a>
+      <a href="https://github.com/elreco/opendive/blob/main/LICENSE"
         >MIT License</a
       >
       <a href="https://github.com/elreco/opendive">GitHub ↗</a>
     </footer>
-    <script src="site.js?v=5"></script>
+    <script src="site.js?v=6"></script>
     <script src="stage.js?v=3"></script>
-    <script src="players.js"></script>
+    <script src="players.js?v=2"></script>
   </body>
 </html>

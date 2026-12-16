@@ -1,7 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url><loc>https://elreco.github.io/opendive/</loc></url>
-  <url><loc>https://elreco.github.io/opendive/inside-opendive/</loc></url>
   <url><loc>https://elreco.github.io/opendive/download/</loc></url>
   <url><loc>https://elreco.github.io/opendive/openai-skydive-alternative/</loc></url>
+  <url><loc>https://elreco.github.io/opendive/privacy/</loc></url>
+  <url><loc>https://elreco.github.io/opendive/inside-opendive/</loc></url>
+  <url><loc>https://elreco.github.io/opendive/fr/</loc></url>
+  <url><loc>https://elreco.github.io/opendive/guides/</loc></url>
+  <url><loc>https://elreco.github.io/opendive/guides/commands/</loc></url>
+  <url><loc>https://elreco.github.io/opendive/guides/voice/</loc></url>
+  <url><loc>https://elreco.github.io/opendive/guides/offline/</loc></url>
+  <url><loc>https://elreco.github.io/opendive/guides/desktop-control/</loc></url>
+  <url><loc>https://elreco.github.io/opendive/guides/linux/</loc></url>
+  <url><loc>https://elreco.github.io/opendive/demo/orders/</loc><video:video><video:thumbnail_loc>https://elreco.github.io/opendive/demo/orders.jpg</video:thumbnail_loc><video:title>OpenDive · Turn Amazon orders into an expense report</video:title><video:description>Illustrated demo. OpenDive skips a cancelled order, adds two deliveries to an expense sheet and drafts a $348 reimbursement email. You review the changes and the email stays in Drafts.</video:description><video:content_loc>https://elreco.github.io/opendive/demo/orders.mp4</video:content_loc><video:duration>28</video:duration></video:video></url>
+  <url><loc>https://elreco.github.io/opendive/demo/mix/</loc><video:video><video:thumbnail_loc>https://elreco.github.io/opendive/demo/mix.jpg</video:thumbnail_loc><video:title>OpenDive · Play an evening mix</video:title><video:description>Illustrated demo. Play a record, skip to the next track and pause it. OpenDive turns three spoken commands into keyboard shortcuts for a music player.</video:description><video:content_loc>https://elreco.github.io/opendive/demo/mix.mp4</video:content_loc><video:duration>16</video:duration></video:video></url>
 </urlset>

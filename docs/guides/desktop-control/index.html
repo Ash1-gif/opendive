@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How OpenDive uses Cua Driver on Windows, Mac and Linux</title>
+<!-- site:start -->
+<meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta property="og:site_name" content="OpenDive">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://elreco.github.io/opendive/guides/desktop-control/">
+<meta property="og:title" content="How OpenDive uses Cua Driver on Windows, Mac and Linux">
+<meta property="og:description" content="Check app permissions, find installed apps, show the agent cursor and understand why OpenDive pauses before a click or when the pointer moves.">
+<meta property="og:image" content="https://elreco.github.io/opendive/social.png">
+<meta property="og:image:alt" content="OpenDive">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How OpenDive uses Cua Driver on Windows, Mac and Linux">
+<meta name="twitter:description" content="Check app permissions, find installed apps, show the agent cursor and understand why OpenDive pauses before a click or when the pointer moves.">
+<meta name="twitter:image" content="https://elreco.github.io/opendive/social.png">
+<link rel="alternate" type="text/plain" href="../../llms.txt" title="OpenDive project guide">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../../fonts/dm-sans.woff2">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Desktop control and permissions","description":"Check app permissions, find installed apps, show the agent cursor and understand why OpenDive pauses before a click or when the pointer moves.","mainEntityOfPage":"https://elreco.github.io/opendive/guides/desktop-control/","about":{"@id":"https://elreco.github.io/opendive/#app"},"inLanguage":"en","author":{"@type":"Organization","name":"OpenDive contributors","url":"https://github.com/elreco/opendive"}},{"@type":"WebPage","@id":"https://elreco.github.io/opendive/guides/desktop-control/#page","url":"https://elreco.github.io/opendive/guides/desktop-control/","name":"How OpenDive uses Cua Driver on Windows, Mac and Linux","description":"Check app permissions, find installed apps, show the agent cursor and understand why OpenDive pauses before a click or when the pointer moves.","inLanguage":"en","isPartOf":{"@id":"https://elreco.github.io/opendive/#site"},"about":{"@id":"https://elreco.github.io/opendive/#app"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"OpenDive","item":"https://elreco.github.io/opendive/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://elreco.github.io/opendive/guides/"},{"@type":"ListItem","position":3,"name":"Desktop control and permissions","item":"https://elreco.github.io/opendive/guides/desktop-control/"}]}}]}</script>
+<!-- site:end -->
+<meta name="description" content="Check app permissions, find installed apps, show the agent cursor and understand why OpenDive pauses before a click or when the pointer moves.">
+<link rel="canonical" href="https://elreco.github.io/opendive/guides/desktop-control/">
+<meta name="theme-color" content="#fff8ea">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../site.css?v=5">
+<link rel="stylesheet" href="../../navigation.css">
+<link rel="stylesheet" href="../../guides.css">
+<script defer src="../../navigation.js"></script>
+</head>
+<body class="reading handbook">
+<a class="skip" href="#main">Skip to content</a>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M5 12h14m-6-6 6 6-6 6" />
+      </symbol>
+      <symbol id="github" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M12 .7a11.5 11.5 0 0 0-3.64 22.42c.58.1.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.95.1-.75.4-1.26.73-1.55-2.56-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.16 1.18a11 11 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.64 1.59.24 2.77.12 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.26 5.69.42.36.78 1.06.78 2.14v3.17c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"
+        />
+      </symbol>
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+      </symbol>
+      <symbol id="play" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M6 4a1 1 0 0 1 1.55-.84l13 8a1 1 0 0 1 0 1.68l-13 8A1 1 0 0 1 6 20Z"
+        />
+      </symbol>
+    </svg>
+    <div class="topbar" data-page="guides">
+      <div class="nav-inner">
+        <a class="brand" href="../../"
+          ><img src="../../sun.svg" width="38" height="38" alt="" />OpenDive</a
+        >
+        <nav aria-label="Primary">
+          <a data-section="demo" href="../../#demo">Demos</a
+          ><a data-section="setup" href="../../download/">Downloads</a
+          ><a data-section="latency" href="../../#latency">Speed</a
+          ><a data-section="questions" href="../../#questions">FAQ</a
+          ><a data-section="blog" href="../../inside-opendive/">Blog</a>
+        </nav>
+        <a class="github" href="https://github.com/elreco/opendive"
+          ><svg aria-hidden="true"><use href="#github" /></svg>GitHub<svg
+            class="out"
+            aria-hidden="true"
+          >
+            <use href="#arrow" /></svg
+        ></a>
+      </div>
+    </div>
+<main id="main"><div class="wrap guide-body"><aside><nav aria-label="On this page">
+<a class="eyebrow" href="../">← All guides</a><a href="#what-access-does-opendive-need">What access does OpenDive need?</a>
+<a href="#how-can-i-see-the-ai-cursor">How can I see the AI cursor?</a>
+<a href="#why-did-a-click-pause">Why did a click pause?</a>
+<a href="#what-does-stop-do">What does Stop do?</a><a href="../../download/">Download OpenDive ↓</a>
+</nav></aside>
+<article><div class="eyebrow"><a href="../">OpenDive guides</a> &nbsp; / &nbsp; desktop control</div><h1>Desktop control and permissions</h1><p>OpenDive uses Cua Driver to launch applications and send keyboard and pointer input. A built-in command or an AI model can request an action. Both use the permissions available in your desktop session.</p>
+<h2 id="what-access-does-opendive-need">What access does OpenDive need?</h2>
+<div class="table-frame" tabindex="0" role="region" aria-label="Desktop control and permissions"><table>
+<thead>
+<tr>
+<th>Desktop</th>
+<th>What to check first</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows</td>
+<td>Try a regular, non-elevated app. Windows protects administrator windows and some system prompts.</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>Under Privacy &amp; Security, grant Accessibility for input and Screen Recording for vision. Restart OpenDive after changing permissions.</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>Check your session type. X11, GNOME on Wayland and Hyprland have different capture and input requirements. <a href="../linux/">See the Linux guide</a>.</td>
+</tr>
+</tbody></table></div>
+<p>For speech, check microphone access separately in <strong>Settings → Permissions</strong>. You can also use typed commands.</p>
+<h2 id="how-can-i-see-the-ai-cursor">How can I see the AI cursor?</h2>
+<p>Under <strong>Settings → Preferences</strong>, enable <strong>Show agent cursor</strong> and choose a cursor theme. <strong>Slower mouse movement</strong> makes a path easier to follow. The indicator can disappear between actions. The system pointer can move, and a window can come to the front.</p>
+<h2 id="why-did-a-click-pause">Why did a click pause?</h2>
+<ul>
+<li><strong>The target changed near the click.</strong> A menu, animation or new window may have changed what was under the pointer. Wait for the screen to settle, verify the intended control and ask again.</li>
+<li><strong>Pointer moved.</strong> OpenDive detected motion during a task. If you use a controller, check for stick drift and review <strong>Pointer tolerance</strong>. Larger movements can still pause the action.</li>
+<li><strong>Waiting for approval.</strong> Bring OpenDive forward from the tray and inspect the proposed target before choosing <strong>Allow once</strong>. Cancel if the target or text looks wrong.</li>
+</ul>
+<h2 id="what-does-stop-do">What does Stop do?</h2>
+<p>Stop cancels pending work and ends sharing. An action already delivered to an app stays in effect. Keep sensitive windows closed and supervise tasks. The default review setting asks before sensitive model actions. Some built-in commands run immediately.</p>
+<p><a href="https://github.com/elreco/opendive/blob/main/docs/cua-driver.md">Driver and advanced tools</a> · <a href="https://github.com/elreco/opendive/blob/main/SECURITY.md">Details of action review</a></p>
+
+<a href="../../download/" class="button">Download OpenDive ↓</a></article></div></main>
+<footer class="wrap"><a class="brand" href="../../"><img src="../../sun.svg" width="32" height="32" alt="">OpenDive</a>
+<a href="../../download/">Downloads</a>
+<a href="../../guides/">Guides</a>
+<a href="../../privacy/">Privacy</a>
+<a lang="fr" href="../../fr/">Français</a>
+<a href="https://github.com/elreco/opendive">GitHub ↗</a></footer>
+</body>
+</html>

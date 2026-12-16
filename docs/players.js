@@ -52,10 +52,23 @@
       total = find("total"),
       length = find("length");
     const captions = video.querySelector('track[kind="captions"]');
+    const french = document.documentElement.lang === "fr";
+    const labels = {
+      Play: "Lire",
+      Replay: "Revoir",
+      Pause: "Pause",
+      Mute: "Couper le son",
+      Unmute: "Activer le son",
+      Fullscreen: "Plein écran",
+      "Exit fullscreen": "Quitter le plein écran",
+      "English captions": "Sous-titres français",
+    };
+    if (french) seek.setAttribute("aria-label", "Position");
     let enabled = Boolean(captions?.default);
     let timer;
 
     const button = (el, name, glyph) => {
+      if (french) name = labels[name] || name;
       if (el.title === name) return;
       el.title = name;
       el.setAttribute("aria-label", name);
@@ -85,7 +98,10 @@
         "--filled",
         (100 * video.currentTime) / video.duration + "%",
       );
-      seek.setAttribute("aria-valuetext", stamp + " of " + duration);
+      seek.setAttribute(
+        "aria-valuetext",
+        stamp + (french ? " sur " : " of ") + duration,
+      );
       now.textContent = stamp;
       total.textContent = " / " + duration;
       length.textContent = duration;
@@ -216,12 +232,24 @@
     player.prepend(video);
     video.controls = false;
     player.tabIndex = -1;
-    video.preload = "metadata";
+    if ("IntersectionObserver" in window) {
+      const nearby = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          video.preload = "metadata";
+          nearby.disconnect();
+        },
+        { rootMargin: "240px" },
+      );
+      nearby.observe(player);
+    }
     setCaptions(enabled);
     updateTime();
     updateFull();
     updateVolume();
     playback();
   }
-  document.querySelectorAll("#demo .feature video").forEach(install);
+  document
+    .querySelectorAll("#demo .feature video, .watch-page video")
+    .forEach(install);
 })();

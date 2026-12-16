@@ -1,4 +1,4 @@
-[← Langues](README.md) · Français · [English](../../README.md)
+[← Langues](README.md) · [OpenDive en français](https://elreco.github.io/opendive/fr/) · [English](../../README.md)
 
 <p align="center">
   <a href="https://elreco.github.io/opendive/"><img src="../banner.png" width="600" alt="OpenDive"></a>
@@ -14,7 +14,7 @@
   <a href="https://elreco.github.io/opendive/#demo"><img src="../demo/opendive.gif" width="640" alt="Créer une note de frais depuis Amazon · 28 s"></a>
 </p>
 
-OpenDive retrouve le casque dans une commande fictive, montre le bouton de suivi et affiche le créneau de livraison.
+Dans cette démo illustrée, OpenDive écarte une commande annulée, ajoute deux achats livrés à une note de frais de 348 $ et prépare un courriel sans l’envoyer.
 
 [Commandes locales](#commands) · [Connexions et modèles](#models) · [Utilisation hors ligne](#local) · [Temps de réponse](#latency) · [Coûts](#cost) · [Lancer depuis les sources](#build-from-source)
 
@@ -24,13 +24,13 @@ OpenDive retrouve le casque dans une commande fictive, montre le bouton de suivi
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Lancer depuis les sources](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+X11 · Cua Driver · [Omarchy / Hyprland](../linux.md)
 
 [GNOME / Wayland · Lancer depuis les sources](../linux.md#gnome-on-wayland)
 
 Sous Windows, sur Mac et avec l’AppImage Linux, choisissez **Check for Updates** dans la zone de notification ou dans **Settings → Preferences**. La vérification quotidienne sur GitHub est facultative. Mettez à jour le fichier tar.gz manuellement.
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Sur Mac, ouvrez **Settings → Permissions → Microphone** et cliquez sur **Allow**. Si vous avez refusé l’accès, activez OpenDive dans **Privacy & Security → Microphone**, quittez l’application et relancez-la.
 

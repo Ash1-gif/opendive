@@ -6,7 +6,7 @@
 
 **OpenDive is a free AI desktop agent for macOS, Windows and Linux.** Tell it what to do by voice or text. It can open apps, point to buttons, click, scroll and type across windows. Use ChatGPT through Codex, stream your screen with Gemini Live or [run offline with Ollama and Whisper](docs/local.md).
 
-**[Download OpenDive](#download)** · [28-second demo](https://elreco.github.io/opendive/#demo) · [Quick start](#quick-start) · [Compare with Skydive](#opendive-vs-openai-skydive) · [FAQ](#frequently-asked-questions) · [74 languages](docs/languages/README.md)
+**[Download OpenDive](#download)** · [28-second demo](https://elreco.github.io/opendive/#demo) · [Setup guides](https://elreco.github.io/opendive/guides/) · [Français](https://elreco.github.io/opendive/fr/) · [Compare with Skydive](#opendive-vs-openai-skydive) · [FAQ](#frequently-asked-questions) · [74 languages](docs/languages/README.md)
 
 <p align="center">
   <a href="https://elreco.github.io/opendive/#demo"><img src="docs/demo/opendive.gif" width="640" alt="OpenDive adds two Amazon purchases to an expense sheet and drafts a reimbursement email."></a>

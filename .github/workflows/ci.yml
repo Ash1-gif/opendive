@@ -38,6 +38,8 @@ jobs:
           npm_config_maxsockets: ${{ runner.os == 'Windows' && '1' || '15' }}
         run: npm run audit:deps
       - run: npm run check
+      - run: npm run site:check
+        if: runner.os == 'Linux'
       - name: Exercise Electron on a virtual X11 desktop
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run smoke

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenDive | Assistant vocal gratuit pour Windows, Mac et Linux</title>
+<!-- site:start -->
+<meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta property="og:site_name" content="OpenDive">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://elreco.github.io/opendive/fr/">
+<meta property="og:title" content="OpenDive | Assistant vocal gratuit pour Windows, Mac et Linux">
+<meta property="og:description" content="Contrôlez votre ordinateur à la voix ou au clavier. OpenDive est une alternative open source à OpenAI Skydive avec ChatGPT, Gemini Live ou des modèles locaux.">
+<meta property="og:image" content="https://elreco.github.io/opendive/social.png">
+<meta property="og:image:alt" content="OpenDive">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="OpenDive | Assistant vocal gratuit pour Windows, Mac et Linux">
+<meta name="twitter:description" content="Contrôlez votre ordinateur à la voix ou au clavier. OpenDive est une alternative open source à OpenAI Skydive avec ChatGPT, Gemini Live ou des modèles locaux.">
+<meta name="twitter:image" content="https://elreco.github.io/opendive/social.png">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="OpenDive project guide">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../fonts/dm-sans.woff2">
+<link rel="alternate" hreflang="en" href="https://elreco.github.io/opendive/">
+<link rel="alternate" hreflang="fr" href="https://elreco.github.io/opendive/fr/">
+<link rel="alternate" hreflang="x-default" href="https://elreco.github.io/opendive/">
+<link rel="preload" as="image" href="../coast.svg" fetchpriority="high">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://elreco.github.io/opendive/#app","@type":"SoftwareApplication","name":"OpenDive","url":"https://elreco.github.io/opendive/","sameAs":"https://github.com/elreco/opendive","description":"Contrôlez votre ordinateur à la voix ou au clavier. OpenDive est une alternative open source à OpenAI Skydive avec ChatGPT, Gemini Live ou des modèles locaux.","applicationCategory":"UtilitiesApplication","operatingSystem":["macOS","Windows","Linux"],"softwareVersion":"1.0.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"license":"https://github.com/elreco/opendive/blob/main/LICENSE","downloadUrl":"https://elreco.github.io/opendive/download/"},{"@type":"WebPage","@id":"https://elreco.github.io/opendive/fr/#page","url":"https://elreco.github.io/opendive/fr/","name":"OpenDive | Assistant vocal gratuit pour Windows, Mac et Linux","description":"Contrôlez votre ordinateur à la voix ou au clavier. OpenDive est une alternative open source à OpenAI Skydive avec ChatGPT, Gemini Live ou des modèles locaux.","inLanguage":"fr","isPartOf":{"@id":"https://elreco.github.io/opendive/#site"},"about":{"@id":"https://elreco.github.io/opendive/#app"},"mainEntity":{"@id":"https://elreco.github.io/opendive/#app"}}]}</script>
+<!-- site:end -->
+<meta name="description" content="Contrôlez votre ordinateur à la voix ou au clavier. OpenDive est une alternative open source à OpenAI Skydive avec ChatGPT, Gemini Live ou des modèles locaux.">
+<link rel="canonical" href="https://elreco.github.io/opendive/fr/">
+<meta name="theme-color" content="#fff8ea">
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../site.css?v=5">
+<link rel="stylesheet" href="../navigation.css">
+<link rel="stylesheet" href="../guides.css">
+<link rel="stylesheet" href="../stage.css?v=2">
+<link rel="stylesheet" href="../players.css">
+<script defer src="../navigation.js"></script>
+<script defer src="../site.js?v=6"></script>
+<script defer src="../stage.js?v=3"></script>
+<script defer src="../players.js?v=2"></script>
+</head>
+<body class="localized">
+<a class="skip" href="#main">Aller au contenu</a>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M5 12h14m-6-6 6 6-6 6" />
+      </symbol>
+      <symbol id="github" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M12 .7a11.5 11.5 0 0 0-3.64 22.42c.58.1.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.95.1-.75.4-1.26.73-1.55-2.56-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.16 1.18a11 11 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.64 1.59.24 2.77.12 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.26 5.69.42.36.78 1.06.78 2.14v3.17c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"
+        />
+      </symbol>
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+      </symbol>
+      <symbol id="play" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M6 4a1 1 0 0 1 1.55-.84l13 8a1 1 0 0 1 0 1.68l-13 8A1 1 0 0 1 6 20Z"
+        />
+      </symbol>
+    </svg>
+    <div class="topbar" data-page="home">
+      <div class="nav-inner">
+        <a class="brand" href="../"
+          ><img src="../sun.svg" width="38" height="38" alt="" />OpenDive</a
+        >
+        <nav aria-label="Navigation principale">
+          <a data-section="demo" href="#demo">Démos</a
+          ><a data-section="setup" href="../download/">Télécharger</a
+          ><a data-section="latency" href="#latency">Usage</a
+          ><a data-section="questions" href="#questions">FAQ</a
+          ><a data-section="blog" href="../inside-opendive/">Blog</a>
+        </nav>
+        <a class="github" href="https://github.com/elreco/opendive"
+          ><svg aria-hidden="true"><use href="#github" /></svg>GitHub<svg
+            class="out"
+            aria-hidden="true"
+          >
+            <use href="#arrow" /></svg
+        ></a>
+      </div>
+    </div>
+<main id="main"><div class="sunset home-scene">
+  <div class="hero wrap">
+    <div class="intro">
+      <a class="compare-link" href="../openai-skydive-alternative/">Alternative open source à OpenAI Skydive ↗</a>
+      <h1>Votre bureau,<br><em>à la voix.</em></h1>
+      <p>Avec OpenDive, ouvrez des applications, cliquez et écrivez à la voix ou au clavier. Utilisez ChatGPT, Gemini Live ou un modèle local.</p>
+      <div class="actions">
+        <a class="button" href="../download/"><svg aria-hidden="true"><use href="#download"/></svg>Télécharger</a>
+        <a class="watch" href="#demo"><svg aria-hidden="true"><use href="#play"/></svg>Voir la démo</a>
+      </div>
+      <div class="platforms">Gratuit et open source <span>·</span> Windows, macOS et Linux</div>
+    </div>
+    <div class="studio">
+            <span class="sr-only"
+              >Démonstration animée du passage entre six applications.</span
+            >
+            <div class="orbit" aria-hidden="true">
+              <div class="ember"><img src="../sun.svg" alt="" /></div>
+              <div class="fly">
+                <svg viewBox="0 0 46 48">
+                  <path
+                    d="M4 3 Q2 3 3 7L13 42Q15 48 18 42L24 27 41 22Q46 20 41 18Z"
+                  />
+                </svg>
+              </div>
+            </div>
+            <div class="preview" aria-label="Exemples de commandes vocales">
+              <button
+                id="examples"
+                type="button"
+                title="Autre exemple"
+                aria-describedby="hint"
+              >
+                <img src="../icon.svg" width="37" height="37" alt="" />
+                <span id="phrase" aria-live="polite"
+                  >Lance mon jeu</span
+                >
+                <span id="hint" class="sr-only"
+                  >Afficher un autre exemple de commande vocale</span
+                ><span class="wave" aria-hidden="true"
+                  ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                  ><i></i
+                ></span>
+              </button>
+            </div>
+          </div>
+  </div>
+</div>
+<section class="wrap demos" id="demo">
+  <div class="eyebrow">Exemples illustrés</div>
+  <h2>OpenDive <em>en action.</em></h2>
+  <div class="feature" id="orders">
+    <div><div class="tag">01 · 28 secondes</div>
+      <h3>Préparer une note de frais</h3>
+      <p>OpenDive repère deux commandes Amazon livrées, ignore un achat annulé et additionne les montants dans un tableur. Vous vérifiez le total de 348 $ et le brouillon de courriel avant tout envoi.</p>
+      <a href="../demo/orders/">Voir la transcription en anglais →</a>
+    </div>
+    <video
+            controls
+            playsinline
+            preload="none"
+            width="1440"
+            height="810"
+            poster="../demo/orders.jpg"
+            aria-label="Préparer une note de frais"
+          >
+            <source src="../demo/orders.mp4" type="video/mp4" />
+            <track
+              kind="captions"
+              srclang="fr"
+              label="Français"
+              src="../demo/orders.fr.vtt"
+              default
+            />
+            <a href="../demo/orders.mp4">Voir la vidéo</a>
+          </video>
+  </div>
+  <div class="feature" id="mix">
+    <div><div class="tag">02 · 16 secondes</div>
+      <h3>Piloter la musique à la voix</h3>
+      <p>Trois commandes courtes suffisent pour lancer la lecture, changer de morceau et mettre le lecteur en pause. Le résultat dépend des raccourcis du lecteur actif.</p>
+      <a href="../demo/mix/">Voir la transcription en anglais →</a>
+    </div>
+    <video
+            controls
+            playsinline
+            preload="none"
+            width="1440"
+            height="810"
+            poster="../demo/mix.jpg"
+            aria-label="Piloter la musique"
+          >
+            <source src="../demo/mix.mp4" type="video/mp4" />
+            <track
+              kind="captions"
+              srclang="fr"
+              label="Français"
+              src="../demo/mix.fr.vtt"
+              default
+            />
+            <a href="../demo/mix.mp4">Voir la vidéo</a>
+          </video>
+  </div>
+  <details><summary>Comment ces démos ont-elles été réalisées ?</summary>
+    <p>Ces animations utilisent une voix de synthèse, des écrans simulés et des données fictives. Aucun compte Amazon réel n’a été consulté.</p>
+  </details>
+</section>
+<section id="setup">
+  <div class="wrap split">
+    <div><div class="eyebrow">Premier essai</div><h2>Sans compte <em>ni clé API.</em></h2>
+      <p>L’application est gratuite. Les commandes intégrées fonctionnent en local. Pour les demandes plus complexes, choisissez votre modèle. Les fournisseurs en ligne peuvent facturer leur service.</p>
+      <a class="button" href="../download/">Télécharger OpenDive ↓</a>
+    </div>
+    <div>
+      <div class="terminal"><div>OpenDive<button id="copy" type="button" aria-live="polite">Copier</button></div><pre><code id="commands">label Bonjour</code></pre></div>
+      <p>Au premier lancement, choisissez <strong>Skip for now</strong>. Collez cette commande dans la barre et appuyez sur Entrée. Un repère « Bonjour » apparaît à l’écran. Essayez ensuite <code>open downloads</code> pour ouvrir vos téléchargements.</p>
+      <a href="https://github.com/elreco/opendive/blob/main/docs/languages/fr.md">Guide en français →</a>
+    </div>
+  </div>
+</section>
+<section class="wrap split" id="latency">
+  <div><div class="eyebrow">Fonctionnement</div><h2>Du texte <em>à l’action.</em></h2></div>
+  <div><p>Une commande reconnue, comme « ouvre Firefox », peut s’exécuter sans modèle. Pour comprendre un écran, le modèle choisi peut recevoir une capture et proposer une action. Cua Driver se charge des clics et de la saisie avec les droits de votre session.</p>
+  <a href="../guides/desktop-control/">Comprendre les autorisations (en anglais) →</a></div>
+</section>
+<section id="questions" class="wrap split">
+  <div><div class="eyebrow">FAQ</div><h2>Vos <em>questions.</em></h2></div>
+  <div>
+    <details><summary>Qu’est-ce qu’OpenDive ?</summary><p>OpenDive est un assistant IA de bureau gratuit et open source pour Windows, macOS et Linux. Il permet de contrôler des applications à la voix ou au clavier. Le projet est indépendant d’OpenAI.</p></details>
+    <details><summary>Peut-on utiliser OpenDive en français ?</summary><p>L’interface s’affiche en anglais sur un système français. Vous pouvez parler ou écrire en français avec un modèle compatible. Pour un premier essai sans modèle, utilisez les commandes intégrées présentées ci-dessus.</p></details>
+    <details><summary>Quelle différence avec OpenAI Skydive ?</summary><p>Au lancement, <a href="https://openai.com/fr-FR/index/meet-skydive/">Skydive</a> est intégré à ChatGPT sur Mac. OpenDive fonctionne aussi sur Windows et Linux et vous laisse choisir le modèle. Une connexion ChatGPT via Codex ne donne pas accès à Skydive.</p></details>
+    <details><summary>Comment utiliser la voix hors ligne ?</summary><p>Après installation, utilisez Whisper pour transcrire la voix et un modèle de vision local dans Ollama ou MonstarX Studio pour interpréter l’écran. <a href="../guides/offline/">Voir les étapes en anglais</a>.</p></details>
+    <details><summary>Pourquoi l’assistant ne répond-il pas à voix haute ?</summary><p>Activez <strong>Speak replies</strong> dans <strong>Settings → Preferences</strong> avant de lancer Gemini Live, OpenRouter Live ou OpenAI Realtime. Les commandes locales renvoient du texte.</p></details>
+    <details><summary>Que devient le contenu de mon écran ?</summary><p>Cela dépend du fournisseur. Gemini Live peut continuer à recevoir du son et des images pendant les silences. Appuyez sur <strong>Stop</strong> pour terminer le partage. <a href="../privacy/#fr">Voir la politique de confidentialité</a>.</p></details>
+  </div>
+</section>
+</main>
+<footer class="wrap"><a class="brand" href="../"><img src="../sun.svg" width="32" height="32" alt="">OpenDive</a>
+<a href="../download/">Télécharger</a>
+<a href="../guides/">Guides</a>
+<a href="../privacy/#fr">Confidentialité</a>
+<a lang="en" href="../">English</a>
+<a href="https://github.com/elreco/opendive">GitHub ↗</a></footer>
+</body>
+</html>

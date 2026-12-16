@@ -1,0 +1,67 @@
+<div class="sunset home-scene">
+  <div class="hero wrap">
+    <div class="intro">
+      <a class="compare-link" href="../openai-skydive-alternative/">Alternative open source à OpenAI Skydive ↗</a>
+      <h1>Votre bureau,<br><em>à la voix.</em></h1>
+      <p>Avec OpenDive, ouvrez des applications, cliquez et écrivez à la voix ou au clavier. Utilisez ChatGPT, Gemini Live ou un modèle local.</p>
+      <div class="actions">
+        <a class="button" href="../download/"><svg aria-hidden="true"><use href="#download"/></svg>Télécharger</a>
+        <a class="watch" href="#demo"><svg aria-hidden="true"><use href="#play"/></svg>Voir la démo</a>
+      </div>
+      <div class="platforms">Gratuit et open source <span>·</span> Windows, macOS et Linux</div>
+    </div>
+    <!-- studio -->
+  </div>
+</div>
+<section class="wrap demos" id="demo">
+  <div class="eyebrow">Exemples illustrés</div>
+  <h2>OpenDive <em>en action.</em></h2>
+  <div class="feature" id="orders">
+    <div><div class="tag">01 · 28 secondes</div>
+      <h3>Préparer une note de frais</h3>
+      <p>OpenDive repère deux commandes Amazon livrées, ignore un achat annulé et additionne les montants dans un tableur. Vous vérifiez le total de 348 $ et le brouillon de courriel avant tout envoi.</p>
+      <a href="../demo/orders/">Voir la transcription en anglais →</a>
+    </div>
+    <!-- orders -->
+  </div>
+  <div class="feature" id="mix">
+    <div><div class="tag">02 · 16 secondes</div>
+      <h3>Piloter la musique à la voix</h3>
+      <p>Trois commandes courtes suffisent pour lancer la lecture, changer de morceau et mettre le lecteur en pause. Le résultat dépend des raccourcis du lecteur actif.</p>
+      <a href="../demo/mix/">Voir la transcription en anglais →</a>
+    </div>
+    <!-- mix -->
+  </div>
+  <details><summary>Comment ces démos ont-elles été réalisées ?</summary>
+    <p>Ces animations utilisent une voix de synthèse, des écrans simulés et des données fictives. Aucun compte Amazon réel n’a été consulté.</p>
+  </details>
+</section>
+<section id="setup">
+  <div class="wrap split">
+    <div><div class="eyebrow">Premier essai</div><h2>Sans compte <em>ni clé API.</em></h2>
+      <p>L’application est gratuite. Les commandes intégrées fonctionnent en local. Pour les demandes plus complexes, choisissez votre modèle. Les fournisseurs en ligne peuvent facturer leur service.</p>
+      <a class="button" href="../download/">Télécharger OpenDive ↓</a>
+    </div>
+    <div>
+      <div class="terminal"><div>OpenDive<button id="copy" type="button" aria-live="polite">Copier</button></div><pre><code id="commands">label Bonjour</code></pre></div>
+      <p>Au premier lancement, choisissez <strong>Skip for now</strong>. Collez cette commande dans la barre et appuyez sur Entrée. Un repère « Bonjour » apparaît à l’écran. Essayez ensuite <code>open downloads</code> pour ouvrir vos téléchargements.</p>
+      <a href="https://github.com/elreco/opendive/blob/main/docs/languages/fr.md">Guide en français →</a>
+    </div>
+  </div>
+</section>
+<section class="wrap split" id="latency">
+  <div><div class="eyebrow">Fonctionnement</div><h2>Du texte <em>à l’action.</em></h2></div>
+  <div><p>Une commande reconnue, comme « ouvre Firefox », peut s’exécuter sans modèle. Pour comprendre un écran, le modèle choisi peut recevoir une capture et proposer une action. Cua Driver se charge des clics et de la saisie avec les droits de votre session.</p>
+  <a href="../guides/desktop-control/">Comprendre les autorisations (en anglais) →</a></div>
+</section>
+<section id="questions" class="wrap split">
+  <div><div class="eyebrow">FAQ</div><h2>Vos <em>questions.</em></h2></div>
+  <div>
+    <details><summary>Qu’est-ce qu’OpenDive ?</summary><p>OpenDive est un assistant IA de bureau gratuit et open source pour Windows, macOS et Linux. Il permet de contrôler des applications à la voix ou au clavier. Le projet est indépendant d’OpenAI.</p></details>
+    <details><summary>Peut-on utiliser OpenDive en français ?</summary><p>L’interface s’affiche en anglais sur un système français. Vous pouvez parler ou écrire en français avec un modèle compatible. Pour un premier essai sans modèle, utilisez les commandes intégrées présentées ci-dessus.</p></details>
+    <details><summary>Quelle différence avec OpenAI Skydive ?</summary><p>Au lancement, <a href="https://openai.com/fr-FR/index/meet-skydive/">Skydive</a> est intégré à ChatGPT sur Mac. OpenDive fonctionne aussi sur Windows et Linux et vous laisse choisir le modèle. Une connexion ChatGPT via Codex ne donne pas accès à Skydive.</p></details>
+    <details><summary>Comment utiliser la voix hors ligne ?</summary><p>Après installation, utilisez Whisper pour transcrire la voix et un modèle de vision local dans Ollama ou MonstarX Studio pour interpréter l’écran. <a href="../guides/offline/">Voir les étapes en anglais</a>.</p></details>
+    <details><summary>Pourquoi l’assistant ne répond-il pas à voix haute ?</summary><p>Activez <strong>Speak replies</strong> dans <strong>Settings → Preferences</strong> avant de lancer Gemini Live, OpenRouter Live ou OpenAI Realtime. Les commandes locales renvoient du texte.</p></details>
+    <details><summary>Que devient le contenu de mon écran ?</summary><p>Cela dépend du fournisseur. Gemini Live peut continuer à recevoir du son et des images pendant les silences. Appuyez sur <strong>Stop</strong> pour terminer le partage. <a href="../privacy/#fr">Voir la politique de confidentialité</a>.</p></details>
+  </div>
+</section>

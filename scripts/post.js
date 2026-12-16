@@ -151,7 +151,7 @@ save(
 <script defer src="../navigation.js"></script>
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description, author: { "@type": "Organization", name: "OpenDive contributors", url: repo }, editor: { "@type": "Person", name: "Alexandre Le Corre", url: "https://github.com/elreco" }, datePublished: "2026-12-15", dateModified: "2026-12-16", image: url + "cover.png", url, mainEntityOfPage: url })}</script>
 </head>
-<body class="reading">
+<body class="reading" id="top">
 <svg width="0" height="0" style="position:absolute" class="symbols"${navigation}
 <header>
 <div class="mast"><div class="kicker">Engineering &nbsp; / &nbsp; Desktop AI</div><h1>${title}</h1><div class="byline">${date}</div></div>
@@ -165,7 +165,7 @@ ${names.map((n, i) => `<a href="#${slugs[i]}">${n}</a>`).join("\n")}
 ${article}
 </article>
 </main>
-<footer>${brand}<a href="${repo}/tree/main/docs/inside-opendive">View source ↗</a><a href="${repo}#build-from-source">Build OpenDive ↓</a><a href="#top">Back to top ↑</a></footer>
+<footer>${brand}<a href="../guides/">Setup guides</a><a href="${repo}/tree/main/docs/inside-opendive">View source ↗</a><a href="#top">Back to top ↑</a></footer>
 </body>
 </html>
 `,

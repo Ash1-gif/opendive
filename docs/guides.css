@@ -1,0 +1,230 @@
+.guide-head {
+  background:
+    linear-gradient(90deg, #fff5e3d9, transparent 80%),
+    url(skyline.svg) 65% 52% / cover;
+  padding-block: clamp(44px, 7vw, 100px);
+}
+.guide-head h1 {
+  font-size: clamp(54px, 7vw, 112px);
+}
+.guide-head p {
+  font-size: clamp(18px, 1.6vw, 23px);
+  max-width: 28em;
+  margin: 28px 0;
+}
+.guide-list a {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8%;
+  align-items: center;
+  padding: 36px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.guide-list strong {
+  font-size: clamp(23px, 2.4vw, 36px);
+  line-height: 1.16;
+  letter-spacing: -0.04em;
+}
+.guide-list strong span {
+  color: var(--red);
+  font-weight: 450;
+}
+.guide-list a > span {
+  color: #624e58;
+}
+.guide-body {
+  display: grid;
+  grid-template-columns: minmax(155px, 22%) minmax(0, 760px);
+  justify-content: center;
+  gap: 8%;
+  padding-block: clamp(42px, 6vw, 94px);
+}
+.guide-body aside nav {
+  position: sticky;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  font-size: 15px;
+  color: #765c68;
+}
+.guide-body aside nav a.active,
+.guide-body aside nav a:last-child {
+  color: var(--red);
+}
+.guide-body .eyebrow {
+  margin-bottom: 16px;
+}
+.handbook article {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.handbook article h1 {
+  font-size: clamp(38px, 5vw, 74px);
+  line-height: 1.04;
+  margin-bottom: 32px;
+}
+.handbook article h2 {
+  font-size: clamp(27px, 2.65vw, 40px);
+  margin: 48px 0 18px;
+  line-height: 1.14;
+  letter-spacing: -0.04em;
+}
+.handbook article p,
+.handbook article ul,
+.handbook article ol {
+  margin: 20px 0;
+  line-height: 1.72;
+  color: #4e3947;
+}
+.guide-body article > p:first-of-type {
+  font-size: clamp(19px, 1.5vw, 23px);
+  line-height: 1.55;
+}
+.handbook article li {
+  margin-bottom: 12px;
+  padding-inline-start: 5px;
+}
+.handbook article a:not(.button),
+.further a {
+  color: var(--red);
+  font-weight: 630;
+  text-underline-offset: 0.18em;
+}
+.handbook article a:hover,
+.further a:hover {
+  text-decoration: underline;
+}
+.handbook article .button {
+  margin-top: 24px;
+}
+.handbook article code {
+  font-size: 0.91em;
+}
+.handbook article :not(pre) > code {
+  background: #f8e9de;
+  padding: 0.15em 0.26em;
+  border-radius: 4px;
+}
+.handbook article pre {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 24px;
+  border-radius: 14px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.handbook .table-frame {
+  overflow: auto;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  margin: 26px 0;
+}
+.handbook table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.handbook td,
+.handbook th {
+  padding: 16px;
+  text-align: left;
+  vertical-align: top;
+}
+.handbook th {
+  background: #fbebdc;
+}
+.handbook tr + tr td {
+  border-top: 1px solid var(--rule);
+}
+.handbook td:first-child {
+  font-weight: 650;
+  min-width: 8em;
+}
+.handbook td:nth-child(2) {
+  min-width: 12em;
+}
+.further {
+  display: flex;
+  gap: 22px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-block: 38px;
+}
+.watch-page {
+  max-width: 900px;
+  margin: clamp(26px, 4vw, 70px) auto;
+}
+.handbook .watch-page h1 {
+  font-size: clamp(31px, 3.8vw, 60px);
+}
+.watch-page ol {
+  padding: 0;
+  list-style: none;
+}
+.watch-page li {
+  display: flex;
+  gap: 1em;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 10px;
+}
+.watch-page time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  color: var(--red);
+}
+@media (max-width: 850px) {
+  .guide-body,
+  .guide-list a {
+    grid-template-columns: 100%;
+    gap: 16px;
+  }
+  .guide-body aside nav {
+    position: static;
+    flex-flow: row wrap;
+    gap: 8px 18px;
+    padding-bottom: 24px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 14px;
+  }
+  .guide-body aside .eyebrow {
+    width: 100%;
+    margin-bottom: 6px;
+  }
+  .guide-head {
+    background-image:
+      linear-gradient(90deg, #fff1dfef, #fff1df99), url(skyline.svg);
+  }
+  .handbook td,
+  .handbook th {
+    padding: 12px;
+  }
+}
+@media (max-width: 520px) {
+  .localized .home-scene .actions {
+    gap: 14px;
+    font-size: 14px;
+  }
+  .localized .home-scene .button {
+    padding-inline: 16px;
+  }
+  .localized .home-scene .platforms {
+    font-size: 12px;
+  }
+  .localized .topbar nav {
+    font-size: clamp(12px, 3.6vw, 15px);
+  }
+}
+@media (max-width: 359px) {
+  .localized .home-scene .actions {
+    gap: 9px;
+    font-size: 13px;
+  }
+  .localized .home-scene .actions svg {
+    display: none;
+  }
+}

@@ -24,6 +24,8 @@
     "test:scroll": "node scripts/start.js scripts/check-scroll.js",
     "results": "node scripts/results.js",
     "post": "node scripts/post.js",
+    "site": "node scripts/site.js",
+    "site:check": "node scripts/site.js --check && node scripts/check-site.js",
     "verify:mac": "bash scripts/verify-mac.sh",
     "assets": "node scripts/assets.js",
     "demo-previews": "node scripts/start.js scripts/demo-previews.js",
