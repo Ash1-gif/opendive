@@ -174,7 +174,7 @@ async function nativeStep(cua, step, last, bounds, signal, check, item) {
           y: Math.min(0.999999, step.y / 1000),
         };
   const [name, args] = button || makeInput(step, pos, size);
-  await check();
+  await check(Boolean(button));
   signal?.throwIfAborted();
   if (step.action === "scroll" && !step.dy) return;
   try {

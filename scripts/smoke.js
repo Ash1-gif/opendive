@@ -182,6 +182,24 @@ app
     );
     await check('!$("settings").hidden && $("provider").value==="gemini"');
     await check(
+      '!$("replyOptions").hidden && $("speakReplies").checked && !$("geminiVoice").disabled',
+    );
+    await run('$("geminiVoice").value="Kore"; $("geminiVoice").onchange()');
+    assert.equal(
+      await run('dive.invoke("settings").then(p=>p.geminiVoice)'),
+      "Kore",
+    );
+    await run('$("speakReplies").click()');
+    await check('!$("speakReplies").disabled && $("geminiVoice").disabled');
+    assert.equal(
+      await run('dive.invoke("settings").then(p=>p.speakReplies)'),
+      false,
+    );
+    await run('$("speakReplies").click()');
+    await check(
+      '!$("geminiVoice").disabled && $("geminiVoice").value==="Kore"',
+    );
+    await check(
       '$("language").value==="auto" && $("language").options.length>150',
     );
     // Exercise the native height limit with a Preferences page that must scroll.
@@ -230,10 +248,7 @@ app
       await run('dive.invoke("settings").then(p=>p.shareControls)'),
       false,
     );
-    assert.equal(
-      await run('$("pointerMode").value'),
-      process.platform === "win32" ? "standard" : "sensitive",
-    );
+    assert.equal(await run('$("pointerMode").value'), "adaptive");
     await run(
       '$("pointerMode").value="controller"; $("pointerMode").onchange()',
     );
@@ -271,6 +286,7 @@ app
     for (const enabled of [false, true]) {
       await run('$("showCursor").click()');
       await check('!$("showCursor").disabled');
+      assert.equal(await run('$("cursorOptions").hidden'), !enabled);
       assert.equal(
         await run('dive.invoke("settings").then(p=>p.showCursor)'),
         enabled,

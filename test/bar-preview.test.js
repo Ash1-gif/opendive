@@ -137,12 +137,25 @@ function loadBar(options = {}) {
   vm.runInNewContext(source, sandbox, { filename: "bar.js" });
   return {
     elements,
+    micBands: sandbox.micBands,
     sent,
     ui: (name, data) => emit(name, data),
     showApprovalReset: sandbox.showApprovalReset,
     submit: () => elements.get("command").onsubmit({ preventDefault() {} }),
   };
 }
+test("the microphone display follows speech frequencies and rests in silence", () => {
+  const { micBands } = loadBar();
+  for (const rate of [16000, 24000, 48000]) {
+    const bins = new Uint8Array(256);
+    assert.deepEqual([...micBands(bins, 512, rate)], Array(5).fill(0.14));
+    bins[Math.round((600 * 512) / rate)] = 255;
+    assert.deepEqual(
+      [...micBands(bins, 512, rate)],
+      [0.14, 0.14, 1, 0.14, 0.14],
+    );
+  }
+});
 
 test("a late Whisper refresh cannot reopen a dismissed message or overwrite a new turn", async () => {
   for (const dismiss of [false, true]) {

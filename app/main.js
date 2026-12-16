@@ -68,6 +68,8 @@ const {
   saveConfig,
   codexModels,
   liveModels,
+  replyVoices,
+  replyVoice,
   defaults,
 } = require("./providers");
 const { Updates } = require("./updates");
@@ -91,6 +93,7 @@ const { portalDisplay, portalSource } = require("./gnome");
 const { Login, LOGIN_FLAG } = require("./login");
 const {
   pointerMode,
+  usesPointer,
   movedDuringAction,
   watchMovement,
   releaseWindowsBar,
@@ -337,13 +340,15 @@ setupHandler("driverSetting", async (event, key, value) => {
     throw Error("Invalid sender");
   if (!(
     (key === "speakReplies" && typeof value === "boolean") ||
+    (key === "geminiVoice" && replyVoices.gemini.includes(value)) ||
+    (key === "apiVoice" && replyVoices.api.includes(value)) ||
     (key === "cuaTheme" && ["sunset", "default"].includes(value))
   ))
     throw Error("Invalid preference");
   const next = { ...config, [key]: value };
   fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
   config = next;
-  if (key === "speakReplies") stop();
+  if (key !== "cuaTheme") stop();
   else if (cua.ready) await cua.cursor();
 });
 setupHandler("pointerMode", (_, mode) => {
@@ -392,7 +397,10 @@ function settings() {
     slow: !!config.slow,
     showCursor: config.showCursor !== false,
     cuaTheme: config.cuaTheme || "sunset",
-    speakReplies: config.speakReplies === true,
+    speakReplies: config.speakReplies !== false,
+    replyVoices,
+    geminiVoice: replyVoice(config, "gemini"),
+    apiVoice: replyVoice(config, "api"),
     driverAvailable: cua.available,
     reviewMode: config.reviewMode || "all",
     shareControls: config.shareControls === true,
@@ -666,10 +674,11 @@ function finish(message) {
 // Only monitor physical input while a model is deciding what to do.
 const cursor = () =>
   compositor ? driver.cursor() : screen.getCursorScreenPoint();
-let monitor;
+let monitor, pointerAtWait;
 function disarm() {
   clearInterval(monitor);
   monitor = null;
+  pointerAtWait = null;
 }
 function arm() {
   disarm();
@@ -690,7 +699,12 @@ function arm() {
       }
       if (id !== monitor) return;
       if (bar.isDestroyed()) return disarm();
-      const reason = pauseReason(moved(current), driver, bar);
+      pointerAtWait ??= current;
+      const reason = pauseReason(
+        pointerMode(config.pointerMode) !== "adaptive" && moved(current),
+        driver,
+        bar,
+      );
       if (reason) {
         live?.interrupt();
         finish(tr(reason));
@@ -794,6 +808,7 @@ async function runBatch(steps, localOnly, resolveStep) {
 async function execute(steps, localOnly, resolveStep) {
   if (guard.awaitingScreen)
     return "Skipped. The foreground window changed. Inspect the next screen before continuing.";
+  const origin = pointerAtWait;
   disarm();
   if (!localOnly) shortcuts.reset();
   const token = epoch;
@@ -802,13 +817,20 @@ async function execute(steps, localOnly, resolveStep) {
   const mode = pointerMode(config.pointerMode);
   let last = await cursor(),
     result = "";
+  if (
+    origin &&
+    steps.some(usesPointer) &&
+    movedDuringAction(mode, origin, last)
+  )
+    throw Error("Paused · Pointer moved");
+  let trackPointer = true;
   const check = async (reviewed = false) => {
     if (token !== epoch) throw Error("Cancelled");
     const current = await cursor();
     if (reviewed) last = current;
     if (token !== epoch) throw Error("Cancelled");
     const reason = pauseReason(
-      movedDuringAction(mode, last, current),
+      trackPointer && movedDuringAction(mode, last, current),
       driver,
       bar,
     );
@@ -816,6 +838,7 @@ async function execute(steps, localOnly, resolveStep) {
     return current;
   };
   for (const [index, step] of steps.entries()) {
+    trackPointer = true;
     let s = step;
     if (resolveStep) {
       await check();
@@ -825,6 +848,15 @@ async function execute(steps, localOnly, resolveStep) {
       validate([s]);
     }
     const a = s.action;
+    // Let Cua resolve an explicit target before deciding if motion matters.
+    // Keep the original cursor reference for desktop delivery and workflows.
+    const adaptive = mode === "adaptive" && !resolveStep && !localOnly;
+    if (
+      adaptive &&
+      !usesPointer(s) &&
+      ["click", "type", "press", "open", "launch", "wait"].includes(a)
+    )
+      trackPointer = false;
     if (token !== epoch) throw Error("Cancelled");
     const pointerInput = a.includes("click") || a === "scroll";
     // Bind input to the window present BEFORE the approval panel opens.
@@ -950,7 +982,8 @@ async function execute(steps, localOnly, resolveStep) {
         await check();
       }
     }
-    const stable = async () => {
+    const stable = async (background = false) => {
+      if (pointerInput && !background) trackPointer = true;
       await checkFocus();
       if (before.keyboard) await guard.checkKeyboard(before, s, checkFocus);
       if (!localOnly && a.includes("click")) {
@@ -1056,8 +1089,11 @@ function connect() {
     audioEnabled: !!config.routerAudio,
     localVoice: mode === "chatgpt" && !!config.localVoice,
     language: languageCode(config.language),
+    replyVoice:
+      config.speakReplies !== false ? replyVoice(config, mode) : undefined,
     speaker:
-      config.speakReplies && ["api", "gemini", "routerlive"].includes(mode)
+      config.speakReplies !== false &&
+      ["api", "gemini", "routerlive"].includes(mode)
         ? (data) => ui("speaker", data)
         : undefined,
     preferences: [

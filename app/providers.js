@@ -47,6 +47,40 @@ function takeProviderEnvironment(env) {
   }
   return settings;
 }
+// Shared by the settings renderer and the session factory. Never pass an
+// arbitrary saved value through to a provider's session configuration.
+const replyVoices = {
+  api: [
+    "marin",
+    "cedar",
+    "alloy",
+    "ash",
+    "ballad",
+    "coral",
+    "echo",
+    "sage",
+    "shimmer",
+    "verse",
+  ],
+  gemini: [
+    "",
+    "Kore",
+    "Puck",
+    "Aoede",
+    "Zephyr",
+    "Charon",
+    "Fenrir",
+    "Leda",
+    "Orus",
+    "Sulafat",
+  ],
+};
+function replyVoice(config, provider) {
+  const choices = Object.hasOwn(replyVoices, provider) && replyVoices[provider];
+  if (!choices) return;
+  const saved = config[provider + "Voice"];
+  return choices.includes(saved) ? saved : choices[0];
+}
 const liveModels = {
   gemini: ["gemini-4-live", "gemini-3.8-live"],
   routerlive: ["google/gemini-3.8-live"],
@@ -275,6 +309,8 @@ function routerModels(data) {
     );
 }
 module.exports = {
+  replyVoices,
+  replyVoice,
   takeProviderEnvironment,
   availableKey,
   modelSettings,

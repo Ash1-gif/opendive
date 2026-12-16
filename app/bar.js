@@ -186,6 +186,8 @@ function reset() {
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
   voice = busy = false;
+  for (const bar of $("micLevel").children)
+    bar.style.removeProperty("transform");
   $("approval").hidden = true;
   clearPreview();
   refresh();
@@ -211,15 +213,41 @@ async function startVoice(automatic) {
   await context.audioWorklet.addModule("audio.js");
   if (v !== version) return;
   const processor = new AudioWorkletNode(context, "pcm");
+  const source = context.createMediaStreamSource(stream);
+  source.connect(processor).connect(context.destination);
+  // Sample the same microphone locally. No second stream, timer or playback.
+  const meter = context.createAnalyser?.();
+  if (meter) {
+    meter.fftSize = 512;
+    meter.minDecibels = -72;
+    meter.maxDecibels = -22;
+    meter.smoothingTimeConstant = 0.65;
+    source.connect(meter);
+  }
+  const bins = meter && new Uint8Array(meter.frequencyBinCount);
+  let paint = false;
   processor.port.onmessage = (e) => {
-    if (voice && v === version) dive.send("audio", e.data);
+    if (!voice || v !== version) return;
+    dive.send("audio", e.data);
+    paint = !paint;
+    if (!paint || !meter || document.hidden) return;
+    meter.getByteFrequencyData(bins);
+    const bars = $("micLevel").children;
+    const levels = micBands(bins, meter.fftSize, meter.context.sampleRate);
+    for (let i = 0; i < bars.length; i++)
+      bars[i].style.transform = "scaleY(" + levels[i] + ")";
   };
-  context
-    .createMediaStreamSource(stream)
-    .connect(processor)
-    .connect(context.destination);
   await context.resume();
   if (v === version && session.capture) await capture();
+}
+function micBands(bins, size, rate) {
+  let start = Math.max(1, Math.round((75 * size) / rate));
+  return [180, 380, 850, 1900, 5200].map((hz) => {
+    const end = Math.min(bins.length, Math.round((hz * size) / rate));
+    let peak = 0;
+    for (; start < end; start++) peak = Math.max(peak, bins[start]);
+    return 0.14 + (0.86 * peak) / 255;
+  });
 }
 $("command").onsubmit = async (e) => {
   e.preventDefault();

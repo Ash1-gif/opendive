@@ -193,6 +193,21 @@ test("PCM chunks are contiguous and Stop immediately disconnects every node", ()
   assert(nodes.every((n) => n.stopped));
   assert.equal(audio.nodes.size, 0);
 });
+test("voice settings are provider-specific and the Gemini default stays implicit", () => {
+  const { replyVoice } = require("../app/providers");
+  assert.equal(replyVoice({ apiVoice: "Kore" }, "api"), "marin");
+  assert.equal(replyVoice({ geminiVoice: "Kore" }, "gemini"), "Kore");
+  assert.equal(replyVoice({ geminiVoice: "Kore" }, "routerlive"), undefined);
+  assert.equal(
+    google("", "").setup().setup.generationConfig.speechConfig,
+    undefined,
+  );
+  assert.equal(
+    google("", "", "", "Kore").setup().setup.generationConfig.speechConfig
+      .voiceConfig.prebuiltVoiceConfig.voiceName,
+    "Kore",
+  );
+});
 test("OpenAI Realtime uses voice only on request and ignores stale audio", async () => {
   class Socket extends EventEmitter {
     send(m) {
@@ -202,11 +217,12 @@ test("OpenAI Realtime uses voice only on request and ignores stale audio", async
   const audio = [];
   const client = new Live(
     "test",
-    { speaker: (d) => audio.push(d), status: () => {} },
+    { speaker: (d) => audio.push(d), replyVoice: "cedar", status: () => {} },
     Socket,
   );
   client.ws.emit("open");
   assert.deepEqual(client.ws.sent.session.output_modalities, ["audio"]);
+  assert.equal(client.ws.sent.session.audio.output.voice, "cedar");
   client.id = "current";
   client.pending = true;
   for (const response_id of ["old", "current"])

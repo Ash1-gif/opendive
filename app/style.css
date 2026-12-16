@@ -193,10 +193,11 @@ svg {
   height: 20px;
 }
 .waves i {
-  height: 16px;
+  height: 18px;
   width: 2px;
   background: white;
   border-radius: 3px;
+  transform: scaleY(0.14);
 }
 @media (prefers-reduced-motion: no-preference) {
   /* Only the icon moves. Keep the button and its hit area in place. */
@@ -205,25 +206,13 @@ svg {
     animation: show-icon 120ms ease-out;
   }
   .waves i {
-    animation: pulse 0.65s infinite alternate;
-  }
-  .waves i:nth-child(even) {
-    animation-delay: -0.38s;
+    transition: transform 75ms ease-out;
   }
 }
 @keyframes show-icon {
   from {
     opacity: 0.6;
     transform: scale(0.86);
-  }
-}
-.waves i:first-child,
-.waves i:last-child {
-  height: 8px;
-}
-@keyframes pulse {
-  to {
-    transform: scaleY(0.3);
   }
 }
 #approval,
@@ -971,12 +960,19 @@ button:focus-visible {
   }
 }
 
-.driverCard {
+.driverCard,
+#replyOptions {
   margin: 14px 0;
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: linear-gradient(115deg, #ff74351c, transparent);
+}
+#replyOptions label:first-child {
+  margin-top: 0;
+}
+#replyHint {
+  font-size: 12.5px;
 }
 .driverCard strong {
   font-size: 16px;

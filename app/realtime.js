@@ -89,7 +89,7 @@ class Live {
               ? {
                   output: {
                     format: { type: "audio/pcm", rate: 24000 },
-                    voice: "marin",
+                    voice: this.replyVoice || "marin",
                   },
                 }
               : {}),
