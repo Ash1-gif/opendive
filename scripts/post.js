@@ -21,6 +21,11 @@ const { Resvg } = require("@resvg/resvg-js");
 // GitHub renders Markdown with its own styles. Reuse the site's illustration
 // for a linked cover there and as the article's social preview.
 const skyline = fs.readFileSync(path.join(folder, "../skyline.svg"), "utf8");
+// The home animation supplies its own sun. A separate URL also works when
+// the browser has cached an earlier skyline without SVG fragment styles.
+const coast = skyline.replace(/<circle id="horizon"[^>]*\/>/, "");
+if (coast === skyline) throw Error("Missing static sun in the skyline");
+save("../coast.svg", coast);
 const titleBreak = title.indexOf(" go in ");
 if (titleBreak < 0) throw Error("Choose a line break for the cover title.");
 const cover = skyline

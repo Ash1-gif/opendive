@@ -16,7 +16,7 @@
   height: 100%;
   aspect-ratio: auto;
   mask-image: none;
-  background: url("skyline.svg#horizon") 73.5% 66% / cover no-repeat;
+  background: url("coast.svg") 73.5% 66% / cover no-repeat;
   z-index: -1;
 }
 .home-scene .hero {
