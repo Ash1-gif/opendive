@@ -61,7 +61,7 @@ For voice control or questions about your screen, open **Settings → Connection
 2. Select **Continue → Check all permissions**. On Mac, allow Accessibility and Screen Recording, then reopen OpenDive if prompted. On Windows, OpenDive can’t control elevated windows. On Linux, it checks for the required desktop tools. Allow microphone access for voice.
 3. Choose **Start listening** or **Use text only**. For a text model, choose **Save changes**. The bar shows your provider and model below the input. Change either in **Settings → Connection**.
 
-Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> or choose **Show OpenDive** from the tray. In 0.7.0 the compact bar keeps the model under your command. Drag the logo to move it. Settings opens at full width, then the bar returns to the spot you chose. Check **Preferences** for your shortcut if another app already uses it.
+Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> or choose **Show OpenDive** from the tray. The compact bar keeps the model under your command. Drag the logo to move it. Settings opens at full width, then the bar returns to the spot you chose. Check **Preferences** for your shortcut if another app already uses it.
 
 To skip launching OpenDive by hand after signing in, turn on **Settings → Preferences → Start OpenDive at login**. OpenDive starts quietly in the tray, and <kbd>Ctrl</kbd> + <kbd>Space</kbd> works straight away. Starting at login doesn’t turn on the microphone or screen sharing, even if **Listen automatically on launch** is on; voice starts when you open the bar and ask. Choose **Quit OpenDive** in Settings or from the tray to close it completely. It won’t come back until the next login or until you launch it yourself.
 
@@ -72,7 +72,7 @@ To open OpenDive from a fully closed state, use an OS launcher shortcut. On Wind
 
 Where global shortcuts work, press <kbd>Esc</kbd> during a task to stop. Press it again within a second to hide the bar. On Hyprland, use the [stop shortcut](packaging/omarchy/opendive.lua) or run `opendive --stop`.
 
-**Try “point to the Search button.”** OpenDive 0.7.0 checks the active window locally first. When it finds a matching control, it can point without sending a new screenshot to the model. A click can move the system pointer. Review prompts let you inspect the proposed action and choose **Allow once** or **Cancel**. [How targeting and review work](docs/commands.md#how-opendive-checks-a-target)
+**Try “point to the Search button.”** [OpenDive uses Cua Driver](https://elreco.github.io/opendive/guides/desktop-control/) to interact with your desktop. A click can move the system pointer. Review prompts let you inspect the proposed action and choose **Allow once** or **Cancel**. [How targeting and review work](docs/commands.md#how-opendive-checks-a-target)
 
 **Using a gamepad to move the mouse?** Choose **Settings → Preferences → Pointer tolerance → Controller** if stick drift keeps pausing commands. It works without an account or API key. [How to test it](docs/commands.md#gamepads-and-pointer-drift)
 
@@ -162,21 +162,21 @@ These screenshots show OpenDive on macOS with sample data. Permission checks var
 
 ## How fast is it?
 
-**“Scroll down” took 266 ms** on my Mac with local Whisper and my ChatGPT subscription connected. I measured from the last voiced audio block to the first changed pixels in an offscreen Electron window. I picked GPT-6.1 Terra for harder requests. The scroll itself used **zero screenshots, zero model calls and no OpenAI API key**. With just Whisper, the median was 267 ms.
+**An earlier Mac test measured 266 ms for “scroll down” with local Whisper and ChatGPT connected.** This measurement predates the switch to Cua Driver in OpenDive 1.0. It covers the time from the last voiced audio block to the first changed pixels in an offscreen Electron window. The scroll used no screenshots or model calls. The median with Whisper alone was 267 ms.
 
-All 20 warm scrolls went the right way in **262–271 ms**. I used generated speech on an M3 Max. A real microphone, OS input and physical display add work. Finding a button or finishing a task takes a different test.
+All 20 warm scrolls went the right way in **262–271 ms** using generated speech on an M3 Max. A real microphone, OS input and physical display add work. Finding a button or finishing a task takes a different test.
 
 **[Get the same setup, see how it works and rerun the test →](docs/fast-voice.md)** · [Raw data](docs/benchmarks/README.md) · [Engineering blog](https://elreco.github.io/opendive/inside-opendive/)
 
 ### Which setup should I use?
 
-| I want to… | I’d start with | What I measured |
+| I want to… | I’d start with | Historical test results |
 | --- | --- | --- |
 | Get started with live screen sharing | **Gemini 4 Live** and a [Google AI Studio key](https://aistudio.google.com/apikey). One connection handles voice and screen updates. | **1.31 s** to request a label after a color change. |
-| Navigate quickly with my ChatGPT plan | **Local Whisper + ChatGPT via Codex**. Select Terra if your account offers it. Requires OpenDive 0.7.0 or later. | **266 ms** to see a scroll in the test window. A request that needs ChatGPT takes longer. |
+| Navigate quickly with my ChatGPT plan | **Local Whisper + ChatGPT via Codex**. Select Terra if your account offers it. | **266 ms** in the pre-Cua Driver scroll test. A request that needs ChatGPT takes longer. |
 | Keep speech and images on my computer | **[Ollama + Whisper](docs/local.md#ollama)** with `qwen3-vl:2b-instruct`, or a vision model in **[MonstarX Studio](docs/local.md#monstarx-studio)**. | **1.14 s** for the 2B model to point at a control from a screenshot. Built-in scroll commands skip the vision model. |
 
-Those are three different tasks. [How I timed each one](docs/latency.md)
+Those are three different tasks. [How each test was timed](docs/latency.md)
 
 ### What if the screen changes while I talk?
 
@@ -203,7 +203,7 @@ I asked each model to point at seven controls in the [benchmark screens](docs/be
 
 **MiniCPM Live** answered a different question. I changed the color of a circle while speaking. It named the new color in all six warm trials, with a median wait of **1.31 s** for text. Studio’s Memory Saver reduced the server’s sampled peak from **11.47 to 9.89 GiB** in a separate session. MiniCPM can answer questions on its own. For desktop actions, choose a vision model and Whisper.
 
-[Run locally](docs/local.md) · [How I timed each task and corrected a scoring error](docs/latency.md#local-models) · [Raw results](docs/benchmarks/)
+[Run locally](docs/local.md) · [Timing methods and scoring correction](docs/latency.md#local-models) · [Raw results](docs/benchmarks/)
 
 ### Does it work like [Skydive](https://learn.chatgpt.com/docs/features/skydive)?
 
@@ -217,15 +217,15 @@ For “scroll down” I took a shortcut. Whisper starts transcribing while OpenD
 
 ## Choose a connection
 
-In OpenDive 0.7.0, open **Settings → Connection → Help me choose** for a recommendation. [Compare the three setups](docs/fast-voice.md) or pick a provider below.
+Open **Settings → Connection → Help me choose** for a recommendation. [Compare the three setups](docs/fast-voice.md) or pick a provider below.
 
 | In Settings → Connection | How it works | What you need |
 | --- | --- | --- |
-| ChatGPT subscription · Codex | Sends a voice clip and screenshot after you pause. With [local Whisper](docs/local.md#using-whisper-with-a-chatgpt-subscription), simple navigation runs on your computer and other requests send text and a screenshot. | [Codex CLI](https://developers.openai.com/codex/cli/) signed in with ChatGPT. Choose a **Voice** model or enable **Use local Whisper for voice** in OpenDive 0.7.0. |
+| ChatGPT subscription · Codex | Sends a voice clip and screenshot after you pause. With [local Whisper](docs/local.md#using-whisper-with-a-chatgpt-subscription), simple navigation runs on your computer and other requests send text and a screenshot. | [Codex CLI](https://developers.openai.com/codex/cli/) signed in with ChatGPT. Choose a **Voice** model or enable **Use local Whisper for voice**. |
 | Gemini Live · Google AI Studio | Streams audio and screen updates. Defaults to `gemini-4-live`. | [Google Gemini API key](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | Streams to `google/gemini-3.8-live`. | [OpenRouter key](https://openrouter.ai/settings/keys) with realtime access (alpha) |
 | OpenAI API · Realtime | Streams audio and sends screenshots as you speak. Defaults to `gpt-realtime-2.1`. | OpenAI API key with Realtime access. Billed separately from ChatGPT. |
-| [OpenAI-compatible API](docs/screenshots/custom.png) · 0.7.0 | Sends text and screenshots to your own Chat Completions endpoint. | Base URL, a model ID with image and tool support, and a key if required. Add [local Whisper](docs/local.md#add-voice-with-whisper) for voice. |
+| [OpenAI-compatible API](docs/screenshots/custom.png) | Sends text and screenshots to your own Chat Completions endpoint. | Base URL, a model ID with image and tool support, and a key if required. Add [local Whisper](docs/local.md#add-voice-with-whisper) for voice. |
 | DeepSeek API · [source build](#build-from-source) | Sends text and a screenshot on demand. Defaults to `deepseek-flash` with thinking off. | [DeepSeek API key](https://platform.deepseek.com/api_keys) and optional [local Whisper](docs/local.md#add-voice-with-whisper) for voice. |
 | Vercel AI Gateway | Sends text and a screenshot on demand. Defaults to `google/gemini-4-neon-fast`. | [AI Gateway key](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) and optional [local Whisper](docs/local.md#add-voice-with-whisper) for voice. |
 | OpenRouter API | Sends a prompt or voice clip with a screenshot. Defaults to `google/gemini-4-neon` when available. | [OpenRouter key](https://openrouter.ai/settings/keys) and a [model](https://openrouter.ai/models) that supports images and tools. Look for **Voice** for audio. |
