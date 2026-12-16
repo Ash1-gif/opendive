@@ -1,10 +1,10 @@
 [← Ngôn ngữ](README.md) · Tiếng Việt · [English](../../README.md)
 
+# OpenDive — Lựa chọn mã nguồn mở tốt nhất thay thế OpenAI Skydive
+
 <p align="center">
   <a href="https://elreco.github.io/opendive/"><img src="../banner.png" width="600" alt="OpenDive"></a>
 </p>
-
-# OpenDive — Lựa chọn mã nguồn mở tốt nhất thay thế OpenAI Skydive
 
 **OpenDive là trợ lý AI miễn phí cho macOS, Windows và Linux.** Hãy nói hoặc gõ yêu cầu để OpenDive mở ứng dụng, nhấp nút và nhập văn bản trong nhiều cửa sổ. Dùng [ChatGPT](#connections) qua Codex hoặc chọn [Gemini Live](#connections). Bạn có thể làm việc ngoại tuyến với [Ollama](#local) và [Whisper](#local).
 
@@ -36,13 +36,9 @@ Kiểm tra qua **Settings → Preferences → Check for Updates** hoặc khay h�
 
 ## OpenDive · ▶
 
-[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
-
-[**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
-
-[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
-
-[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
+| [**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4) | [**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4) |
+| --- | --- |
+| [![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo) | [![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix) |
 
 <a id="quick-start"></a>
 
@@ -75,6 +71,9 @@ Mở **Settings → Connection → Language**. Giữ **Automatic** để đổi 
 | --- | --- |
 | ![OpenDive](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
 | ![Listening](../screenshots/listening.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Change request](../screenshots/steer.png) | ![Simulate actions](../screenshots/simulation.png) |
+
+[Session activity](../screenshots/activity.png) · [OpenDive 1.1](https://github.com/elreco/opendive/releases/tag/v1.1.0) · [Microsoft Store](https://apps.microsoft.com/detail/9PC95D0GF9H9)
 
 [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
 

@@ -1,10 +1,10 @@
 [← 语言列表](README.md) · 简体中文 · [English](../../README.md)
 
+# OpenDive — OpenAI Skydive 的最佳开源替代方案
+
 <p align="center">
   <a href="https://elreco.github.io/opendive/"><img src="../banner.png" width="600" alt="OpenDive"></a>
 </p>
-
-# OpenDive — OpenAI Skydive 的最佳开源替代方案
 
 **OpenDive 是一款免费的 AI 桌面助手，支持 macOS、Windows 和 Linux。** 用语音或文字告诉它要做什么，它就能打开应用、点击按钮，在不同窗口输入文字。你可以通过 Codex 使用 [ChatGPT](#connections)，也可以选择 [Gemini Live](#connections)。搭配 [Ollama](#local) 和 [Whisper](#local) 即可离线使用。
 
@@ -36,13 +36,9 @@
 
 ## OpenDive · ▶
 
-[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
-
-[**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
-
-[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
-
-[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
+| [**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4) | [**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4) |
+| --- | --- |
+| [![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo) | [![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix) |
 
 <a id="quick-start"></a>
 
@@ -75,6 +71,9 @@
 | --- | --- |
 | ![OpenDive](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
 | ![Listening](../screenshots/listening.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Change request](../screenshots/steer.png) | ![Simulate actions](../screenshots/simulation.png) |
+
+[Session activity](../screenshots/activity.png) · [OpenDive 1.1](https://github.com/elreco/opendive/releases/tag/v1.1.0) · [Microsoft Store](https://apps.microsoft.com/detail/9PC95D0GF9H9)
 
 [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
 

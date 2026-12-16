@@ -51,7 +51,17 @@ run workflow select-view {"section":"Reports","heading":"Overview"}
 
 OpenDive stores names and step templates as plain text in `workflows.json` in its app data directory. Keep private text out of names and literal labels. The file excludes runtime inputs, audio and screen images. OpenDive handles recognized typed and local Whisper workflow commands on your computer, including requests for missing workflows. Other voice connections may already be sharing audio and video, so stop live sharing before entering private information.
 
+## Preview and correct a request
+
+Enable **Simulate actions** in **Settings → Preferences** to see a first batch without acting. A simulation cannot show later steps that depend on the result of a real action. Disable simulation before running the request. The setting resets on quit. A remote model may receive your prompt, microphone input or screenshots and charge for processing.
+
+Use **Change request** while a model is working from text or an available transcript. It cancels pending work. Submit the revised instruction with the previous goal and kinds of input already sent. This does not undo actions. For a live voice request with no transcript, use **Stop** and ask again.
+
+**Session activity** in Preferences keeps up to 50 entries in memory, including step durations and any reported token counts or costs. Missing usage is unknown. Use **Clear** or quit to discard the list. This does not clear provider logs.
+
 ## Open an app or a folder
+
+Try a display name even if spacing or accents differ, such as `ouvre Whats App`. OpenDive asks before launching an inferred match and will not pick between ambiguous results.
 
 | Type | Result |
 | --- | --- |

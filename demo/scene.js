@@ -11,7 +11,10 @@ async function setup({ pizza, dough, bar, tracks }) {
   cues = tracks;
   $("pizza").src = pizza;
   $("dough").src = dough;
-  $("bar").innerHTML = bar;
+  const ui=new DOMParser().parseFromString(bar,"text/html");
+  $("bar").replaceChildren(...ui.body.children);
+  $("go").hidden=$("activeModel").hidden=true;
+  $("sharing").hidden=$("micToggle").hidden=false;
   $("identity").hidden = $("stop").hidden = false;
   $("identity").className = "listening";
   $("go").className = "voice";
@@ -36,9 +39,10 @@ function draw(t, tape, mode = "replay", camera = [1, 0, 0]) {
   const live = ["gemini", "routerlive"].includes(session.provider);
   $("activeModel").textContent =
     names[session.provider] + " · " + session.model;
-  $("state").textContent = live ? "Sharing mic + screen" : "Listening";
+  $("sharingMode").textContent=live?"Live screen":"Snapshots";
+  $("state").textContent="Listening";
   document.querySelector("#slate span").textContent =
-    session.model + "  /  1× replay";
+    session.model + "  /  1× historical replay";
   let offset = 0,
     last,
     marker,
@@ -105,9 +109,10 @@ function draw(t, tape, mode = "replay", camera = [1, 0, 0]) {
     $("subtitle").style.transform = "translateY(" + 14 * (1 - fade) + "px)";
     document.querySelector("#subtitle span").textContent = spoken.text;
   }
-  document.querySelectorAll(".sound b, #go i").forEach((el, i) => {
+  document.querySelectorAll(".sound b, #micLevel i").forEach((el, i) => {
     const amplitude =
       0.3 + 0.7 * Math.abs(Math.sin(t * 15 + i * 1.42) * Math.sin(1 + i * 0.5));
+    if(el.tagName==="I"){el.style.transform="scaleY("+(loud?amplitude:0.18)+")";return;}
     el.style.height =
       (el.tagName === "B" ? (loud ? 36 : 14) : loud ? 21 : 16) * amplitude +
       "px";
@@ -120,8 +125,9 @@ function draw(t, tape, mode = "replay", camera = [1, 0, 0]) {
       : "";
   $("readout").textContent =
     timing + (timing ? "　·　" : "") + mins(t) + " / 01:00";
-  $("bar").hidden = parked || mode === "model";
-  $("response").hidden = !status;
+  $("bar").hidden = mode === "model";
+  $("state").textContent=parked?"Working":"Listening";
+  $("response").hidden = !status || status.value==="Listening…";
   $("answer").textContent = status?.value || "";
   const [z, x, y] = camera;
   $("world").style.transform =

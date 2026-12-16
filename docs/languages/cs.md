@@ -1,10 +1,10 @@
 [← Jazyky](README.md) · čeština · [English](../../README.md)
 
+# OpenDive — Nejlepší open source alternativa k OpenAI Skydive
+
 <p align="center">
   <a href="https://elreco.github.io/opendive/"><img src="../banner.png" width="600" alt="OpenDive"></a>
 </p>
-
-# OpenDive — Nejlepší open source alternativa k OpenAI Skydive
 
 **OpenDive je bezplatný AI agent pro macOS, Windows a Linux.** Řekněte mu nebo napište, které aplikace má otevřít, kam má kliknout a co má v jednotlivých oknech napsat. Vyberte si [ChatGPT](#connections) přes Codex nebo [Gemini Live](#connections). Pro práci bez internetu použijte [Ollama](#local) a [Whisper](#local).
 
@@ -36,13 +36,9 @@ Ve standardním režimu spouští aplikace a ovládá myš a klávesnici pouze [
 
 ## OpenDive · ▶
 
-[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
-
-[**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
-
-[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
-
-[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
+| [**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4) | [**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4) |
+| --- | --- |
+| [![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo) | [![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix) |
 
 <a id="quick-start"></a>
 
@@ -91,7 +87,10 @@ Další požadavky závisí na modelu. Pro offline řeč používejte vícejazy�
 <tr><td>Vložte žádost</td><td>Zeptejte se nahlas</td></tr>
 <tr><td><img src="../screenshots/connect.png" alt="OpenDive · Connection"></td><td><img src="../screenshots/permissions.png" alt="OpenDive · Permissions"></td></tr>
 <tr><td>Vyber spojení a model</td><td>Zkontrolujte oprávnění počítače a mikrofonu</td></tr>
+<tr><td><img src="../screenshots/steer.png" alt="Change request"></td><td><img src="../screenshots/simulation.png" alt="Simulate actions"></td></tr>
 </table>
+
+[Session activity](../screenshots/activity.png) · [OpenDive 1.1](https://github.com/elreco/opendive/releases/tag/v1.1.0) · [Microsoft Store](https://apps.microsoft.com/detail/9PC95D0GF9H9)
 
 Tyto snímky zobrazují příkladové údaje na macOS. Kontroly povolení se liší podle operačního systému. [Preferences](../screenshots/preferences.png) · [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png)
 

@@ -1,10 +1,10 @@
 [← भाषाहरू](README.md) · नेपाली · [English](../../README.md)
 
+# OpenDive — OpenAI Skydive को उत्कृष्ट खुला स्रोत विकल्प
+
 <p align="center">
   <a href="https://elreco.github.io/opendive/"><img src="../banner.png" width="600" alt="OpenDive"></a>
 </p>
-
-# OpenDive — OpenAI Skydive को उत्कृष्ट खुला स्रोत विकल्प
 
 **OpenDive macOS, Windows र Linux का लागि निःशुल्क AI डेस्कटप सहायक हो।** बोलेर वा लेखेर यसलाई एप खोल्न, फरक विन्डोमा क्लिक गर्न र टाइप गर्न लगाउनुहोस्। Codex मार्फत [ChatGPT](#connections) प्रयोग गर्नुहोस् वा [Gemini Live](#connections) छान्नुहोस्। इन्टरनेटबिना काम गर्न [Ollama](#local) र [Whisper](#local) प्रयोग गर्नुहोस्।
 
@@ -36,13 +36,9 @@
 
 ## OpenDive · ▶
 
-[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
-
-[**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
-
-[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
-
-[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
+| [**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4) | [**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4) |
+| --- | --- |
+| [![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo) | [![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix) |
 
 <a id="quick-start"></a>
 
@@ -75,6 +71,9 @@ Mac मा **Settings → Permissions → Microphone → Allow** छान्न
 | --- | --- |
 | ![OpenDive](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
 | ![Listening](../screenshots/listening.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Change request](../screenshots/steer.png) | ![Simulate actions](../screenshots/simulation.png) |
+
+[Session activity](../screenshots/activity.png) · [OpenDive 1.1](https://github.com/elreco/opendive/releases/tag/v1.1.0) · [Microsoft Store](https://apps.microsoft.com/detail/9PC95D0GF9H9)
 
 [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
 

@@ -1,10 +1,10 @@
 [← Språk](README.md) · svenska · [English](../../README.md)
 
+# OpenDive — Det bästa alternativet till OpenAI Skydive med öppen källkod
+
 <p align="center">
   <a href="https://elreco.github.io/opendive/"><img src="../banner.png" width="600" alt="OpenDive"></a>
 </p>
-
-# OpenDive — Det bästa alternativet till OpenAI Skydive med öppen källkod
 
 **OpenDive är en kostnadsfri AI-agent för macOS, Windows och Linux.** Säg eller skriv vilka appar den ska öppna, var den ska klicka och vad den ska skriva i olika fönster. Använd [ChatGPT](#connections) via Codex eller välj [Gemini Live](#connections). Med [Ollama](#local) och [Whisper](#local) kan du arbeta utan internetanslutning.
 
@@ -36,13 +36,9 @@ I standardläget är det bara [Cua Driver](../cua-driver.md) som startar appar o
 
 ## OpenDive · ▶
 
-[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
-
-[**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
-
-[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
-
-[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
+| [**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4) | [**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4) |
+| --- | --- |
+| [![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo) | [![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix) |
 
 <a id="quick-start"></a>
 
@@ -91,7 +87,10 @@ Längre förfrågningar beror på modellen. För offline tal använd flerspråki
 <tr><td>Ange en begäran</td><td>Fråga högt.</td></tr>
 <tr><td><img src="../screenshots/connect.png" alt="OpenDive · Connection"></td><td><img src="../screenshots/permissions.png" alt="OpenDive · Permissions"></td></tr>
 <tr><td>Välj en anslutning och modell</td><td>Kontrollera dator- och mikrofontillstånd</td></tr>
+<tr><td><img src="../screenshots/steer.png" alt="Change request"></td><td><img src="../screenshots/simulation.png" alt="Simulate actions"></td></tr>
 </table>
+
+[Session activity](../screenshots/activity.png) · [OpenDive 1.1](https://github.com/elreco/opendive/releases/tag/v1.1.0) · [Microsoft Store](https://apps.microsoft.com/detail/9PC95D0GF9H9)
 
 Dessa skärmbilder visar exempel på macOS. Tillståndskontrollen varierar beroende på operativsystem. [Preferences](../screenshots/preferences.png) · [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png)
 

@@ -1,10 +1,10 @@
 [← Språk](README.md) · norsk bokmål · [English](../../README.md)
 
+# OpenDive — Det beste alternativet til OpenAI Skydive med åpen kildekode
+
 <p align="center">
   <a href="https://elreco.github.io/opendive/"><img src="../banner.png" width="600" alt="OpenDive"></a>
 </p>
-
-# OpenDive — Det beste alternativet til OpenAI Skydive med åpen kildekode
 
 **OpenDive er en gratis KI-agent for macOS, Windows og Linux.** Be den med stemmen eller skriftlig om å åpne apper, klikke og skrive i forskjellige vinduer. Bruk [ChatGPT](#connections) via Codex eller velg [Gemini Live](#connections). Med [Ollama](#local) og [Whisper](#local) kan du jobbe uten nett.
 
@@ -36,13 +36,9 @@ I standardmodus er det bare [Cua Driver](../cua-driver.md) som åpner apper og s
 
 ## OpenDive · ▶
 
-[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
-
-[**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
-
-[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
-
-[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
+| [**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4) | [**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4) |
+| --- | --- |
+| [![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo) | [![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix) |
 
 <a id="quick-start"></a>
 
@@ -91,7 +87,10 @@ Langere forespørsler avhenger av modellen. For offline tale bruk flerspråklig 
 <tr><td>Skriv inn en forespørsel</td><td>Spør høyt</td></tr>
 <tr><td><img src="../screenshots/connect.png" alt="OpenDive · Connection"></td><td><img src="../screenshots/permissions.png" alt="OpenDive · Permissions"></td></tr>
 <tr><td>Velg en forbindelse og modell</td><td>Sjekk skrivebord- og mikrofontillatelser</td></tr>
+<tr><td><img src="../screenshots/steer.png" alt="Change request"></td><td><img src="../screenshots/simulation.png" alt="Simulate actions"></td></tr>
 </table>
+
+[Session activity](../screenshots/activity.png) · [OpenDive 1.1](https://github.com/elreco/opendive/releases/tag/v1.1.0) · [Microsoft Store](https://apps.microsoft.com/detail/9PC95D0GF9H9)
 
 Disse skjermbildene viser eksempel data på macOS. Tillatelseskontroll varierer etter operativsystem. [Preferences](../screenshots/preferences.png) · [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png)
 

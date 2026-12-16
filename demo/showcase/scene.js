@@ -81,6 +81,7 @@ function shadow(fn) {
   c.restore();
 }
 function headphones() {
+  byId("approvalCard").hidden = byId("hand").hidden = true;
   c.lineCap = "round";
   const arch = "M-65 25 C-98 -127 98 -127 65 25";
   path(arch, null, "#43282c", 19);
@@ -146,33 +147,53 @@ function book() {
     -0.13,
   );
 }
-function bar(t, command, answer, on, dark) {
-  const bg = dark ? "#291c2b" : cream,
-    fg = dark ? cream : ink;
-  group(252, 596, 1, () => {
-    shadow(() => rect(0, 0, 936, 152, 36, bg, dark ? "#76515f" : "#ebc4ac", 2));
-    c.drawImage(logo, 26, 21, 52, 52);
-    text(command, 98, 57, 32, fg, 650);
-    group(743, 46, 1, () => {
-      for (const d of [-1, 1]) {
-        line(-15, d * 7, 15, d * 7, fg, 3);
-        circle(d * 6, d * 7, 4, bg, fg, 3);
-      }
-    });
-    circle(800, 46, 25, dark ? "#4d3949" : "#f2e4da");
-    rect(792, 38, 16, 16, 4, fg);
-    circle(872, 46, 32, grad(850, 20, 900, 80, "#eb4a25", "#b42d24"));
-    for (let i = -2; i <= 2; i++) {
-      const h = on
-        ? 3 + (14 - 4 * Math.abs(i)) * (0.5 + 0.5 * Math.sin(16 * t + 2 * i))
-        : 14 - Math.abs(i) * 5;
-      line(872 + 7 * i, 46 - h, 872 + 7 * i, 46 + h, "white", 3.6);
-    }
-    line(24, 90, 910, 90, dark ? "#583c4b" : "#ebdace", 1.5);
-    circle(43, 120, 6, dark ? peach : red);
-    text(answer, 65, 129, 25, dark ? "#ffe2ca" : "#603943", 560);
-    text("OpenDive", 902, 129, 24, dark ? peach : red, 720, "right");
-  });
+// Compose the shipped renderer markup in an isolated window without IPC.
+const byId = (id) => document.getElementById(id);
+let levels;
+window.mountBar = async (html, speech) => {
+  levels = speech;
+  const ui = new DOMParser().parseFromString(html, "text/html");
+  byId("desktopBar").replaceChildren(...ui.body.children);
+  byId("go").hidden = byId("activeModel").hidden = true;
+  for (const name of ["identity", "micToggle", "stop", "sharing"])
+    byId(name).hidden = false;
+  byId("identity").className = "listening";
+  byId("sharingMode").textContent = "Snapshots";
+  const review = byId("approvalCard").contentDocument;
+  for (const [id, value] of Object.entries({
+    title: "Review this action",
+    action: "Type text",
+    cancel: "Cancel",
+    allow: "Allow once",
+    shortcut: "Ctrl + Shift + Enter",
+    note: "Check the active app before continuing. Esc cancels.",
+  }))
+    review.getElementById(id).textContent = value;
+  await Promise.all([document.fonts.ready, review.fonts.ready]);
+  return true;
+};
+function bar(t, command, answer, on, film) {
+  const working = film === "orders" && !on && t < 24.9;
+  const folded =
+    film === "mix" && ((t >= 3.4 && t < 5.55) || (t >= 8.6 && t < 10.9));
+  const review = working && !byId("approvalCard").hidden;
+  byId("approval").hidden = !review;
+  byId("command").classList.toggle("folded", folded);
+  byId("expandBar").hidden = !folded;
+  byId("compactText").textContent = "Snapshots";
+  byId("desktopBar").style.width = (folded ? 286 : 452) + "px";
+  byId("prompt").hidden = folded;
+  byId("prompt").placeholder = command || "Ask OpenDive…";
+  byId("response").hidden = review || !answer || folded;
+  byId("answer").textContent = answer;
+  byId("state").textContent = working ? "Working" : "Listening";
+  const power = levels[film][Math.round(t * 24)] || 0;
+  byId("sun").className = working ? "working" : "listening";
+  byId("sun").style.transform = "scale(" + (1 + 0.11 * power) + ")";
+  for (const [i, el] of [...byId("micLevel").children].entries()) {
+    el.style.transform =
+      "scaleY(" + (0.14 + power * (0.86 - 0.16 * Math.abs(i - 2))) + ")";
+  }
 }
 // The studio story uses invented orders. All three applications render from
 // the same records, including the spreadsheet formula and the draft total.
@@ -601,60 +622,25 @@ function draft(t) {
 function approve(t, start, mail) {
   const p = t - start,
     alpha = phase(p, 0, 0.24) - phase(p, 1.9, 2.11);
-  fade(alpha, () => {
-    rect(0, 0, 1440, 810, 0, "#1b0e233f");
-    group(720, 293 + 15 * (1 - alpha), 0.97 + 0.03 * alpha, () => {
-      shadow(() =>
-        rect(
-          -355,
-          -187,
-          710,
-          374,
-          27,
-          grad(-360, -187, 240, 136, "#422938", "#221822"),
-          "#805b63",
-          2,
-        ),
-      );
-      c.drawImage(logo, -320, -159, 43, 43);
-      text("OpenDive", -267, -127, 27, cream, 690);
-      text("Review this action", 319, -129, 24, "#ffb188", 550, "right");
-      text("Type text", -318, -57, 32, cream, 730);
-      const msg = mail
-        ? [
-            "Hi Finance,",
-            "Could you reimburse " + total + " for the studio gear?",
-          ]
-        : [
-            "Dec 12     Studio camera      Amazon     $259.00",
-            "Dec 15     Headphones          Amazon       $89.00",
-          ];
-      msg.forEach((l, i) => text(l, -318, -13 + i * 35, 24, "#ffefe3", 510));
-      text(
-        "Check the active app before continuing. Esc cancels.",
-        -318,
-        72,
-        21,
-        "#dcc9c8",
-        480,
-      );
-      rect(-317, 98, 137, 59, 15, "#503a49");
-      text("Cancel", -249, 136, 24, cream, 580, "center");
-      text("Ctrl + Shift + Enter", 6, 136, 22, "#e1cfc7", 480, "center");
-      rect(132, 98, 184, 59, 15, p > 1.63 ? "#f26038" : "#c6371e");
-      text("Allow once", 224, 136, 24, cream, 640, "center");
-    });
-    cursor(
-      p,
-      [
-        [0.75, 660, 490],
-        [1.59, 988, 434],
-        [1.85, 988, 434],
-      ],
-      [1.71],
-      true,
-    );
-  });
+  if (!alpha) return;
+  rect(0, 0, 1440, 810, 0, "#1b0e233f");
+  const card = byId("approvalCard"),
+    hand = byId("hand");
+  card.hidden = false;
+  card.style.opacity = alpha;
+  card.style.transform =
+    "translate(-50%,-50%) scale(" + (1.65 + 0.08 * alpha) + ")";
+  const doc = card.contentDocument;
+  doc.getElementById("details").textContent = mail
+    ? "Hi Finance,\nCould you reimburse " + total + " for the studio gear?"
+    : "Dec 12     Studio camera      Amazon     $259.00\nDec 15     Headphones          Amazon       $89.00";
+  doc.getElementById("allow").style.filter =
+    p > 1.63 ? "brightness(125%)" : "none";
+  hand.hidden = p < 0.75;
+  hand.style.left = 660 + 325 * phase(p, 0.75, 1.59) + "px";
+  hand.style.top = 489 - 53 * phase(p, 0.75, 1.59) + "px";
+  hand.style.transform =
+    "scale(" + (1 - 0.2 * Math.sin(Math.PI * clamp((p - 1.6) / 0.22))) + ")";
 }
 function desk(t) {
   const cues = [
@@ -675,60 +661,19 @@ function desk(t) {
   ];
   const [start, msg] = cues.filter(([at]) => at <= t).at(-1);
   const on = t < 9.44;
-  const stage = t < 11.42 ? 0 : t < 19.08 ? 1 : 2;
-  const done = t >= 24.9;
-  const size = 32;
-  group(720, 649, 1, () => {
-    shadow(() =>
-      rect(
-        -531,
-        -73,
-        1062,
-        146,
-        34,
-        grad(-500, -73, 255, 144, "#392333", "#211823"),
-        "#73515b",
-        2,
-      ),
-    );
-    c.drawImage(logo, -500, -44, 58, 58);
-    const title = done
-      ? "Done"
-      : on
-        ? "Listening…"
-        : msg.startsWith("Waiting")
-          ? "Review this action"
-          : ["Reading orders", "Editing Expenses", "Writing in Mail"][stage];
-    text(title, -422, -18, 27, done ? "#9ad2ad" : "#ffb78d", 630);
-    const partial = on
-      ? msg.slice(
-          0,
-          Math.ceil(
-            msg.length *
-              clamp(
-                (t - start + 0.12) /
-                  [1.66, 2.98, 1.92, 1.08][
-                    cues.findIndex((q) => q[0] === start)
-                  ],
-              ),
-          ),
-        )
-      : msg;
-    text(partial, -421, 33, size, cream, 600);
-    if (done) checkmark(460, -16, 30, green);
-    else {
-      circle(462, -16, 32, grad(435, -39, 489, 6, "#ff8240", "#c53125"));
-      for (let i = -2; i < 3; i++) {
-        let h =
-          4 +
-          (11 - Math.abs(i) * 3) *
-            (on ? 0.65 + 0.35 * Math.sin(20 * t + i) : 0.72);
-        line(462 + i * 7, -16 - h, 462 + i * 7, -16 + h, cream, 3.8);
-      }
-    }
-    for (let i = 0; i < 3; i++)
-      rect(413 + i * 35, 35, 28, 5, 3, i <= stage ? melon : "#765564");
-  });
+  const partial = on
+    ? msg.slice(
+        0,
+        Math.ceil(
+          msg.length *
+            clamp(
+              (t - start + 0.12) /
+                [1.66, 2.98, 1.92, 1.08][cues.findIndex((q) => q[0] === start)],
+            ),
+        ),
+      )
+    : msg;
+  bar(t, "Ask OpenDive…", partial, on, "orders");
 }
 function order(t) {
   const a = phase(t, 11.31, 12.12),
@@ -924,14 +869,14 @@ function music(t, keys) {
     t,
     cmd,
     listening
-      ? "Listening…"
+      ? ""
       : t < 5.55
         ? "Pressed Space"
         : t < 10.9
           ? "Pressed Right Arrow"
           : "Pressed Space",
     listening,
-    true,
+    "mix",
   );
 }
 window.frame = (film, t, keys) => {
@@ -940,5 +885,16 @@ window.frame = (film, t, keys) => {
   c.drawImage(sky, 0, 0, 1440, 810);
   if (film === "orders") order(t);
   else music(t, keys);
-  return canvas.toDataURL("image/jpeg", 0.96).split(",")[1];
+  const bounds = byId("desktopBar").getBoundingClientRect();
+  if (
+    bounds.bottom > 801 ||
+    bounds.top < 541 ||
+    byId("answer").scrollHeight > byId("answer").clientHeight + 1
+  )
+    throw Error(
+      "Toolbar overflow at " + t + ": " + bounds.top + " to " + bounds.bottom,
+    );
+  return new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))),
+  );
 };

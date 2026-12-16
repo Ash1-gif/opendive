@@ -76,6 +76,7 @@ async function init() {
   const bar = source.split("<main>")[1].split('<form id="settings"')[0];
   const picture = (id, t) => {
     const dst = file(id + ".jpg");
+    if (fs.existsSync(dst))return pathToFileURL(dst).href;
     ff([
       "-ss",
       String(t),

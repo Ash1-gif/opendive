@@ -6,6 +6,7 @@ const path = require("node:path");
 const { setTimeout: wait } = require("node:timers/promises");
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "opendive-gallery-"));
 app.setPath("userData", dir);
+app.commandLine.appendSwitch("force-device-scale-factor", "1");
 app.setVersion(require("../package.json").version);
 app.getPreferredSystemLanguages = () => ["en-US"];
 for (const name of [
@@ -64,10 +65,22 @@ app
   .whenReady()
   .then(async () => {
     nativeTheme.themeSource = "dark";
-    await wait(950);
-    const bar = BrowserWindow.getAllWindows().find((w) =>
-      w.webContents.getURL().endsWith("bar.html"),
-    );
+    let bar;
+    for (let i = 0; i < 80; i++) {
+      await wait(150);
+      bar = BrowserWindow.getAllWindows().find(
+        (w) =>
+          w.webContents.getURL().endsWith("bar.html") &&
+          !w.webContents.isLoading(),
+      );
+      if (bar) break;
+    }
+    if (!bar)
+      throw Error(
+        "Bar missing " +
+          BrowserWindow.getAllWindows().map((w) => w.webContents.getURL()),
+      );
+    await wait(900);
     const run = (code) => bar.webContents.executeJavaScript(code);
     async function shot(name, code) {
       await run(code);
@@ -112,18 +125,34 @@ app
     await shot("minicpm", '$("provider").value="minicpm";loadProvider()');
     nativeTheme.themeSource = "light";
     await shot("preferences", '$("tabOptions").click()');
+    await shot(
+      "activity",
+      'renderActivity({simulation:true,entries:[{at:new Date(2026,0,1,16,24,7),elapsed:1250,status:"Simulated",provider:"local",steps:[{action:"scroll",ms:4,state:"Preview"}]}]});$("activity").open=true',
+    );
+    await run(
+      '$("activity").open=false;renderActivity({simulation:false,entries:[]})',
+    );
     const bounds = await run(
       'const b=$("slow").getBoundingClientRect();[b.left,b.top,b.right,b.bottom].map(x=>x*devicePixelRatio)',
     );
     console.log("Checkbox bounds in pixels", bounds);
     await shot(
       "command",
-      'closeSettings();displayModel("chatgpt","gpt-6.3-astra");input.value="When’s my design review?";refresh();input.blur()',
+      'closeSettings();$("identity").hidden=false;displayModel("chatgpt","gpt-6.3-astra");input.value="When’s my design review?";refresh();input.blur()',
     );
     nativeTheme.themeSource = "dark";
     await shot(
       "listening",
-      'input.value="";voice=true;refresh();status("Thursday at 2 pm.");input.blur()',
+      'input.value="";voice=true;audioReady=true;refresh();status("Thursday at 2 pm.");input.blur()',
+    );
+    await shot("compact", 'status("");foldBar(true);input.blur()');
+    await shot(
+      "steer",
+      'foldBar(false);voice=false;editable=busy=true;taskStrip();refresh();status("Checking the two delivered orders…");input.blur()',
+    );
+    await shot(
+      "simulation",
+      'editable=busy=false;simulating=true;taskStrip();refresh();status("**Simulation · Nothing executed**\\n1. scroll down");input.blur()',
     );
     app.quit();
   })

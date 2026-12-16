@@ -1,4 +1,8 @@
-# OpenDive test data
+# Desktop agent benchmarks · data and reproduction
+
+[Read the experiment](../inside-opendive/README.md) · [Compare screenshot sizes](#smaller-screenshots) · [Measure your setup](../latency.md)
+
+Keep the original input pixels when comparing model predictions. The current [interface examples](../../README.md#inside-opendive) use a different bar and layout.
 
 > **Historical results.** These recordings and timings predate OpenDive 1.0. In standard mode, [Cua Driver](../cua-driver.md) now handles app launches and mouse and keyboard input. Use these results as a reference for the earlier setup.
 

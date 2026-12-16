@@ -1,4 +1,10 @@
-# OpenDive illustrated demos
+# How the OpenDive demos are made
+
+| [Expense report](https://elreco.github.io/opendive/#demo) | [Music player](https://elreco.github.io/opendive/#mix) |
+| --- | --- |
+| [![Order review](../../docs/demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo) | [![Playback controls](../../docs/demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix) |
+
+The renderer uses the desktop bar markup and styles, with scripted state changes. Audio samples drive the listening meter. The review scene uses the app’s approval page. When changing the bar, render both movies and check the expanded bar, compact controls, captions and review frame.
 
 These clips illustrate a workflow. In standard mode the app uses [Cua Driver](../../docs/cua-driver.md) for mouse and keyboard input. The animation scripts do not control the desktop.
 

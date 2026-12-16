@@ -1,12 +1,12 @@
 [← Langues](README.md) · [OpenDive en français](https://elreco.github.io/opendive/fr/) · [English](../../README.md)
 
+# OpenDive · Piloter son ordinateur à la voix ou au clavier
+
 <p align="center">
   <a href="https://elreco.github.io/opendive/"><img src="../banner.png" width="600" alt="OpenDive"></a>
 </p>
 
-# OpenDive — Une alternative open source à OpenAI Skydive
-
-**OpenDive est un agent IA gratuit pour macOS, Windows et Linux.** Demandez-lui à la voix ou par écrit d’ouvrir des applications, de cliquer ou de saisir du texte dans différentes fenêtres. Utilisez [ChatGPT](#models) via Codex ou choisissez [Gemini Live](#models). Avec [Ollama](#local) et [Whisper](#local), vous pouvez travailler hors ligne.
+**OpenDive est une alternative open source à OpenAI Skydive pour macOS, Windows et Linux.** L’application est gratuite. Demandez-lui à la voix ou par écrit d’ouvrir des applications, de cliquer ou de saisir du texte dans différentes fenêtres. Utilisez [ChatGPT](#models) via Codex ou choisissez [Gemini Live](#models). Avec [Ollama](#local) et [Whisper](#local), vous pouvez travailler hors ligne.
 
 **[Téléchargement](#install)** · [Créer une note de frais depuis Amazon · 28 s](https://elreco.github.io/opendive/#demo) · [Premiers pas](#start) · [OpenDive et OpenAI Skydive](#compare)
 
@@ -38,13 +38,9 @@ Sur Mac, ouvrez **Settings → Permissions → Microphone** et cliquez sur **All
 
 ## OpenDive · Démos illustrées
 
-[![Créer une note de frais depuis Amazon](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
-
-[**Créer une note de frais depuis Amazon · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
-
-[![Piloter un lecteur de musique](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
-
-[**Piloter un lecteur de musique · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
+| [**Créer une note de frais depuis Amazon · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4) | [**Piloter un lecteur de musique · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4) |
+| --- | --- |
+| [![Créer une note de frais depuis Amazon](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo) | [![Piloter un lecteur de musique](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix) |
 
 <a id="start"></a>
 
@@ -63,6 +59,13 @@ Sans compte, choisissez **Skip for now**, tapez `label Bonjour` et appuyez sur <
 >
 > Gemini Live et MiniCPM Live reçoivent le son et l’écran principal même pendant les silences. MiniCPM les traite sur place. Avec **Listen automatically on launch**, le partage commence au lancement. Fermez vos fenêtres privées. [SECURITY.md](../../SECURITY.md)
 
+### Garder la main pendant une tâche
+
+- **Simulate actions** dans **Settings → Preferences** montre les premières actions proposées sans les exécuter. Désactivez l’option pour agir. Le modèle distant peut quand même recevoir des captures et facturer la demande.
+- **Change request** interrompt les étapes en attente pour permettre de corriger une demande écrite ou transcrite. Les actions déjà effectuées restent en place.
+- Si une fenêtre change avant un clic, OpenDive peut réexaminer l’écran et revoir son plan. Si le clic a pu partir, vérifiez le résultat avant de réessayer.
+- **Session activity** affiche les étapes des 50 dernières demandes, leur durée et les données de consommation que le fournisseur a transmises. L’historique s’efface à la fermeture de l’application.
+
 ### Utiliser OpenDive en français
 
 Dans **Settings → Connection → Language**, choisissez le français et essayez `Fais défiler vers le bas`. La reconnaissance vocale dépend du modèle. Laissez **Automatic** pour alterner entre plusieurs langues. Hors ligne, installez la version multilingue de Whisper. [Whisper](../benchmarks/whisper.md)
@@ -74,6 +77,9 @@ Dans **Settings → Connection → Language**, choisissez le français et essaye
 | ![Commande](../screenshots/command.png) | ![À la voix](../screenshots/listening.png) |
 | **Settings → Connection** | **Permissions** |
 | ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Change request](../screenshots/steer.png) | ![Simulate actions](../screenshots/simulation.png) |
+
+[Session activity](../screenshots/activity.png) · [OpenDive 1.1](https://github.com/elreco/opendive/releases/tag/v1.1.0) · [Microsoft Store](https://apps.microsoft.com/detail/9PC95D0GF9H9)
 
 [Language](../screenshots/languages.png) · [Preferences](../screenshots/preferences.png) · [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png)
 

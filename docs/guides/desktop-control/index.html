@@ -80,6 +80,7 @@
 <a class="eyebrow" href="../">← All guides</a><a href="#how-does-a-command-reach-an-app">How does a command reach an app?</a>
 <a href="#what-access-does-opendive-need">What access does OpenDive need?</a>
 <a href="#how-can-i-see-the-ai-cursor">How can I see the AI cursor?</a>
+<a href="#can-i-preview-or-change-a-request">Can I preview or change a request?</a>
 <a href="#why-did-a-click-pause">Why did a click pause?</a>
 <a href="#what-does-stop-do">What does Stop do?</a><a href="../../download/">Download OpenDive ↓</a>
 </nav></aside>
@@ -115,9 +116,12 @@
 <p>For speech, check microphone access separately in <strong>Settings → Permissions</strong>. You can also use typed commands.</p>
 <h2 id="how-can-i-see-the-ai-cursor">How can I see the AI cursor?</h2>
 <p>Under <strong>Settings → Preferences</strong>, enable <strong>Show agent cursor</strong> and choose a cursor theme. <strong>Slower agent cursor</strong> makes a path easier to follow. The indicator can disappear between actions. The system pointer can move, and a window can come to the front.</p>
+<h2 id="can-i-preview-or-change-a-request">Can I preview or change a request?</h2>
+<p>In <strong>Settings → Preferences</strong>, enable <strong>Simulate actions</strong> to preview the first proposed steps without executing them. A hosted model can still see the request and screen, and may bill you. Turn off simulation to act. <strong>Session activity</strong> lists step timings and any usage or costs reported in this session.</p>
+<p>Use <strong>Change request</strong> while OpenDive works on a text or transcribed request. It stops pending steps. Actions already sent remain in place.</p>
 <h2 id="why-did-a-click-pause">Why did a click pause?</h2>
 <ul>
-<li><strong>The target changed near the click.</strong> OpenDive checks the screen again after a brief pause. If it still cannot verify the target, it stops before sending the click. Wait for the screen to settle, check the intended control and ask again.</li>
+<li><strong>The target changed near the click.</strong> A repaint or focus transition can trigger this even when the mouse is still. Before a model click, OpenDive can wait for the original window, recheck the button or request a new plan from a fresh screen. If the target keeps changing it stops. If a click may already have happened, check the result before you repeat the request.</li>
 <li><strong>Target looks different.</strong> If the same verified control changes appearance, OpenDive can show an updated preview for a single click. Check the marker and approve only if the action still matches your request. The second preview appears before any click is sent.</li>
 <li><strong>Pointer moved.</strong> <strong>Adaptive</strong> lets you move the mouse while the model thinks or Cua clicks a verified button in the background. Movement can still interrupt desktop input, especially a click or scroll at the current pointer. Choose <strong>Controller</strong> under <strong>Pointer tolerance</strong> for stick drift.</li>
 <li><strong>Waiting for approval.</strong> Bring OpenDive forward from the tray and inspect the proposed target before choosing <strong>Allow once</strong>. Cancel if the target or text looks wrong.</li>

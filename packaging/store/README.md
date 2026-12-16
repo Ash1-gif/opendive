@@ -1,6 +1,15 @@
-# Microsoft Store build
+# OpenDive for Windows · Microsoft Store packaging
+
+| Channel | How an update reaches users |
+| --- | --- |
+| [GitHub releases](https://github.com/elreco/opendive/releases) | Desktop release downloads |
+| [Microsoft Store](https://apps.microsoft.com/detail/9PC95D0GF9H9) | A separate MSIX submission and Microsoft certification |
+
+## Build and inspect the package
 
 The [Microsoft Store workflow](../../.github/workflows/store.yml) builds and unpacks an x64 MSIX for each stable GitHub release. The tag must match the version in `package.json` and the commit must be on main. Manual runs only build the package. The unsigned package appears under **Actions → Microsoft Store → Artifacts**. The Store delivers updates to Store installations after certification.
+
+## Optional submission setup
 
 Set the repository variables `MS_STORE_IDENTITY`, `MS_STORE_PUBLISHER` and `MS_STORE_DISPLAY_NAME` from the existing product. To enable submission, follow [Microsoft's Partner Center setup](https://learn.microsoft.com/en-us/windows/apps/publish/msstore-dev-cli/github-actions). Restrict the `microsoft-store` GitHub environment to protected release tags and store `AZURE_AD_TENANT_ID`, `SELLER_ID`, `AZURE_AD_APPLICATION_CLIENT_ID` and `AZURE_AD_APPLICATION_SECRET` as environment secrets. Only set the repository variable `MS_STORE_PUBLISH` to `true` after setup. Leaving it unset keeps submissions off. Pull requests never run the submission job.
 

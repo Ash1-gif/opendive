@@ -1,6 +1,6 @@
 # Control your desktop with Cua Driver
 
-OpenDive 1.0 includes [Cua Driver 0.76.3](https://github.com/trycua/cua/releases/tag/cua-driver-rs-v0.76.3). The desktop packages include the driver, its notices and the OpenDive Sunset cursor. You can use the command bar without opening any advanced tools.
+OpenDive includes [Cua Driver 0.76.3](https://github.com/trycua/cua/releases/tag/cua-driver-rs-v0.76.3). The desktop packages include the driver, its notices and the OpenDive Sunset cursor. You can use the command bar without opening any advanced tools.
 
 ## Try it locally
 
@@ -40,11 +40,19 @@ See the [command dispatcher](../app/main.js), [Cua action mapping](../app/cua-ac
 
 ## What happens when a click changes windows?
 
-On Windows, OpenDive 1.0.3 can use a [Cua element token](https://cua.ai/docs/cua-driver/reference/mcp-tools/click-and-type) for a single click at the center of an identified button. A local Cua window snapshot must match the reviewed process, window, role, name and physical bounds. The element must support invocation. The driver receives its token and tree revision with background delivery. OpenDive rechecks the approved target before dispatch.
+On Windows, OpenDive can use a [Cua element token](https://cua.ai/docs/cua-driver/reference/mcp-tools/click-and-type) for a single click at the center of an identified button. A local Cua window snapshot must match the reviewed process, window, role, name and physical bounds. The element must support invocation. The driver receives its token and tree revision with background delivery. OpenDive rechecks the approved target before dispatch.
 
 Other standard clicks, including right-clicks and double-clicks, use desktop coordinates. The [Windows driver checks foreground before and after sending input](https://github.com/trycua/cua/blob/cua-driver-rs-v0.76.3/libs/cua-driver/rust/crates/platform-windows/src/input/mouse.rs#L676-L825). A refusal before input means no click was sent. A warning after dispatch means the click may already have taken effect. Check the destination window before trying again, especially for payments and messages.
 
 When a standard model click changes the foreground window, OpenDive drops queued actions and the previous screenshot. The model must inspect a new screen before acting again. A local command reports the transition. A saved workflow stops at the transition. OpenDive never retries a failed background click as a desktop click.
+
+## If a target changes before input
+
+A temporary foreground change can occur while an approval closes. OpenDive waits briefly for the original window without bringing another app forward. If an animation changes pixels near a verified button, the Windows check compares the button itself, its border and identity again. A new button at the old coordinates is not enough.
+
+For a stale model action detected **before dispatch**, OpenDive discards the rest of the batch and can ask the model to observe again, up to twice. The new proposal goes through the normal approval checks. If the driver may have sent a click, OpenDive does not automatically retry it. Check the destination before repeating a request. Cancellation or a real takeover stops recovery.
+
+[Recovery tests](../test/tasks.test.js) · [Windows foreground transitions](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getforegroundwindow)
 
 ## Why can typing pause?
 
