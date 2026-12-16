@@ -226,20 +226,54 @@ class Guard {
         );
       return { pressed: true };
     }
-    return { frame, target: item.target };
+    return { frame, target: item.target, item };
   }
-  async recheck({ target, frame }, step) {
+  async recheck({ target, frame, item }, step, hover) {
     const { signal } = this;
-    if (target && !(await this.access.run("matches", target))) stale();
+    const verifyIdentity = async () => {
+      signal.throwIfAborted();
+      if (target && !(await this.access.run("matches", target))) stale();
+      signal.throwIfAborted();
+    };
+    const read = async () => {
+      await verifyIdentity();
+      const image = await this.read();
+      signal.throwIfAborted();
+      if (!image) stale();
+      return image;
+    };
+    const changed = "Paused · The target changed near the click.";
+    const now = await read();
+    if (this.patchMatches(frame, now, step)) return;
+    // A hover effect can repaint a button. Never transfer an approval to a
+    // different image. Only offer a fresh review for the same native control.
+    if (!hover || !target || item?.target !== target || step.action !== "click")
+      stale(changed);
+    await this.delay(125);
+    await hover.check();
+    const preview = await read();
+    if (this.patchMatches(frame, preview, step)) return;
+    await hover.check();
+    if (
+      !(await this.approve({
+        step,
+        item,
+        frame: preview,
+        signal,
+        changed: true,
+      }))
+    )
+      throw Error("Action cancelled");
     signal.throwIfAborted();
-    const now = await this.read();
-    signal.throwIfAborted();
-    if (!this.patchMatches(frame, now, step))
-      stale(
-        step.action.includes("click")
-          ? "Paused · The target changed near the click."
-          : "Paused · The target changed on screen.",
-      );
+    await this.delay(85);
+    await hover.check(true);
+    await verifyIdentity();
+    await hover.restore();
+    const fresh = await read();
+    if (!this.patchMatches(preview, fresh, step)) stale(changed);
+    await hover.check();
+    // Feedback must be measured from the confirmed hover state.
+    this.observation = { frame: preview, map: null };
   }
   async after(step, more) {
     if (!mutates(step)) return "";

@@ -989,7 +989,28 @@ async function execute(steps, localOnly, resolveStep) {
     }
     if (a.includes("click")) {
       if (!localOnly) {
-        await guard.recheck(before, s);
+        const destination = last;
+        await guard.recheck(
+          before,
+          s,
+          process.platform === "win32" && s.x != null
+            ? {
+                check,
+                restore: async () => {
+                  const current = await check();
+                  if (
+                    current.x !== destination.x ||
+                    current.y !== destination.y
+                  ) {
+                    last = destination;
+                    await driver.move(screen.dipToScreenPoint(last));
+                    await delay(125);
+                    await check();
+                  }
+                },
+              }
+            : null,
+        );
         const current = await check();
         if (process.platform === "win32")
           alignWindowsPointer(
@@ -1173,6 +1194,35 @@ function connect() {
   }));
 }
 ipcMain.handle("settings", settings);
+ipcMain.handle("replyLink", async (event, href) => {
+  if (
+    !bar ||
+    bar.isDestroyed() ||
+    event.sender !== bar.webContents ||
+    event.senderFrame !== bar.webContents.mainFrame ||
+    typeof href !== "string" ||
+    href.length > 8192 ||
+    reviewing()
+  )
+    return;
+  const url = new URL(href);
+  if (
+    !["https:", "http:"].includes(url.protocol) ||
+    url.username ||
+    url.password
+  )
+    return;
+  const { response } = await dialog.showMessageBox(bar, {
+    type: "question",
+    message: "Open " + url.hostname + " in your browser?",
+    detail: url.href,
+    buttons: ["Cancel", "Open link"],
+    cancelId: 0,
+    defaultId: 0,
+    noLink: true,
+  });
+  if (response === 1) await shell.openExternal(url.href);
+});
 setupHandler("localModels", (_, id) => discover(id));
 setupHandler("localSetup", () => localSetup());
 function whisperMessage(error) {

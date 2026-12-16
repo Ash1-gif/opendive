@@ -41,6 +41,8 @@ module.exports = async ({
     throw Error("Unexpected build dependency in app: " + buildTool);
   for (const file of [
     "/app/bar-bounds.js",
+    "/app/reply.js",
+    "/node_modules/marked/lib/marked.umd.js",
     "/app/gateway-url.js",
     "/app/chat-stream.js",
     "/app/controls/worker.js",

@@ -1,7 +1,7 @@
 {
   "name": "opendive",
   "productName": "OpenDive",
-  "version": "0.7.4",
+  "version": "0.7.5",
   "private": true,
   "description": "Control your desktop by voice or text",
   "author": "elreco and OpenDive contributors",
@@ -122,13 +122,13 @@
     "@resvg/resvg-js": "^2.6.2",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
-    "marked": "18.4.1",
     "prettier": "^3.10.3"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "1.0.0",
     "electron-updater": "6.8.11",
     "koffi": "^3.5.0",
+    "marked": "18.4.1",
     "tesseract-wasm": "0.11.0",
     "ws": "^8.23.2"
   },

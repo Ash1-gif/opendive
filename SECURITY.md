@@ -49,6 +49,10 @@ For [numbered navigation](docs/commands.md#choose-a-control-by-number), OpenDive
 
 **Settings → Preferences → Share control names with the model** is off by default. Turning it on adds up to 48 control names, roles and center points to supported model requests. Screen readers may see labels you can’t see in the app, including private text. Filtering can miss sensitive names. Treat the active connection and any upstream model provider as recipients. Changing the connection resets this option. The switch does not control text already visible in screenshots, audio, or previous requests.
 
+On Windows, if hovering changes a proposed click’s image, OpenDive can offer one new preview after it verifies the same native control. Review the new image before approving. A changed control, an unverified target with a changed image, or another visual change after the new approval stops the click.
+
+Replies support Markdown. Raw HTML is displayed as text, remote images are never loaded, and HTTP or HTTPS links require confirmation before they open in the default browser. Check the destination in the dialog.
+
 By default, OpenDive asks for approval when a model proposes a click, text entry, screen recording, copying a screen region or most key combinations. **Allow once** authorizes one input. Cancel if the target, text or effect looks wrong. A trusted-looking label can be deceptive. Explicit built-in commands can run without a prompt. This review can’t guarantee that an app will handle an action safely.
 
 In **Settings → Preferences → Action approval**, keep **Ask for sensitive actions** selected to review these requests. Opening apps, moving the pointer, scrolling and safe navigation keys do not prompt in this mode. **Ask for clicks only** lets the model type, use keyboard shortcuts, record the screen and replace your clipboard without asking. **Never ask** also allows clicks. A misread request or a malicious page could trigger an action you didn’t intend.

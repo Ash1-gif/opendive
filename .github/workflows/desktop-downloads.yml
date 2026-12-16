@@ -10,8 +10,13 @@ on:
       apple_silicon_runner:
         description: Apple Silicon build host (Intel cross-build only during ARM capacity outages)
         type: choice
-        options: [macos-15, macos-26, macos-15-intel]
+        options: [macos-15, macos-26, macos-15-intel, macos-26-intel]
         default: macos-15
+      intel_runner:
+        description: Intel image for the x64 Mac package
+        type: choice
+        options: [macos-15-intel, macos-26-intel]
+        default: macos-15-intel
 
 permissions:
   contents: read
@@ -25,14 +30,16 @@ jobs:
       - id: select
         env:
           REQUEST: ${{ inputs.target }}
+          INTEL_RUNNER: ${{ inputs.intel_runner }}
           APPLE_RUNNER: ${{ inputs.apple_silicon_runner }}
         run: |
-          [[ "$APPLE_RUNNER" == macos-15 || "$APPLE_RUNNER" == macos-26 || "$APPLE_RUNNER" == macos-15-intel ]] || exit 1
-          builds=$(jq -cn --arg request "$REQUEST" --arg apple "$APPLE_RUNNER" '[
+          [[ "$APPLE_RUNNER" == macos-15 || "$APPLE_RUNNER" == macos-26 || "$APPLE_RUNNER" == macos-15-intel || "$APPLE_RUNNER" == macos-26-intel ]] || exit 1
+          [[ "$INTEL_RUNNER" == macos-15-intel || "$INTEL_RUNNER" == macos-26-intel ]] || exit 1
+          builds=$(jq -cn --arg request "$REQUEST" --arg intel "$INTEL_RUNNER" --arg apple "$APPLE_RUNNER" '[
             { os: "windows-latest", target: "win", arch: "x64" },
             { os: "windows-11-arm", target: "win", arch: "arm64" },
             { os: $apple, target: "mac", arch: "arm64" },
-            { os: "macos-15-intel", target: "mac", arch: "x64" },
+            { os: $intel, target: "mac", arch: "x64" },
             { os: "ubuntu-22.04", target: "linux", arch: "x64" },
             { os: "ubuntu-22.04-arm", target: "linux", arch: "arm64" }
           ] | map(select($request == "all" or (.target + "-" + .arch) == $request))')
@@ -55,10 +62,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          architecture: ${{ matrix.os == 'macos-15-intel' && 'x64' || matrix.arch }}
+          architecture: ${{ endsWith(matrix.os, '-intel') && 'x64' || matrix.arch }}
           cache: npm
       - name: Verify the build host
-        run: node -e "require('node:assert').equal(process.arch, '${{ matrix.os == 'macos-15-intel' && 'x64' || matrix.arch }}')"
+        run: node -e "require('node:assert').equal(process.arch, '${{ endsWith(matrix.os, '-intel') && 'x64' || matrix.arch }}')"
       - run: npm ci
       - name: Warm up Python before the timed GNOME helper test
         if: runner.os == 'Windows' && runner.arch == 'ARM64'
@@ -85,7 +92,7 @@ jobs:
           grep -F "url: $prefix.AppImage" "$manifest"
           grep -F "sha512: $(openssl dgst -sha512 -binary "$prefix.AppImage" | openssl base64 -A)" "$manifest"
       - name: Stage locked Apple Silicon dependencies after Intel smoke tests
-        if: matrix.os == 'macos-15-intel' && matrix.arch == 'arm64'
+        if: endsWith(matrix.os, '-intel') && matrix.arch == 'arm64'
         shell: bash
         run: |
           set -euo pipefail

@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld("dive", {
   invoke: (name, ...args) => {
     if (
       [
+        "replyLink",
         "voice",
         "save",
         "settings",

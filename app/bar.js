@@ -89,27 +89,38 @@ function showApprovalReset(requested, saved) {
       ),
     );
 }
+let previousReply = "";
+$("answer").addEventListener("click", (e) => {
+  const link = e.target.closest("a");
+  if (!link) return;
+  e.preventDefault();
+  if (e.isTrusted) dive.invoke("replyLink", link.href).catch(fail);
+});
 let whisperAttempt = 0;
 function status(text, whisperHelp = false) {
   whisperAttempt++;
   $("whisperHelp").hidden = !whisperHelp;
   $("whisperCheck").disabled = false;
   const answer = $("answer");
-  const { scrollTop, scrollHeight, clientHeight, textContent } = answer;
+  const { scrollTop, scrollHeight, clientHeight } = answer;
   const atBottom = scrollHeight - clientHeight - scrollTop <= 1;
   listeningMessage = text === "Listening…" || text === tr("Listening…");
-  answer.textContent =
+  text = String(text ?? "");
+  const reply =
     wording && text === "Listening…"
       ? wording.listening + "…"
       : wording && text === "Done"
         ? wording.done
         : text;
+  if (reply !== previousReply || !answer.textContent)
+    renderReply(answer, reply);
   syncResponse();
   // Keep the reader's place only while the same reply is growing or finishing.
   answer.scrollTop =
-    !atBottom && answer.textContent.startsWith(textContent)
+    !atBottom && reply.startsWith(previousReply)
       ? scrollTop
       : answer.scrollHeight;
+  previousReply = reply;
 }
 function fail(e) {
   status(

@@ -763,6 +763,22 @@ app
     await check(
       'panel.scrollWidth <= panel.clientWidth && $("answer").scrollHeight > $("answer").clientHeight && $("activeModel").title === $("activeModel").textContent',
     );
+    const richReply =
+      "Found [two documents](https://example.com/search?q=report).\n\n- **Monday** — First report\n- **Tuesday** — Second report\n\nUse `open downloads`.";
+    await run("status(" + JSON.stringify(richReply) + ")");
+    await check(
+      'document.querySelectorAll("#answer li strong").length===2 && document.querySelector("#answer a").hostname==="example.com" && document.querySelector("#answer code").textContent==="open downloads"',
+    );
+    const untrusted =
+      '<img src="bad" onerror="alert(1)"> [bad](javascript:alert) [file](file:///local) ![test](https://example.com/x.png) [spoof](https://user@example.com)';
+    await run("status(" + JSON.stringify(untrusted) + ")");
+    assert(
+      await run(
+        '!document.querySelector("#answer img,#answer a,#answer script")',
+      ),
+    );
+    await run('status("مرحبا ".repeat(200))');
+    await check("innerHeight > 200 && innerHeight < 310");
     // Streaming replies send the full text so far, then the final answer.
     const atEnd =
       '$("answer").scrollHeight - $("answer").clientHeight - $("answer").scrollTop <= 1';

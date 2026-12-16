@@ -61,7 +61,7 @@ let pending,
   counter = 0;
 const shortcut = "CommandOrControl+Shift+Enter";
 function approve(
-  { step, item, frame, signal },
+  { step, item, frame, signal, changed = false },
   tr,
   { locale = "en", display, globalKeys = true, onShortcut, onVisible } = {},
 ) {
@@ -195,12 +195,16 @@ function approve(
           picture,
           marker,
           shortcut: "",
-          title: tr("Review this action"),
+          title: changed
+            ? tr("Target looks different")
+            : tr("Review this action"),
           cancel: tr("Cancel"),
           allow: tr("Allow once"),
-          note: globalKeys
-            ? tr("Check the active app before continuing. Esc cancels.")
-            : tr("Check the active app before continuing."),
+          note: changed
+            ? tr("Review the new image before allowing this click.")
+            : globalKeys
+              ? tr("Check the active app before continuing. Esc cancels.")
+              : tr("Check the active app before continuing."),
         });
       })
       .catch(cancel);

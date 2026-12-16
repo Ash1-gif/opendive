@@ -536,3 +536,48 @@ test("open aliases resolve to listed programs and still run without review", () 
     assert.equal(needsReview(step), false, text);
   }
 });
+
+test("a Windows hover repaint needs a new approval for a verified native target", async () => {
+  const step = { ...click, x: 510 };
+  for (const scenario of [
+    "approve",
+    "cancel",
+    "other",
+    "changed",
+    "unknown",
+    "transient",
+    "stop",
+  ]) {
+    let reviews = 0,
+      restores = 0,
+      samples = 0;
+    const { guard } = setup({
+      snapshot: () => (scenario === "unknown" ? null : view(button)),
+      matches: () => scenario !== "other" || ++samples < 3,
+      screen: [
+        "before",
+        "hover",
+        scenario === "transient" ? "before" : "hover",
+        scenario === "changed" ? "replaced" : "hover",
+      ],
+      allow: ({ frame, changed }) => {
+        if (++reviews === 1) return true;
+        assert.ok(changed);
+        assert.equal(frame, "hover");
+        if (scenario === "stop") guard.reset();
+        return scenario !== "cancel";
+      },
+    });
+    await guard.observe("before");
+    const before = await guard.before(step, noop);
+    const request = guard.recheck(before, step, {
+      check: noop,
+      restore: () => restores++,
+    });
+    if (["approve", "transient"].includes(scenario)) await request;
+    else await assert.rejects(request, /cancelled|changed|abort/i);
+    assert.equal(restores, ["approve", "changed"].includes(scenario) ? 1 : 0);
+    assert.equal(reviews, ["unknown", "transient"].includes(scenario) ? 1 : 2);
+    if (scenario === "approve") assert.equal(guard.observation.frame, "hover");
+  }
+});

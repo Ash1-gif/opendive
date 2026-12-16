@@ -30,6 +30,7 @@ function loadBar(options = {}) {
         contains: (name) => classes.has(name),
       },
       setAttribute() {},
+      addEventListener() {},
       focus() {},
       ...extra,
     };
@@ -122,6 +123,9 @@ function loadBar(options = {}) {
     },
     prefs: { onboarded: true, wayland: false, provider: "chatgpt" },
     tr: (text) => text,
+    renderReply(root, value) {
+      root.textContent = value;
+    },
     displayModel() {},
     openSettings() {},
   };
