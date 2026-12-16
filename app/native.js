@@ -130,6 +130,13 @@ function windows() {
   const send = lib.func("uint32_t SendInput(uint32_t, const void *, int)");
   const active = lib.func("void *GetForegroundWindow()");
   const focus = lib.func("int SetForegroundWindow(void *)");
+  const raise = lib.func(
+    "int SetWindowPos(void *, intptr_t, int, int, int, int, unsigned int)",
+  );
+  const rect = lib.func("int GetWindowRect(void *, void *)");
+  const point = ffi.struct({ x: "int32_t", y: "int32_t" });
+  const windowAt = lib.func("WindowFromPoint", "void *", [point]);
+  const ancestor = lib.func("void *GetAncestor(void *, unsigned int)");
   const held = lib.func("int16_t GetAsyncKeyState(int)");
   // Page Up through the arrows and Delete share scan codes with the keypad.
   // Without the extended flag, Num Lock makes Windows release Shift around them.
@@ -147,6 +154,33 @@ function windows() {
   return {
     active,
     focus,
+    raiseReview(handle) {
+      // HWND_TOPMOST, no move, resize, activation or owner reordering.
+      return !!raise(handle, -1, 0, 0, 0, 0, 0x0013 | 0x0200);
+    },
+    reviewExposed(handle) {
+      // Sample the action, preview and both buttons in native screen pixels.
+      // Electron's isVisible() remains true behind other topmost windows.
+      const bounds = Buffer.alloc(16);
+      if (!rect(handle, bounds)) return false;
+      const left = bounds.readInt32LE(0),
+        top = bounds.readInt32LE(4);
+      const width = bounds.readInt32LE(8) - left,
+        height = bounds.readInt32LE(12) - top;
+      if (width <= 0 || height <= 0) return false;
+      return [
+        [0.25, 0.22],
+        [0.4, 0.52],
+        [0.15, 0.88],
+        [0.83, 0.88],
+      ].every(([fx, fy]) => {
+        const win = windowAt({
+          x: left + Math.round(width * fx),
+          y: top + Math.round(height * fy),
+        });
+        return win && ancestor(win, 2) === handle;
+      });
+    },
     typing: () => windowsTyping(held),
     mouseDown: () => [1, 2, 4, 5, 6].some((vk) => held(vk) < 0),
     physicalCursor() {

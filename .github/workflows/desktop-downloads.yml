@@ -98,7 +98,7 @@ jobs:
           set -euo pipefail
           staging="$RUNNER_TEMP/arm-deps"
           mkdir "$staging"
-          cp package.json package-lock.json "$staging/"
+          cp .npmrc package.json package-lock.json "$staging/"
           (cd "$staging" && npm ci --omit=dev --ignore-scripts --cpu=arm64)
           mv node_modules/@koromix/koffi-darwin-x64 "$RUNNER_TEMP/"
           cp -R "$staging/node_modules/@koromix/koffi-darwin-arm64" node_modules/@koromix/

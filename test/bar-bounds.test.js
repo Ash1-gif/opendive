@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { compact, BarBounds } = require("../app/bar-bounds");
+const { compact, BarBounds, reviewBounds } = require("../app/bar-bounds");
 
 const area = { x: -1440, y: 30, width: 1440, height: 850 };
 
@@ -93,5 +93,33 @@ test("a disconnected display resets the bar to the primary only when fully offsc
     x: 744,
     y: 12,
     ...compact,
+  });
+});
+
+test("approval follows the bar on a secondary display, including above the taskbar", () => {
+  const secondary = { x: 983, y: 1080, width: 1536, height: 816 };
+  const top = { x: 1200, y: 1090, width: 432, height: 123 };
+  const bottom = { ...top, y: 1773 };
+  assert.deepEqual(reviewBounds(secondary, top), {
+    x: 1217,
+    y: 1217,
+    width: 398,
+    height: 300,
+  });
+  assert.equal(reviewBounds(secondary, bottom).y, 1469);
+  assert.equal(reviewBounds(area, { ...top, x: -1500, y: 40 }).x, -1440);
+  assert.equal(reviewBounds(area, { ...top, x: -290, y: 40 }).x, -398);
+});
+
+test("approval fits a small work area beside the bar or centered without it", () => {
+  const small = { x: 0, y: 0, width: 950, height: 460 };
+  const bar = { ...compact, x: 10, y: 200 };
+  assert.equal(reviewBounds(small, bar).x, 446);
+  assert.equal(reviewBounds(small, { ...bar, x: 500 }).x, 98);
+  assert.deepEqual(reviewBounds(small, null), {
+    x: 276,
+    y: 80,
+    width: 398,
+    height: 300,
   });
 });

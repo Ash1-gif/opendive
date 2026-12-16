@@ -51,4 +51,30 @@ class BarBounds {
     return this.last;
   }
 }
-module.exports = { compact, BarBounds };
+// Use the bar's current monitor, independently of the display being shared.
+// Keep both the Stop control and approval buttons on screen when possible.
+function reviewBounds(area, bar) {
+  const width = Math.min(398, area.width);
+  const height = Math.min(300, area.height);
+  const right = area.x + area.width - width;
+  const bottom = area.y + area.height - height;
+  const center = bar ? bar.x + bar.width / 2 : area.x + area.width / 2;
+  let x = Math.round(center - width / 2);
+  let y = Math.round(area.y + (area.height - height) / 2);
+  if (bar) {
+    const below = bar.y + bar.height + 4;
+    const above = bar.y - height - 4;
+    if (below <= bottom) y = below;
+    else if (above >= area.y) y = above;
+    else if (bar.x + bar.width + 4 <= right) x = bar.x + bar.width + 4;
+    else if (bar.x - width - 4 >= area.x) x = bar.x - width - 4;
+    else y = below;
+  }
+  return {
+    x: Math.max(area.x, Math.min(x, right)),
+    y: Math.max(area.y, Math.min(y, bottom)),
+    width,
+    height,
+  };
+}
+module.exports = { compact, BarBounds, reviewBounds };

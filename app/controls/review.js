@@ -1,4 +1,5 @@
 const path = require("node:path");
+const { reviewBounds } = require("../bar-bounds");
 const {
   BrowserWindow,
   ipcMain,
@@ -63,7 +64,14 @@ const shortcut = "CommandOrControl+Shift+Enter";
 function approve(
   { step, item, frame, signal, changed = false },
   tr,
-  { locale = "en", display, globalKeys = true, onShortcut, onVisible } = {},
+  {
+    locale = "en",
+    display,
+    anchor,
+    globalKeys = true,
+    onShortcut,
+    onVisible,
+  } = {},
 ) {
   if (signal.aborted || pending) return Promise.resolve(false);
   const click = step.action.includes("click");
@@ -108,8 +116,17 @@ function approve(
       .toDataURL();
   }
   return new Promise((resolve) => {
-    const { x, y, width, height } = (display || screen.getPrimaryDisplay())
-      .workArea;
+    const placement = () => {
+      const bounds =
+        anchor && !anchor.isDestroyed() && anchor.isVisible()
+          ? anchor.getBounds()
+          : null;
+      const monitor = bounds
+        ? screen.getDisplayMatching(bounds)
+        : screen.getAllDisplays().find((d) => d.id === display?.id) ||
+          screen.getPrimaryDisplay();
+      return reviewBounds(monitor.workArea, bounds);
+    };
     const panel = new BrowserWindow({
       focusable: false,
       frame: false,
@@ -117,10 +134,7 @@ function approve(
       show: false,
       skipTaskbar: true,
       alwaysOnTop: true,
-      width: 398,
-      height: 284,
-      x: Math.round(x + width / 2 - 199),
-      y: Math.round(y + height / 2 - 142),
+      ...placement(),
       backgroundColor: "#251c26",
       webPreferences: {
         sandbox: true,
@@ -130,22 +144,57 @@ function approve(
         preload: path.join(__dirname, "review-preload.js"),
       },
     });
+    const windows = process.platform === "win32" ? require("../native") : null;
+    const handle = windows && panel.getNativeWindowHandle().readBigUInt64LE();
+    const raise = () => {
+      if (!windows?.raiseReview(handle)) panel.moveTop();
+    };
+    const reposition = () => {
+      if (pending !== panel || panel.isDestroyed()) return;
+      panel.setBounds(placement());
+      if (panel.isVisible()) raise();
+    };
+    const visible = () =>
+      !panel.isDestroyed() && panel.isVisible() && !panel.isMinimized();
+    const exposed = () =>
+      visible() && (!windows || windows.reviewExposed(handle));
+    let watch;
     const trusted = (event) =>
       !panel.isDestroyed() &&
       event.sender === panel.webContents &&
       event.senderFrame === panel.webContents.mainFrame;
     const respond = (event, allow) => {
-      if (trusted(event)) finish(allow === true);
+      if (!trusted(event)) return;
+      if (allow === true && ready && !exposed()) return raise();
+      finish(allow === true);
     };
     const painted = (event) => {
       if (!trusted(event) || ready || pending !== panel) return;
       onVisible?.(true);
+      announced = true;
+      reposition();
       panel.showInactive();
+      if (windows && !visible()) return cancel();
+      raise();
+      if (windows) {
+        // Repair a late z-order change without stealing focus. Do not
+        // continuously fight another app that insists on being topmost.
+        let covered = false;
+        watch = setInterval(() => {
+          if (!visible()) return cancel();
+          if (exposed()) covered = false;
+          else if (!covered) {
+            covered = true;
+            raise();
+          }
+        }, 350);
+      }
       ready = true;
       registered =
         globalKeys &&
         globalShortcut.register(shortcut, () => {
-          if (pending !== panel || signal.aborted) return;
+          if (pending !== panel || signal.aborted || !visible()) return;
+          if (!exposed()) return raise();
           onShortcut?.();
           finish(true);
         });
@@ -155,19 +204,26 @@ function approve(
           process.platform === "darwin" ? "⌘ ⇧ ↵" : "Ctrl + Shift + Enter",
         );
     };
-    let registered = false,
+    let announced = false,
+      registered = false,
       ready = false;
     const finish = (answer = false) => {
       if (pending !== panel) return;
+      const approved = answer && ready && !signal.aborted && visible();
       pending = null;
+      anchor?.off("move", reposition);
+      anchor?.off("resize", reposition);
+      screen.off("display-removed", reposition);
+      screen.off("display-metrics-changed", reposition);
+      clearInterval(watch);
       clearTimeout(timer);
       signal.removeEventListener("abort", cancel);
       ipcMain.off("opendive:review", respond);
       ipcMain.off("opendive:painted", painted);
       if (registered) globalShortcut.unregister(shortcut);
       if (!panel.isDestroyed()) panel.destroy();
-      if (ready) onVisible?.(false);
-      resolve(answer && ready && !signal.aborted);
+      if (announced) onVisible?.(false);
+      resolve(approved);
     };
     const cancel = () => finish(false);
     pending = panel;
@@ -177,6 +233,12 @@ function approve(
     ipcMain.on("opendive:review", respond);
     ipcMain.on("opendive:painted", painted);
     panel.webContents.once("preload-error", cancel);
+    anchor?.on("move", reposition);
+    anchor?.on("resize", reposition);
+    screen.on("display-removed", reposition);
+    screen.on("display-metrics-changed", reposition);
+    panel.once("hide", cancel);
+    panel.once("minimize", cancel);
     panel.on("closed", cancel);
     panel.webContents.once("render-process-gone", cancel);
     panel.webContents.setWindowOpenHandler(() => ({ action: "deny" }));

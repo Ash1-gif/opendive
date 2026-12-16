@@ -219,6 +219,7 @@ const guard = new Guard({
     const allowed = await approve(proposal, tr, {
       locale,
       display: shared(),
+      anchor: bar,
       globalKeys: !driver.gnome,
       onVisible: (visible) => {
         ui("review", visible);
