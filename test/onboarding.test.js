@@ -151,11 +151,15 @@ test("permission checks represent the active OS and missing Omarchy tools", () =
     [mac.input, mac.screen, mac.mic],
     ["allow", "ready", "settings"],
   );
+  assert.equal(
+    permissions("linux", null, false, {}, () => false).input,
+    "ready",
+  );
   const win = permissions("win32");
   assert.deepEqual([win.input, win.screen, win.mic], ["ready", "test", "test"]);
   assert.match(
-    permissions("linux", null, true, {}, (bin) => bin !== "wlrctl").detail,
-    /wlrctl/,
+    permissions("linux", null, true, {}, (bin) => bin !== "hyprctl").detail,
+    /hyprctl/,
   );
   assert.equal(
     permissions(

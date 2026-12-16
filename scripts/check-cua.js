@@ -66,6 +66,9 @@ async function test() {
   }
   assert.equal(cursor.theme?.id, "app.opendive.dusk");
   console.log("Native theme, permissions and command catalog passed.");
+  const apps = await client.apps();
+  console.log("Launchable apps", apps.length);
+  for (const app of apps) assert.equal(typeof app.name, "string");
   for (const key of [
     "click",
     "type_text",

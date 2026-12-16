@@ -810,7 +810,8 @@ async function execute(steps, localOnly, resolveStep) {
     if (token !== epoch) throw Error("Cancelled");
     const pointerInput = a.includes("click") || a === "scroll";
 
-    if (!["label", "line", "box", "open", "record"].includes(a)) await check();
+    if (!["label", "line", "box", "open", "launch", "record"].includes(a))
+      await check();
     status(tr(a.replaceAll("_", " ") + "…"));
     // Approval may move the pointer. Preserve the original destination for
     // model clicks that omitted a position. Explicit built-in commands keep
@@ -1381,7 +1382,11 @@ ipcMain.on("command", async (event, input) => {
     // Wayland has no local control map. Don't open GNOME's screen-sharing
     // dialog just to report that a number command has no matching control.
     if (command === undefined || !compositor)
-      await release(false, !["open", "label"].includes(step?.action), saved);
+      await release(
+        false,
+        !["open", "launch", "label"].includes(step?.action),
+        saved,
+      );
     if (token !== epoch) return;
 
     if (saved) {
@@ -1391,7 +1396,8 @@ ipcMain.on("command", async (event, input) => {
       const result = await runWorkflow(input, false);
       if (token === epoch && !signal.aborted) finish(result);
     } else if (step) {
-      if (!["label", "open", "record"].includes(step.action)) await delay(35);
+      if (!["label", "open", "launch", "record"].includes(step.action))
+        await delay(35);
       if (token !== epoch) return;
       const result =
         step.action === "numbers"

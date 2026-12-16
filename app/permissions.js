@@ -55,9 +55,7 @@ function permissions(
       screenDetail: "Uses the same GNOME permission as desktop control.",
     };
   }
-  const missing = (hypr ? ["hyprctl", "wtype", "wlrctl"] : ["xdotool"]).filter(
-    (bin) => !has(bin),
-  );
+  const missing = (hypr ? ["hyprctl"] : []).filter((bin) => !has(bin));
   const unsupported = env.WAYLAND_DISPLAY && !hypr;
   return {
     input: unsupported || missing.length ? "help" : "ready",
@@ -69,7 +67,7 @@ function permissions(
         ? "Install " + missing.join(", ") + " and recheck."
         : hypr
           ? "Hyprland tools found. Use one display."
-          : "X11 input via xdotool.",
+          : "X11 input via Cua Driver.",
     screenDetail:
       hypr && !has("grim") ? "Install grim to capture your display." : null,
   };

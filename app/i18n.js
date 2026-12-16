@@ -174,7 +174,7 @@ const korean = {
     "데스크톱 제어와 같은 GNOME 권한을 사용합니다.",
   "Hyprland tools found. Use one display.":
     "Hyprland 도구가 준비됐습니다. 디스플레이를 하나만 사용하세요.",
-  "X11 input via xdotool.": "xdotool을 통해 X11 입력을 제어합니다.",
+  "X11 input via Cua Driver.": "Cua Driver을 통해 X11 입력을 제어합니다.",
   "Install grim to capture your display.":
     "화면을 캡처하려면 grim을 설치하세요.",
   "Drag to move OpenDive": "드래그하여 OpenDive 이동",
@@ -559,7 +559,7 @@ const simplifiedChinese = {
   "Use Hyprland or an X11 session.": "请使用 Hyprland 或 X11 会话。",
   "Hyprland tools found. Use one display.":
     "已找到 Hyprland 工具。请仅使用一台显示器。",
-  "X11 input via xdotool.": "通过 xdotool 在 X11 中输入。",
+  "X11 input via Cua Driver.": "通过 Cua Driver 在 X11 中输入。",
   "Install grim to capture your display.": "请安装 grim 以截取屏幕画面。",
   "Drag to move OpenDive": "拖动以移动 OpenDive",
   "Ask OpenDive…": "问问 OpenDive…",
@@ -1036,7 +1036,7 @@ const traditionalChinese = {
   "Use Hyprland or an X11 session.": "請使用 Hyprland 或 X11 工作階段。",
   "Hyprland tools found. Use one display.":
     "已找到 Hyprland 工具。請只使用一台顯示器。",
-  "X11 input via xdotool.": "透過 xdotool 在 X11 中輸入。",
+  "X11 input via Cua Driver.": "透過 Cua Driver 在 X11 中輸入。",
   "Install grim to capture your display.": "請安裝 grim 以擷取螢幕畫面。",
   "Drag to move OpenDive": "拖曳以移動 OpenDive",
   "Ask OpenDive…": "問問 OpenDive…",
