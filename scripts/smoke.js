@@ -1165,6 +1165,10 @@ app
         .createFromBitmap(pixels, { width, height })
         .toDataURL();
     };
+    const field = { x: 0.4, y: 0.4, width: 0.2, height: 0.2 };
+    const typing = { action: "type", text: "hello" };
+    assert(patchMatches(image(0), image(80), typing, field));
+    assert(!patchMatches(image(0), image(300), typing, field));
     const samples = [image(40), image(80), image(300)];
     const feedback = new Guard({
       access: { close() {} },

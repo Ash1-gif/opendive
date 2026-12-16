@@ -100,7 +100,7 @@ async function test() {
     await w.loadURL(
       "data:text/html," +
         encodeURIComponent(
-          '<style>body{margin:0;display:grid;place-items:center;height:100vh;background:#f8e5d6}button{width:280px;height:120px;background:#30202e;border-radius:20px;color:white;font:18px system-ui}</style><button onclick="document.title=String(++clicks)">OpenDive test</button><script>window.clicks=0</script>',
+          '<style>body{margin:0;display:grid;place-items:center;height:100vh;background:#f8e5d6}button{width:280px;height:120px;background:#30202e;border-radius:20px;color:white;font:18px system-ui}input{position:absolute;top:24px}</style><input autofocus aria-label="Test input"><button onclick="document.title=String(++clicks)">OpenDive test</button><script>window.clicks=0</script>',
         ),
     );
     w.on("page-title-updated", (_, title) => {
@@ -115,6 +115,9 @@ async function test() {
     w.show();
     w.focus();
     await wait(350);
+    await w.webContents.executeJavaScript(
+      'document.querySelector("input").focus()',
+    );
     const r = w.getBounds();
     assert(Math.abs(r.x + r.width / 2 - bounds.width / 2) <= 1);
     assert(Math.abs(r.y + r.height / 2 - bounds.height / 2) <= 1);
@@ -129,6 +132,11 @@ async function test() {
       win.reviewExposed(self),
     );
     process.send({ window_id: Number(self) });
+    await once(process, "message");
+    const text = await w.webContents.executeJavaScript(
+      'document.querySelector("input").value',
+    );
+    process.send({ typed: text === "opendive" });
     await once(process, "message");
     clearTimeout(timer);
     return;
@@ -157,7 +165,9 @@ async function test() {
         });
         const handle = BigInt(window_id);
         let count = 0;
-        target.on("message", (m) => (count = m.clicks));
+        target.on("message", (m) => {
+          if (m.clicks) count = m.clicks;
+        });
         // Establish fixture focus before exercising input. Windows grants
         // foreground activation to the owning process, not always to Cua.
         for (let i = 0; i < 3; i++) {
@@ -246,6 +256,24 @@ async function test() {
         }
         await check();
         await guard.observe("test");
+        if (button && process.env.GITHUB_ACTIONS === "true") {
+          const type = { action: "type", text: "opendive" };
+          const input = await guard.before(type, check, { nativeInput: true });
+          assert(input.keyboard, "Missing Windows UIA keyboard target");
+          await nativeStep(cua, type, null, bounds, guard.signal, async () => {
+            await check();
+            await guard.checkKeyboard(input, type, check);
+            await check();
+          });
+          await wait(350);
+          const reply = once(target, "message", {
+            signal: AbortSignal.timeout(3000),
+          });
+          target.send("verify");
+          assert.equal((await reply)[0].typed, true);
+          console.log("Cua typed into the verified field");
+          await guard.observe("test");
+        }
         const step = { action: "click", x: 500, y: 500 };
         const proposal = await guard.before(step, check, { nativeInput: true });
         if (button) {

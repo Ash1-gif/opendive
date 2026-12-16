@@ -758,13 +758,21 @@ function mark(s) {
   clearTimeout(clearMarks);
   if (s.action !== "numbers") clearMarks = setTimeout(clearOverlay, 7000);
 }
-async function openProgram(name) {
+const browserContext = (check) =>
+  process.platform === "win32"
+    ? {
+        browser: () => app.getApplicationInfoForProtocol("https://"),
+        active: driver.active,
+        check,
+      }
+    : undefined;
+async function openProgram(name, check) {
   if (folders.includes(name)) {
     const error = await shell.openPath(app.getPath(name));
     if (error) throw Error("Could not open the " + name + " folder.");
     return;
   }
-  await launch(cua, name, guard.signal, true);
+  await launch(cua, name, guard.signal, true, browserContext(check));
 }
 let executing;
 async function act(steps, localOnly = false) {
@@ -853,7 +861,7 @@ async function execute(steps, localOnly, resolveStep) {
         return changed() ? guard.focusChanged(s) : output;
       }
       if (!localOnly) await review(s.text);
-      await launch(cua, s.text, signal);
+      await launch(cua, s.text, signal, false, browserContext(checkFocus));
       await delay(220);
       signal.throwIfAborted();
       if (!localOnly && changed()) return guard.focusChanged(s);
@@ -905,7 +913,7 @@ async function execute(steps, localOnly, resolveStep) {
       continue;
     }
     if (a === "open") {
-      await openProgram(s.text);
+      await openProgram(s.text, checkFocus);
       if (!localOnly) await delay(220);
       await verify();
       signal.throwIfAborted();
@@ -944,6 +952,7 @@ async function execute(steps, localOnly, resolveStep) {
     }
     const stable = async () => {
       await checkFocus();
+      if (before.keyboard) await guard.checkKeyboard(before, s, checkFocus);
       if (!localOnly && a.includes("click")) {
         await guard.recheck(before, s, { check: checkFocus });
         await checkFocus();

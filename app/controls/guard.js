@@ -98,10 +98,13 @@ class Guard {
   get signal() {
     return this.controller.signal;
   }
-  map() {
+  map(observation) {
     const bounds = this.bounds();
     if (!bounds) return Promise.resolve([]);
-    return this.access.run("snapshot").then((s) => controlMap(s, bounds));
+    return this.access.run("snapshot").then((s) => {
+      if (observation) observation.keyboard = s?.keyboard;
+      return controlMap(s, bounds);
+    });
   }
   // Bind the review to the exact control shown, even when several have
   // the same name. Never replace it with a new snapshot at this position.
@@ -145,7 +148,8 @@ class Guard {
     }
     this.observedFocus = this.active();
     this.awaitingScreen = false;
-    const current = (this.observation = { frame, map: this.map() });
+    const current = (this.observation = { frame });
+    current.map = this.map(current);
     if (!share) return "";
     const controls = await current.map;
     return this.observation === current ? hints(controls) : "";
@@ -168,6 +172,41 @@ class Guard {
       (click ? "Click sent. " : "") +
       "The foreground window changed. Remaining actions were skipped. Inspect the new screen. Do not repeat the input or assume it worked."
     );
+  }
+  async checkKeyboard(proposal, step, check) {
+    const { signal } = this;
+    const { keyboard, frame } = proposal;
+    const snapshot = await this.access.run("keyboard");
+    signal.throwIfAborted();
+    const field = snapshot?.keyboard;
+    if (
+      !field ||
+      !["id", "x", "y", "width", "height"].every(
+        (key) => field[key] === keyboard[key],
+      )
+    )
+      stale("Paused · Keyboard focus changed. Nothing was typed.");
+    await check();
+    const display = this.bounds();
+    if (
+      !display ||
+      field.x < display.x ||
+      field.y < display.y ||
+      field.x + field.width > display.x + display.width ||
+      field.y + field.height > display.y + display.height
+    )
+      stale("Paused · The focused control is outside the shared screen.");
+    const area = {
+      x: (field.x - display.x) / display.width,
+      y: (field.y - display.y) / display.height,
+      width: field.width / display.width,
+      height: field.height / display.height,
+    };
+    const now = await this.read();
+    signal.throwIfAborted();
+    if (!this.patchMatches(frame, now, step, area))
+      stale("Paused · The focused control changed. Nothing was typed.");
+    await check();
   }
   async before(
     step,
@@ -210,6 +249,21 @@ class Guard {
     if (!observation) this.observation = { frame, map: null };
     signal.throwIfAborted();
     if (!frame) stale("Paused · No screen image. Check screen sharing.");
+    let keyboard;
+    if (
+      nativeInput &&
+      this.observedFocus &&
+      ["type", "press"].includes(step.action)
+    ) {
+      // Reuse the local fingerprint taken alongside the model image. Within
+      // a batch, read the field following the previous step before review.
+      if (observation?.map) {
+        await observation.map;
+        keyboard = observation.keyboard;
+      } else keyboard = (await this.access.run("keyboard"))?.keyboard;
+      signal.throwIfAborted();
+      await check();
+    }
     // A saved sequence can outlive the connection for which someone
     // reduced model prompts. Always review its sensitive steps.
     if (review && (requireReview || this.asks(step, item))) {
@@ -220,6 +274,9 @@ class Guard {
       signal.throwIfAborted();
       await check(true);
     }
+    // Validate the focused control immediately before dispatch, after the
+    // driver has connected. A blinking video outside this field is irrelevant.
+    if (keyboard) return { keyboard, frame };
     // Cua does not move the pointer before dispatch. Apply the same bounded
     // repaint recovery here and at dispatch, sharing one approval budget.
     if (nativeInput && click) {

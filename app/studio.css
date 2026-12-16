@@ -43,8 +43,11 @@ nav #refresh,
 footer button {
   margin-left: auto;
 }
+.intro {
+  margin: 10px 0 0;
+}
 nav {
-  margin: 22px 0 12px;
+  margin: 10px 0 12px;
   border-bottom: 1px solid #ffffff20;
   gap: 18px;
 }

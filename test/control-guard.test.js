@@ -664,3 +664,56 @@ test("a foreground transition invalidates cached frames and queued actions until
   assert.equal(guard.awaitingScreen, false);
   assert.equal(guard.focusClick, null);
 });
+
+test("typing and Enter bind to the observed field and reject another control in the same window", async () => {
+  const keyboard = { id: "local", x: 120, y: 80, width: 480, height: 40 };
+  for (const scenario of [
+    "same",
+    "moved",
+    "replaced",
+    "missing",
+    "repaint",
+    "cancel",
+  ]) {
+    for (const step of [
+      { action: "type", text: "test" },
+      { action: "press", text: "enter" },
+    ]) {
+      const { guard } = setup({
+        snapshot: () => ({ ...view(), keyboard }),
+        screen: ["motion elsewhere"],
+      });
+      guard.active = () => 1n;
+      guard.access.adapter.keyboard = () => ({
+        keyboard:
+          scenario === "missing"
+            ? null
+            : scenario === "replaced"
+              ? { ...keyboard, id: "other" }
+              : scenario === "moved"
+                ? { ...keyboard, x: 121 }
+                : keyboard,
+      });
+      guard.patchMatches = (a, b, s, area) => {
+        assert.deepEqual(area, { x: 0.1, y: 0.1, width: 0.4, height: 0.05 });
+        assert.equal(b, "motion elsewhere");
+        return scenario !== "repaint";
+      };
+      assert.equal(await guard.observe("image", true), "");
+      const before = await guard.before(step, noop, { nativeInput: true });
+      let inputs = 0;
+      const c = { connect: noop, cursor: noop, call: async () => inputs++ };
+      const send = () =>
+        nativeStep(c, step, null, bounds, guard.signal, async () =>
+          guard.checkKeyboard(
+            before,
+            step,
+            scenario === "cancel" ? () => guard.reset() : noop,
+          ),
+        );
+      if (scenario === "same") await send();
+      else await assert.rejects(send(), /changed|abort/i);
+      assert.equal(inputs, scenario === "same" ? 1 : 0);
+    }
+  }
+});
