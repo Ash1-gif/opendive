@@ -248,6 +248,23 @@ app
       "controller",
     );
     assert.equal(await run('$("showCursor").checked'), true);
+    assert(
+      await run(`(() => {
+        const theme = $("cuaTheme");
+        const style = getComputedStyle(theme);
+        return theme.value === "sunset" && theme.offsetWidth > 0 &&
+          style.borderRadius === getComputedStyle($("pointerMode")).borderRadius &&
+          style.fontFamily.includes("DM Sans") &&
+          theme.getBoundingClientRect().right <= innerWidth;
+      })()`),
+    );
+    for (const theme of ["default", "sunset"]) {
+      await run(`$("cuaTheme").value="${theme}"; $("cuaTheme").onchange()`);
+      assert.equal(
+        await run('dive.invoke("settings").then(p=>p.cuaTheme)'),
+        theme,
+      );
+    }
     for (const enabled of [false, true]) {
       await run('$("showCursor").click()');
       await check('!$("showCursor").disabled');

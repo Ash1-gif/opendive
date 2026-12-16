@@ -503,6 +503,7 @@ nav [aria-pressed="true"] {
 #modelList,
 #guideProvider,
 #language,
+#cuaTheme,
 #pointerMode,
 #reviewMode,
 #speed {
@@ -514,11 +515,55 @@ nav [aria-pressed="true"] {
   border-radius: 10px;
   padding: 9px;
 }
+#cuaTheme,
 #pointerMode,
 #reviewMode {
   width: auto;
   padding: 6px 8px;
   font-weight: 500;
+}
+#cuaTheme {
+  cursor: pointer;
+  padding-inline: 12px;
+  transition: border-color 120ms ease;
+}
+#settings #cuaTheme:is(:hover, :focus-visible, :open) {
+  border-color: var(--accent);
+}
+@supports (appearance: base-select) {
+  #cuaTheme,
+  #cuaTheme::picker(select) {
+    appearance: base-select;
+  }
+  #cuaTheme::picker(select) {
+    margin-block: 4px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 6px 16px #301d2a24;
+    padding: 4px;
+    font: inherit;
+  }
+  #cuaTheme::picker-icon {
+    color: var(--muted);
+    align-self: center;
+  }
+  #cuaTheme:open::picker-icon {
+    rotate: 180deg;
+  }
+  #cuaTheme option {
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  #cuaTheme option:checked {
+    color: var(--accent);
+    background: light-dark(#fff0e6, #442a2c);
+  }
+  #cuaTheme option:is(:hover, :focus-visible) {
+    background: var(--line);
+  }
 }
 .languagePicker {
   display: flex;

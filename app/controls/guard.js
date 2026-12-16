@@ -186,6 +186,14 @@ class Guard {
       signal.throwIfAborted();
       await check(true);
     }
+    // Cua does not move the pointer before dispatch. Apply the same bounded
+    // repaint recovery here and at dispatch, sharing one approval budget.
+    if (nativeInput && click) {
+      const proposal = { frame, target: item?.target, item };
+      await this.recheck(proposal, step, { check }, true);
+      await check();
+      return proposal;
+    }
     // A target must still look as it did in the proposal after confirmation.
     // This also protects unlabelled controls and apps with no accessibility API.
     {
@@ -232,32 +240,46 @@ class Guard {
     }
     return { frame, target: item.target, item };
   }
-  async recheck({ target, frame, item }, step, hover) {
+  async recheck(proposal, step, context, afterReview = false) {
+    const { target, frame, item } = proposal;
     const { signal } = this;
     const verifyIdentity = async () => {
       signal.throwIfAborted();
       if (target && !(await this.access.run("matches", target))) stale();
       signal.throwIfAborted();
     };
-    const read = async () => {
-      await verifyIdentity();
+    const read = async (verify = true) => {
+      if (verify) await verifyIdentity();
+      signal.throwIfAborted();
       const image = await this.read();
       signal.throwIfAborted();
       if (!image) stale();
       return image;
     };
     const changed = "Paused · The target changed near the click.";
-    const now = await read();
+    // Dispatch always verifies the native identity. The earlier post-dialog
+    // check only needs to query accessibility if the preview changed.
+    const now = await read(!afterReview);
     if (this.patchMatches(frame, now, step)) return;
-    // A hover effect can repaint a button. Never transfer an approval to a
-    // different image. Only offer a fresh review for the same native control.
-    if (!hover || !target || item?.target !== target || step.action !== "click")
-      stale(changed);
+    if (!context) stale(changed);
+    // A closing dialog, pointer or animation can appear in one video frame.
+    // Retry the observation once, never the input, even without an AX label.
     await this.delay(125);
-    await hover.check();
+    signal.throwIfAborted();
+    await context.check();
     const preview = await read();
     if (this.patchMatches(frame, preview, step)) return;
-    await hover.check();
+    // Never transfer an approval to a changed image. Only the original,
+    // verified control may receive one fresh review for a single click.
+    if (
+      proposal.renewed ||
+      !target ||
+      item?.target !== target ||
+      step.action !== "click"
+    )
+      stale(changed);
+    await context.check();
+    signal.throwIfAborted();
     if (
       !(await this.approve({
         step,
@@ -270,12 +292,18 @@ class Guard {
       throw Error("Action cancelled");
     signal.throwIfAborted();
     await this.delay(85);
-    await hover.check(true);
-    await verifyIdentity();
-    await hover.restore();
+    signal.throwIfAborted();
+    await context.check(true);
+    if (context.restore) {
+      await verifyIdentity();
+      await context.restore();
+    }
     const fresh = await read();
     if (!this.patchMatches(preview, fresh, step)) stale(changed);
-    await hover.check();
+    await context.check();
+    signal.throwIfAborted();
+    proposal.frame = preview;
+    proposal.renewed = true;
     // Feedback must be measured from the confirmed hover state.
     this.observation = { frame: preview, map: null };
   }

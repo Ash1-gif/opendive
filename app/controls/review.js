@@ -10,13 +10,20 @@ const {
 
 // Compare the same patch of the proposed and current view. This catches a
 // moving target even when the app offers no usable accessibility metadata.
-function region(frame, step, marker) {
-  const image = nativeImage.createFromDataURL(frame);
+function region(frame, step, marker, compare = false) {
+  const image =
+    typeof frame === "string" ? nativeImage.createFromDataURL(frame) : frame;
   const { width, height } = image.getSize();
   if (!width || !height) throw Error("Cannot check the current screen.");
   if (!step.action.includes("click")) return image;
-  const w = Math.min(240, width),
-    h = Math.min(108, height);
+  // Capture caps the long edge at 1440. On a 32:9 desktop a fixed patch
+  // would cover twice as much in each direction as on a 16:9 desktop.
+  // Keep the full preview for the user and scale only the comparison.
+  const scale = compare
+    ? Math.max(0.5, Math.min(1, (height * 16) / (width * 9)))
+    : 1;
+  const w = Math.min(Math.round(240 * scale), width),
+    h = Math.min(Math.round(108 * scale), height);
   const x = Math.min(
     width - w,
     Math.max(0, Math.round((step.x * width) / 1000 - w / 2)),
@@ -34,11 +41,13 @@ function region(frame, step, marker) {
 function patchMatches(old, current, step) {
   if (!old || !current) return false;
   if (old === current) return !nativeImage.createFromDataURL(old).isEmpty();
-  const a = region(old, step),
-    b = region(current, step);
-  const size = a.getSize(),
-    other = b.getSize();
+  const previous = nativeImage.createFromDataURL(old);
+  const next = nativeImage.createFromDataURL(current);
+  const size = previous.getSize(),
+    other = next.getSize();
   if (size.width !== other.width || size.height !== other.height) return false;
+  const a = region(previous, step, null, true),
+    b = region(next, step, null, true);
   const first = a.toBitmap(),
     second = b.toBitmap();
   if (!first.length || first.length !== second.length) return false;

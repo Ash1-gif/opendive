@@ -7,9 +7,71 @@ const { setTimeout: wait } = require("node:timers/promises");
 const { approve, patchMatches, reviewing } = require("../app/controls/review");
 const { translate } = require("../app/i18n");
 const { portalDisplay } = require("../app/gnome");
+const { Guard } = require("../app/controls/guard");
+const { nativeStep } = require("../app/cua-actions");
+
+async function checkClick(step) {
+  const bounds = { width: 3840, height: 1080, x: 0, y: 0 };
+  const jpeg = (left, height = 405) => {
+    const width = 1440;
+    const pixels = Buffer.alloc(width * height * 4, 255);
+    for (let y = 192; y < 212; y++) {
+      for (let x = left; x < left + 20; x++)
+        pixels.writeUInt32LE(0xff000000, 4 * (y * width + x));
+    }
+    return (
+      "data:image/jpeg;base64," +
+      nativeImage
+        .createFromBitmap(pixels, { width, height })
+        .toJPEG(78)
+        .toString("base64")
+    );
+  };
+  const initial = jpeg(0),
+    nearby = jpeg(804),
+    covered = jpeg(710);
+  assert(!patchMatches(initial, jpeg(0, 410), step));
+  assert(!patchMatches(initial, covered, step));
+  assert(patchMatches(initial, nearby, step));
+  const frames = [covered, nearby, nearby, covered, covered];
+  const guard = new Guard({
+    bounds: () => null,
+    access: { close() {} },
+    read: () => frames.shift(),
+    approve: async () => true,
+    patchMatches,
+  });
+  let clicks = 0;
+  const check = async () => {};
+  const driver = {
+    connect: check,
+    cursor: check,
+    call: async (name, args) => {
+      if (name === "get_screen_size") return bounds;
+      assert.equal(name, "click");
+      assert.deepEqual(args, { scope: "desktop", x: 1920, y: 540 });
+      clicks++;
+    },
+  };
+  const run = async () => {
+    await guard.observe(initial);
+    const proposal = await guard.before(step, check, { nativeInput: true });
+    await nativeStep(driver, step, null, bounds, guard.signal, () =>
+      guard.recheck(proposal, step, { check }),
+    );
+  };
+  await run();
+  await assert.rejects(run(), /target changed near the click/);
+  assert.equal(clicks, 1);
+  assert.equal(frames.length, 0);
+  console.log(
+    "Ultrawide JPEG review, transient repaint and changed click target passed",
+  );
+}
 
 module.exports = async function checkControls(bar) {
   const step = { action: "click", x: 500, y: 500 };
+  await checkClick(step);
   const image = (value) =>
     nativeImage
       .createFromBitmap(Buffer.alloc(320 * 140 * 4, value), {

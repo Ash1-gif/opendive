@@ -75,6 +75,9 @@ jobs:
       - name: Check Cua on X11
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run test:driver
+      - name: Verify native click delivery on an isolated X11 display
+        if: runner.os == 'Linux'
+        run: xvfb-run -a node scripts/start.js scripts/check-cua-x11.js
       - name: Warm up Python before the timed GNOME helper test
         if: runner.os == 'Windows' && runner.arch == 'ARM64'
         run: python -I -B --version

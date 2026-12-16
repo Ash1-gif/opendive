@@ -919,12 +919,17 @@ async function execute(steps, localOnly, resolveStep) {
       }
     }
     const focus = driver.active?.();
-    const stable = async () => {
-      await check();
+    const checkFocus = async (reviewed = false) => {
+      await check(reviewed);
       if (focus && driver.active() !== focus)
         throw Error("Paused · Focus changed.");
-      if (!localOnly && a.includes("click")) await guard.recheck(before, s);
-      await check();
+    };
+    const stable = async () => {
+      await checkFocus();
+      if (!localOnly && a.includes("click")) {
+        await guard.recheck(before, s, { check: checkFocus });
+        await checkFocus();
+      }
     };
     const escape =
       a === "press" &&

@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { validate } = require("../app/commands");
 const { Guard, needsReview } = require("../app/controls/guard");
+const { nativeStep } = require("../app/cua-actions");
 const { controlMap, hints, hit, cleanName } = require("../app/controls/map");
 const { Access } = require("../app/controls/platform");
 const { saveConfig, reviewModes } = require("../app/providers");
@@ -534,6 +535,61 @@ test("open aliases resolve to listed programs and still run without review", () 
   for (const text of ["Safari", "Google Chrome", "Finder", "System Settings"]) {
     const [step] = validate([{ action: "open", text }]);
     assert.equal(needsReview(step), false, text);
+  }
+});
+
+test("Cua checks the approved image after dismissal and again at dispatch", async () => {
+  for (const [scenario, frames, expectedClicks, expectedReviews] of [
+    ["unchanged", ["before", "before"], 1, 1],
+    ["closing panel", ["panel", "before", "before"], 1, 1],
+    ["cursor flash", ["before", "cursor", "before"], 1, 1],
+    ["repaint", ["hover", "hover", "hover", "hover"], 1, 2],
+    ["late repaint", ["before", "hover", "hover", "hover"], 1, 2],
+    ["replaced", ["before", "hover", "hover"], 0, 1],
+    ["unknown", ["before", "other", "other"], 0, 1],
+    ["cancel", ["hover", "hover"], 0, 2],
+    ["drift", ["hover", "hover", "other"], 0, 2],
+    ["second change", ["hover", "hover", "hover", "other", "other"], 0, 2],
+    ["stop", ["panel", "before"], 0, 1],
+  ]) {
+    let clicks = 0,
+      reviews = 0;
+    const raw = ["closing panel", "cursor flash", "unknown"].includes(scenario);
+    const { guard } = setup({
+      screen: frames,
+      snapshot: () => (raw ? null : view(button)),
+      matches: () => scenario !== "replaced",
+      allow: ({ frame, changed }) => {
+        reviews++;
+        assert.equal(frame, reviews === 1 ? "before" : "hover");
+        if (reviews === 2) assert.equal(changed, true);
+        return reviews === 1 || scenario !== "cancel";
+      },
+    });
+    const signal = guard.signal;
+    guard.delay = async (ms) => {
+      if (scenario === "stop" && ms === 125) guard.reset();
+    };
+    const cua = {
+      connect: noop,
+      cursor: noop,
+      call: async (name) => {
+        if (name === "get_screen_size") return bounds;
+        assert.equal(name, "click");
+        clicks++;
+      },
+    };
+    await guard.observe("before");
+    const run = async () => {
+      const before = await guard.before(click, noop, { nativeInput: true });
+      await nativeStep(cua, click, null, bounds, signal, () =>
+        guard.recheck(before, click, { check: noop }),
+      );
+    };
+    if (expectedClicks) await run();
+    else await assert.rejects(run(), /cancelled|changed|abort/i, scenario);
+    assert.equal(clicks, expectedClicks, scenario);
+    assert.equal(reviews, expectedReviews, scenario);
   }
 });
 
