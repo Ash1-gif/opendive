@@ -94,6 +94,7 @@ const {
   movedDuringAction,
   watchMovement,
   releaseWindowsBar,
+  releaseReason,
   pauseReason,
   alignWindowsPointer,
   settlePointer,
@@ -233,14 +234,14 @@ const guard = new Guard({
       await driver.waitForApprovalRelease({
         signal: proposal.signal,
         interrupted: () =>
-          bar.isDestroyed() ||
-          bar.isFocused() ||
-          !window ||
-          driver.active() !== window ||
-          movedDuringAction(
-            config.pointerMode,
+          releaseReason(
+            bar,
+            driver,
+            window,
             origin,
             screen.getCursorScreenPoint(),
+            config.pointerMode,
+            false,
           ),
       });
     }
@@ -477,7 +478,7 @@ async function testSharing() {
     }
   }
 }
-async function release(forVoice = false) {
+async function release(forVoice = false, needsTarget = true, workflow = false) {
   await share();
   if (!bar || bar.isDestroyed()) return;
   if (!bar.isFocused()) {
@@ -494,12 +495,27 @@ async function release(forVoice = false) {
     if (driver.gnome) await driver.release();
     return;
   }
-  if (process.platform === "win32" && !forVoice)
-    return releaseWindowsBar(bar, driver, previous);
+  if (process.platform === "win32") {
+    const target = previous,
+      token = epoch;
+    releaseWindowsBar(bar, driver, target);
+    await delay(70);
+    if (token !== epoch || bar.isDestroyed()) return;
+    // The workflow guard permits labels while focused and refuses mixed input.
+    if (workflow && bar.isFocused()) return;
+    if (
+      needsTarget &&
+      (bar.isFocused() || (target && driver.active() !== target))
+    )
+      throw Error(
+        forVoice
+          ? "Paused · Focus the intended window and try voice again."
+          : "Paused · Focus the intended window and try again.",
+      );
+    return;
+  }
   bar.blur();
   if (previous) driver.focus?.(previous);
-  // Allow the Windows foreground change to settle before the voice target check.
-  if (process.platform === "win32") await delay(70);
 }
 function watchEscape() {
   if (!globalShortcut.isRegistered("Escape"))
@@ -521,7 +537,21 @@ function watchEscape() {
       escapeTime = now;
     });
 }
-let cursorVisible = false;
+let cursorVisible = false,
+  cursorExcluded = false;
+function excludeFromCapture(win) {
+  if (
+    process.platform !== "win32" ||
+    Number(require("node:os").release().split(".")[2]) < 19041
+  )
+    return false;
+  try {
+    win.setContentProtection(true);
+    return win.isContentProtected();
+  } catch {
+    return false;
+  }
+}
 function clearOverlay() {
   cursorVisible = false;
   clearTimeout(clearMarks);
@@ -640,7 +670,7 @@ async function capture() {
 }
 async function media(kind, arg) {
   // A local cursor must never count as a visible effect of an action.
-  if (cursorVisible) {
+  if (cursorVisible && !cursorExcluded) {
     const token = epoch;
     clearOverlay();
     await delay(55);
@@ -706,7 +736,7 @@ function showCursor(point, bounds, action) {
     click: action.includes("click"),
   });
   clearTimeout(clearMarks);
-  clearMarks = setTimeout(clearOverlay, 780);
+  clearMarks = setTimeout(clearOverlay, 1650);
 }
 function mark(s) {
   if (cursorVisible) clearOverlay();
@@ -809,6 +839,28 @@ async function execute(steps, localOnly, resolveStep) {
       if (!(x >= 0 && y >= 0 && x < 1000 && y < 1000))
         throw Error("Pointer outside the primary display.");
       s = { ...s, x, y };
+    }
+    // Preview the proposed position without injecting input. The click pulse
+    // is reserved for an action that actually reached the desktop.
+    if (pointerInput || a === "move") {
+      const proposed =
+        s.x == null
+          ? last
+          : {
+              x:
+                bounds.x +
+                Math.min(
+                  bounds.width - 1,
+                  Math.round((s.x * bounds.width) / 1000),
+                ),
+              y:
+                bounds.y +
+                Math.min(
+                  bounds.height - 1,
+                  Math.round((s.y * bounds.height) / 1000),
+                ),
+            };
+      showCursor(proposed, bounds, "move");
     }
     const before = localOnly
       ? {}
@@ -1247,30 +1299,15 @@ ipcMain.handle("voice", async (_, automatic = false) => {
     }
   }
   if (requested !== epoch) return;
-  const target = previous;
   try {
     await release(true);
   } catch (e) {
-    // Stop closes the GNOME session that release() was waiting for.
-    if (requested === epoch) throw e;
+    if (requested !== epoch) return;
+    if (process.platform !== "win32") throw e;
+    stop(tr(e.message));
+    return;
   }
   if (requested !== epoch) return;
-  // Windows can leave the bar focused after blur and SetForegroundWindow.
-  // Yield once before listening; a later refocus must still interrupt the turn.
-  if (
-    process.platform === "win32" &&
-    !bar.isDestroyed() &&
-    bar.isVisible() &&
-    bar.isFocused()
-  ) {
-    bar.hide();
-    if (requested !== epoch || bar.isDestroyed()) return;
-    bar.showInactive();
-    if (!target || bar.isFocused() || driver.active() !== target) {
-      stop(tr("Paused · Focus the intended window and try voice again."));
-      return;
-    }
-  }
   voice = true;
   ui("busy", false);
   tray.setToolTip(listeningTip());
@@ -1366,18 +1403,19 @@ async function waylandCommand(event, input) {
 async function waitInputRelease(token) {
   const origin = screen.getCursorScreenPoint();
   const window = driver.active?.();
+  const focused = bar?.isFocused();
   await driver.waitForEnterRelease({
     signal: guard.signal,
     interrupted: () =>
       token !== epoch ||
-      bar?.isDestroyed() ||
-      bar?.isFocused() ||
-      !window ||
-      driver.active?.() !== window ||
-      movedDuringAction(
-        config.pointerMode,
+      releaseReason(
+        bar,
+        driver,
+        window,
         origin,
         screen.getCursorScreenPoint(),
+        config.pointerMode,
+        focused,
       ),
   });
 }
@@ -1407,14 +1445,16 @@ ipcMain.on("command", async (event, input) => {
     // Only grant a release window to Enter already held at submission.
     // A button submit or a later keypress must use the normal input guard.
     const enterHeld = driver.enterHeld?.();
-    // Wayland has no local control map. Don't open GNOME's screen-sharing
-    // dialog just to report that a number command has no matching control.
-    if (command === undefined || !compositor) await release();
-    if (token !== epoch) return;
+    // Wait with the original focus intact, before Windows hands the target back.
     if (enterHeld) {
       await waitInputRelease(token);
       if (token !== epoch) return;
     }
+    // Wayland has no local control map. Don't open GNOME's screen-sharing
+    // dialog just to report that a number command has no matching control.
+    if (command === undefined || !compositor)
+      await release(false, !["open", "label"].includes(step?.action), saved);
+    if (token !== epoch) return;
 
     if (saved) {
       await delay(35);
@@ -1586,7 +1626,8 @@ else
       ...compact,
       ...(mac ? { type: "panel" } : type),
     });
-    visibility = new Visibility(bar);
+    visibility = new Visibility(bar, excludeFromCapture(bar));
+    cursorExcluded = excludeFromCapture(overlay);
     if (waylandOnly)
       bar.on("blur", () => {
         previous = undefined;
@@ -1602,10 +1643,17 @@ else
     };
     bar.on(process.platform === "linux" ? "move" : "moved", fitAfterDrag);
     bar.once("closed", () => clearTimeout(moved));
-    if (process.platform === "win32")
-      stopActiveWatch = watchActiveWindow(bar, () => {
-        previous = driver.active();
-      });
+    if (process.platform === "win32") {
+      const self = bar.getNativeWindowHandle().readBigUInt64LE();
+      const remember = () => {
+        const active = driver.active();
+        if (active !== self) previous = active;
+      };
+      // WM_MOUSEACTIVATE arrives before the bar takes focus. Sampling alone
+      // can miss the app the user just selected between two timer ticks.
+      bar.hookWindowMessage(0x0021, remember);
+      stopActiveWatch = watchActiveWindow(bar, remember);
+    }
     const toggle = () => {
       if (bar.isFocused()) {
         stop();

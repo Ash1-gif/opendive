@@ -103,7 +103,7 @@ async function typeWindowsText(text, driver, check, delay) {
   for (const character of text) {
     await check();
     if (!target || driver.active() !== target)
-      throw Error("Paused · The target changed. Ask again.");
+      throw Error("Paused · The target changed while typing.");
     await driver.type(character);
     await delay(15);
   }
@@ -126,13 +126,19 @@ async function waitForRelease(
   for (;;) {
     signal.throwIfAborted();
     const down = [...windowsKeys(held)];
-    if (
-      now() >= deadline ||
-      interrupted() ||
-      [1, 2, 4, 5, 6].some((button) => held(button) < 0) ||
-      down.some((key) => !remaining.has(key))
-    )
-      throw Error("Paused · You took control");
+    if (now() >= deadline)
+      throw Error("Paused · Release the shortcut and try again.");
+    const reason = interrupted();
+    if (reason)
+      throw Error(
+        typeof reason === "string"
+          ? reason
+          : "Paused · Focus changed during submission.",
+      );
+    if ([1, 2, 4, 5, 6].some((button) => held(button) < 0))
+      throw Error("Paused · Mouse button held");
+    if (down.some((key) => !remaining.has(key)))
+      throw Error("Paused · Keyboard input detected");
     if (!down.length) return;
     remaining = new Set(down);
     await delay(12);
@@ -150,19 +156,31 @@ function waitForEnterRelease(held, options) {
 
 // Only during the initial handoff. Later focus changes must still pause work.
 function releaseWindowsBar(bar, driver, previous) {
-  bar.blur();
+  // Windows may refuse SetForegroundWindow once the bar has already blurred.
+  // Request the known window while we still own foreground activation.
   if (previous) driver.focus(previous);
-  if (previous && bar.isFocused() && bar.isVisible()) {
-    bar.hide();
-    bar.showInactive();
-    // As with voice startup, never hand input to an unrelated fallback window.
-    if (!bar.isFocused() && driver.active() !== previous) {
-      // Retain focus for labels. The regular guard blocks desktop input.
-      bar.focus();
-      if (!bar.isFocused())
-        throw Error("Paused · The target changed. Ask again.");
+  if (!bar.isFocused()) return;
+  bar.blur();
+  if (bar.isFocused() && bar.isVisible()) {
+    // Yield activation, never visibility. The window stays available for Stop.
+    bar.setFocusable(false);
+    try {
+      bar.blur();
+    } finally {
+      bar.setFocusable(true);
     }
   }
+}
+function releaseReason(bar, driver, window, origin, current, mode, focused) {
+  if (
+    bar?.isDestroyed() ||
+    bar?.isFocused() !== focused ||
+    !window ||
+    driver.active?.() !== window
+  )
+    return "Paused · Focus changed during submission.";
+  if (movedDuringAction(mode, origin, current)) return "Paused · Pointer moved";
+  return false;
 }
 
 function pauseReason(moved, driver, bar) {
@@ -175,6 +193,7 @@ function pauseReason(moved, driver, bar) {
 
 module.exports = {
   releaseWindowsBar,
+  releaseReason,
   pauseReason,
   pointerMode,
   movedDuringAction,

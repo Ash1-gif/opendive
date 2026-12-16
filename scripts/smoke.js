@@ -489,15 +489,55 @@ app
           JSON.stringify(value) +
           ';document.getElementById("command").requestSubmit()',
       );
+    // Hand the bar a known, local foreground target instead of a window
+    // left behind by the approval test (or by the user's desktop).
+    let fixture;
+    if (process.platform === "win32") {
+      fixture = new BrowserWindow({
+        width: 200,
+        height: 100,
+        show: false,
+        skipTaskbar: true,
+      });
+      await fixture.loadURL("data:text/html,<title>Test</title>");
+      fixture.show();
+      fixture.focus();
+      assert(fixture.isFocused());
+      const orig = driver.active,
+        ofocus = driver.focus;
+      const handle = fixture.getNativeWindowHandle().readBigUInt64LE();
+      driver.active = () => (fixture.isFocused() ? handle : null);
+      driver.focus = (id) => {
+        assert.equal(id, handle);
+        fixture.focus();
+      };
+      fixture.once("closed", () => {
+        driver.active = orig;
+        driver.focus = ofocus;
+      });
+      secondLaunch([], false);
+      assert(bar.isFocused());
+      if (Number(require("node:os").release().split(".")[2]) >= 19041)
+        assert(bar.isContentProtected());
+      await wait(180);
+      await run('if(!$("settings").hidden)$("back").click()');
+      await check('$("settings").hidden');
+    }
     const t = performance.now();
     await send("label Hello");
     await check('document.getElementById("answer").textContent==="Done"');
+    if (fixture) {
+      assert(fixture.isFocused());
+      assert(bar.isVisible());
+    }
     logTiming(
       "Label dispatch observed within",
       Math.round(performance.now() - t),
       "ms",
     );
-    const overlay = BrowserWindow.getAllWindows().find((w) => w !== bar);
+    const overlay = BrowserWindow.getAllWindows().find((w) =>
+      w.webContents.getURL().endsWith("overlay.html"),
+    );
     // The bar and overlay receive separate IPC messages. The bar can display
     // Done before the overlay renderer has inserted the label.
     const waitForLabel = (text) =>
@@ -763,6 +803,7 @@ app
     );
     console.log("Language selection and RTL labels passed");
     console.log("Settings, overlay and offline error passed");
+    fixture?.destroy();
     // macOS asks for microphone permission before checking the voice service.
     if (process.platform !== "darwin") {
       const originalFetch = global.fetch;
@@ -845,7 +886,12 @@ app
             await run('dive.send("stop")');
 
             // Simulate a failed first handoff and different OS fallback targets.
+            const setFocusable = bar.setFocusable;
+            let fallback;
             bar.blur = () => {};
+            bar.setFocusable = (value) => {
+              if (!value) fallback?.();
+            };
             driver.focus = () => 0;
             let transcriptions = 0;
             global.fetch = async (url) => {
@@ -858,10 +904,10 @@ app
               target.focus();
               secondLaunch([], false);
               assert(bar.isFocused());
-              bar.once("hide", () => {
+              fallback = () => {
                 if (next) next.show();
                 else driver.active = () => null;
-              });
+              };
               const session = await run('dive.invoke("voice")');
               assert.equal(driver.active(), next ? other : null);
               speak();
@@ -878,9 +924,12 @@ app
             driver.active = () => (target.isFocused() ? handle : null);
             target.focus();
             secondLaunch([], false);
-            bar.once("hide", () => target.focus());
+            fallback = () => target.focus();
+            bar.once("hide", assert.fail);
             assert(await run('dive.invoke("voice")'));
             assert(bar.isVisible() && !bar.isFocused());
+            bar.off("hide", assert.fail);
+            bar.setFocusable = setFocusable;
             assert(target.isFocused());
 
             // Hold transcription open while the user returns to the bar.
@@ -1043,6 +1092,7 @@ app
         let clicks = 0;
         driver.move = assert.fail;
         driver.click = () => {
+          if (!clicks) assert(overlay.isVisible() && !overlay.isFocused());
           clicks++;
         };
         await run('$("answer").textContent=""');

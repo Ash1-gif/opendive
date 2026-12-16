@@ -102,7 +102,9 @@ Focus a scratch document before testing. Commands use the active application's k
 
 ## OpenDive cursor
 
-A sunset pointer briefly marks where OpenDive moves, scrolls or clicks. A ring marks a click, including when a native button is activated without moving your mouse. The indicator lets clicks pass through and stays out of the way of numbered controls and labels. It does not create a second input device.
+The sunset pointer previews a proposed position before a move, scroll or click. The preview alone does not mean a click was approved. A ring marks a click, including when a native button is activated without moving your mouse. The indicator lets clicks pass through and stays out of the way of numbered controls and labels. It does not create a second input device.
+
+On Windows 10 version 2004 and later, OpenDive requests that Windows exclude its bar and pointer from screen captures. They can be absent from screen sharing or recordings. The bar stays visible during normal screen checks and may step aside for an action directly underneath it. Other systems may hide the bar during a screen check.
 
 Turn **Settings → Preferences → Show OpenDive cursor** off to hide it. This takes effect immediately, even without a connection. **Slower mouse movement** makes each movement easier to follow.
 

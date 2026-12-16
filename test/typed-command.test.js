@@ -102,7 +102,7 @@ test("only a held Enter waits and takeover prevents dispatch", async (t) => {
       checks.push(interrupted());
       change();
       const paused = interrupted();
-      checks.push(paused);
+      checks.push(Boolean(paused));
       if (paused) throw Error("Paused · You took control");
     },
   };

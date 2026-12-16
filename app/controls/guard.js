@@ -46,8 +46,8 @@ function repeats(attempt, retry) {
     Math.abs(attempt.y - retry.y) < 5
   );
 }
-const stale = () => {
-  throw Error("Paused · The target changed. Ask again.");
+const stale = (reason = "Paused · The target changed. Ask again.") => {
+  throw Error(reason);
 };
 
 class Guard {
@@ -171,7 +171,7 @@ class Guard {
     const frame = observation?.frame ?? (await this.read());
     if (!observation) this.observation = { frame, map: null };
     signal.throwIfAborted();
-    if (!frame) stale();
+    if (!frame) stale("Paused · No screen image. Check screen sharing.");
     // A saved sequence can outlive the connection for which someone
     // reduced model prompts. Always review its sensitive steps.
     if (review && (requireReview || this.asks(step, item))) {
@@ -187,7 +187,12 @@ class Guard {
     {
       const now = await this.read();
       signal.throwIfAborted();
-      if (!this.patchMatches(frame, now, step)) stale();
+      if (!this.patchMatches(frame, now, step))
+        stale(
+          step.action.includes("click")
+            ? "Paused · The target changed near the click."
+            : "Paused · The target changed on screen.",
+        );
     }
     await check();
     if (!item) return { frame };
@@ -229,7 +234,12 @@ class Guard {
     signal.throwIfAborted();
     const now = await this.read();
     signal.throwIfAborted();
-    if (!this.patchMatches(frame, now, step)) stale();
+    if (!this.patchMatches(frame, now, step))
+      stale(
+        step.action.includes("click")
+          ? "Paused · The target changed near the click."
+          : "Paused · The target changed on screen.",
+      );
   }
   async after(step, more) {
     if (!mutates(step)) return "";

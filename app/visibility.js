@@ -1,6 +1,7 @@
 // Only restore a window we parked ourselves. User-initiated hides take priority.
 class Visibility {
-  constructor(win) {
+  constructor(win, excluded = false) {
+    this.excluded = excluded;
     this.win = win;
   }
   // Automatic listening can hand focus back before the first paint on Windows.
@@ -10,6 +11,9 @@ class Visibility {
       this.win.showInactive();
   }
   park(point) {
+    // Leave Stop visible during captures. A physical click behind the bar
+    // must still reach its target. Never park an explicitly focused bar.
+    if (this.excluded && !point) return false;
     if (this.win.isDestroyed() || !this.win.isVisible() || this.win.isFocused())
       return false;
     if (point) {

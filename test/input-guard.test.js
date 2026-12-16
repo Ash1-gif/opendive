@@ -130,15 +130,18 @@ test("Windows waits for the approval keys to lift before allowing input", async 
 test("Windows rejects other input, a fresh modifier or re-pressed Enter during approval", async () => {
   for (const key of [1, 2, 4, 5, 6, 13, 18, 27, 65, 0xa1, 0xa3]) {
     const keys = approvalKeys([[13, 16, 17], [16, 17], [16, 17, key], []]);
-    await assert.rejects(keys.run(), /You took control/);
+    await assert.rejects(
+      keys.run(),
+      key <= 6 ? /Mouse button/ : /Keyboard input/,
+    );
   }
   const changed = approvalKeys([[16], [16], []], { interruptAt: 1 });
-  await assert.rejects(changed.run(), /You took control/);
+  await assert.rejects(changed.run(), /Focus changed/);
 });
 
 test("Windows fails closed on a stuck approval shortcut or Stop", async () => {
   const stuck = approvalKeys([[13, 16, 17]]);
-  await assert.rejects(stuck.run(), /You took control/);
+  await assert.rejects(stuck.run(), /Release the shortcut/);
   assert.equal(stuck.elapsed(), 600);
   const stopped = approvalKeys([[13], []], { stopAt: 1 });
   await assert.rejects(stopped.run(), { name: "AbortError" });
@@ -156,14 +159,17 @@ test("Windows waits for the submitting Enter to lift alone", async () => {
 test("Windows pauses typed commands on another key, focus change, pointer input, Stop or a stuck Enter", async () => {
   for (const key of [1, 2, 4, 5, 6, 16, 17, 18, 27, 65]) {
     const keys = enterKeys([[13], [13, key], []]);
-    await assert.rejects(keys.run(), /You took control/);
+    await assert.rejects(
+      keys.run(),
+      key <= 6 ? /Mouse button/ : /Keyboard input/,
+    );
   }
   const focus = enterKeys([[13], [13], []], { interruptAt: 2 });
-  await assert.rejects(focus.run(), /You took control/);
+  await assert.rejects(focus.run(), /Focus changed/);
   const stopped = enterKeys([[13], [13], []], { stopAt: 1 });
   await assert.rejects(stopped.run(), { name: "AbortError" });
   const stuck = enterKeys([[13]]);
-  await assert.rejects(stuck.run(), /You took control/);
+  await assert.rejects(stuck.run(), /Release the shortcut/);
   assert.equal(stuck.elapsed(), 600);
 });
 
@@ -294,11 +300,12 @@ test("release lingering Windows focus once and honor subsequent manual focus", (
     blur: () => calls.push("blur"),
     isFocused: () => focused,
     isVisible: () => true,
-    hide: () => {
-      focused = false;
-      calls.push("hide");
+    hide: assert.fail,
+    showInactive: assert.fail,
+    setFocusable(value) {
+      calls.push(value);
+      if (!value) focused = false;
     },
-    showInactive: () => calls.push("inactive"),
   };
   const driver = {
     focus: (id) => calls.push(id),
@@ -306,16 +313,11 @@ test("release lingering Windows focus once and honor subsequent manual focus", (
     typing: () => false,
   };
   releaseWindowsBar(bar, driver, 42);
-  assert.deepEqual(calls, ["blur", 42, "hide", "inactive"]);
+  assert.deepEqual(calls, [42, "blur", false, "blur", true]);
   assert.equal(pauseReason(false, driver, bar), null);
   focused = true;
   assert.match(pauseReason(false, driver, bar), /focus/);
   assert.equal(focused, true);
-  for (const other of [null, 43]) {
-    focused = true;
-    driver.active = () => other;
-    assert.throws(() => releaseWindowsBar(bar, driver, 42), /target changed/);
-  }
 });
 
 test("successful blur or a hidden bar never forces a redisplay", () => {
@@ -403,5 +405,39 @@ test("read delayed cursor samples again and recheck cancellation before acceptin
   assert.match(
     pauseReason(false, { mouseDown: () => true }, {}),
     /Mouse button/,
+  );
+});
+
+test("Windows submission distinguishes the held Enter window from the eventual target", () => {
+  const { releaseReason } = require("../app/input-guard");
+  let focused = true,
+    active = 42;
+  const bar = { isDestroyed: () => false, isFocused: () => focused };
+  const reason = () =>
+    releaseReason(
+      bar,
+      { active: () => active },
+      42,
+      point(1),
+      point(1),
+      "standard",
+      true,
+    );
+  assert.equal(reason(), false);
+  for (active of [null, 43]) assert.match(reason(), /Focus changed/);
+  active = 42;
+  focused = false;
+  assert.match(reason(), /Focus changed/);
+  assert.equal(
+    releaseReason(
+      bar,
+      { active: () => 42 },
+      42,
+      point(1),
+      point(80),
+      "standard",
+      false,
+    ),
+    "Paused · Pointer moved",
   );
 });

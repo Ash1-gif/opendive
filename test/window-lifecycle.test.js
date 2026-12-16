@@ -150,3 +150,21 @@ test("watchActiveWindow cleanup stops polling immediately", async () => {
   await delay(30);
   assert.equal(reads, 0);
 });
+
+test("excluded bar remains visible for grabs but yields a covered pointer target", () => {
+  const win = {
+    isVisible: () => true,
+    isDestroyed: () => false,
+    isFocused: () => false,
+    getBounds: () => ({ x: 1, y: 1, width: 400, height: 100 }),
+    hide() {
+      this.hidden = true;
+    },
+  };
+  const v = new Visibility(win, true);
+  assert.equal(v.park(), false);
+  assert.equal(v.park({ x: 0, y: 0 }), false);
+  assert.equal(win.hidden, undefined);
+  assert.equal(v.park({ x: 10, y: 15 }), true);
+  assert.ok(win.hidden);
+});
