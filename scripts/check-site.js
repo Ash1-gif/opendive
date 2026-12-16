@@ -55,9 +55,14 @@ for (const file of fs.readdirSync(dir, { recursive: true })) {
       assert(html.includes('href="' + i.url + '"'), "Missing link: " + i.url);
     }
   }
-  for (const node of graph.filter(
-    (n) => n["@type"] === "VideoObject" && n.transcript,
-  )) {
+  for (const node of graph.flatMap((entry) => [entry, entry.video])) {
+    if (node?.["@type"] !== "VideoObject") continue;
+    assert.match(
+      node.uploadDate,
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/,
+      file + " needs a video upload time with timezone",
+    );
+    if (!url.startsWith(base + "demo/")) continue;
     assert(
       html.includes("<video") &&
         manifest.includes(node.contentUrl) &&
