@@ -35,6 +35,7 @@ contextBridge.exposeInMainWorld("dive", {
         "localModels",
         "localSetup",
         "localGuide",
+        "checkWhisper",
         "permissions",
         "testScreen",
         "getKey",
