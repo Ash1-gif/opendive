@@ -9,6 +9,12 @@ const korean = {
     "설정에서 TrustedRouter API 키를 추가하세요.",
   "Try scroll, screenshot, open or label.":
     "scroll, screenshot, open 또는 label을 사용하세요.",
+  "Paused · Pointer moved": "일시 중지 · 포인터가 움직였습니다",
+  "Paused · Mouse button held": "일시 중지 · 마우스 버튼이 눌려 있습니다",
+  "Paused · Keyboard input detected":
+    "일시 중지 · 키보드 입력이 감지되었습니다",
+  "Paused · OpenDive bar has focus":
+    "일시 중지 · OpenDive 표시줄에 포커스가 있습니다",
   "Paused · The target changed. Ask again.":
     "일시 중지 · 대상이 변경되었습니다. 다시 요청하세요.",
   "Wayland · Local commands only": "Wayland · 로컬 명령만 사용",
@@ -24,6 +30,8 @@ const korean = {
     "활성 창에서 일치하는 컨트롤을 찾지 못했습니다.",
   "No visible change. Check the result before continuing.":
     "화면에 변화가 없습니다. 계속하기 전에 결과를 확인하세요.",
+  "No visible change near the click. Check the result before continuing.":
+    "클릭한 위치 주변에 눈에 띄는 변화가 없습니다. 계속하기 전에 결과를 확인하세요.",
   "Display changed. Ask again.":
     "디스플레이가 변경되었습니다. 다시 요청해 주세요.",
   Marked: "표시됨",
@@ -41,6 +49,8 @@ const korean = {
     "OpenDive는 기기에서 대상을 확인합니다. 이 옵션을 켜면 화면 요청과 함께 활성 창의 컨트롤 이름과 위치도 보냅니다. 화면에 보이지 않는 개인 정보가 포함될 수 있습니다.",
   "Review this action": "작업 확인",
   "Waiting for approval": "승인 대기 중",
+  "Connection changed. Action approval was reset to Ask for sensitive actions. You can change it in Settings.":
+    "연결이 변경되어 민감한 작업에 승인을 요청하도록 초기화되었습니다. 설정에서 변경할 수 있습니다.",
   "Check the active app before continuing.":
     "계속하기 전에 활성 앱을 확인하세요.",
   "Allow once": "한 번 허용",
@@ -106,6 +116,11 @@ const korean = {
   "Updates from GitHub": "GitHub 업데이트",
   "Check GitHub daily for updates": "매일 GitHub에서 업데이트 확인",
   Language: "언어",
+  "Start OpenDive at login": "로그인할 때 OpenDive 시작",
+  "Opens quietly in the tray with the shortcut ready. The microphone and screen stay off until you ask. Quit closes OpenDive until the next login or launch.":
+    "OpenDive가 트레이에서 조용히 시작되며 단축키를 바로 사용할 수 있습니다. 사용자가 요청하기 전에는 마이크와 화면 공유가 꺼져 있습니다. 종료하면 다음에 로그인하거나 앱을 실행할 때까지 OpenDive가 닫혀 있습니다.",
+  "Available in the installed app. Use an OS launcher shortcut to open OpenDive from a closed state.":
+    "설치된 앱에서 사용할 수 있습니다. OpenDive가 종료된 상태에서는 운영체제의 앱 실행 바로가기로 열 수 있습니다.",
   "Pointer tolerance": "포인터 이동 허용 범위",
   "Sensitive · 5 px": "민감 · 5 px",
   "Standard · 10 px": "표준 · 10 px",
@@ -124,8 +139,8 @@ const korean = {
   "OpenAI-compatible API": "OpenAI 호환 API",
   "Base URL": "기본 URL",
   "API key (optional)": "API 키(선택 사항)",
-  "Use HTTPS or a local server. OpenDive adds /chat/completions.":
-    "HTTPS 또는 로컬 서버를 사용하세요. OpenDive가 /chat/completions를 덧붙입니다.",
+  "Use HTTPS or a local server. OpenDive adds {path}.":
+    "HTTPS 또는 로컬 서버를 사용하세요. OpenDive가 {path}를 덧붙입니다.",
   "Saving a new URL clears the previous key and turns off automatic listening.":
     "새 URL을 저장하면 이전 키가 삭제되고 자동 듣기가 꺼집니다.",
   "Save the new API URL first. You can then turn on automatic listening here.":
@@ -205,7 +220,7 @@ const korean = {
   "How should OpenDive work with you?": "OpenDive가 어떻게 작업하면 좋을까요?",
   "Slower mouse movement": "마우스를 천천히 움직이기",
   "Action approval": "작업 승인",
-  "Ask for every action": "모든 작업 전에 확인",
+  "Ask for sensitive actions": "민감한 작업 전에 확인",
   "Ask for clicks only": "클릭만 확인",
   "Never ask": "묻지 않음",
   "“Ask for clicks only” and “Never ask” let the model type, use keyboard shortcuts, record your screen and replace your clipboard without asking. “Never ask” also allows clicks. Numbered selections always require approval.":
@@ -392,6 +407,10 @@ const simplifiedChinese = {
     "请在设置中添加 TrustedRouter API 密钥。",
   "Try scroll, screenshot, open or label.":
     "请使用 scroll、screenshot、open 或 label。",
+  "Paused · Pointer moved": "已暂停 · 指针已移动",
+  "Paused · Mouse button held": "已暂停 · 鼠标按键未松开",
+  "Paused · Keyboard input detected": "已暂停 · 检测到键盘输入",
+  "Paused · OpenDive bar has focus": "已暂停 · 焦点在 OpenDive 栏上",
   "Paused · The target changed. Ask again.":
     "已暂停 · 目标已改变，请重新发出命令。",
   "Wayland · Local commands only": "Wayland · 仅限本地命令",
@@ -407,6 +426,8 @@ const simplifiedChinese = {
     "在当前窗口中找不到匹配的控件。",
   "No visible change. Check the result before continuing.":
     "画面没有明显变化。请确认操作结果后再继续。",
+  "No visible change near the click. Check the result before continuing.":
+    "点击位置附近没有明显变化。请先核对结果再继续。",
   "Display changed. Ask again.": "显示设置已更改。请重新发出指令。",
   Marked: "已标记",
   "Say or type “click 1” or “hide numbers”.":
@@ -422,6 +443,8 @@ const simplifiedChinese = {
     "OpenDive 会在本机核对操作目标。开启后，请求模型分析屏幕时还会发送当前窗口中的控件标签和位置。标签可能包含屏幕上看不到的私密文本。",
   "Review this action": "确认此操作",
   "Waiting for approval": "正在等待批准",
+  "Connection changed. Action approval was reset to Ask for sensitive actions. You can change it in Settings.":
+    "连接已更改，操作审批已恢复为敏感操作前询问。可在设置中重新选择。",
   "Check the active app before continuing.": "继续前请确认当前应用。",
   "Allow once": "仅允许一次",
   "Check the active app before continuing. Esc cancels.":
@@ -482,6 +505,11 @@ const simplifiedChinese = {
   "Updates from GitHub": "从 GitHub 获取更新",
   "Check GitHub daily for updates": "每天在 GitHub 上检查更新",
   Language: "语言",
+  "Start OpenDive at login": "登录系统时启动 OpenDive",
+  "Opens quietly in the tray with the shortcut ready. The microphone and screen stay off until you ask. Quit closes OpenDive until the next login or launch.":
+    "OpenDive 会在系统托盘中静默启动，快捷键可立即使用。麦克风和屏幕共享在你主动发起请求前保持关闭。退出后，OpenDive 会保持关闭，直到下次登录或手动启动。",
+  "Available in the installed app. Use an OS launcher shortcut to open OpenDive from a closed state.":
+    "仅已安装的应用支持此选项。OpenDive 已退出时，可以通过操作系统的启动快捷方式重新打开。",
   "Pointer tolerance": "指针移动容差",
   "Sensitive · 5 px": "灵敏 · 5 像素",
   "Standard · 10 px": "标准 · 10 像素",
@@ -500,8 +528,8 @@ const simplifiedChinese = {
   "OpenAI-compatible API": "兼容 OpenAI 的 API",
   "Base URL": "基础 URL",
   "API key (optional)": "API 密钥（可选）",
-  "Use HTTPS or a local server. OpenDive adds /chat/completions.":
-    "请使用 HTTPS 或本地服务器。OpenDive 会自动添加 /chat/completions。",
+  "Use HTTPS or a local server. OpenDive adds {path}.":
+    "请使用 HTTPS 或本地服务器。OpenDive 会自动添加 {path}。",
   "Saving a new URL clears the previous key and turns off automatic listening.":
     "保存新地址会清除原来的密钥，并关闭自动监听。",
   "Save the new API URL first. You can then turn on automatic listening here.":
@@ -574,7 +602,7 @@ const simplifiedChinese = {
   "How should OpenDive work with you?": "希望 OpenDive 如何配合你工作？",
   "Slower mouse movement": "减慢鼠标移动速度",
   "Action approval": "操作审批",
-  "Ask for every action": "每次操作前询问",
+  "Ask for sensitive actions": "敏感操作前询问",
   "Ask for clicks only": "仅点击前询问",
   "Never ask": "从不询问",
   "“Ask for clicks only” and “Never ask” let the model type, use keyboard shortcuts, record your screen and replace your clipboard without asking. “Never ask” also allows clicks. Numbered selections always require approval.":
@@ -855,6 +883,10 @@ const traditionalChinese = {
     "請在設定中新增 TrustedRouter API 金鑰。",
   "Try scroll, screenshot, open or label.":
     "請使用 scroll、screenshot、open 或 label。",
+  "Paused · Pointer moved": "已暫停 · 指標已移動",
+  "Paused · Mouse button held": "已暫停 · 滑鼠按鍵未放開",
+  "Paused · Keyboard input detected": "已暫停 · 偵測到鍵盤輸入",
+  "Paused · OpenDive bar has focus": "已暫停 · 焦點在 OpenDive 列上",
   "Paused · The target changed. Ask again.":
     "已暫停 · 目標已變更，請重新發出指令。",
   "Wayland · Local commands only": "Wayland · 僅限本機指令",
@@ -870,6 +902,8 @@ const traditionalChinese = {
     "在目前的視窗中找不到相符的控制項。",
   "No visible change. Check the result before continuing.":
     "畫面沒有明顯變化。請確認操作結果後再繼續。",
+  "No visible change near the click. Check the result before continuing.":
+    "點擊位置附近沒有明顯變化。請先確認結果再繼續。",
   "Display changed. Ask again.": "顯示設定已變更。請重新下達指令。",
   Marked: "已標記",
   "Say or type “click 1” or “hide numbers”.":
@@ -885,6 +919,8 @@ const traditionalChinese = {
     "OpenDive 會在本機核對操作目標。開啟後，要求模型分析螢幕時也會傳送目前視窗中的控制項標籤和位置。標籤可能包含螢幕上看不到的私人文字。",
   "Review this action": "確認此操作",
   "Waiting for approval": "正在等候核准",
+  "Connection changed. Action approval was reset to Ask for sensitive actions. You can change it in Settings.":
+    "連線已變更，操作核准已恢復為敏感操作前詢問。可在設定中重新選擇。",
   "Check the active app before continuing.": "繼續前請確認目前的應用程式。",
   "Allow once": "僅允許一次",
   "Check the active app before continuing. Esc cancels.":
@@ -945,6 +981,11 @@ const traditionalChinese = {
   "Updates from GitHub": "從 GitHub 取得更新",
   "Check GitHub daily for updates": "每天在 GitHub 上檢查更新",
   Language: "語言",
+  "Start OpenDive at login": "登入系統時啟動 OpenDive",
+  "Opens quietly in the tray with the shortcut ready. The microphone and screen stay off until you ask. Quit closes OpenDive until the next login or launch.":
+    "OpenDive 會在系統匣中靜默啟動，快速鍵可立即使用。麥克風與螢幕分享在你主動提出請求前保持關閉。結束程式後，OpenDive 會保持關閉，直到下次登入或手動啟動。",
+  "Available in the installed app. Use an OS launcher shortcut to open OpenDive from a closed state.":
+    "僅已安裝的應用程式支援此選項。OpenDive 已結束時，可以透過作業系統的啟動捷徑重新開啟。",
   "Pointer tolerance": "指標移動容許值",
   "Sensitive · 5 px": "靈敏 · 5 像素",
   "Standard · 10 px": "標準 · 10 像素",
@@ -963,8 +1004,8 @@ const traditionalChinese = {
   "OpenAI-compatible API": "相容於 OpenAI 的 API",
   "Base URL": "基底網址",
   "API key (optional)": "API 金鑰（選填）",
-  "Use HTTPS or a local server. OpenDive adds /chat/completions.":
-    "請使用 HTTPS 或本機伺服器。OpenDive 會自動加上 /chat/completions。",
+  "Use HTTPS or a local server. OpenDive adds {path}.":
+    "請使用 HTTPS 或本機伺服器。OpenDive 會自動加上 {path}。",
   "Saving a new URL clears the previous key and turns off automatic listening.":
     "儲存新網址會清除原本的金鑰，並關閉自動聆聽。",
   "Save the new API URL first. You can then turn on automatic listening here.":
@@ -1038,7 +1079,7 @@ const traditionalChinese = {
   "How should OpenDive work with you?": "希望 OpenDive 如何配合你工作？",
   "Slower mouse movement": "降低滑鼠移動速度",
   "Action approval": "操作核准",
-  "Ask for every action": "每次操作前詢問",
+  "Ask for sensitive actions": "敏感操作前詢問",
   "Ask for clicks only": "僅點擊前詢問",
   "Never ask": "從不詢問",
   "“Ask for clicks only” and “Never ask” let the model type, use keyboard shortcuts, record your screen and replace your clipboard without asking. “Never ask” also allows clicks. Numbered selections always require approval.":

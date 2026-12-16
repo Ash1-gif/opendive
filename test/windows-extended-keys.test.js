@@ -22,6 +22,7 @@ require.cache[koffi] = {
   exports: { load: () => user32 },
 };
 const driver = require("../app/native");
+const { typeWindowsText } = require("../app/input-guard");
 const events = () =>
   sent
     .splice(0)
@@ -76,4 +77,50 @@ test("Windows marks navigation keys as extended so Shift survives Num Lock", () 
   driver.type("!%&'(");
   for (const { vk, flags } of events())
     assert.ok(vk === 0 && (flags === 4 || flags === 6));
+});
+
+test("Windows yields between typed code points without splitting surrogate pairs", async () => {
+  const chunks = [];
+  const text = "D: hello 你好😀";
+  await typeWindowsText(
+    text,
+    driver,
+    () => {},
+    (ms) => {
+      assert.equal(ms, 15);
+      const keys = sent.splice(0);
+      const units = [];
+      for (let i = 0; i < keys.length; i += 2) {
+        assert.equal(keys[i].readUInt32LE(12), 4);
+        assert.equal(keys[i + 1].readUInt32LE(12), 6);
+        const unit = keys[i].readUInt16LE(10);
+        assert.equal(keys[i + 1].readUInt16LE(10), unit);
+        units.push(unit);
+      }
+      chunks.push(String.fromCharCode(...units));
+    },
+  );
+  assert.deepEqual(chunks, [...text]);
+  assert.deepEqual(sent, []);
+});
+
+test("a takeover during Windows typing stops the next character", async () => {
+  let paused = false;
+  await assert.rejects(
+    typeWindowsText(
+      "abc",
+      driver,
+      async () => {
+        if (paused) throw Error("Paused");
+      },
+      async () => {
+        paused = true;
+      },
+    ),
+    /Paused/,
+  );
+  assert.deepEqual(
+    sent.splice(0).map((b) => b.readUInt16LE(10)),
+    [97, 97],
+  );
 });

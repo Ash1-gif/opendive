@@ -33,7 +33,6 @@ if (waylandOnly && !wayland) {
 const fs = require("node:fs");
 const path = require("node:path");
 const { execFile, spawn } = require("node:child_process");
-const { windowsExecutable } = require("./windows");
 const { promisify } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
 const {
@@ -94,7 +93,10 @@ const {
   pointerMode,
   movedDuringAction,
   watchMovement,
+  releaseWindowsBar,
+  pauseReason,
   alignWindowsPointer,
+  settlePointer,
   typeWindowsText,
 } = require("./input-guard");
 const { language, translate } = require("./i18n");
@@ -467,7 +469,7 @@ async function testSharing() {
     }
   }
 }
-async function release() {
+async function release(forVoice = false) {
   await share();
   if (!bar || bar.isDestroyed()) return;
   if (!bar.isFocused()) {
@@ -484,8 +486,12 @@ async function release() {
     if (driver.gnome) await driver.release();
     return;
   }
+  if (process.platform === "win32" && !forVoice)
+    return releaseWindowsBar(bar, driver, previous);
   bar.blur();
   if (previous) driver.focus?.(previous);
+  // Allow the Windows foreground change to settle before the voice target check.
+  if (process.platform === "win32") await delay(70);
 }
 function watchEscape() {
   if (!globalShortcut.isRegistered("Escape"))
@@ -547,7 +553,11 @@ function listeningTip() {
     : tr("OpenDive · Listening");
 }
 function finish(message) {
-  if (guard.unverified)
+  if (guard.unverifiedClick)
+    message = tr(
+      "No visible change near the click. Check the result before continuing.",
+    );
+  else if (guard.unverified)
     message = tr("No visible change. Check the result before continuing.");
   guard.reset(numbers.active);
   visibility?.restore();
@@ -593,9 +603,10 @@ function arm() {
       }
       if (id !== monitor) return;
       if (bar.isDestroyed()) return disarm();
-      if (moved(current) || driver.typing() || bar.isFocused()) {
+      const reason = pauseReason(moved(current), driver, bar);
+      if (reason) {
         live?.interrupt();
-        finish(tr("Paused · You took control"));
+        finish(tr(reason));
       }
     },
     driver.hypr ? 140 : 45,
@@ -673,7 +684,7 @@ async function openProgram(name) {
   if (mac) await promisify(execFile)("/usr/bin/open", ["-a", target]);
   else if (target.endsWith(".exe"))
     await new Promise((resolve, reject) => {
-      const child = spawn(windowsExecutable(target), [], {
+      const child = spawn(target, [], {
         detached: true,
         stdio: "ignore",
       });
@@ -716,12 +727,12 @@ async function execute(steps, localOnly, resolveStep) {
     const current = await cursor();
     if (reviewed) last = current;
     if (token !== epoch) throw Error("Cancelled");
-    if (
-      movedDuringAction(mode, last, current) ||
-      bar.isFocused() ||
-      driver.typing()
-    )
-      throw Error("Paused · You took control");
+    const reason = pauseReason(
+      movedDuringAction(mode, last, current),
+      driver,
+      bar,
+    );
+    if (reason) throw Error(reason);
     return current;
   };
   for (const [index, step] of steps.entries()) {
@@ -845,15 +856,37 @@ async function execute(steps, localOnly, resolveStep) {
         await delay(35);
         observed = await check();
       }
-      if (process.platform === "win32")
-        alignWindowsPointer(last, observed, screen, driver.move, mode);
+      if (process.platform === "win32") {
+        await settlePointer(
+          screen.dipToScreenPoint(last),
+          driver.physicalCursor,
+          check,
+          delay,
+        );
+        observed = await check();
+        alignWindowsPointer(
+          last,
+          observed,
+          screen,
+          driver.move,
+          mode,
+          driver.physicalCursor,
+        );
+      }
     }
     if (a.includes("click")) {
       if (!localOnly) {
         await guard.recheck(before, s);
         const current = await check();
         if (process.platform === "win32")
-          alignWindowsPointer(last, current, screen, driver.move, mode);
+          alignWindowsPointer(
+            last,
+            current,
+            screen,
+            driver.move,
+            mode,
+            driver.physicalCursor,
+          );
       }
       await driver.click(
         last,
@@ -956,7 +989,7 @@ function connect() {
   }[mode];
   let settled;
   function prepare() {
-    if (!reviewing() && visibility.park()) {
+    if (!voice && !reviewing() && visibility.park()) {
       tray.setToolTip(voice ? listeningTip() : tr("OpenDive · Working"));
       settled = delay(55);
     }
@@ -1153,7 +1186,7 @@ ipcMain.handle("voice", async (_, automatic = false) => {
   if (requested !== epoch) return;
   const target = previous;
   try {
-    await release();
+    await release(true);
   } catch (e) {
     // Stop closes the GNOME session that release() was waiting for.
     if (requested === epoch) throw e;

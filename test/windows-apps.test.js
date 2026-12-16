@@ -84,6 +84,8 @@ test("Edge, Office and VS Code use fixed executable paths with no arguments", as
       "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
     ],
     ["excel", "C:\\Program Files (x86)\\Microsoft Office\\Office16\\EXCEL.EXE"],
+    ["chrome", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"],
+    ["chrome", "D:\\Profile\\Google\\Chrome\\Application\\chrome.exe"],
     ["vscode", "D:\\Profile\\Programs\\Microsoft VS Code\\Code.exe"],
   ])
     await openWindowsApp(name, {
@@ -142,21 +144,26 @@ test("missing files and invalid install folders never fall back to PATH", async 
 });
 
 test("launch errors omit local paths and never try another program", async () => {
-  let attempts = 0;
-  await assert.rejects(
-    openWindowsApp("vscode", {
-      env,
-      exists: () => true,
-      run(file) {
-        attempts++;
-        const child = new EventEmitter();
-        queueMicrotask(() => child.emit("error", Error("spawn " + file)));
-        return child;
-      },
-    }),
-    { message: "Could not open VS Code." },
-  );
-  assert.equal(attempts, 1);
+  for (const [name, label] of [
+    ["chrome", "Google Chrome"],
+    ["vscode", "VS Code"],
+  ]) {
+    let attempts = 0;
+    await assert.rejects(
+      openWindowsApp(name, {
+        env,
+        exists: () => true,
+        run(file) {
+          attempts++;
+          const child = new EventEmitter();
+          queueMicrotask(() => child.emit("error", Error("spawn " + file)));
+          return child;
+        },
+      }),
+      { message: "Could not open " + label + "." },
+    );
+    assert.equal(attempts, 1);
+  }
 });
 
 test("package lookup errors omit system details", async () => {

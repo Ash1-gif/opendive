@@ -22,6 +22,20 @@ const keys = {
   end: [119, 35],
   pageup: [116, 33],
   pagedown: [121, 34],
+  insert: [114, 45],
+  printscreen: [105, 44],
+  f1: [122, 112],
+  f2: [120, 113],
+  f3: [99, 114],
+  f4: [118, 115],
+  f5: [96, 116],
+  f6: [97, 117],
+  f7: [98, 118],
+  f8: [100, 119],
+  f9: [101, 120],
+  f10: [109, 121],
+  f11: [103, 122],
+  f12: [111, 123],
   primary: [55, 17],
   ctrl: [59, 17],
   shift: [56, 16],
@@ -108,6 +122,7 @@ function quartz() {
 }
 function windows() {
   const lib = ffi.load("user32.dll");
+  const readCursor = lib.func("int GetCursorPos(void *)");
   const move = lib.func("int SetCursorPos(int, int)");
   const mouse = lib.func(
     "void mouse_event(uint32_t, uint32_t, uint32_t, uint32_t, uintptr_t)",
@@ -133,6 +148,13 @@ function windows() {
     active,
     focus,
     typing: () => windowsTyping(held),
+    mouseDown: () => [1, 2, 4, 5, 6].some((vk) => held(vk) < 0),
+    physicalCursor() {
+      const point = Buffer.alloc(8);
+      if (!readCursor(point))
+        throw Error("Could not read the Windows pointer.");
+      return { x: point.readInt32LE(0), y: point.readInt32LE(4) };
+    },
     enterHeld: () => held(13) < 0,
     waitForApprovalRelease: (options) => waitForApprovalRelease(held, options),
     waitForEnterRelease: (options) => waitForEnterRelease(held, options),

@@ -102,7 +102,7 @@ Focus a scratch document before testing. Commands use the active application's k
 
 ## Gamepads and pointer drift
 
-If OpenDive says “Paused · You took control” while your hands are off the stick, open **Settings → Preferences → Pointer tolerance**. Changes apply immediately, even if you skipped connection setup. This setting is available in [OpenDive 0.7.0](../README.md#download) on all three desktops.
+If OpenDive says “Paused · Pointer moved” while your hands are off the stick, open **Settings → Preferences → Pointer tolerance**. Changes apply immediately, even if you skipped connection setup. This setting is available in [OpenDive 0.7.0](../README.md#download) on all three desktops.
 
 | Setting | When to use it |
 | --- | --- |
@@ -152,10 +152,10 @@ When the model targets the center of a supported button in the active window, Op
 
 If a review appears, check the proposed input and the active app. **Allow once** applies to that action alone. The keyboard shortcut on the panel works only while it is visible. **Cancel**, **Stop** or waiting for the panel to close cancels the proposed action. On desktops that support global shortcuts, **Esc** cancels too. After an uncertain native button press, OpenDive stops to avoid clicking twice.
 
-In **Settings → Preferences → Action approval**, the default is **Ask for every action**. With **Ask for clicks only**, the model can type, use shortcuts, record the screen and replace clipboard contents without asking. **Never ask** also lets it click. [Read the risks](../SECURITY.md) before reducing approval.
+In **Settings → Preferences → Action approval**, the default is **Ask for sensitive actions**: clicks, typing, recording, copying a screen region and most shortcuts require approval. Opening apps, moving the pointer, scrolling and safe navigation keys do not. With **Ask for clicks only**, the model can type, use shortcuts, record the screen and replace clipboard contents without asking. **Never ask** also lets it click. [Read the risks](../SECURITY.md) before reducing approval.
 
 Numbered selections always require approval. Switching providers or changing the custom API root restores the default. OpenDive still checks the target and pauses if you take control or an action has no visible effect.
 
-After an input that should affect the screen, OpenDive checks for a visible response. If the screen stays the same it samples again, skips dependent steps and asks the model to inspect the new image. A changed image alone cannot prove that a payment, save or other operation succeeded. Check the result in the app.
+After an input that should affect the screen, OpenDive checks for a visible response. For a click with coordinates it checks the area around the click, so an animation elsewhere doesn't count as feedback. If that area stays the same after a second sample, OpenDive skips dependent steps and asks the model to inspect the new image. The click may have worked elsewhere on the screen. A changed image alone cannot prove that a payment, save or other operation succeeded. Check the result in the app.
 
 **Share control names with the model** in **Settings → Preferences** is optional. It can help distinguish similar targets. Check [what gets shared](../SECURITY.md#active-window-controls) before turning it on.

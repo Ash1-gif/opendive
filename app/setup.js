@@ -191,9 +191,7 @@ let customRoot = "";
 function updateCustomRoot() {
   const cred = prefs.credentials.custom;
   let root = "";
-  let hint = tr(
-    "Use HTTPS or a local server. OpenDive adds /chat/completions.",
-  );
+  let hint;
   try {
     root = normalizeBaseUrl($("baseUrl").value);
   } catch (error) {
@@ -209,7 +207,11 @@ function updateCustomRoot() {
     hint = tr(
       "Saving a new URL clears the previous key and turns off automatic listening.",
     );
-  $("baseHint").textContent = hint;
+  $("baseHint").textContent =
+    hint ||
+    tr("Use HTTPS or a local server. OpenDive adds {path}.", {
+      path: chatCompletionsPath(root),
+    });
   $("key").disabled = !root || fromEnv;
   $("key").placeholder = fromEnv
     ? tr("Using {variable}", { variable: "OPENDIVE_CUSTOM_API_KEY" })
@@ -767,6 +769,7 @@ async function save(listen) {
   }
   try {
     $("save").disabled = true;
+    const requestedReview = $("reviewMode").value;
     prefs = await dive.invoke("save", {
       provider: id,
       model: modelId(),
@@ -778,7 +781,7 @@ async function save(listen) {
       remove,
       preferences: $("preferences").value,
       slow: $("slow").checked,
-      reviewMode: $("reviewMode").value,
+      reviewMode: requestedReview,
       shareControls: !$("controlOptions").hidden && $("shareControls").checked,
       autoListen: canSpeak() && $("autoListen").checked && (!first || start),
     });
@@ -786,6 +789,7 @@ async function save(listen) {
     $("reviewMode").value = prefs.reviewMode;
     closeSettings();
     displayModel(id, prefs.models[id]);
+    showApprovalReset(requestedReview, prefs.reviewMode);
     if (start) await beginVoice();
     else if (id === "chatgpt") dive.send("warm");
   } catch (e) {

@@ -68,7 +68,13 @@ function loadBar(options = {}) {
       return elements.get(id);
     },
     querySelector: () => element("main"),
-    createElement: (tag) => element(tag, { muted: false }),
+    createElement: (tag) =>
+      element(tag, {
+        muted: false,
+        play: options.play || (async () => {}),
+        getContext: () => ({ drawImage() {} }),
+        toDataURL: () => "data:",
+      }),
     onkeydown: null,
   };
   const stream = {
@@ -99,13 +105,13 @@ function loadBar(options = {}) {
     navigator: {
       mediaDevices: {
         getUserMedia: options.getUserMedia || (async () => stream),
-        getDisplayMedia: async () => stream,
+        getDisplayMedia: options.getDisplayMedia || (async () => stream),
       },
     },
     AudioContext,
     AudioWorkletNode,
     dive: {
-      send: (name, data) => sent.push([name, data]),
+      send: (...args) => sent.push(args),
       invoke:
         options.invoke ||
         (async (name) =>
@@ -128,6 +134,7 @@ function loadBar(options = {}) {
     elements,
     sent,
     ui: (name, data) => emit(name, data),
+    showApprovalReset: sandbox.showApprovalReset,
     submit: () => elements.get("command").onsubmit({ preventDefault() {} }),
   };
 }
@@ -147,6 +154,37 @@ test("a late Whisper refresh cannot reopen a dismissed message or overwrite a ne
       dismiss ? "" : "New reply",
     );
     assert(elements.get("whisperHelp").hidden);
+  }
+});
+
+test("a pending Whisper check cannot replace the approval reset notice", async () => {
+  const check = Promise.withResolvers();
+  const { elements, ui, showApprovalReset } = loadBar({
+    invoke: () => check.promise,
+  });
+  await ui("whisperUnavailable", "Offline");
+  const pending = elements.get("whisperCheck").onclick();
+  showApprovalReset("never", "all");
+  check.resolve("Still offline");
+  await pending;
+  assert.match(elements.get("answer").textContent, /Connection changed/);
+  assert(elements.get("whisperHelp").hidden);
+});
+
+test("tell the user when a connection change resets their approval choice", () => {
+  const { elements, showApprovalReset } = loadBar();
+  const answer = elements.get("answer");
+  showApprovalReset("all", "all");
+  showApprovalReset("never", "never");
+  assert.equal(answer.textContent, "");
+  for (const mode of ["clicks", "never"]) {
+    answer.textContent = "";
+    showApprovalReset(mode, "all");
+    assert.match(
+      answer.textContent,
+      /Connection changed.*Ask for sensitive actions/,
+    );
+    assert.equal(elements.get("response").hidden, false);
   }
 });
 
@@ -229,4 +267,60 @@ test("a second press while voice connects opens no extra microphone", async () =
   assert.deepEqual(sent, []);
   await ui("reset");
   assert.equal(stopped, 1);
+});
+
+test("a failed screen open is not reused by the next frame request", async () => {
+  let calls = 0;
+  const { sent, ui } = loadBar({
+    getDisplayMedia: async () => {
+      calls++;
+      if (calls === 1) throw Error("Could not start video source");
+      return { getTracks: () => [], getVideoTracks: () => [{}] };
+    },
+  });
+  await ui("media", { id: 1, kind: "frame" });
+  await ui("cancel");
+  await ui("media", { id: 2, kind: "frame" });
+  assert.equal(calls, 2);
+  assert.equal(sent[0][3], "Could not start video source");
+  assert.equal(sent[1][3], undefined);
+});
+
+test("a failed video start releases its own stream without stopping a later one", async () => {
+  for (const stale of [false, true]) {
+    const stopped = [];
+    let fail,
+      calls = 0;
+    const started = Promise.withResolvers();
+    const { ui } = loadBar({
+      getDisplayMedia: async () => {
+        const id = ++calls;
+        return {
+          getVideoTracks: () => [{}],
+          getTracks: () => [{ stop: () => stopped.push(id) }],
+        };
+      },
+      play: async () => {
+        if (calls === 1) {
+          started.resolve();
+          await new Promise((_, reject) => {
+            fail = reject;
+          });
+        }
+      },
+    });
+    const first = ui("media", { id: 1, kind: "frame" });
+    await started.promise;
+    if (stale) {
+      await ui("reset");
+      await ui("media", { id: 2, kind: "frame" });
+    }
+    fail(Error("play failed"));
+    await first;
+    assert.deepEqual(stopped, [1]);
+    await ui("media", { id: 3, kind: "frame" });
+    assert.equal(calls, 2);
+    await ui("reset");
+    assert.deepEqual(stopped, [1, 2]);
+  }
 });
