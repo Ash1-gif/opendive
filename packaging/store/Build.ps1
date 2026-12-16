@@ -30,6 +30,9 @@ try {
     Expand-Archive "$s\sdk.zip" $s
     & "$sdk\cppwinrt.exe" -in "$s\lib\uap10.0" -ref sdk -out "$s\gen"
     if ($LASTEXITCODE) { throw 'C++/WinRT projection failed' }
+    # Electron resolves its binary lazily on a clean npm installation.
+    & node -e "require('node:fs').accessSync(require('electron'))"
+    if ($LASTEXITCODE) { throw 'Electron runtime missing' }
     & node_modules\.bin\electron-builder.cmd --dir --win --x64 --publish never "--config.directories.output=$s/eb" "--config.electronDist=node_modules/electron/dist"
     if ($LASTEXITCODE) { throw 'Electron packaging failed' }
     $kit=Split-Path (Split-Path (Split-Path $sdk))

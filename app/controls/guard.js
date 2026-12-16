@@ -61,6 +61,7 @@ class Guard {
     delay = wait,
     reviewMode = () => "all",
     active = () => undefined,
+    diagnostic = () => {},
   }) {
     Object.assign(this, {
       access,
@@ -72,6 +73,7 @@ class Guard {
       delay,
       reviewMode,
       active,
+      diagnostic,
     });
     this.reset();
   }
@@ -173,9 +175,8 @@ class Guard {
       "The foreground window changed. Remaining actions were skipped. Inspect the new screen. Do not repeat the input or assume it worked."
     );
   }
-  async checkKeyboard(proposal, step, check) {
-    const { signal } = this;
-    const { keyboard, frame } = proposal;
+  async keyboardArea(keyboard, check, signal) {
+    signal.throwIfAborted();
     const snapshot = await this.access.run("keyboard");
     signal.throwIfAborted();
     const field = snapshot?.keyboard;
@@ -184,8 +185,16 @@ class Guard {
       !["id", "x", "y", "width", "height"].every(
         (key) => field[key] === keyboard[key],
       )
-    )
+    ) {
+      this.diagnostic(
+        !field
+          ? "focus-missing"
+          : field.id !== keyboard.id
+            ? "identity-changed"
+            : "bounds-changed",
+      );
       stale("Paused · Keyboard focus changed. Nothing was typed.");
+    }
     await check();
     const display = this.bounds();
     if (
@@ -196,17 +205,63 @@ class Guard {
       field.y + field.height > display.y + display.height
     )
       stale("Paused · The focused control is outside the shared screen.");
-    const area = {
+    return {
       x: (field.x - display.x) / display.width,
       y: (field.y - display.y) / display.height,
       width: field.width / display.width,
       height: field.height / display.height,
     };
-    const now = await this.read();
+  }
+  async checkKeyboard(proposal, step, check) {
+    const { signal } = this;
+    const { keyboard } = proposal;
+    const verify = async () => {
+      const area = await this.keyboardArea(keyboard, check, signal);
+      signal.throwIfAborted();
+      if (
+        proposal.area &&
+        Object.keys(area).some((k) => area[k] !== proposal.area[k])
+      )
+        stale("Paused · The display changed. Check the primary screen.");
+      return area;
+    };
+    // Let a closing review panel, caret blink or focus animation settle.
+    // Retry only observations. The driver has not received any keys yet.
+    const compare = async (frame) => {
+      let current, area;
+      for (const ms of [0, 130, 380]) {
+        if (ms) await this.delay(ms);
+        signal.throwIfAborted();
+        await check();
+        area = await verify();
+        current = await this.read();
+        signal.throwIfAborted();
+        if (!current) stale("Paused · No screen image. Check screen sharing.");
+        if (this.patchMatches(frame, current, step, area)) {
+          await verify();
+          if (ms) this.diagnostic("repaint-settled");
+          return null;
+        }
+      }
+      return { frame: current, area };
+    };
+    const fresh = await compare(proposal.frame);
+    if (!fresh) return;
+    this.diagnostic("field-preview-renewed");
+    // A lasting visual change requires a new decision on the same field.
+    // Never switch targets, retry a keystroke or loop approval dialogs.
+    await verify();
+    if (!(await this.approve({ step, signal, ...fresh, changed: true })))
+      throw Error("Action cancelled");
     signal.throwIfAborted();
-    if (!this.patchMatches(frame, now, step, area))
-      stale("Paused · The focused control changed. Nothing was typed.");
-    await check();
+    await this.delay(85);
+    signal.throwIfAborted();
+    await check(true);
+    if (await compare(fresh.frame)) {
+      this.diagnostic("persistent-repaint");
+      stale("Paused · Wait for the field to settle before continuing.");
+    }
+    this.observation = { frame: fresh.frame, map: null };
   }
   async before(
     step,
@@ -245,7 +300,7 @@ class Guard {
     const review = needsReview(step, item);
     if (!click && !review) return {};
     await check();
-    const frame = observation?.frame ?? (await this.read());
+    let frame = observation?.frame ?? (await this.read());
     if (!observation) this.observation = { frame, map: null };
     signal.throwIfAborted();
     if (!frame) stale("Paused · No screen image. Check screen sharing.");
@@ -266,8 +321,19 @@ class Guard {
     }
     // A saved sequence can outlive the connection for which someone
     // reduced model prompts. Always review its sensitive steps.
+    let area;
     if (review && (requireReview || this.asks(step, item))) {
-      if (!(await this.approve({ step, item, frame, signal })))
+      if (keyboard) {
+        // A previous click or shortcut can leave an older screen in the
+        // batch. Show the actual destination before asking for consent.
+        area = await this.keyboardArea(keyboard, check, signal);
+        signal.throwIfAborted();
+        frame = await this.read();
+        signal.throwIfAborted();
+        if (!frame) stale("Paused · No screen image. Check screen sharing.");
+        await check();
+      }
+      if (!(await this.approve({ step, item, frame, signal, area })))
         throw Error("Action cancelled");
       signal.throwIfAborted();
       await this.delay(85);
@@ -276,7 +342,7 @@ class Guard {
     }
     // Validate the focused control immediately before dispatch, after the
     // driver has connected. A blinking video outside this field is irrelevant.
-    if (keyboard) return { keyboard, frame };
+    if (keyboard) return { keyboard, frame, area };
     // Cua does not move the pointer before dispatch. Apply the same bounded
     // repaint recovery here and at dispatch, sharing one approval budget.
     if (nativeInput && click) {

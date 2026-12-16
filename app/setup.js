@@ -286,7 +286,7 @@ function populate(list, custom = false, saved = prefs.models[selected()]) {
         new Option(
           m.id +
             (m.audio && (!usesWhisper() || chatWhisper())
-              ? tr(" · Voice")
+              ? tr(" · Voice input")
               : ""),
           m.id,
         ),
@@ -342,16 +342,50 @@ $("localVoice").onchange = () => {
 };
 function updateReplyVoices() {
   const id = selected();
-  $("replyOptions").hidden = !["api", "gemini", "routerlive"].includes(id);
+  const live = ["api", "gemini", "routerlive"].includes(id);
+  const enabled = $("speakReplies").checked;
+  $("replyOptions").hidden = !!prefs.wayland;
+  $("readerRow").hidden = live || !enabled;
+  const engine = prefs.readers?.[id] || "system";
+  $("reader").value = engine;
+  const target = live
+    ? id
+    : engine === "system"
+      ? "system"
+      : engine.startsWith("gemini-")
+        ? "gemini"
+        : "api";
+  $("systemVoiceRow").hidden = target !== "system" || !enabled;
+  const voices =
+    globalThis.speechSynthesis?.getVoices().filter((v) => v.localService) || [];
+  $("systemVoice").replaceChildren(
+    new Option("Automatic · Match language", ""),
+    ...voices.map((v) => new Option(v.name + " · " + v.lang, v.voiceURI)),
+  );
+  $("systemVoice").value = voices.some((v) => v.voiceURI === prefs.systemVoice)
+    ? prefs.systemVoice
+    : "";
+  const connected = (name) =>
+    prefs.credentials?.[name]?.saved || prefs.credentials?.[name]?.env;
+  for (const opt of Array.from($("reader").options || [])) {
+    if (opt.value !== "system")
+      opt.disabled = !connected(
+        opt.value.startsWith("gemini-") ? "gemini" : "api",
+      );
+  }
   for (const [provider, choices] of Object.entries(prefs.replyVoices || {})) {
     const key = provider + "Voice";
-    $(key + "Row").hidden = id !== provider;
-    if (provider !== id) continue;
+    $(key + "Row").hidden = target !== provider || !enabled;
+    if (provider !== target) continue;
     $(key).replaceChildren(
       ...choices.map(
         (name) =>
           new Option(
-            name ? name[0].toUpperCase() + name.slice(1) : "Provider default",
+            name
+              ? name[0].toUpperCase() + name.slice(1)
+              : live
+                ? "Provider default"
+                : "Kore (default)",
             name,
           ),
       ),
@@ -359,11 +393,23 @@ function updateReplyVoices() {
     $(key).value = prefs[key];
     $(key).disabled = !$("speakReplies").checked;
   }
-  $("replyHint").textContent =
-    id === "routerlive"
-      ? "OpenRouter Live uses the provider’s default voice. Audio charges may apply."
-      : "Play AI-generated audio from your selected Live model. Audio charges may apply. Local commands stay silent.";
+  $("replyHint").textContent = !enabled
+    ? "Replies stay on screen. Voice input is independent."
+    : !live
+      ? target === "system"
+        ? voices.length
+          ? "Reads answers locally. For cloud voices, first save a Gemini or OpenAI API key in Connection."
+          : "No on-device voices detected. Install a system speech voice or select a connected engine."
+        : "Sends final reply text to " +
+          (target === "api" ? "OpenAI" : "Google") +
+          " for AI speech. API charges may apply. No microphone or screenshot is sent to this reader."
+      : id === "routerlive"
+        ? "OpenRouter Live uses the provider’s default voice. Audio charges may apply."
+        : "Play AI-generated audio from your selected Live model. Audio charges may apply. Local commands stay silent.";
 }
+globalThis.speechSynthesis?.addEventListener?.("voiceschanged", () => {
+  if (prefs && !$("settings").hidden) updateReplyVoices();
+});
 async function loadProvider(login = false, detect = false, refresh = false) {
   const ticket = ++generation;
   $("chooseSetup").disabled = login;
@@ -926,14 +972,28 @@ $("automaticUpdates").onchange = async () => {
 };
 
 $("studio").onclick = () => dive.invoke("studio").catch(fail);
-for (const key of ["speakReplies", "cuaTheme", "geminiVoice", "apiVoice"]) {
+for (const key of [
+  "speakReplies",
+  "cuaTheme",
+  "geminiVoice",
+  "apiVoice",
+  "reader",
+  "systemVoice",
+]) {
   const el = $(key);
   el.onchange = async () => {
     const field = key === "speakReplies" ? "checked" : "value";
     el.disabled = true;
     try {
-      await dive.invoke("driverSetting", key, el[field]);
-      prefs[key] = el[field];
+      if (key === "reader") {
+        const provider = selected(),
+          engine = el.value;
+        await dive.invoke("driverSetting", key, { provider, engine });
+        prefs.readers = { ...prefs.readers, [provider]: engine };
+      } else {
+        await dive.invoke("driverSetting", key, el[field]);
+        prefs[key] = el[field];
+      }
     } catch (e) {
       el[field] = prefs[key];
       fail(e);

@@ -45,6 +45,7 @@ const { LocalCommands, folders, validate } = require("./commands");
 
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
+const reader = require("./reader");
 const LocalVision = require("./local-vision");
 const MiniCPM = require("./minicpm");
 const { Vercel, CustomGateway, gatewayModels } = require("./vercel");
@@ -208,7 +209,8 @@ let config = {},
   startedAtLogin = false;
 const ui = (name, data) =>
   bar && !bar.isDestroyed() && bar.webContents.send("ui", name, data);
-const status = (text) => ui("status", text);
+const replies = require("./reply-stream")(ui);
+const status = replies.status;
 const primary = () => screen.getPrimaryDisplay();
 // On GNOME the person picks which display to share.
 const shared = () => {
@@ -219,6 +221,15 @@ const shared = () => {
 };
 const apiKey = () => readKey(provider(), config, safeStorage, providerEnv);
 const guard = new Guard({
+  diagnostic(reason) {
+    // Keep only the latest diagnostic. No app, field, pixels or typed input.
+    fs.writeFile(
+      path.join(app.getPath("userData"), "keyboard-check.json"),
+      JSON.stringify({ at: new Date().toISOString(), reason }),
+      { mode: 0o600 },
+      () => {},
+    );
+  },
   access: platformAccess(),
   active: () => driver.active?.(),
   bounds: () => {
@@ -338,14 +349,29 @@ setupHandler("driverSetting", async (event, key, value) => {
     event.senderFrame !== bar.webContents.mainFrame
   )
     throw Error("Invalid sender");
+  const readerSetting =
+    key === "reader" &&
+    value &&
+    Object.hasOwn(defaults, value.provider) &&
+    typeof value.engine === "string" &&
+    Object.hasOwn(reader.engines, value.engine);
   if (!(
+    readerSetting ||
+    (key === "systemVoice" &&
+      typeof value === "string" &&
+      value.length <= 256) ||
     (key === "speakReplies" && typeof value === "boolean") ||
     (key === "geminiVoice" && replyVoices.gemini.includes(value)) ||
     (key === "apiVoice" && replyVoices.api.includes(value)) ||
     (key === "cuaTheme" && ["sunset", "default"].includes(value))
   ))
     throw Error("Invalid preference");
-  const next = { ...config, [key]: value };
+  const next = readerSetting
+    ? {
+        ...config,
+        readers: { ...config.readers, [value.provider]: value.engine },
+      }
+    : { ...config, [key]: value };
   fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
   config = next;
   if (key !== "cuaTheme") stop();
@@ -398,6 +424,8 @@ function settings() {
     showCursor: config.showCursor !== false,
     cuaTheme: config.cuaTheme || "sunset",
     speakReplies: config.speakReplies !== false,
+    readers: config.readers || {},
+    systemVoice: config.systemVoice || "",
     replyVoices,
     geminiVoice: replyVoice(config, "gemini"),
     apiVoice: replyVoice(config, "api"),
@@ -475,10 +503,11 @@ setupHandler("testScreen", async () => {
   return true;
 });
 const layout = new BarBounds();
-let showingSettings = false;
+let showingSettings = false,
+  foldedBar = false;
 function position(height) {
   const bounds = bar.getBounds();
-  const next = layout.fit(screen, bounds, height, showingSettings);
+  const next = layout.fit(screen, bounds, height, showingSettings, foldedBar);
   if (Object.keys(next).some((key) => next[key] !== bounds[key]))
     bar.setBounds(next);
 }
@@ -607,7 +636,58 @@ function clearOverlay() {
     overlay.webContents.send("clear");
   }
 }
+let narration;
+function silenceReader() {
+  narration?.abort();
+  narration = null;
+}
+ipcMain.on("silenceReader", (event) => {
+  if (event.sender === bar?.webContents) silenceReader();
+});
+function readAnswer(raw, mode) {
+  if (
+    !mode ||
+    mode !== provider() ||
+    config.speakReplies === false ||
+    ["gemini", "routerlive", "api"].includes(mode)
+  )
+    return;
+  const text = reader.plainReply(raw);
+  if (!text) return;
+  silenceReader();
+  if (reader.engineFor(config, mode) === "system")
+    return ui("narrate", {
+      text,
+      voice: config.systemVoice || "",
+      language: languageCode(config.language),
+    });
+  const controller = (narration = new AbortController());
+  const signal = AbortSignal.any([
+    controller.signal,
+    AbortSignal.timeout(30000),
+  ]);
+  ui("narrate", { pending: true });
+  reader
+    .synthesize(
+      config,
+      mode,
+      text,
+      (id) => readKey(id, config, safeStorage, providerEnv),
+      signal,
+    )
+    .then((audio) => {
+      if (narration === controller && !signal.aborted) ui("narrate", audio);
+    })
+    .catch(() => {
+      if (narration === controller) ui("narrate", { error: true });
+    })
+    .finally(() => {
+      if (narration === controller) narration = null;
+    });
+}
 function cancel() {
+  replies.cancel();
+  silenceReader();
   // Whisper interrupts at speech onset, before we know the next command.
   guard.reset(numbers.active);
   disarm();
@@ -641,7 +721,9 @@ function listeningTip() {
     ? tr("OpenDive · Sharing screen and microphone")
     : tr("OpenDive · Listening");
 }
-function finish(message) {
+function finish(message, replyProvider) {
+  const verified =
+    !guard.awaitingScreen && !guard.unverifiedClick && !guard.unverified;
   if (guard.awaitingScreen)
     message = tr(
       guard.focusClick
@@ -660,6 +742,7 @@ function finish(message) {
   disarm();
   busy = false;
   status(message);
+  if (verified && replyProvider) readAnswer(message, replyProvider);
   ui("busy", false);
   if (!voice) {
     if (!numbers.active) globalShortcut.unregister("Escape");
@@ -1118,7 +1201,8 @@ function connect() {
     },
     act: (steps, localOnly) =>
       act(steps, !!localOnly && !steps.some((s) => needsReview(s))),
-    done: finish,
+    done: (message, answer = false) =>
+      finish(message, answer ? mode : undefined),
     preview: () => visibility?.restore(),
     error: (message) => {
       stop(message);
@@ -1130,11 +1214,14 @@ function connect() {
       )
         ui("reconnect");
     },
-    status: (text) => {
-      busy = true;
-      ui("busy", true);
-      watchEscape();
-      status(text);
+    status: (text, streaming = false) => {
+      if (!busy) {
+        busy = true;
+        ui("busy", true);
+        watchEscape();
+      }
+      if (streaming) replies.preview(text);
+      else status(text);
     },
     frame: async (background = false) => {
       const token = epoch;
@@ -1225,7 +1312,7 @@ setupHandler("save", (_, prefs) => {
   stop();
   return settings();
 });
-ipcMain.on("resize", (event, height, settings) => {
+ipcMain.on("resize", (event, height, settings, folded = false) => {
   if (
     !bar ||
     bar.isDestroyed() ||
@@ -1235,9 +1322,18 @@ ipcMain.on("resize", (event, height, settings) => {
   )
     return;
   showingSettings = settings;
+  foldedBar = folded === true;
   position(height);
 });
-ipcMain.on("stop", () => stop());
+ipcMain.on("stop", (event, reason) => {
+  if (event.sender === bar?.webContents && reason === "microphone")
+    return stop(
+      tr(
+        "Voice stopped. Check your microphone and try again, or type a command.",
+      ),
+    );
+  stop();
+});
 ipcMain.on("quit", (event) => {
   if (event.sender === bar?.webContents) app.quit();
 });

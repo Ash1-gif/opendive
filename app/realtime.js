@@ -340,8 +340,13 @@ class Live {
         break;
       case "response.output_audio_transcript.delta":
       case "response.output_text.delta":
-        if (this.pending && this.id === e.response_id)
-          this.status((this.reply += e.delta));
+        if (
+          this.pending &&
+          this.id &&
+          this.id === e.response_id &&
+          typeof e.delta === "string"
+        )
+          this.status((this.reply += e.delta), true);
         break;
       case "response.done": {
         const g = this.generation;
@@ -392,7 +397,21 @@ class Live {
           toolSteps(call);
         }
         if (!calls.length) {
-          this.done(this.reply || "Done");
+          const finalText = e.response.output
+            .filter(
+              (item) => item.type === "message" && Array.isArray(item.content),
+            )
+            .flatMap((item) => item.content)
+            .map((part) =>
+              part?.type === "output_text"
+                ? part.text
+                : part?.type === "output_audio"
+                  ? part.transcript
+                  : "",
+            )
+            .filter((value) => typeof value === "string" && value.trim())
+            .join("\n");
+          this.done(finalText || this.reply || "Done");
           return;
         }
         if (++this.rounds > 20)

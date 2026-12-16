@@ -1,7 +1,7 @@
 {
   "name": "opendive",
   "productName": "OpenDive",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "description": "Control your desktop by voice or text",
   "author": "elreco and OpenDive contributors",
@@ -142,6 +142,7 @@
     "prettier": "^3.10.3"
   },
   "dependencies": {
+    "@google/genai": "3.11.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@tesseract.js-data/eng": "1.0.0",
     "@trycua/cua-driver": "0.76.2",
@@ -149,6 +150,7 @@
     "eventsource-parser": "3.1.1",
     "koffi": "^3.5.0",
     "marked": "18.4.1",
+    "openai": "7.76.0",
     "tesseract-wasm": "0.11.0",
     "ws": "^8.23.2",
     "zod": "4.6.7"

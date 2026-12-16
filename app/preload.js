@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld("dive", {
         "quit",
         "result",
         "audio",
+        "silenceReader",
         "command",
         "warm",
       ].includes(name)

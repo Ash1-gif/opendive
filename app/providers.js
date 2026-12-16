@@ -217,6 +217,10 @@ function saveConfig(config, prefs, storage, env = process.env) {
     next.customBaseUrl = customRoot;
     if (config.customBaseUrl !== next.customBaseUrl) {
       delete next[slots.custom];
+      if (config.customBaseUrl && config.readers?.custom) {
+        next.readers = { ...config.readers };
+        delete next.readers.custom;
+      }
       if (config.customBaseUrl) next.shareControls = false;
       if (config.customBaseUrl) next.autoListen = false;
     }

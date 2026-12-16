@@ -78,6 +78,7 @@
     </div>
 <main id="main"><div class="wrap guide-body"><aside><nav aria-label="On this page">
 <a class="eyebrow" href="../">← All guides</a><a href="#what-does-each-provider-receive">What does each provider receive?</a>
+<a href="#does-astra-stream-my-screen">Does Astra stream my screen?</a>
 <a href="#what-do-the-voice-settings-change">What do the voice settings change?</a>
 <a href="#why-can-opendive-hear-me-but-not-speak">Why can OpenDive hear me but not speak?</a>
 <a href="#what-can-i-do-for-free">What can I do for free?</a><a href="../../download/">Download OpenDive ↓</a>
@@ -106,25 +107,30 @@
 <tr>
 <td>ChatGPT via Codex</td>
 <td>Prompts, selected screenshots and voice clips by default. Local Whisper can replace clips with transcripts.</td>
-<td>Text feedback</td>
+<td>On-device voice by default</td>
 </tr>
 <tr>
 <td>Ollama with Whisper</td>
 <td>Speech and vision on your own machine with local servers</td>
-<td>Text feedback</td>
+<td>On-device voice by default</td>
 </tr>
 <tr>
 <td>MiniCPM Live</td>
 <td>Audio and repeated screen images to a local Studio server</td>
-<td>Text feedback</td>
+<td>On-device voice by default</td>
 </tr>
 </tbody></table></div>
+<h2 id="does-astra-stream-my-screen">Does Astra stream my screen?</h2>
+<p>The <a href="https://developers.openai.com/codex/app-server">Codex model list</a> tells OpenDive which models accept audio clips. The <strong>Voice input</strong> label refers to your microphone. ChatGPT via Codex uses screenshots with requests and action results. An audio-capable model can still use snapshots.</p>
+<p>For a changing screen, Gemini Live sends updates about once a second during voice sessions and skips identical background frames. MiniCPM sends images to a local server for read-only answers. <strong>Live screen</strong> stays visible when you mute the microphone. <strong>Stop</strong> ends sharing.</p>
+<p>Use the chevron to minimize the bar and click the label to type again. With the bar focused, Ctrl+D (⌘D on Mac) starts voice or toggles the microphone. You can also use the waveform button.</p>
 <h2 id="what-do-the-voice-settings-change">What do the voice settings change?</h2>
-<p>Whisper converts speech into text. The Live model generates your reply. Its voice setting changes how it sounds. The microphone indicator reads five frequency bands from the same input stream and settles when the room is quiet.</p>
+<p>Whisper converts speech into text. A text model can still answer aloud. Choose <strong>Settings → Connection → Reply engine</strong> and an installed system voice. To use a cloud voice, first connect Google or the OpenAI API with its own API key. Select the reader for the connection you want. It receives up to 3,000 characters of each final answer, which can include private text, and can incur separate charges. Keep the system voice for offline use.</p>
+<p>For Live connections, the model generates the reply audio. Its voice setting changes how it sounds. The microphone indicator reads five frequency bands from the same input stream and settles when the room is quiet.</p>
 <h2 id="why-can-opendive-hear-me-but-not-speak">Why can OpenDive hear me but not speak?</h2>
 <ol>
 <li>Check the connection name. A ChatGPT sign-in and the OpenAI Realtime API are separate connections.</li>
-<li>For Gemini Live, OpenRouter Live or OpenAI Realtime, check <strong>Settings → Connection → Speak replies</strong>. Playback is on by default unless you turned it off. A provider may bill for audio. Select a voice for direct Gemini Live or OpenAI Realtime. OpenRouter Live uses its default voice.</li>
+<li>Check <strong>Settings → Connection → Speak replies</strong>. Playback is on by default unless you turned it off. A provider may bill for audio. Select a voice for direct Gemini Live or OpenAI Realtime. OpenRouter Live uses its default voice.</li>
 <li>Check your audio output. Start listening and ask a question that needs a model response, such as “What is the heading on this page?” A built-in command can finish with just text feedback.</li>
 <li>Press <strong>Stop</strong> in the bar or tray to end playback and sharing.</li>
 </ol>

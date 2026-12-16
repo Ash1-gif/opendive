@@ -7,7 +7,7 @@ const { existsSync, realpathSync } = require("node:fs");
 const { tool, validate, maxSteps, LocalCommands } = require("./commands");
 const { ready, transcribe } = require("./local-services");
 const { instructions } = require("./realtime");
-const { Speech } = require("./speech");
+const { Speech, noTranscript } = require("./speech");
 const { takeProviderEnvironment } = require("./providers");
 
 function command() {
@@ -256,7 +256,7 @@ class Subscription {
     if (this.localVoice) return ready("whisper", this.request);
     if (!this.hasAudio)
       throw Error(
-        "This ChatGPT model needs local Whisper for voice. Enable it in Connection or use system dictation.",
+        "For microphone input, choose a model marked Voice input in Connection, use local Whisper, or dictate into the text box.",
       );
   }
   audio(bytes) {
@@ -284,8 +284,8 @@ class Subscription {
       );
       if (this.closed || g !== this.generation) return;
       this.voiceTurn = null;
-      if (text) this.partial?.(text);
-      if (!text) return this.done("Listening…");
+      if (!text) return noTranscript(this);
+      this.partial?.(text);
       const workflow = this.workflow?.(text);
       if (workflow) {
         const result = await workflow;
@@ -340,6 +340,7 @@ class Subscription {
       reply: "",
       rounds: 0,
       lastFrame: frameHash(url),
+      frameChanged: false,
     };
   }
   async receive({ id, method, params: p }) {
@@ -398,12 +399,22 @@ class Subscription {
       if (this.current !== active) return;
       const hash = frameHash(imageUrl);
       const unchanged = hash && hash === active.lastFrame;
+      // A wait immediately after a screen transition can leave the model
+      // referring to the old target. Show the settled view once. Later waits
+      // on the same screen still get just the result and fresh control hints.
+      const repeatForWait =
+        unchanged &&
+        active.frameChanged &&
+        steps.every((step) => step.action === "wait");
       const contentItems = [
         {
           type: "inputText",
           text: [
             result || "Executed",
+            repeatForWait &&
+              "The screen stayed the same while waiting. Use the attached image.",
             unchanged &&
+              !repeatForWait &&
               "Fresh screenshot is unchanged. Refer to the last image in this turn.",
             hint,
           ]
@@ -411,27 +422,37 @@ class Subscription {
             .join("\n"),
         },
       ];
-      if (!unchanged) contentItems.push({ type: "inputImage", imageUrl });
+      if (!unchanged || repeatForWait)
+        contentItems.push({ type: "inputImage", imageUrl });
       active.pending = false;
       this.server.send({ id, result: { success: true, contentItems } });
+      active.frameChanged = Boolean(hash && active.lastFrame && !unchanged);
       active.lastFrame = hash;
       this.status("Checking…");
     }
-    if (method === "item/agentMessage/delta" && typeof p.delta === "string")
-      this.status((active.reply += p.delta));
+    if (method === "item/agentMessage/delta" && typeof p.delta === "string") {
+      // A single turn can contain commentary, tools and a separate answer.
+      if (p.itemId && p.itemId !== active.itemId) {
+        active.itemId = p.itemId;
+        active.reply = "";
+      }
+      this.status((active.reply += p.delta), true);
+    }
     if (
       method === "item/completed" &&
       p.item?.type === "agentMessage" &&
       typeof p.item.text === "string"
-    )
+    ) {
+      active.itemId = p.item.id ?? active.itemId;
       active.reply = p.item.text;
+    }
     if (method === "turn/completed") {
       if (active.pending)
         throw Error("ChatGPT ended the turn during an action.");
       this.current = null;
       if (p.turn?.status !== "completed")
         throw Error(p.turn?.error?.message || "ChatGPT request interrupted.");
-      this.done(active.reply || "Done");
+      this.done(active.reply || "Done", Boolean(active.reply));
     }
   }
   abort(turnId) {

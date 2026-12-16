@@ -786,7 +786,7 @@ app
     await check("innerWidth === 472 && innerHeight <= 86");
     assert.equal(bar.getBounds().width, 472);
     await check(
-      '["#command img","#prompt","#identity","#go"].every(selector=>{ const r=document.querySelector(selector).getBoundingClientRect();return r.left>=8 && r.right<=innerWidth-8 && r.bottom<=innerHeight-8 && r.top>=8 })',
+      '["#sun","#prompt","#identity","#go"].every(selector=>{ const r=document.querySelector(selector).getBoundingClientRect();return r.left>=8 && r.right<=innerWidth-8 && r.bottom<=innerHeight-8 && r.top>=8 })',
     );
     await check('!$("identity").hidden && $("activeModel").clientWidth > 0');
     await run(
@@ -804,6 +804,16 @@ app
     );
     const untrusted =
       '<img src="bad" onerror="alert(1)"> [bad](javascript:alert) [file](file:///local) ![test](https://example.com/x.png) [spoof](https://user@example.com)';
+    await run(
+      'status("**Result**\\n\\nBon",false,true); window.stableBlock=$("answer").firstChild; status("**Result**\\n\\nBonjour",false,true)',
+    );
+    assert(
+      await run(
+        '$("answer").firstChild===window.stableBlock && $("answer").getAttribute("aria-busy")==="true" && $("answer").textContent.endsWith("Bonjour")',
+      ),
+    );
+    await run('status("**Result**\\n\\nBonjour")');
+    assert(await run('$("answer").getAttribute("aria-busy")==="false"'));
     await run("status(" + JSON.stringify(untrusted) + ")");
     assert(
       await run(
@@ -1297,12 +1307,24 @@ app
         ipcMain.once("audio", (_, data) => resolve(data.byteLength)),
       );
       await run(`prefs.provider="${provider}";beginVoice()`);
-      await check('voice && $("state").textContent==="Sharing mic + screen"');
+      await check(
+        'voice && !$("sharing").hidden && $("sharingMode").textContent==="Live screen" && $("state").textContent==="Listening"',
+      );
       await run('status("Listening…")');
       await check(
-        'innerHeight <= 86 && !$("stop").hidden && $("response").hidden && $("state").clientWidth >= $("state").scrollWidth && $("activeModel").clientWidth > 0 && $("go").getBoundingClientRect().right <= innerWidth',
+        'innerHeight <= 86 && !$("stop").hidden && $("response").hidden && $("state").clientWidth >= $("state").scrollWidth && $("sharing").clientWidth > 0 && $("micToggle").getBoundingClientRect().right <= innerWidth',
       );
       assert.equal(await block, (rate / 50) * 2);
+      await run('$("micToggle").click();$("fold").click()');
+      await check(
+        'innerWidth===306 && innerHeight<=74 && voice && !stream.getAudioTracks()[0].enabled && $("stop").clientWidth>0 && $("stop").clientWidth===$("stop").clientHeight && $("compactText").innerText==="Live screen" && $("compactText").clientWidth>0 && panel.scrollWidth<=panel.clientWidth',
+      );
+      await run(
+        'document.dispatchEvent(new KeyboardEvent("keydown",{ctrlKey:true,key:"d"}))',
+      );
+      await check(
+        'innerWidth===472 && voice && stream.getAudioTracks()[0].enabled && !$("prompt").hidden',
+      );
       await run('$("stop").click()');
       await check("!voice && !stream && !context");
     }

@@ -1,5 +1,9 @@
 # Microsoft Store build
 
+The [Microsoft Store workflow](../../.github/workflows/store.yml) builds and unpacks an x64 MSIX for each stable GitHub release. The tag must match the version in `package.json` and the commit must be on main. Manual runs only build the package. The unsigned package appears under **Actions → Microsoft Store → Artifacts**. The Store delivers updates to Store installations after certification.
+
+Set the repository variables `MS_STORE_IDENTITY`, `MS_STORE_PUBLISHER` and `MS_STORE_DISPLAY_NAME` from the existing product. To enable submission, follow [Microsoft's Partner Center setup](https://learn.microsoft.com/en-us/windows/apps/publish/msstore-dev-cli/github-actions). Restrict the `microsoft-store` GitHub environment to protected release tags and store `AZURE_AD_TENANT_ID`, `SELLER_ID`, `AZURE_AD_APPLICATION_CLIENT_ID` and `AZURE_AD_APPLICATION_SECRET` as environment secrets. Only set the repository variable `MS_STORE_PUBLISH` to `true` after setup. Leaving it unset keeps submissions off. Pull requests never run the submission job.
+
 The x64 MSIX contains OpenDive, the bundled [Cua Driver](../../docs/cua-driver.md) and an optional [Xbox Game Bar widget](https://learn.microsoft.com/en-us/xbox/game-bar/guide/pkg-manifest) for Windows desktop. Its Show and Stop arguments are fixed in the manifest. The widget opens or stops OpenDive. Desktop input still goes through Cua Driver. Opening the desktop app honors the automatic listening preference.
 
 Use PowerShell 7 on Windows x64 with Visual Studio 2022 C++ and UWP tools and Windows SDK 10.0.26100.0. Run `npm ci` in the project root. The build downloads the [Game Bar SDK](https://www.nuget.org/packages/Microsoft.Gaming.XboxGameBar/7.3.2607010) from NuGet and verifies its checksum.

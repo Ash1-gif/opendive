@@ -25,6 +25,10 @@ function applyLanguage(settings) {
   refresh();
 }
 let voice = false,
+  audioReady = false,
+  audioTimer,
+  muted = false,
+  folded = false,
   busy = false,
   stream,
   context,
@@ -48,7 +52,7 @@ function resizeBar() {
     const limit = parseFloat(getComputedStyle(settings).maxHeight);
     height += limit - settings.offsetHeight;
   }
-  dive.send("resize", height, !settings.hidden);
+  dive.send("resize", height, !settings.hidden, folded);
 }
 const barObserver = new ResizeObserver(resizeBar);
 barObserver.observe(panel);
@@ -62,17 +66,50 @@ const playback = new ReplyAudio();
 playback.change = (active) => {
   $("muteReply").hidden = !active;
   $("stop").hidden = !active && !busy && !voice;
+  $("identity").classList.toggle("speaking", active);
+  refresh();
 };
-$("muteReply").onclick = () => playback.stop();
+playback.unavailable = () => {
+  $("voiceNotice").textContent =
+    "Voice unavailable. Check your reply engine in Connection.";
+  $("voiceNotice").hidden = false;
+};
+$("muteReply").onclick = () => {
+  dive.send("silenceReader");
+  playback.stop();
+};
 function syncResponse() {
   $("response").hidden =
     !$("approval").hidden ||
     !$("answer").textContent ||
     (listeningMessage && voice && !$("identity").hidden);
 }
+function foldBar(value) {
+  if (value && (!$("settings").hidden || !$("approval").hidden)) return;
+  folded = value;
+  $("command").classList.toggle("folded", value);
+  $("fold").setAttribute("aria-expanded", String(!value));
+  $("fold").title = value ? "Expand bar" : "Minimize bar";
+  $("fold").setAttribute("aria-label", $("fold").title);
+  $("expandBar").hidden = !value;
+  input.hidden = value;
+  refresh();
+  resizeBar();
+  if (!value) input.focus();
+}
+$("fold").onclick = () => foldBar(!folded);
+$("expandBar").onclick = () => foldBar(false);
+function muteMic(value) {
+  if (!voice) return;
+  muted = value;
+  for (const track of stream?.getAudioTracks() || []) track.enabled = !muted;
+  refresh();
+}
+$("micToggle").onclick = () => muteMic(!muted);
 function refresh() {
   const text = !!input.value.trim();
-  $("go").hidden = !!prefs?.wayland && !text;
+  $("go").hidden =
+    (folded && (voice || text)) || (!text && (voice || !!prefs?.wayland));
   $("go").classList.toggle("text", text);
   $("go").classList.toggle("voice", voice);
   $("go").title = text
@@ -81,14 +118,47 @@ function refresh() {
       ? tr("End voice")
       : tr("Start voice");
   $("go").setAttribute("aria-label", $("go").title);
-  $("stop").hidden = !busy && !voice && !playback.nodes.size;
-  $("state").textContent = voice
-    ? prefs?.liveModels?.[prefs.provider] || prefs?.provider === "minicpm"
-      ? tr("Sharing mic + screen")
-      : wording?.listening || tr("Listening")
+  $("stop").hidden = !busy && !voice && !playback.active;
+  $("micToggle").hidden = !voice;
+  $("micToggle").classList.toggle("muted", muted);
+  $("micToggle").title = muted ? "Unmute microphone" : "Mute microphone";
+  $("micToggle").setAttribute("aria-label", $("micToggle").title);
+  $("micToggle").setAttribute("aria-pressed", String(muted));
+  $("sun").classList.toggle("listening", voice && !muted && !playback.reading);
+  $("sun").classList.toggle("working", busy && !playback.active);
+  $("sun").classList.toggle("speaking", playback.active && !playback.pending);
+  $("sharing").hidden = !voice;
+  $("activeModel").hidden = voice;
+  if (voice) {
+    const live =
+      prefs?.liveModels?.[prefs.provider] || prefs?.provider === "minicpm";
+    $("sharingMode").textContent = live ? tr("Live screen") : tr("Snapshots");
+    $("sharing").title =
+      (live
+        ? "About one image per second"
+        : "Screen images on requests and actions") +
+      " · " +
+      $("activeModel").textContent;
+  }
+  $("state").textContent = playback.active
+    ? playback.pending
+      ? "Preparing voice…"
+      : "Speaking"
     : busy
       ? wording?.working || tr("Working")
-      : "";
+      : voice
+        ? muted
+          ? "Mic off"
+          : audioReady
+            ? wording?.listening || tr("Listening")
+            : tr("Starting mic…")
+        : "";
+  $("compactText").textContent = voice
+    ? $("sharingMode").textContent
+    : $("state").textContent || (text ? "Resume typing" : "OpenDive");
+  $("expandBar").title = voice
+    ? $("sharing").title + " · Expand bar"
+    : "Expand bar";
   $("identity").classList.toggle("listening", voice);
   syncResponse();
 }
@@ -107,12 +177,22 @@ $("answer").addEventListener("click", (e) => {
   e.preventDefault();
   if (e.isTrusted) dive.invoke("replyLink", link.href).catch(fail);
 });
-let whisperAttempt = 0;
-function status(text, whisperHelp = false) {
+let whisperAttempt = 0,
+  startErrorTimer;
+function status(text, whisperHelp = false, streaming = false) {
+  if (text) clearTimeout(startErrorTimer);
+  if (
+    folded &&
+    text &&
+    ![tr("Listening…"), "Listening…", "Thinking…"].includes(text)
+  )
+    foldBar(false);
+  $("voiceNotice").hidden = true;
   whisperAttempt++;
   $("whisperHelp").hidden = !whisperHelp;
   $("whisperCheck").disabled = false;
   const answer = $("answer");
+  answer.setAttribute("aria-busy", String(streaming));
   const { scrollTop, scrollHeight, clientHeight } = answer;
   const atBottom = scrollHeight - clientHeight - scrollTop <= 1;
   listeningMessage = text === "Listening…" || text === tr("Listening…");
@@ -124,7 +204,7 @@ function status(text, whisperHelp = false) {
         ? wording.done
         : text;
   if (reply !== previousReply || !answer.textContent)
-    renderReply(answer, reply);
+    renderReply(answer, reply, reply.startsWith(previousReply));
   syncResponse();
   // Keep the reader's place only while the same reply is growing or finishing.
   answer.scrollTop =
@@ -179,6 +259,8 @@ function releaseDisplay() {
   opening = null;
 }
 function reset() {
+  clearTimeout(audioTimer);
+  audioReady = false;
   playback.stop();
   release();
   context?.close();
@@ -186,6 +268,8 @@ function reset() {
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
   voice = busy = false;
+  muted = false;
+  $("sun").style.transform = "";
   for (const bar of $("micLevel").children)
     bar.style.removeProperty("transform");
   $("approval").hidden = true;
@@ -206,13 +290,31 @@ async function startVoice(automatic) {
     return;
   }
   stream = mic;
-  stream.getAudioTracks()[0].onended = () => {
-    if (stream === mic) dive.send("stop");
-  };
-  context = new AudioContext({ sampleRate: session.rate || 24000 });
+  for (const track of mic.getAudioTracks()) track.enabled = !muted;
+  function audioFailed() {
+    if (v !== version) return;
+    dive.send("stop", "microphone");
+    reset();
+  }
+  const track = mic.getAudioTracks()[0];
+  if (!track || track.readyState === "ended") return audioFailed();
+  track.onended = audioFailed;
+  // The worklet produces frames even when the track is muted. One deadline
+  // detects device stalls without starting a timer for every audio block.
+  let lastBlock = performance.now();
+  function checkAudio() {
+    if (v !== version) return;
+    const remaining = 5000 - (performance.now() - lastBlock);
+    if (remaining <= 0) return audioFailed();
+    audioTimer = setTimeout(checkAudio, remaining);
+  }
+  checkAudio();
+  const rate = session.rate || 24000;
+  context = new AudioContext({ sampleRate: rate });
   await context.audioWorklet.addModule("audio.js");
   if (v !== version) return;
   const processor = new AudioWorkletNode(context, "pcm");
+  processor.onprocessorerror = audioFailed;
   const source = context.createMediaStreamSource(stream);
   source.connect(processor).connect(context.destination);
   // Sample the same microphone locally. No second stream, timer or playback.
@@ -228,12 +330,21 @@ async function startVoice(automatic) {
   let paint = false;
   processor.port.onmessage = (e) => {
     if (!voice || v !== version) return;
-    dive.send("audio", e.data);
+    if (e.data?.byteLength !== rate / 25) return audioFailed();
+    lastBlock = performance.now();
+    if (!audioReady) {
+      audioReady = true;
+      refresh();
+    }
+    // Keep synthesized replies out of a non-Live microphone turn.
+    if (!playback.reading) dive.send("audio", e.data);
     paint = !paint;
     if (!paint || !meter || document.hidden) return;
     meter.getByteFrequencyData(bins);
     const bars = $("micLevel").children;
     const levels = micBands(bins, meter.fftSize, meter.context.sampleRate);
+    const power = muted || playback.reading ? 0 : Math.max(...levels) - 0.14;
+    $("sun").style.transform = "scale(" + (1 + power * 0.13) + ")";
     for (let i = 0; i < bars.length; i++)
       bars[i].style.transform = "scaleY(" + levels[i] + ")";
   };
@@ -254,6 +365,7 @@ $("command").onsubmit = async (e) => {
   if (!$("settings").hidden) return;
   if (!input.value.trim()) input.value = "";
   if (input.value.trim()) {
+    clearTimeout(startErrorTimer);
     preview("");
     dive.send("command", input.value);
     input.value = "";
@@ -267,6 +379,7 @@ $("command").onsubmit = async (e) => {
 let starting;
 async function beginVoice(automatic = false) {
   if (starting === version) return;
+  clearTimeout(startErrorTimer);
   const requested = (starting = version);
   try {
     if (!prefs?.onboarded) {
@@ -279,7 +392,7 @@ async function beginVoice(automatic = false) {
     // A cancelled start must never shut down the next recording.
     if (requested !== version) return;
     dive.send("stop");
-    setTimeout(() => fail(e), 60);
+    startErrorTimer = setTimeout(() => fail(e), 60);
   } finally {
     if (starting === requested) starting = undefined;
   }
@@ -287,8 +400,26 @@ async function beginVoice(automatic = false) {
 $("stop").onclick = () => dive.send("stop");
 document.onkeydown = (e) => {
   if (e.isComposing) return;
+  if (
+    e.key?.toLowerCase() === "d" &&
+    (e.metaKey || e.ctrlKey) &&
+    !e.altKey &&
+    !e.shiftKey &&
+    $("settings").hidden &&
+    !prefs?.wayland
+  ) {
+    e.preventDefault();
+    if (e.repeat || !$("approval").hidden) return;
+    if (folded) foldBar(false);
+    if (voice) {
+      muteMic(!muted);
+      if (muted) input.focus();
+    } else beginVoice();
+    return;
+  }
   if (e.key === "Escape") {
     if (!$("settings").hidden) $("back").click();
+    else if (voice || busy || playback.active) dive.send("stop");
     else dive.send("hide");
   }
 };
@@ -387,7 +518,11 @@ dive.on("ui", async (name, data) => {
       displayModel(prefs.provider, data);
       break;
     case "focus":
+      if (folded) foldBar(false);
       input.focus();
+      break;
+    case "narrate":
+      await playback.narrate(data);
       break;
     case "speaker":
       if (!data) playback.stop();
@@ -400,9 +535,13 @@ dive.on("ui", async (name, data) => {
         }
       break;
     case "review":
+      if (data && folded) foldBar(false);
       if (data) playback.stop();
       $("approval").hidden = !data;
       syncResponse();
+      break;
+    case "previewReply":
+      status(data, false, true);
       break;
     case "status":
       status(data);
@@ -414,6 +553,7 @@ dive.on("ui", async (name, data) => {
       preview(data);
       break;
     case "busy":
+      if (data && playback.reading) $("muteReply").onclick();
       if (data && !$("whisperHelp").hidden) status("");
       if (!data) clearPreview();
       busy = data;

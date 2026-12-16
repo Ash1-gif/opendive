@@ -12,18 +12,28 @@ Changing voice providers changes how speech is processed. In standard mode [Cua 
 | --- | --- | --- |
 | Gemini Live through Google or OpenRouter | Audio and primary-screen updates while listening, including during silence | On by default |
 | OpenAI Realtime API | Live audio, prompts and selected screen images | On by default |
-| ChatGPT via Codex | Prompts, selected screenshots and voice clips by default. Local Whisper can replace clips with transcripts. | Text feedback |
-| Ollama with Whisper | Speech and vision on your own machine with local servers | Text feedback |
-| MiniCPM Live | Audio and repeated screen images to a local Studio server | Text feedback |
+| ChatGPT via Codex | Prompts, selected screenshots and voice clips by default. Local Whisper can replace clips with transcripts. | On-device voice by default |
+| Ollama with Whisper | Speech and vision on your own machine with local servers | On-device voice by default |
+| MiniCPM Live | Audio and repeated screen images to a local Studio server | On-device voice by default |
+
+## Does Astra stream my screen?
+
+The [Codex model list](https://developers.openai.com/codex/app-server) tells OpenDive which models accept audio clips. The **Voice input** label refers to your microphone. ChatGPT via Codex uses screenshots with requests and action results. An audio-capable model can still use snapshots.
+
+For a changing screen, Gemini Live sends updates about once a second during voice sessions and skips identical background frames. MiniCPM sends images to a local server for read-only answers. **Live screen** stays visible when you mute the microphone. **Stop** ends sharing.
+
+Use the chevron to minimize the bar and click the label to type again. With the bar focused, Ctrl+D (⌘D on Mac) starts voice or toggles the microphone. You can also use the waveform button.
 
 ## What do the voice settings change?
 
-Whisper converts speech into text. The Live model generates your reply. Its voice setting changes how it sounds. The microphone indicator reads five frequency bands from the same input stream and settles when the room is quiet.
+Whisper converts speech into text. A text model can still answer aloud. Choose **Settings → Connection → Reply engine** and an installed system voice. To use a cloud voice, first connect Google or the OpenAI API with its own API key. Select the reader for the connection you want. It receives up to 3,000 characters of each final answer, which can include private text, and can incur separate charges. Keep the system voice for offline use.
+
+For Live connections, the model generates the reply audio. Its voice setting changes how it sounds. The microphone indicator reads five frequency bands from the same input stream and settles when the room is quiet.
 
 ## Why can OpenDive hear me but not speak?
 
 1. Check the connection name. A ChatGPT sign-in and the OpenAI Realtime API are separate connections.
-2. For Gemini Live, OpenRouter Live or OpenAI Realtime, check **Settings → Connection → Speak replies**. Playback is on by default unless you turned it off. A provider may bill for audio. Select a voice for direct Gemini Live or OpenAI Realtime. OpenRouter Live uses its default voice.
+2. Check **Settings → Connection → Speak replies**. Playback is on by default unless you turned it off. A provider may bill for audio. Select a voice for direct Gemini Live or OpenAI Realtime. OpenRouter Live uses its default voice.
 3. Check your audio output. Start listening and ask a question that needs a model response, such as “What is the heading on this page?” A built-in command can finish with just text feedback.
 4. Press **Stop** in the bar or tray to end playback and sharing.
 

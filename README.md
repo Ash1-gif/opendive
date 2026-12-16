@@ -24,7 +24,9 @@
 
 **[Cua Driver](docs/cua-driver.md) is the only engine for app launches, mouse and keyboard input in standard mode.** Built-in commands and model requests share it. OpenDive handles voice, screen capture, approvals and folder shortcuts. The [experimental niri and Sway mode](docs/linux.md#niri-and-sway) handles scrolling separately.
 
-Type `open Firefox` in the command bar. OpenDive uses Cua Driver automatically. **Settings → Preferences → Apps & tools** is optional. Spoken replies are on by default for Gemini Live, OpenRouter Live and OpenAI Realtime. Choose a voice or switch off **Speak replies** under **Settings → Connection**. Provider audio charges may apply.
+Type `open Firefox` in the command bar. OpenDive uses Cua Driver automatically. **Settings → Preferences → Apps & tools** is optional. Spoken replies are on by default. Gemini Live, OpenRouter Live and OpenAI Realtime use native audio. Other connections use an installed voice unless you choose a cloud reader. Choose a voice or switch off **Speak replies** under **Settings → Connection**. Provider audio charges may apply.
+
+Use the chevron to reduce the bar. Click the label to expand it. With OpenDive focused, **Ctrl+D** (**⌘D** on Mac) starts voice input or toggles the microphone. **Live screen** means the screen can keep updating even with the microphone muted. **Snapshots** means images are sent with requests and actions. **Stop** ends the session. [Compare voice connections](https://elreco.github.io/opendive/guides/voice/).
 
 ## Download
 
