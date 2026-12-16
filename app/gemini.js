@@ -217,13 +217,24 @@ class Gemini {
             "Gemini Live refused the connection (" + res.statusCode + ").",
         );
       });
-      ws.on("close", (code) =>
+      ws.on("close", (code, reason) => {
+        // Google can accept the WebSocket and then refuse the session.
+        // 1011 alone is generic. Never display the provider's raw reason.
+        if (
+          this.direct &&
+          code === 1011 &&
+          /^You exceeded your current quota\b/i.test(reason?.toString())
+        ) {
+          const message =
+            "Gemini Live quota exceeded. Check your Google AI Studio limits.";
+          return fail(this.tr?.(message) ?? message);
+        }
         fail(
           code === 1008 || code === 1007
             ? "Check your API key and access to " + this.model + "."
             : "Gemini Live disconnected. Start again to reconnect.",
-        ),
-      );
+        );
+      });
       ws.on("message", (data) => {
         if (!current()) return;
         let event;

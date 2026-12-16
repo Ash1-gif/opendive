@@ -359,6 +359,8 @@ const korean = {
     "Gemini Live 서버 인증서를 확인할 수 없습니다. 기기의 날짜와 시간을 확인하거나 네트워크 관리자에게 문의하세요.",
   "Gemini Live connection failed. Try again.":
     "Gemini Live 연결에 실패했습니다. 다시 시도하세요.",
+  "Gemini Live quota exceeded. Check your Google AI Studio limits.":
+    "Gemini Live 할당량을 초과했습니다. Google AI Studio에서 사용 한도를 확인하세요.",
   "{provider} timed out. Try again.":
     "{provider} 응답 시간이 초과되었습니다. 다시 시도하세요.",
   "Could not resolve {provider}. Check your network and DNS.":
@@ -736,6 +738,8 @@ const simplifiedChinese = {
     "无法验证 Gemini Live 服务器证书。请检查设备的日期和时间，或联系网络管理员。",
   "Gemini Live connection failed. Try again.":
     "连接 Gemini Live 失败。请重试。",
+  "Gemini Live quota exceeded. Check your Google AI Studio limits.":
+    "已超出 Gemini Live 配额。请在 Google AI Studio 中查看使用限额。",
   "{provider} timed out. Try again.": "{provider} 响应超时。请重试。",
   "Could not resolve {provider}. Check your network and DNS.":
     "无法解析 {provider} 的服务器地址。请检查网络和 DNS。",
@@ -1214,6 +1218,8 @@ const traditionalChinese = {
     "無法驗證 Gemini Live 伺服器憑證。請檢查裝置的日期和時間，或聯絡網路管理員。",
   "Gemini Live connection failed. Try again.":
     "連線至 Gemini Live 失敗。請重試。",
+  "Gemini Live quota exceeded. Check your Google AI Studio limits.":
+    "已超出 Gemini Live 配額。請在 Google AI Studio 中查看使用限制。",
   "{provider} timed out. Try again.": "{provider} 回應逾時。請重試。",
   "Could not resolve {provider}. Check your network and DNS.":
     "無法解析 {provider} 的伺服器位址。請檢查網路和 DNS。",

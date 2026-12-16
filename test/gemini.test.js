@@ -638,6 +638,41 @@ test("an error on an established socket is not an opening failure", async (t) =>
     "Gemini Live connection failed. Check your network and API key.",
   ]);
 });
+test("Google quota refusals are actionable without exposing the close reason", async (t) => {
+  const message =
+    "Gemini Live quota exceeded. Check your Google AI Studio limits.";
+  for (const locale of ["en", "ko", "zh-Hans", "zh-Hant"]) {
+    const tr = (text) => translate(locale, text);
+    const { bot } = setup(t, "gemini", { tr });
+    const pending = bot.voiceReady();
+    bot.ws.open();
+    bot.ws.emit(
+      "close",
+      1011,
+      Buffer.from("You exceeded your current quota, " + bot.ws.url),
+    );
+    await assert.rejects(pending, { message: tr(message) });
+    if (locale !== "en") assert.notEqual(tr(message), message);
+  }
+});
+test("only explicit Google quota failures change the disconnect message", async (t) => {
+  const quota = "You exceeded your current quota";
+  for (const [provider, reason, matched] of [
+    ["gemini", quota, true],
+    ["gemini", "Internal error", false],
+    ["gemini", undefined, false],
+    ["routerlive", quota, false],
+  ]) {
+    const { bot, errors } = setup(t, provider);
+    const socket = await start(bot);
+    socket.emit("close", 1011, reason);
+    assert.deepEqual(errors, [
+      matched
+        ? "Gemini Live quota exceeded. Check your Google AI Studio limits."
+        : "Gemini Live disconnected. Start again to reconnect.",
+    ]);
+  }
+});
 test("Gemini Live keeps key guidance for authentication failures", async (t) => {
   for (const provider of ["gemini", "routerlive"]) {
     for (const statusCode of [401, 403]) {
