@@ -1,21 +1,27 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url("../assets/dm-sans.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
 * {
   box-sizing: border-box;
 }
 :root {
   color-scheme: light dark;
-  --ink: light-dark(#301e2b, #fff6ed);
-  --muted: light-dark(#76616a, #cfb9c2);
+  --ink: light-dark(#301d2a, #fff8f1);
+  --muted: light-dark(#745e67, #ccb8c6);
   --line: light-dark(#52233921, #ffffff21);
-  --surface: light-dark(#fffbf6fa, #251c26fa);
-  --accent: light-dark(#af341e, #ffac85);
+  --surface: light-dark(#fffcf8, #211923);
+  --accent: light-dark(#ad351e, #ffad81);
 }
 body {
   margin: 0;
   overflow: hidden;
   font:
-    14px/1.45 -apple-system,
-    BlinkMacSystemFont,
+    14px/1.5 "DM Sans",
     "Segoe UI",
+    system-ui,
     sans-serif;
   color: var(--ink);
   user-select: none;
@@ -48,14 +54,19 @@ main:has(#settings:not([hidden])) {
   max-height: calc(100vh - 32px); /* Leave room for the panel margins. */
 }
 main:has(#settings[hidden]) {
-  margin: 6px 8px 10px;
-  border-radius: 19px;
+  margin: 9px 10px 13px;
+  border-radius: 22px;
+  background:
+    linear-gradient(110deg, light-dark(#fff5eb, #30212c), transparent 42%),
+    var(--surface);
   box-shadow:
-    0 2px 8px #36172b24,
+    0 3px 10px #230d2338,
     0 1px 2px #5020361c;
 }
 #command {
-  padding: 5px 6px 5px 10px;
+  padding: 9px 10px 9px 15px;
+  min-height: 60px;
+  gap: 8px;
   -webkit-app-region: drag;
 }
 img {
@@ -86,6 +97,8 @@ textarea:focus {
 }
 #command img {
   margin: 0 3px 0 0;
+  flex: none;
+  border-radius: 10px;
 }
 #entry {
   flex: 1;
@@ -95,8 +108,11 @@ textarea:focus {
   display: block;
   border: none;
   padding: 0;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 550;
+  letter-spacing: -0.25px;
+  caret-color: var(--accent);
   text-overflow: ellipsis;
 }
 ::placeholder {
@@ -136,15 +152,15 @@ svg {
 }
 #command #go,
 .primary {
-  background: linear-gradient(145deg, #df4927, #b42d24);
+  background: linear-gradient(145deg, #f7622c, #ba2c27 85%);
   color: white;
   box-shadow:
     inset 0 1px 2px #ffffff36,
     0 2px 4px #ae321524;
 }
 #command #go {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
 }
 #go:hover,
 .primary:hover {
@@ -219,7 +235,7 @@ svg {
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  padding: 6px 0 8px;
+  padding: 10px 1px 14px;
 }
 #answer {
   flex: 1;
@@ -229,7 +245,8 @@ svg {
   overflow-wrap: anywhere;
   max-height: 180px;
   overflow: auto;
-  padding-top: 3px;
+  padding: 2px 6px 2px 2px;
+  line-height: 1.55;
 }
 #whisperHelp {
   flex-basis: 100%;
@@ -253,11 +270,14 @@ footer,
 }
 header {
   font-size: 19px;
-  font-weight: 650;
+  line-height: 1.28;
+  font-weight: 720;
   letter-spacing: -0.6px;
 }
 kbd {
-  font: 12px system-ui;
+  font:
+    12px "DM Sans",
+    system-ui;
   letter-spacing: 0;
   color: var(--muted);
   border: 1px solid var(--line);
@@ -274,7 +294,7 @@ p,
 details,
 #permissions {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 p {
   margin: 6px 0;
@@ -329,8 +349,10 @@ footer {
   align-items: center;
   gap: 5px;
   color: var(--muted);
-  font-size: 11px;
-  line-height: 14px;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 500;
+  margin-top: 1px;
 }
 #activeModel {
   white-space: nowrap;
@@ -345,7 +367,8 @@ footer {
   flex: none;
 }
 #identity.listening #dot {
-  background: #16b77d;
+  background: light-dark(#13835c, #53deab);
+  box-shadow: 0 0 0 3px #36ce9a16;
 }
 #state {
   flex: none;
@@ -358,7 +381,8 @@ footer {
 }
 #settings {
   border: 0;
-  padding: 20px 7px 16px;
+  padding: 19px 8px 16px;
+  scroll-padding-bottom: 72px;
   max-height: 590px;
 }
 header {
@@ -370,7 +394,10 @@ header div {
 }
 header small {
   display: block;
-  font: 12px/1.4 system-ui;
+  margin-top: 3px;
+  font:
+    12.5px/1.45 "DM Sans",
+    system-ui;
   letter-spacing: 0;
   color: var(--muted);
 }
@@ -380,7 +407,11 @@ header small {
 }
 #quit {
   white-space: nowrap;
-  color: var(--ink);
+  font-size: 12px;
+  font-weight: 550;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  color: var(--muted);
 }
 nav {
   display: flex;
@@ -391,8 +422,9 @@ nav {
 }
 nav button {
   flex: 1;
-  font-size: 12px;
-  line-height: 18px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
 }
 nav [aria-pressed="true"] {
   background: var(--surface);
@@ -518,6 +550,9 @@ footer {
   border-top: 1px solid var(--line);
   position: sticky;
   bottom: -16px;
+  z-index: 2;
+  padding-bottom: 14px;
+  margin-bottom: -14px;
   background: var(--surface);
 }
 footer button {
@@ -598,4 +633,146 @@ footer button {
   width: 100%;
   padding: 10px;
   margin-top: 10px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: light-dark(#cebab3, #634958) transparent;
+}
+#identity {
+  padding-inline-start: 2px;
+  gap: 7px;
+}
+#state:empty {
+  display: none;
+}
+#prompt::placeholder {
+  color: light-dark(#775c62, #e2cfd7);
+}
+#gear {
+  color: var(--muted);
+}
+#gear:hover,
+#dismiss:hover,
+#back:hover {
+  background: var(--line);
+  color: var(--ink);
+}
+#dismiss,
+#back {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  line-height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+#settings input:not([type="checkbox"]),
+#settings select,
+#settings textarea {
+  background: light-dark(#ffffff, #2d2330);
+  color: var(--ink);
+  border-color: light-dark(#e2d5ce, #50404f);
+  font-size: 13.5px;
+  line-height: 1.45;
+  font-weight: 500;
+  min-width: 0;
+}
+#settings button.primary {
+  padding-inline: 19px;
+  font-weight: 650;
+}
+#settingsTabs {
+  position: sticky;
+  top: -19px;
+  z-index: 2;
+  background: light-dark(#f4eae3, #372b38);
+  box-shadow: 0 -8px 0 8px var(--surface);
+}
+#settingsTabs [aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--surface);
+}
+#settings input[type="checkbox"] {
+  flex: none;
+  appearance: none;
+  width: 34px;
+  height: 20px;
+  border-radius: 20px;
+  margin: 2px 0;
+  padding: 2px;
+  background: light-dark(#958489, #715e70);
+  border: none;
+  cursor: pointer;
+}
+#settings input[type="checkbox"]::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px #31182c50;
+}
+#settings input[type="checkbox"]:checked {
+  background: #d94826;
+}
+#settings input[type="checkbox"]:checked::before {
+  transform: translateX(14px);
+}
+#settings input[type="checkbox"]:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#settings :focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+::selection {
+  background: #f0754545;
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  #settings input[type="checkbox"] {
+    transition:
+      background-color 0.15s,
+      filter 0.15s,
+      color 0.15s;
+  }
+  #settings input[type="checkbox"]::before {
+    transition: transform 0.15s ease-out;
+  }
+  #response:not([hidden]) {
+    animation: reply-in 0.14s ease-out;
+  }
+  @keyframes reply-in {
+    from {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+  }
+}
+@media (max-width: 400px) {
+  #command {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  #settingsTabs button {
+    padding-inline: 2px;
+    font-size: 11.5px;
+  }
+  #settings header {
+    flex-wrap: wrap;
+  }
+  #settings header div {
+    min-width: 120px;
+  }
+  #settings .row {
+    flex-wrap: wrap;
+  }
+  #settings select {
+    max-width: 100%;
+  }
 }

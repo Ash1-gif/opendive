@@ -710,13 +710,16 @@ app
     assert(!overlay.isVisible());
     // Exercise the real renderer and the frameless native window together.
     // An invisible 480px window could still intercept desktop clicks.
-    await check("innerWidth === 360 && innerHeight <= 66");
-    assert.equal(bar.getBounds().width, 360);
+    await check("innerWidth === 432 && innerHeight <= 86");
+    assert.equal(bar.getBounds().width, 432);
+    await check(
+      '["#command img","#prompt","#identity","#go"].every(selector=>{ const r=document.querySelector(selector).getBoundingClientRect();return r.left>=8 && r.right<=innerWidth-8 && r.bottom<=innerHeight-8 && r.top>=8 })',
+    );
     await check('!$("identity").hidden && $("activeModel").clientWidth > 0');
     await run(
       'displayModel("ollama", "very-long-id-".repeat(30)); status("مرحبا ".repeat(200))',
     );
-    await check("innerHeight > 200 && innerHeight < 310 && innerWidth === 360");
+    await check("innerHeight > 200 && innerHeight < 310 && innerWidth === 432");
     await check(
       'panel.scrollWidth <= panel.clientWidth && $("answer").scrollHeight > $("answer").clientHeight && $("activeModel").title === $("activeModel").textContent',
     );
@@ -739,12 +742,12 @@ app
     await run('$("answer").scrollTop = 40; status("New reply ".repeat(100))');
     assert(await run(atEnd));
     await run('$("dismiss").click()');
-    await check('innerHeight <= 66 && $("response").hidden');
+    await check('innerHeight <= 86 && $("response").hidden');
     await run('$("gear").click()');
     await check('innerWidth === 480 && !$("settings").hidden');
     await run('$("back").click()');
     await check(
-      "innerWidth === 360 && innerHeight <= 66 && document.activeElement === input",
+      "innerWidth === 432 && innerHeight <= 86 && document.activeElement === input",
     );
     console.log(
       "Compact bar, long reply, model label and settings round trip passed",
@@ -1201,7 +1204,7 @@ app
       await check('voice && $("state").textContent==="Sharing mic + screen"');
       await run('status("Listening…")');
       await check(
-        'innerHeight <= 66 && !$("stop").hidden && $("response").hidden && $("state").clientWidth >= $("state").scrollWidth && $("activeModel").clientWidth > 0 && $("go").getBoundingClientRect().right <= innerWidth',
+        'innerHeight <= 86 && !$("stop").hidden && $("response").hidden && $("state").clientWidth >= $("state").scrollWidth && $("activeModel").clientWidth > 0 && $("go").getBoundingClientRect().right <= innerWidth',
       );
       assert.equal(await block, (rate / 50) * 2);
       await run('$("stop").click()');

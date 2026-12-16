@@ -35,7 +35,7 @@ function resizeBar() {
   const style = getComputedStyle(panel);
   const settings = $("settings");
   let height =
-    panel.offsetHeight +
+    panel.getBoundingClientRect().height +
     parseFloat(style.marginTop) +
     parseFloat(style.marginBottom);
   if (!settings.hidden) {

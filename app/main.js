@@ -1592,6 +1592,16 @@ else
         previous = undefined;
       });
     bar.setBounds(layout.place(primary().workArea, null, compact.height));
+    // Clamp a completed drag to its display, without fighting the drag itself.
+    let moved;
+    const fitAfterDrag = () => {
+      clearTimeout(moved);
+      moved = setTimeout(() => {
+        if (!bar.isDestroyed()) position();
+      }, 180);
+    };
+    bar.on(process.platform === "linux" ? "move" : "moved", fitAfterDrag);
+    bar.once("closed", () => clearTimeout(moved));
     if (process.platform === "win32")
       stopActiveWatch = watchActiveWindow(bar, () => {
         previous = driver.active();

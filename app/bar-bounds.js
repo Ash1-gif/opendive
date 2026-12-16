@@ -1,4 +1,4 @@
-const compact = { width: 360, height: 62 };
+const compact = { width: 432, height: 84 };
 
 // Keep the bar's top center as its anchor. A panel that grows near a
 // display edge may have to shift, but closing it should undo that shift.
