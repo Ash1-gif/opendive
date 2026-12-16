@@ -1,7 +1,7 @@
 const WebSocket = require("ws");
 const { isDeepStrictEqual } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
-const { validate, local } = require("./commands");
+const { validate, local, trimSentence } = require("./commands");
 const { matchLabel, readWords } = require("./pointing");
 const { isLoud } = require("./speech");
 const { google, router } = require("./gemini-wire");
@@ -351,10 +351,7 @@ class Gemini {
   // Only constrain the next tool call. A transcript never triggers input by itself.
   expect(turn, raw) {
     if (turn.rounds || typeof raw !== "string") return;
-    const text = raw
-      .trim()
-      .replace(/[.!?]+$/, "")
-      .trim();
+    const text = trimSentence(raw);
     const step = local(text, this.language);
     turn.builtin =
       step?.action === "scroll" || /^press space$/i.test(text) ? step : null;

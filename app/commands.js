@@ -130,8 +130,8 @@ function normalizeShortcut(value) {
     .toLowerCase()
     .replace(/\s+/g, " ")
     .trim()
-    .replace(/\s*\+\s*/g, "+")
     .split("+")
+    .map((part) => part.trim())
     .map((part) => (Object.hasOwn(aliasKeys, part) ? aliasKeys[part] : part))
     .join("+");
 }
@@ -143,13 +143,16 @@ function withoutCommandPrefix(input) {
     .replace(/^(?:please,?\s+)?(?:can|could)\s+you\s+/i, "")
     .replace(/^please,?\s+/i, "");
 }
+// Scan a transcript once from the end, including when punctuation is followed
+// by ordinary text. Values inside the request must stay intact.
+function trimSentence(input, punctuation = ".!?") {
+  const text = input.trim();
+  let end = text.length;
+  while (end && punctuation.includes(text[end - 1])) end--;
+  return text.slice(0, end).trimEnd();
+}
 function spoken(input) {
-  const text = input
-    .trim()
-    .toLowerCase()
-    .replace(/[.!?]+$/, "")
-    .trim()
-    .replace(/\s+/g, " ");
+  const text = trimSentence(input).toLowerCase().replace(/\s+/g, " ");
   return withoutCommandPrefix(text).replace(/,? please$/, "");
 }
 const chineseCommands = (language = "auto") =>
@@ -358,6 +361,7 @@ function validate(steps) {
 module.exports = {
   chineseCommands,
   spoken,
+  trimSentence,
   withoutCommandPrefix,
   local,
   normalizeShortcut,

@@ -6,6 +6,7 @@ const {
   local,
   maxSteps,
   validate,
+  trimSentence,
   withoutCommandPrefix,
 } = require("./commands");
 const { findLabel, hit } = require("./controls/map");
@@ -187,11 +188,7 @@ async function replay(steps, { guard, run }) {
 
 async function workflow(text, options) {
   const { directory, voice } = options;
-  const line = voice
-    ? request(text)
-        .replace(/[.?!。]+$/u, "")
-        .trimEnd()
-    : request(text);
+  const line = voice ? trimSentence(request(text), ".?!。") : request(text);
   const file = path.join(directory, "workflows.json");
   const workflows = fs.existsSync(file)
     ? json(fs.readFileSync(file, "utf8"))
@@ -200,12 +197,24 @@ async function workflow(text, options) {
     throw Error("Check the saved workflows.");
   if (/^list\s+workflows(?:,?\s+please)?$/i.test(line))
     return Object.keys(workflows).sort().join(", ") || "No saved workflows";
-  const match =
-    /^(save|delete|run)\s+workflow\s+([a-z][a-z0-9 -]*?)(?: (?:with (.+)|([\[{].*)))?$/i.exec(
-      line,
-    );
-  if (!match) throw Error("Check the workflow name and arguments.");
-  const [, operation, words, single, argument] = match;
+  const match = /^(save|delete|run)\s+workflow\s+/i.exec(line);
+  const rest = line.slice(match?.[0].length ?? 0);
+  // Only the first delimiter separates the name. Keep subsequent " with "
+  // phrases and JSON inside the value, without trying every possible split.
+  const separator = / (with )| (?=[\[{])/i.exec(rest);
+  const words = rest.slice(0, separator?.index);
+  if (
+    !match ||
+    !/^[a-z][a-z0-9 -]*$/i.test(words) ||
+    /[\r\n\u2028\u2029]/.test(rest)
+  )
+    throw Error("Check the workflow name and arguments.");
+  const [, operation] = match;
+  const value = separator
+    ? rest.slice(separator.index + separator[0].length)
+    : undefined;
+  const single = separator?.[1] ? value : undefined;
+  const argument = separator?.[1] ? undefined : value;
   const verb = operation.toLowerCase();
   if (voice && verb !== "run")
     throw Error("Type changes to saved workflows in the bar.");
