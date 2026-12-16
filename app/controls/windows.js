@@ -192,7 +192,12 @@ public sealed class ActiveWindow {
     return remaining <= 0 || timer.ElapsedMilliseconds >= 600 || controls.Count >= 96;
   }
 
-  public void Walk() { Visit(root, 0); }
+  public void Walk() {
+    // The first focused-element query can start the accessibility provider.
+    // Give the tree its own bounded scan within the overall read deadline.
+    timer.Restart();
+    Visit(root, 0);
+  }
 
   void Visit(AutomationElement parent, int depth) {
     if (depth >= 32 || Done()) return;
@@ -402,7 +407,7 @@ function createAdapter(start = process.platform === "win32" && spawn) {
         resolve(value);
       };
       const cancel = () => finish(failure);
-      const timeout = 1850,
+      const timeout = reading ? 3000 : 1850,
         deadline = performance.now() + timeout;
       const timer = setTimeout(cancel, timeout);
       try {

@@ -239,18 +239,25 @@ async function test() {
         // A cold hosted runner can spend the first read starting the UIA
         // provider. Wait for the test button BEFORE creating the proposal.
         if (button) {
-          for (let i = 0; i < 3; i++) {
+          for (let i = 0; i < 4; i++) {
             await check();
             const start = performance.now();
-            const items = await guard.map();
+            const observation = {};
+            const items = await guard.map(observation);
             console.log(
               "UIA startup",
               Math.round(performance.now() - start),
               "ms",
               items.length,
               "controls",
+              "field",
+              Boolean(observation.keyboard),
             );
-            if (items.some((item) => item.name === "OpenDive test")) break;
+            if (
+              observation.keyboard &&
+              items.some((item) => item.name === "OpenDive test")
+            )
+              break;
             await wait(350);
           }
         }
