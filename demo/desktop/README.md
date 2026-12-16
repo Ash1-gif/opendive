@@ -4,7 +4,7 @@ I wanted to see if I could change my wallpaper without saying a filename. The pa
 
 ## What actually ran
 
-I started with a fresh Debian 13 virtual machine running Xfce. I set [the gallery](../../docs/wallpapers/index.html) as Chromium’s startup page and put two other pictures in Downloads. I also put a copy of Daybreak in Pictures. The gallery was open to anyone on GitHub Pages during the recording. You can try it yourself.
+I started with a fresh Debian 13 virtual machine running Xfce. I set [the gallery](../../test/fixtures/desktop/index.html) as Chromium’s startup page and put two other pictures in Downloads. I also put a copy of Daybreak in Pictures. The original gallery is archived with the test fixtures. Open its index locally to reproduce this run.
 
 I ran the Linux build of OpenDive in that machine. A generated male voice played through a virtual microphone. The playback script queued the next request as the task progressed. I kept my ChatGPT login on the host Mac, using a test connection over SSH between the guest app and [OpenDive’s Codex client](../../app/codex.js). Only the guest’s screen and audio went into the task. I used GPT-6.3 Astra Fast with instructions to stay in the graphical interface and prefer keyboard shortcuts for files.
 
@@ -31,9 +31,9 @@ I recorded five takes while working on the voice, pacing and files. One stopped 
 
 ## Check the result
 
-I read the desktop setting back from Xfce and checked SHA-256 for both copies. The active wallpaper was `/home/sky/Pictures/Orbit.jpg`. Both files matched [the published image](../../docs/wallpapers/Orbit.jpg). To check the recorded hashes, action batches and median from the repo root, run `node --test test/desktop-demo.test.js`.
+I read the desktop setting back from Xfce and checked SHA-256 for both copies. The active wallpaper was `/home/sky/Pictures/Orbit.jpg`. Both files matched [the archived test image](../../test/fixtures/desktop/Orbit.jpg). To check the recorded hashes, action batches and median from the repo root, run `node --test test/desktop-demo.test.js`.
 
-To repeat the task, use a fresh test desktop, point Chromium’s startup page at [the gallery](https://elreco.github.io/opendive/wallpapers/), and give the six commands above. Use the [source build](../../README.md#build-from-source) with ChatGPT selected to try the same model. These read-only checks work on the single-display Xfce setup I used.
+To repeat the task, use a fresh test desktop, point Chromium’s startup page at [the gallery](../../test/fixtures/desktop/index.html), and give the six commands above. Use the [source build](../../README.md#build-from-source) with ChatGPT selected to try the same model. These read-only checks work on the single-display Xfce setup I used.
 
 ```sh
 sha256sum "$HOME/Downloads/Orbit.jpg" "$HOME/Pictures/Orbit.jpg"

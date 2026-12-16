@@ -1,7 +1,5 @@
 .sunset {
-  height: clamp(632px, 52vw, 940px);
-  background-size: max(100%, 1080px) 100%;
-  background-position: center bottom;
+  --scene-height: clamp(632px, 52vw, 940px);
 }
 nav [aria-current] {
   color: var(--red);
@@ -192,7 +190,7 @@ small {
   }
   .sunset:before {
     height: 310px;
-    background-size: 840px 380px;
+    background-size: 860px 483.75px;
     background-position: 70% bottom;
   }
   .landing {
@@ -221,15 +219,15 @@ small {
 }
 @media (max-width: 650px) {
   .sunset {
-    padding-bottom: 215px;
+    padding-bottom: 230px;
   }
   .sunset:before {
-    height: 238px;
-    background-size: max(100%, 560px) 272px;
-    background-position: 92% bottom;
+    height: 252px;
+    background-size: 660px 371.25px;
+    background-position: 80% bottom;
   }
   .landing {
-    padding-top: 12px;
+    padding-top: 30px;
   }
   .landing .eyebrow {
     font-size: 11px;
@@ -303,5 +301,12 @@ small {
   }
   .os {
     margin-bottom: 4px;
+  }
+}
+
+@media (max-width: 550px) {
+  .sunset:before {
+    background-size: 560px 315px;
+    background-position: 90% bottom;
   }
 }

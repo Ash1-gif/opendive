@@ -93,9 +93,23 @@ svg {
 .sunset {
   position: relative;
   isolation: isolate;
-  height: clamp(780px, 60.5vw, 1100px);
-  background: #ffe5cb url(skyline.svg) center/100% 100% no-repeat;
+  --scene-height: clamp(780px, 60.5vw, 1100px);
+  height: var(--scene-height);
+  background: #ffe5cb;
   overflow: hidden;
+}
+@media (min-width: 851px) {
+  .sunset::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: max(100%, calc(var(--scene-height) * 16 / 9));
+    aspect-ratio: 16/9;
+    left: 73.5%;
+    top: 57%;
+    transform: translate(-73.5%, -57%);
+    background: url(skyline.svg) center/100% 100% no-repeat;
+  }
 }
 .sunset::after {
   content: "";
@@ -488,7 +502,7 @@ footer .brand {
     width: 87%;
   }
   .sunset {
-    height: 745px;
+    --scene-height: 745px;
   }
   .intro p {
     max-width: 24em;
@@ -540,7 +554,7 @@ footer .brand {
     position: absolute;
     inset: auto 0 0;
     height: 520px;
-    background: url(skyline.svg) 94% bottom/980px 520px no-repeat;
+    background: url(skyline.svg) 94% bottom/980px 551.25px no-repeat;
     mask-image: linear-gradient(transparent, #000 29%);
     z-index: -1;
   }
@@ -630,15 +644,26 @@ footer .brand {
   .github svg {
     width: 18px;
   }
+  header {
+    height: auto;
+    flex-wrap: wrap;
+    padding-top: 18px;
+    row-gap: 16px;
+  }
   nav {
-    display: none;
+    display: flex;
+    order: 3;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 14px;
+    gap: 8px;
   }
   .sunset {
     padding-bottom: 365px;
   }
   .sunset::before {
     background-position: 91% bottom;
-    background-size: 780px 440px;
+    background-size: 780px 438.75px;
     height: 440px;
   }
   .hero {

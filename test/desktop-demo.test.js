@@ -8,7 +8,7 @@ const run = require("../demo/desktop/run.json");
 const edit = require("../demo/desktop/cut.json");
 
 test("both guest copies match the gallery and the active background uses Pictures", () => {
-  const gallery = join(__dirname, "../docs/wallpapers");
+  const gallery = join(__dirname, "../test/fixtures/desktop");
   const digest = createHash("sha256")
     .update(readFileSync(join(gallery, "Orbit.jpg")))
     .digest("hex");
