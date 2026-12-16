@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-labelledby="name">
+<title id="name">OpenDive — Your desktop, by voice or text.</title>
+<defs><clipPath id="frame"><rect width="1280" height="640" rx="0"/></clipPath></defs>
+<g clip-path="url(#frame)">
+  <image href="skyline.svg" width="1280" height="720" y="-62" preserveAspectRatio="none"/>
+  <g transform="translate(96 188)" fill="#2b192a" font-family="Arial, sans-serif">
+    <image href="icon.svg" width="94" height="94"/>
+    <text x="114" y="81" font-size="102" font-weight="700" letter-spacing="-6">OpenDive</text>
+    <text x="2" y="155" font-size="38" letter-spacing="-1.2">Your desktop, by voice or text.</text>
+  </g>
+</g>
+</svg>

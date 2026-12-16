@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>OpenDive — Control your desktop by voice or text</title>
+    <meta
+      name="description"
+      content="Control macOS, Windows and Linux by voice or text. OpenDive is a free, open-source desktop AI agent. Use ChatGPT, Gemini Live or local models with Ollama."
+    />
+    <link rel="canonical" href="https://elreco.github.io/opendive/" />
+    <meta name="theme-color" content="#fff8ea" />
+    <meta
+      property="og:title"
+      content="OpenDive — Control your desktop by voice or text"
+    />
+    <meta
+      property="og:description"
+      content="Open apps, click, scroll and type by voice or text on macOS, Windows and Linux. Choose ChatGPT or Gemini Live, or run offline with Ollama and Whisper."
+    />
+    <meta property="og:url" content="https://elreco.github.io/opendive/" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://elreco.github.io/opendive/social.png"
+    />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta
+      property="og:image:alt"
+      content="OpenDive at sunset over a rocky inlet"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:image"
+      content="https://elreco.github.io/opendive/social.png"
+    />
+    <link
+      rel="alternate"
+      type="text/plain"
+      href="llms.txt"
+      title="OpenDive project guide"
+    />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="site.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@id": "https://elreco.github.io/opendive/#app",
+            "@type": "SoftwareApplication",
+            "name": "OpenDive",
+            "url": "https://elreco.github.io/opendive/",
+            "description": "OpenDive is a free, open-source alternative to OpenAI Skydive. Control apps by voice or text on macOS, Windows and Linux with a local or hosted AI model.",
+            "applicationCategory": "UtilitiesApplication",
+            "applicationSubCategory": "Desktop automation",
+            "softwareHelp": "https://github.com/elreco/opendive#quick-start",
+            "operatingSystem": ["macOS", "Windows", "Linux"],
+            "author": {
+              "@type": "Person",
+              "name": "elreco",
+              "url": "https://github.com/elreco"
+            },
+            "license": "https://github.com/elreco/opendive/blob/main/LICENSE",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "image": "https://elreco.github.io/opendive/social.png",
+            "video": {
+              "@type": "VideoObject",
+              "name": "OpenDive demo · Shopping by voice on Linux",
+              "description": "OpenDive finds a pink Instax Mini 13 on JB Hi-Fi, opens the reviews and adds the camera to the cart. Edited for time.",
+              "thumbnailUrl": "https://elreco.github.io/opendive/demo/shopping.jpg",
+              "contentUrl": "https://elreco.github.io/opendive/demo/shopping.mp4",
+              "uploadDate": "2026-12-15",
+              "duration": "PT33S",
+              "inLanguage": "en"
+            },
+            "screenshot": "https://elreco.github.io/opendive/screenshots/command.png",
+            "downloadUrl": "https://github.com/elreco/opendive/archive/refs/heads/main.zip",
+            "releaseNotes": "https://github.com/elreco/opendive/releases",
+            "featureList": [
+              "Open apps, click, type and scroll by voice or text",
+              "Built-in desktop commands without an account or API key",
+              "Offline voice control with Whisper and a local vision model",
+              "ChatGPT sign-in through Codex",
+              "Live screen sharing with Gemini Live",
+              "On-screen pointers and local action review"
+            ]
+          },
+          {
+            "@type": "VideoObject",
+            "name": "OpenDive on Linux · From 2048 to a new wallpaper",
+            "description": "A narrated Linux desktop recording of OpenDive using Chromium, LibreOffice Writer, Excalidraw and the Webb gallery. Edited for time.",
+            "uploadDate": "2026-12-15",
+            "duration": "PT3M40S",
+            "thumbnailUrl": "https://elreco.github.io/opendive/demo/stargazing.jpg",
+            "contentUrl": "https://elreco.github.io/opendive/demo/stargazing.mp4"
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "OpenDive desktop app",
+            "codeRepository": "https://github.com/elreco/opendive",
+            "programmingLanguage": "JavaScript",
+            "runtimePlatform": "Electron",
+            "license": "https://github.com/elreco/opendive/blob/main/LICENSE",
+            "targetProduct": {
+              "@id": "https://elreco.github.io/opendive/#app"
+            }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M5 12h14m-6-6 6 6-6 6" />
+      </symbol>
+      <symbol id="github" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M12 .7a11.5 11.5 0 0 0-3.64 22.42c.58.1.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.95.1-.75.4-1.26.73-1.55-2.56-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.16 1.18a11 11 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.64 1.59.24 2.77.12 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.26 5.69.42.36.78 1.06.78 2.14v3.17c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"
+        />
+      </symbol>
+      <symbol id="play" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M6 4a1 1 0 0 1 1.55-.84l13 8a1 1 0 0 1 0 1.68l-13 8A1 1 0 0 1 6 20Z"
+        />
+      </symbol>
+    </svg>
+    <main id="main">
+      <div class="sunset">
+        <header class="wrap">
+          <a class="brand" href="./"
+            ><img src="sun.svg" width="38" height="38" alt="" />OpenDive</a
+          >
+          <nav aria-label="Primary">
+            <a href="#demo">Demos</a><a href="#setup">Setup</a
+            ><a href="#questions">FAQ</a><a href="inside-opendive/">Blog</a>
+          </nav>
+          <a class="github" href="https://github.com/elreco/opendive"
+            ><svg aria-hidden="true"><use href="#github" /></svg>GitHub<svg
+              class="out"
+              aria-hidden="true"
+            >
+              <use href="#arrow" /></svg
+          ></a>
+        </header>
+        <div class="hero wrap">
+          <div class="intro">
+            <h1>Your desktop,<br /><em>by voice.</em></h1>
+            <p>
+              Open apps, click, scroll, and type with your voice or keyboard.
+              Connect ChatGPT or Gemini Live, or run offline with local models.
+            </p>
+            <div class="actions">
+              <a class="button" href="#setup"
+                >Get started <svg aria-hidden="true"><use href="#arrow" /></svg
+              ></a>
+              <a class="watch" href="#demo"
+                ><svg aria-hidden="true"><use href="#play" /></svg>Watch demo</a
+              >
+            </div>
+            <div class="platforms">
+              Free &amp; open source <span>·</span> macOS, Windows &amp; Linux
+            </div>
+          </div>
+        </div>
+        <div class="preview" aria-label="Example voice commands">
+          <button
+            id="examples"
+            type="button"
+            title="Show another example"
+            aria-describedby="hint"
+          >
+            <img src="icon.svg" width="37" height="37" alt="" />
+            <span id="phrase" aria-live="polite">Find my next meeting</span>
+            <span id="hint" class="sr-only"
+              >Show another voice command example</span
+            ><span class="wave" aria-hidden="true"
+              ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+            ></span>
+          </button>
+        </div>
+      </div>
+
+      <section class="wrap demos" id="demo">
+        <div class="eyebrow">On screen</div>
+        <h2>See OpenDive <em>in action.</em></h2>
+        <div class="feature">
+          <div>
+            <div class="tag">01 &nbsp; / &nbsp; 33 seconds</div>
+            <h3>Shopping by voice</h3>
+            <p>
+              “Can you pull up the reviews?” OpenDive finds one review for a
+              pink camera and spots a detail that’s easy to miss. The buyer
+              reviewed the white version.
+            </p>
+            <a href="demo/shopping.mp4" download
+              >Download the clip <span>↓</span></a
+            >
+          </div>
+          <video
+            controls
+            playsinline
+            preload="none"
+            width="1440"
+            height="810"
+            poster="demo/shopping.jpg"
+            aria-label="Shopping by voice on Linux"
+          >
+            <source src="demo/shopping.mp4" type="video/mp4" />
+            <track
+              kind="captions"
+              srclang="en"
+              label="English"
+              src="demo/shopping.vtt"
+              default
+            />
+            <a href="demo/shopping.mp4">Watch the MP4</a>
+          </video>
+        </div>
+        <div class="feature" id="stargazing">
+          <div>
+            <div class="tag">02 &nbsp; / &nbsp; 3 min 40 seconds</div>
+            <h3>A night under the stars</h3>
+            <p>
+              Follow a voice session across four apps. Play 2048, format a
+              document, sketch a plan for stargazing, then pick a new wallpaper
+              from the Webb gallery.
+            </p>
+            <div class="chapters">
+              <a href="demo/stargazing.mp4#t=0">0:00 Game</a
+              ><a href="demo/stargazing.mp4#t=34">0:34 Writer</a
+              ><a href="demo/stargazing.mp4#t=89">1:29 Sketch</a
+              ><a href="demo/stargazing.mp4#t=149">2:29 Wallpaper</a>
+            </div>
+          </div>
+          <video
+            controls
+            playsinline
+            preload="none"
+            width="1440"
+            height="810"
+            poster="demo/stargazing.jpg"
+            aria-label="OpenDive moves between apps on Linux"
+          >
+            <source src="demo/stargazing.mp4" type="video/mp4" />
+            <track
+              kind="captions"
+              srclang="en"
+              label="English"
+              src="demo/stargazing.vtt"
+              default
+            />
+            <a href="demo/stargazing.mp4">Watch the MP4</a>
+          </video>
+        </div>
+        <details id="recording">
+          <summary>Recording notes and credits</summary>
+          <p>
+            Adapted from
+            <a href="https://github.com/saadkamal/opensky">Opensky</a>
+            recordings on Linux using ChatGPT and GPT-6.3 Astra in Fast mode.
+            The clips include a generated voiceover, music, and shorter pauses.
+            The first run took 73 seconds. The second combines multiple takes
+            with zooms.
+            <a href="demo/stargazing.mp4" download>Download the desktop demo</a>
+            · <a href="demo/stargazing.vtt" download>English captions</a>
+          </p>
+          <p>
+            Wallpaper and video cover from
+            <a href="https://esawebb.org/images/weic2218a/"
+              >Pillars of Creation (MIRI Image)</a
+            >
+            by NASA, ESA, CSA, STScI, J. DePasquale (STScI), A. Pagan (STScI).
+            Cropped to fit the desktop.
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a
+            >.
+          </p>
+        </details>
+      </section>
+
+      <section id="setup">
+        <div class="wrap split">
+          <div>
+            <div class="eyebrow">Get started</div>
+            <h2>Try a command <em>locally.</em></h2>
+            <p>
+              OpenDive currently ships as source. Install Node.js 24 and npm. On
+              Linux, add the
+              <a
+                href="https://github.com/elreco/opendive/blob/main/docs/linux.md"
+                >desktop tools</a
+              >
+              first.
+            </p>
+            <a
+              class="button"
+              href="https://github.com/elreco/opendive/archive/refs/heads/main.zip"
+              >Download source ZIP <span>↓</span></a
+            >
+          </div>
+          <div>
+            <div class="terminal">
+              <div>
+                Terminal
+                <button id="copy" type="button" aria-live="polite">
+                  Copy commands
+                </button>
+              </div>
+              <pre><code id="commands">git clone https://github.com/elreco/opendive.git
+cd opendive
+npm ci
+npm start</code></pre>
+            </div>
+            <p>
+              Choose <strong>Skip for now</strong>, type
+              <code>label Hello</code>, and press Enter. A label will appear on
+              your screen. Try <code>open downloads</code> next.
+            </p>
+            <a
+              href="https://github.com/elreco/opendive/blob/main/docs/commands.md"
+              >Explore local commands →</a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section id="latency" class="wrap split">
+        <div>
+          <div class="eyebrow">Performance</div>
+          <h2>How fast is <em>OpenDive?</em></h2>
+          <p>
+            In the original Mac benchmark, local Whisper started transcribing
+            during the pause after “scroll down.” The first pixels changed just
+            <strong>266 ms</strong> after speech ended.
+          </p>
+          <a href="inside-opendive/">Read the engineering notes →</a>
+        </div>
+        <figure>
+          <figcaption>Live voice latency</figcaption>
+          <div class="measure">
+            Gemini 4 Live · Google AI Studio <b>1.31 s</b>
+          </div>
+          <div class="track"><div style="width: 81.94%"></div></div>
+          <div class="measure">Gemini 3.8 Live · OpenRouter <b>1.16 s</b></div>
+          <div class="track"><div style="width: 72.48%"></div></div>
+          <p>
+            Median time from the end of speech to a model’s first action
+            request, over four runs per model. The local scroll test measures a
+            different task.
+            <a
+              href="https://github.com/elreco/opendive/blob/main/docs/latency.md"
+              >View the raw timings</a
+            >.
+          </p>
+        </figure>
+      </section>
+      <section id="questions" class="wrap split">
+        <div>
+          <div class="eyebrow">FAQ</div>
+          <h2>Good to <em>know.</em></h2>
+        </div>
+        <div>
+          <details>
+            <summary>Do I need an account or API key?</summary>
+            <p>
+              Built-in commands work without an account. For model-powered
+              tasks, choose a local model, sign in with ChatGPT through Codex,
+              or connect an API provider. Hosted services can charge for usage.
+              <a
+                href="https://github.com/elreco/opendive/blob/main/docs/costs.md"
+                >See cost estimates</a
+              >.
+            </p>
+          </details>
+          <details>
+            <summary>Can I use voice control offline?</summary>
+            <p>
+              Yes. Install a vision model in Ollama or MonstarX Studio and add
+              Whisper for speech. Once the models are on your computer, you can
+              disconnect from the internet.
+              <a
+                href="https://github.com/elreco/opendive/blob/main/docs/local.md"
+                >Set up local voice control</a
+              >.
+            </p>
+          </details>
+          <details>
+            <summary>What does my model see?</summary>
+            <p>
+              It depends on your connection. Gemini Live streams microphone
+              audio and updates from your primary screen, even during silence.
+              Use <strong>Stop</strong> in the bar or tray to end sharing.
+              <a href="https://github.com/elreco/opendive/blob/main/SECURITY.md"
+                >Check what each provider receives</a
+              >.
+            </p>
+          </details>
+          <details>
+            <summary>Which desktops are supported?</summary>
+            <p>
+              OpenDive runs on macOS, Windows and Linux. For X11, Hyprland,
+              GNOME on Wayland, niri or Sway, check the
+              <a
+                href="https://github.com/elreco/opendive/blob/main/docs/linux.md"
+                >Linux setup guide</a
+              >.
+            </p>
+          </details>
+          <details>
+            <summary>How does it compare with OpenAI Skydive?</summary>
+            <p>
+              OpenDive gives you a choice of hosted and local models in an
+              independent desktop app. You can inspect, modify and share its
+              code under the MIT license.
+              <a
+                href="https://github.com/elreco/opendive#opendive-vs-openai-skydive"
+                >Compare the two apps</a
+              >.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="./"
+        ><img src="sun.svg" width="32" height="32" alt="" />OpenDive</a
+      >
+      <a href="wallpapers/">Wallpapers</a
+      ><a href="https://github.com/elreco/opendive/blob/main/LICENSE"
+        >MIT License</a
+      >
+      <a href="https://github.com/elreco/opendive">GitHub ↗</a>
+    </footer>
+    <script src="site.js"></script>
+  </body>
+</html>
