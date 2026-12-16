@@ -109,7 +109,7 @@ public sealed class ActiveWindow {
   // Observe focus without reading the field name, contents or selection.
   // Only a supported, visible control inside this foreground window may
   // narrow the screenshot comparison. Never treat a web document as a field.
-  public void Keyboard() {
+  public void ReadKeyboardTarget() {
     try {
       var field = AutomationElement.FocusedElement;
       if (field == null) return;
@@ -255,7 +255,7 @@ if ($request.window) {
   if ($request.window -cne $view.window) { exit 1 }
   $view.Probe($request.x, $request.y)
 } else {
-  $view.Keyboard()
+  $view.ReadKeyboardTarget()
   if (!$request.keyboard) { $view.Walk() }
 }
 if (!$view.Active()) { exit 1 }
