@@ -53,7 +53,7 @@
             "name": "OpenDive",
             "url": "https://elreco.github.io/opendive/",
             "description": "OpenDive is a free, open-source alternative to OpenAI Skydive. Control apps by voice or text on macOS, Windows and Linux with a local or hosted AI model.",
-            "softwareVersion": "0.7.5",
+            "softwareVersion": "1.0.0",
             "sameAs": "https://github.com/elreco/opendive",
             "applicationCategory": "UtilitiesApplication",
             "applicationSubCategory": "Desktop automation",
@@ -87,6 +87,8 @@
             "releaseNotes": "https://github.com/elreco/opendive/releases",
             "featureList": [
               "Open apps, click, type and scroll by voice or text",
+              "Native desktop actions with Cua Driver",
+              "Optional spoken replies with Gemini Live or OpenAI Realtime",
               "Built-in desktop commands without an account or API key",
               "Offline voice control with Whisper and a local vision model",
               "ChatGPT sign-in through Codex",
@@ -358,7 +360,7 @@ npm start</code></pre>
           <div class="eyebrow">Performance</div>
           <h2>How fast is <em>OpenDive?</em></h2>
           <p>
-            In the original Mac benchmark, local Whisper started transcribing
+            In an earlier Mac benchmark before the switch to Cua Driver, local Whisper started transcribing
             during the pause after “scroll down.” The first pixels changed just
             <strong>266 ms</strong> after speech ended.
           </p>
@@ -389,6 +391,23 @@ npm start</code></pre>
           <h2>Good to <em>know.</em></h2>
         </div>
         <div>
+          <details>
+            <summary>How does OpenDive control my apps?</summary>
+            <p>
+              OpenDive uses Cua Driver to launch apps, click, scroll and type.
+              Simple commands can run locally. A model can plan more complex
+              actions. Find installed apps under Settings → Preferences →
+              Browse apps. <a href="https://github.com/elreco/opendive/blob/main/docs/cua-driver.md">See how desktop control works</a>.
+            </p>
+          </details>
+          <details>
+            <summary>Can OpenDive speak its replies?</summary>
+            <p>
+              Turn on Speak replies in Preferences with Gemini Live,
+              OpenRouter Live or the OpenAI Realtime API. Provider charges
+              may apply. Local commands give text feedback.
+            </p>
+          </details>
           <details>
             <summary>Do I need an account or API key?</summary>
             <p>

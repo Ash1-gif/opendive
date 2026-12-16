@@ -10,6 +10,7 @@ OpenDive is an independent project maintained at [elreco/opendive](https://githu
 - [Releases](https://github.com/elreco/opendive/releases)
 - [First command](https://github.com/elreco/opendive/blob/main/docs/commands.md) — Choose Skip for now, type `label Hello` and press Enter. Try `open downloads` next. Neither command needs a model or API key.
 - [OpenDive vs. OpenAI Skydive](https://elreco.github.io/opendive/openai-skydive-alternative/) — Platforms, access, model choice and screen sharing.
+- [Cua Driver and spoken replies](https://github.com/elreco/opendive/blob/main/docs/cua-driver.md) — Native desktop actions, platform permissions and optional audio via Gemini Live, OpenRouter Live or the OpenAI Realtime API.
 
 ## Choose a setup
 

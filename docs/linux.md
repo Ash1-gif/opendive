@@ -4,14 +4,13 @@ OpenDive supports **X11** and **Omarchy with Hyprland** on one active display. I
 
 ## 1. Install the desktop tools
 
-**On Omarchy**, check the [wlrctl AUR package](https://aur.archlinux.org/packages/wlrctl) before installing it. You may already have some of these tools.
+**On Omarchy**, use one display and install the capture and window tools.
 
 ```sh
-sudo pacman -S --needed grim wtype xorg-xwayland
-yay -S --needed wlrctl
+sudo pacman -S --needed grim xorg-xwayland
 ```
 
-**On X11**, install `xdotool` instead.
+**On X11**, desktop input uses the bundled [Cua Driver](cua-driver.md). On Wayland, consult the [Cua platform matrix](https://cua.ai/docs/cua-driver/concepts/platform-support) for compositor requirements. Screen sharing and desktop input may need separate grants.
 
 **On GNOME with Wayland**, install the portal dependencies if your Ubuntu installation lacks them.
 
@@ -30,8 +29,8 @@ Choose the [Linux download](https://elreco.github.io/opendive/download/#linux) f
 Keep the AppImage in a writable directory. Run these commands from that directory.
 
 ```sh
-chmod +x OpenDive-0.7.5-linux-x64.AppImage
-./OpenDive-0.7.5-linux-x64.AppImage
+chmod +x OpenDive-1.0.0-linux-x64.AppImage
+./OpenDive-1.0.0-linux-x64.AppImage
 ```
 
 Choose **Check for Updates** in the tray or **Settings → Preferences**. You can opt into daily checks on GitHub. OpenDive asks before downloading and before restarting. For the Omarchy bindings below, use the full path to the AppImage in place of `opendive`.
@@ -42,8 +41,8 @@ If your distribution can’t run AppImages, unpack the archive and link the exec
 
 ```sh
 mkdir -p ~/.local/opt ~/.local/bin
-tar -xzf OpenDive-0.7.5-linux-x64.tar.gz -C ~/.local/opt
-ln -s ~/.local/opt/OpenDive-0.7.5-linux-x64/opendive ~/.local/bin/opendive
+tar -xzf OpenDive-1.0.0-linux-x64.tar.gz -C ~/.local/opt
+ln -s ~/.local/opt/OpenDive-1.0.0-linux-x64/opendive ~/.local/bin/opendive
 ~/.local/bin/opendive
 ```
 
@@ -62,7 +61,7 @@ If OpenDive is outside your `PATH`, use the absolute path in both bindings. Try 
 
 ## GNOME on Wayland
 
-Use a checkout of `main` with Node.js 24 and npm. From the project directory, run `npm ci` and then `npm start`. To make your own Linux x64 packages, run `npm run dist:linux`.
+Use a checkout of `main` with Node.js 24 and npm. From the project directory, run `npm ci`, `npm run driver` and then `npm start`. To make your own Linux x64 packages, run `npm run dist:linux`.
 
 OpenDive asks GNOME for permission through the desktop portal. It doesn’t need root, a shell extension or access to raw input devices.
 
@@ -140,6 +139,6 @@ If you use display scaling, check that the pointer lands where you expect. **Sto
 
 ## If something doesn’t work
 
-- **The bar or pointer is misplaced.** The bar uses XWayland for positioning. On Hyprland, OpenDive reads the display size and cursor position with `hyprctl` and moves the pointer with the Lua dispatcher. See [Omarchy bindings](https://github.com/basecamp/omarchy/blob/master/config/hypr/bindings.lua) and [Hyprland dispatchers](https://wiki.hypr.land/configuring/core/dispatchers/).
-- **Typing, clicking or capture fails.** On Hyprland, `wtype` sends keystrokes, `wlrctl` handles clicks and scrolling, and `grim` captures screenshots. Screen recording uses Electron and may require desktop portal support.
-- **An app won’t open.** Check the [app mappings](../app/linux.js). For example, `open files` uses `xdg-open`, `open calculator` needs `gnome-calculator` and `open notes` needs Obsidian.
+- **The bar or pointer is misplaced.** The bar uses XWayland for positioning. On Hyprland, OpenDive reads the display size and cursor position with `hyprctl` and uses Cua for desktop actions. See [Omarchy bindings](https://github.com/basecamp/omarchy/blob/master/config/hypr/bindings.lua) and [Hyprland dispatchers](https://wiki.hypr.land/configuring/core/dispatchers/).
+- **Typing, clicking or capture fails.** Check Cua permissions and compositor support. Hyprland screenshots require `grim`. Screen recording uses Electron and may require desktop portal support.
+- **An app won’t open.** Check the name under **Settings → Preferences → Browse apps**. Enter the exact display name or launch it there.
