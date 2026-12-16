@@ -1,22 +1,41 @@
 name: Build desktop downloads
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: Build all packages or retry one native target
+        type: choice
+        options: [all, win-x64, win-arm64, mac-x64, mac-arm64, linux-x64, linux-arm64]
+        default: all
 
 permissions:
   contents: read
 
 jobs:
+  targets:
+    runs-on: ubuntu-latest
+    outputs:
+      builds: ${{ steps.select.outputs.builds }}
+    steps:
+      - id: select
+        env:
+          REQUEST: ${{ inputs.target }}
+        run: |
+          builds=$(jq -cn --arg request "$REQUEST" '[
+            { os: "windows-latest", target: "win", arch: "x64" },
+            { os: "windows-11-arm", target: "win", arch: "arm64" },
+            { os: "macos-15", target: "mac", arch: "arm64" },
+            { os: "macos-15-intel", target: "mac", arch: "x64" },
+            { os: "ubuntu-22.04", target: "linux", arch: "x64" },
+            { os: "ubuntu-22.04-arm", target: "linux", arch: "arm64" }
+          ] | map(select($request == "all" or (.target + "-" + .arch) == $request))')
+          echo "builds=$builds" >> "$GITHUB_OUTPUT"
   package:
+    needs: targets
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: windows-latest, target: win, arch: x64 }
-          - { os: windows-11-arm, target: win, arch: arm64 }
-          - { os: macos-15, target: mac, arch: arm64 }
-          - { os: macos-15-intel, target: mac, arch: x64 }
-          - { os: ubuntu-22.04, target: linux, arch: x64 }
-          - { os: ubuntu-22.04-arm, target: linux, arch: arm64 }
+        include: ${{ fromJSON(needs.targets.outputs.builds) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     env:
@@ -33,6 +52,9 @@ jobs:
           cache: npm
       - run: node -e "require('node:assert').equal(process.arch, process.env.ARCH)"
       - run: npm ci
+      - name: Warm up Python before the timed GNOME helper test
+        if: runner.os == 'Windows' && runner.arch == 'ARM64'
+        run: python -I -B --version
       - run: npm run check
       - if: runner.os == 'Linux'
         run: xvfb-run -a npm run smoke
