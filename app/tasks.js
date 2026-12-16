@@ -100,6 +100,26 @@ function revise(goal, correction, steps) {
     "Latest instruction: " + correction,
   ].join("\n");
 }
+// A spoken correction is scoped to the very next utterance of this session.
+// Never infer continuation from a partial transcript, or from a new command.
+function voiceRevision(goal, steps, now = Date.now) {
+  if (!goal || goal.length > 4000) return;
+  const expires = now() + 30000;
+  const actions = steps.map(({ action, state }) => ({ action, state }));
+  let used = false;
+  return (text) => {
+    if (used) return text;
+    used = true;
+    if (
+      now() > expires ||
+      !/^(?:non|plutôt|plutot|finalement|en fait|à la place|actually|instead|no|i meant|change that to)[,.:!\s–—-]+\S/iu.test(
+        text.trim(),
+      )
+    )
+      return text;
+    return revise(goal, text, actions);
+  };
+}
 async function waitForIdle({ sample, check, signal, sleep = delay }) {
   let anchor = await sample(),
     still = 0;
@@ -195,6 +215,7 @@ module.exports = {
   Recovery,
   preview,
   revise,
+  voiceRevision,
   waitForIdle,
   sameForeground,
 };

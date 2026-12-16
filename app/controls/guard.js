@@ -91,6 +91,7 @@ class Guard {
     return true;
   }
   reset(keepAccess = false) {
+    this.preparing = null;
     this.controller?.abort();
     this.controller = new AbortController();
     // A numbered selection spans two commands and needs the original AX references.
@@ -144,18 +145,44 @@ class Guard {
     });
     return true;
   }
+  // Capture and accessibility belong to one observation. Begin both before
+  // waiting on either, and discard a read spanning a window transition.
+  async capture(read) {
+    const { signal } = this;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      signal.throwIfAborted();
+      const current = { focus: this.active() };
+      this.preparing = current;
+      current.map = this.map(current);
+      // Capture can fail or be superseded before observe consumes this.
+      current.map.catch(() => {});
+      const frame = await read();
+      signal.throwIfAborted();
+      if (this.preparing !== current) return "";
+      if (current.focus && current.focus !== this.active()) {
+        this.preparing = null;
+        if (attempt) throw Error("Paused · Focus changed.");
+        continue;
+      }
+      current.frame = frame;
+      return frame;
+    }
+  }
   // Start a read only for a command, never for idle live video. Without
   // permission to share labels, model inference starts without waiting for it.
   async observe(frame, share = false) {
+    const prepared = this.preparing;
+    this.preparing = null;
     if (!frame) {
       this.observation = null;
       this.access.close();
       return "";
     }
-    this.observedFocus = this.active();
+    const matching = prepared?.frame === frame;
+    this.observedFocus = matching ? prepared.focus : this.active();
     this.awaitingScreen = false;
-    const current = (this.observation = { frame });
-    current.map = this.map(current);
+    const current = (this.observation = matching ? prepared : { frame });
+    current.map ??= this.map(current);
     if (!share) return "";
     const controls = await current.map;
     return this.observation === current ? hints(controls) : "";
@@ -163,7 +190,11 @@ class Guard {
   takeFrame() {
     const cached = this.cached;
     this.cached = null;
-    return cached && performance.now() - cached.at < 180 ? cached.frame : null;
+    return cached &&
+      cached.focus === this.active() &&
+      performance.now() - cached.at < 180
+      ? cached.frame
+      : null;
   }
   // A new foreground window invalidates every pending action, including
   // later tool calls already queued in the same model response.
@@ -197,7 +228,7 @@ class Guard {
             ? "identity-changed"
             : "bounds-changed",
       );
-      stale("Paused · Keyboard focus changed. Nothing was typed.");
+      shifted("Paused · Keyboard focus changed. Nothing was typed.");
     }
     await check();
     const display = this.bounds();
@@ -263,7 +294,7 @@ class Guard {
     await check(true);
     if (await compare(fresh.frame)) {
       this.diagnostic("persistent-repaint");
-      stale("Paused · Wait for the field to settle before continuing.");
+      shifted("Paused · Wait for the field to settle before continuing.");
     }
     this.observation = { frame: fresh.frame, map: null };
   }
@@ -516,7 +547,7 @@ class Guard {
     this.unverifiedClick = same && local;
     this.retry = this.unverified ? this.attempt : null;
     this.focusClick = null;
-    this.cached = { frame, at: performance.now() };
+    this.cached = { frame, at: performance.now(), focus: this.active() };
     // Another complete call can arrive in this same model response.
     // Keep its baseline, but never reuse the previous control identities.
     this.observation = { frame, map: null };

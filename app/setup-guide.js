@@ -54,6 +54,7 @@ async function suggest(route, choice) {
   warning();
   if (!choice) $("guideTitle").focus();
   let id, model, speech, speed, privacy;
+  let nativeAudio = false;
   const notes = [];
   try {
     if (live) {
@@ -80,16 +81,24 @@ async function suggest(route, choice) {
             : dive.invoke("account", false).catch(() => []),
           dive.invoke("gatewayModels", id),
         ]);
+        const voiceModel =
+          models.find((m) => m.audio && m.preferred) ||
+          models.find((m) => m.audio);
+        nativeAudio = Boolean(
+          voiceModel && (!local.speech || languageEntry()?.whisper === false),
+        );
         model = (
-          models.find((m) => m.id === "gpt-6.1-terra") ||
-          models.find((m) => m.preferred) ||
-          models[0]
+          nativeAudio
+            ? voiceModel
+            : models.find((m) => m.preferred) || models[0]
         )?.id;
         if (!model) notes.push(tr("Sign in to ChatGPT on the next screen."));
         speech = local.speech;
-        privacy = tr(
-          "Whisper keeps audio here. ChatGPT receives text and screenshots for requests that need a model. Plan limits apply.",
-        );
+        privacy = nativeAudio
+          ? tr(descriptions.chatgpt)
+          : tr(
+              "Whisper keeps audio here. ChatGPT receives text and screenshots for requests that need a model. Plan limits apply.",
+            );
       } else {
         const local = await dive.invoke("localSetup");
         id = choice || providers.find((p) => local[p]) || "ollama";
@@ -109,7 +118,8 @@ async function suggest(route, choice) {
           "Speech and screenshots stay on this computer. Turn off Ollama cloud features for local use.",
         );
       }
-      if (languageEntry()?.whisper === false)
+      if (nativeAudio) notes.push(tr("Voice clips · Screen snapshots"));
+      else if (languageEntry()?.whisper === false)
         notes.push(
           tr("Text only in this language. Change the language to use Whisper."),
         );
@@ -119,8 +129,9 @@ async function suggest(route, choice) {
             ? tr("Whisper ready")
             : tr("Text only until you start local Whisper and refresh."),
         );
-      speed =
-        model === "qwen3-vl:2b-instruct"
+      speed = nativeAudio
+        ? tr("ChatGPT receives a voice clip when you finish speaking.")
+        : model === "qwen3-vl:2b-instruct"
           ? tr(
               "1.14 s to point at a control in our screenshot test. Built-in commands skip the vision model.",
             )
@@ -130,7 +141,7 @@ async function suggest(route, choice) {
     }
     if (ticket !== guideTicket || page !== "Guide" || $("settings").hidden)
       return;
-    recommendation = { id, model };
+    recommendation = { id, model, nativeAudio };
     list.value = id;
     $("guideModel").textContent = model || names[id];
     $("guideStatus").textContent = notes.join(" ");
@@ -157,7 +168,7 @@ $("useSetup").onclick = async () => {
   const { id, model } = recommendation;
   const keepKey = id === selected() && !!prefs.liveModels[id];
   $("provider").value = id;
-  $("localVoice").checked = id === "chatgpt";
+  $("localVoice").checked = id === "chatgpt" && !recommendation.nativeAudio;
   tabs("Connection");
   const loading = loadProvider(false, false, keepKey);
   const ticket = generation;

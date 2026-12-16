@@ -7,7 +7,7 @@ const { existsSync, realpathSync } = require("node:fs");
 const { tool, validate, maxSteps, LocalCommands } = require("./commands");
 const { ready, transcribe } = require("./local-services");
 const { instructions } = require("./realtime");
-const { Speech, noTranscript } = require("./speech");
+const { Speech, noTranscript, beginUtterance } = require("./speech");
 const { takeProviderEnvironment } = require("./providers");
 
 function command() {
@@ -188,13 +188,10 @@ class Subscription {
       });
     };
     this.speech = new Speech(
-      () => {
-        this.interrupt();
-        this.status("Listening…");
-      },
-      (url, pending) => {
+      () => beginUtterance(this),
+      (url, pending, revision) => {
         const g = this.generation;
-        this.ask(null, url, pending).catch((e) => {
+        this.ask(null, url, pending, revision).catch((e) => {
           if (g === this.generation) this.fail(e.message);
         });
       },
@@ -263,7 +260,7 @@ class Subscription {
     if (this.closed) return;
     this.speech.push(bytes);
   }
-  async ask(text, audio, pending) {
+  async ask(text, audio, pending, revision) {
     if (this.closed) return;
     const g = this.generation;
     const turnController =
@@ -286,6 +283,7 @@ class Subscription {
       this.voiceTurn = null;
       if (!text) return noTranscript(this);
       this.partial?.(text);
+      if (revision) text = revision(text);
       const workflow = this.workflow?.(text);
       if (workflow) {
         const result = await workflow;

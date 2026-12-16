@@ -119,6 +119,18 @@ function unpack(result, name) {
   if (result.isError) {
     const text =
       result.content.find((b) => b.type === "text")?.text || "Request refused";
+    // The pinned Windows driver rejects this revision *before* dispatch.
+    // Never infer that from an arbitrary error mentioning a stale target.
+    if (
+      name === "click" &&
+      /^click refused: the window's tree changed since ui_tree_revision \d+ \(now \d+\)\. Read it again with get_window_state \(since: <snapshot_id>\) and plan the action from that read\.$/.test(
+        text.trim(),
+      )
+    ) {
+      throw Object.assign(Error("Paused · The target changed. Ask again."), {
+        code: "CUA_NO_MOUSE_INPUT",
+      });
+    }
     if (/^foreground_unavailable:/.test(text)) {
       // 0.76.3 Windows SendInput checks foreground both BEFORE and AFTER
       // injection. Only the exact postcondition proves dispatch, not effect.

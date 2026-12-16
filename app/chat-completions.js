@@ -1,5 +1,5 @@
 const { conversation } = require("./conversation");
-const { Speech, noTranscript } = require("./speech");
+const { Speech, noTranscript, beginUtterance } = require("./speech");
 const { readMessage, IncompleteResponseError } = require("./chat-stream");
 const { instructions } = require("./realtime");
 const { tool, validate, LocalCommands } = require("./commands");
@@ -66,11 +66,8 @@ class ChatCompletions {
     this.history = [];
     this.rate = this.constructor.rate;
     this.speech = new Speech(
-      () => {
-        this.interrupt();
-        this.status("Listening…");
-      },
-      (audio, pending) => this.ask(null, audio, pending),
+      () => beginUtterance(this),
+      (audio, pending, revision) => this.ask(null, audio, pending, revision),
       this.prepare,
       this.rate,
     );
@@ -78,7 +75,7 @@ class ChatCompletions {
   audio(data) {
     this.speech.push(data);
   }
-  async ask(text, audio, pending) {
+  async ask(text, audio, pending, revision) {
     if (this.closed) return;
     this.turn?.abort();
     const { label } = this.constructor;
@@ -93,6 +90,7 @@ class ChatCompletions {
         if (turn.signal.aborted) return;
         if (!text) return noTranscript(this);
         this.partial?.(text);
+        if (revision) text = revision(text);
         this.goalKnown?.(text);
         const workflow = this.workflow?.(text);
         if (workflow) {

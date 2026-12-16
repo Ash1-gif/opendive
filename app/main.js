@@ -216,6 +216,7 @@ const {
   Recovery,
   preview,
   revise,
+  voiceRevision,
   sameForeground,
 } = require("./tasks");
 const journal = new Journal();
@@ -1392,6 +1393,10 @@ function connect() {
       guard.observe(frame, share && config.shareControls === true),
     point: (text) => (simulation ? false : guard.point(text, config.language)),
     goalKnown: allowRevision,
+    voiceRevision: () =>
+      voice && journal.active && !reviewing()
+        ? voiceRevision(goal, journal.active.steps)
+        : undefined,
     partial: (text) => ui("partial", text),
     numbers: (text) => {
       const command = numberCommand(text, numbers.active, config.language);
@@ -1431,7 +1436,9 @@ function connect() {
       if (token !== epoch || reviewing()) return "";
       const count = reviewCount();
       const frame =
-        (background !== true && guard.takeFrame()) || (await media("frame"));
+        background === true
+          ? await media("frame")
+          : await guard.capture(() => guard.takeFrame() || media("frame"));
       return token === epoch && count === reviewCount() && !reviewing()
         ? frame
         : "";
@@ -1469,7 +1476,9 @@ ipcMain.handle("replyLink", async (event, href) => {
   });
   if (response === 1) await shell.openExternal(url.href);
 });
-setupHandler("localModels", (_, id) => discover(id));
+setupHandler("localModels", (_, id) =>
+  id === "ollama" ? require("./local-services").visionModels() : discover(id),
+);
 setupHandler("localSetup", () => localSetup());
 function whisperMessage(error) {
   if (!(error instanceof WhisperUnavailable)) throw error;

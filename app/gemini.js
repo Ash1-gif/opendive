@@ -3,7 +3,7 @@ const { isDeepStrictEqual } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
 const { validate, local, trimSentence } = require("./commands");
 const { matchLabel, readWords } = require("./pointing");
-const { isLoud } = require("./speech");
+const { SpeechOnset } = require("./speech");
 const { google, router } = require("./gemini-wire");
 const { liveModels } = require("./providers");
 
@@ -99,6 +99,7 @@ class ScreenStream {
 }
 
 class Gemini {
+  onset = new SpeechOnset();
   constructor(key, callbacks, Socket = WebSocket) {
     Object.assign(this, callbacks);
     this.Socket = Socket;
@@ -287,12 +288,14 @@ class Gemini {
     if (this.ws.bufferedAmount > 1024 * 1024)
       return this.fail("Gemini Live upload stalled. Check your connection.");
     this.send(this.wire.audio(data.toString("base64")));
-    // OpenRouter can deliver speech_stopped without a speech_started event.
-    // Cancel a running batch locally while the provider detects the new turn.
-    if (!this.direct && this.turn) {
-      this.loud = isLoud(data) ? this.loud + 1 : 0;
-      if (this.loud >= 4) this.barge();
-    }
+    // Detect onset even before a turn exists. A transcript fragment
+    // starting a turn mid-sentence must not re-arm the same utterance.
+    if (
+      this.onset.push(data, this.rate) &&
+      this.turn &&
+      (!this.direct || this.turn.pending || this.turn.rounds || this.turn.reply)
+    )
+      this.barge();
   }
   begin() {
     this.speaker?.(null);
@@ -302,7 +305,6 @@ class Gemini {
       reply: "",
       controller: new AbortController(),
     });
-    this.loud = 0;
     this.arm();
     this.prepare?.();
     this.status("Thinking…");
