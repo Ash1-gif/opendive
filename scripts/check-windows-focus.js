@@ -52,13 +52,19 @@ async function test() {
     await wait(250);
     w.show();
     w.focus();
+    const r = w.getBounds();
+    assert(Math.abs(r.x + r.width / 2 - bounds.width / 2) <= 1);
+    assert(Math.abs(r.y + r.height / 2 - bounds.height / 2) <= 1);
     process.send({ window_id: Number(self) });
     await once(process, "message");
     clearTimeout(timer);
     return;
   }
   await w.loadURL("data:text/html,<center>OpenDive test destination</center>");
-  w.showInactive();
+  w.show();
+  await wait(250);
+  w.show();
+  w.focus();
   const cua = new Cua(
     path.resolve("vendor/win32-" + process.arch),
     path.resolve("packaging/cua/sunset.cua-theme"),
@@ -80,10 +86,26 @@ async function test() {
         const handle = BigInt(window_id);
         let count = 0;
         target.on("message", (m) => (count = m.clicks));
-        await cua.call("bring_to_front", { window_id, pid: target.pid });
-        await wait(600);
-        win.raiseReview(handle);
-        await wait(250);
+        // Establish fixture focus before exercising input. Windows grants
+        // foreground activation to the owning process, not always to Cua.
+        for (let i = 0; i < 3; i++) {
+          win.raiseReview(handle);
+          win.focus(handle);
+          await wait(300);
+          if (win.active() === handle && win.reviewExposed(handle)) break;
+          console.log(
+            "Awaiting test foreground",
+            i,
+            win.active() === self,
+            win.reviewExposed(handle),
+          );
+          await cua
+            .call("bring_to_front", { window_id, pid: target.pid })
+            .catch((e) => {
+              if (!e.message.includes("foreground activation failed")) throw e;
+            });
+          await wait(500);
+        }
         const check = async () =>
           assert(
             target.connected &&
@@ -102,6 +124,25 @@ async function test() {
           patchMatches: () => true,
           approve: async () => true,
         });
+        // A cold hosted runner can spend the first read starting the UIA
+        // provider. Wait for the test button BEFORE creating the proposal.
+        if (button) {
+          for (let i = 0; i < 3; i++) {
+            await check();
+            const start = performance.now();
+            const items = await guard.map();
+            console.log(
+              "UIA startup",
+              Math.round(performance.now() - start),
+              "ms",
+              items.length,
+              "controls",
+            );
+            if (items.some((item) => item.name === "OpenDive test")) break;
+            await wait(350);
+          }
+        }
+        await check();
         await guard.observe("test");
         const step = { action: "click", x: 500, y: 500 };
         const proposal = await guard.before(step, check, { nativeInput: true });
