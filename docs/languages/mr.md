@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [स्रोत कोडवरून तयार करा](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 **Settings → Preferences → Check for Updates** किंवा ट्रेमधून अपडेट तपासा. हवे असल्यास **Check GitHub daily for updates** चालू करा. Mac आणि Linux AppImage वर अ‍ॅपमधून अपडेट करता येते. `tar.gz` स्वतः अपडेट करा.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+सामान्य मोडमध्ये फक्त [Cua Driver](../cua-driver.md) ॲप्स उघडतो आणि माउस व कीबोर्ड नियंत्रित करतो.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · स्रोत कोडवरून तयार करा](../linux.md#gnome-on-wayland)
 
@@ -205,6 +207,7 @@ Node.js 24 आणि npm वापरा. Linux वर आधी [डेस्�
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

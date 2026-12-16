@@ -3,7 +3,7 @@
     <div class="intro">
       <a class="compare-link" href="../openai-skydive-alternative/">Alternative open source à OpenAI Skydive ↗</a>
       <h1>Votre bureau,<br><em>à la voix.</em></h1>
-      <p>Avec OpenDive, ouvrez des applications, cliquez et écrivez à la voix ou au clavier. Utilisez ChatGPT, Gemini Live ou un modèle local.</p>
+      <p>OpenDive utilise <a href="../guides/desktop-control/" hreflang="en"><strong>Cua Driver</strong></a> pour ouvrir vos applis, cliquer et écrire. Parlez ou tapez vos commandes avec ChatGPT, Gemini Live ou un modèle local.</p>
       <div class="actions">
         <a class="button" href="../download/"><svg aria-hidden="true"><use href="#download"/></svg>Télécharger</a>
         <a class="watch" href="#demo"><svg aria-hidden="true"><use href="#play"/></svg>Voir la démo</a>
@@ -51,13 +51,14 @@
 </section>
 <section class="wrap split" id="latency">
   <div><div class="eyebrow">Fonctionnement</div><h2>Du texte <em>à l’action.</em></h2></div>
-  <div><p>Une commande reconnue, comme « ouvre Firefox », peut s’exécuter sans modèle. Pour comprendre un écran, le modèle choisi peut recevoir une capture et proposer une action. Cua Driver se charge des clics et de la saisie avec les droits de votre session.</p>
-  <a href="../guides/desktop-control/">Comprendre les autorisations (en anglais) →</a></div>
+  <div><p>En mode standard, seul Cua Driver lance les applications et pilote la souris et le clavier. Tapez « ouvre Firefox » et OpenDive peut exécuter la commande sans modèle. Demandez à l’IA de trouver un bouton et OpenDive vérifie la cible avant de transmettre le clic à Cua Driver.</p>
+  <a href="../guides/desktop-control/">Autorisations et exceptions sous Linux (en anglais) →</a></div>
 </section>
 <section id="questions" class="wrap split">
   <div><div class="eyebrow">FAQ</div><h2>Vos <em>questions.</em></h2></div>
   <div>
     <details><summary>Qu’est-ce qu’OpenDive ?</summary><p>OpenDive est un assistant IA de bureau gratuit et open source pour Windows, macOS et Linux. Il permet de contrôler des applications à la voix ou au clavier. Le projet est indépendant d’OpenAI.</p></details>
+    <details><summary>Quel est le rôle de Cua Driver ?</summary><p>Cua Driver est inclus dans OpenDive. Il exécute les actions sur le bureau avec les droits de votre session. OpenDive gère la voix, les confirmations, les captures et les raccourcis vers les dossiers. Le <a href="../guides/linux/" hreflang="en">mode expérimental niri/Sway</a> utilise un outil distinct pour le défilement.</p></details>
     <details><summary>Peut-on utiliser OpenDive en français ?</summary><p>L’interface s’affiche en anglais sur un système français. Vous pouvez parler ou écrire en français avec un modèle compatible. Pour un premier essai sans modèle, utilisez les commandes intégrées présentées ci-dessus.</p></details>
     <details><summary>Quelle différence avec OpenAI Skydive ?</summary><p>Au lancement, <a href="https://openai.com/fr-FR/index/meet-skydive/">Skydive</a> est intégré à ChatGPT sur Mac. OpenDive fonctionne aussi sur Windows et Linux et vous laisse choisir le modèle. Une connexion ChatGPT via Codex ne donne pas accès à Skydive.</p></details>
     <details><summary>Comment utiliser la voix hors ligne ?</summary><p>Après installation, utilisez Whisper pour transcrire la voix et un modèle de vision local dans Ollama ou MonstarX Studio pour interpréter l’écran. <a href="../guides/offline/">Voir les étapes en anglais</a>.</p></details>

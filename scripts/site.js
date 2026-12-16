@@ -361,7 +361,7 @@ render(
   `
 <header class="guide-head"><div class="wrap"><div class="eyebrow">OpenDive · Documentation</div>
 <h1>Setup <em>guides.</em></h1>
-<p>Start with a typed command. Add a microphone or a vision model when the task needs one.</p>
+<p>Start with a typed command. The bundled <a href="desktop-control/">Cua Driver</a> handles app launches, clicks and typing. Add voice or vision when you need it.</p>
 <a class="button" href="../download/">Download OpenDive ↓</a></div></header>
 <div class="wrap guide-list">${linksToGuides("")}
 <a href="../openai-skydive-alternative/"><strong>OpenDive vs OpenAI Skydive <span aria-hidden="true">↗</span></strong><span>Compare operating systems, account requirements and model choices.</span></a>
@@ -446,6 +446,7 @@ ${videoHTML(id, "../../")}
 <p>${esc(movie.description)}</p><h2>Transcript</h2>
 <ol>${segments.map((c) => `<li><time datetime="PT${c.seconds}S">${c.time}</time> <span>${esc(c.line)}</span></li>`).join("\n")}</ol>
 <h2>How to try it</h2><p>${notes} The demonstration uses synthetic speech.</p>
+<p>In the desktop app, <a href="../../guides/desktop-control/">Cua Driver</a> sends mouse and keyboard input for both built-in and model-requested actions in standard mode.</p>
 <div class="further"><a href="../../guides/${id === "orders" ? "voice" : "commands"}/">${id === "orders" ? "Compare providers" : "Learn local commands"} →</a><a href="../${other}/">${movies[other].name.split(" · ").at(-1)} →</a></div>
 </article>`,
     {

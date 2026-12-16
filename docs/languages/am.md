@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [ከምንጭ ኮድ መገንባት](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+በመደበኛ ሁነታ መተግበሪያዎችን የሚከፍተውና መዳፊቱንና የቁልፍ ሰሌዳውን የሚቆጣጠረው [Cua Driver](../cua-driver.md) ብቻ ነው።
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · ከምንጭ ኮድ መገንባት](../linux.md#gnome-on-wayland)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 ዝማኔዎችን በ**Settings → Preferences → Check for Updates** ወይም በስርዓት ትሪው ይፈትሹ። ከፈለጉ **Check GitHub daily for updates** ያብሩ። Mac እና Linux AppImage ዝማኔውን ከፕሮግራሙ ይጭናሉ። የtar.gz ጥቅልን በእጅ ያዘምኑ።
 
@@ -200,6 +202,7 @@ Node.js 24 እና npm ይጠቀሙ። በLinux በቅድሚያ [የዴስክቶ�
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

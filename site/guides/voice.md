@@ -4,6 +4,8 @@ Compare voice input, spoken replies, screen sharing and provider costs in OpenDi
 
 Choose **Gemini Live** for a changing screen, **ChatGPT via Codex** to use an eligible existing account, or **Ollama with Whisper** to work offline after setup. OpenDive is free. External providers can charge for model, audio and image usage.
 
+Changing voice providers changes how speech is processed. In standard mode [Cua Driver](../desktop-control/) still performs the clicks, scrolling and typing.
+
 ## What does each provider receive?
 
 | Connection | Data path | Spoken replies |

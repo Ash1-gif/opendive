@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Jenga kutoka kwenye msimbo chanzo](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+Katika hali ya kawaida, [Cua Driver](../cua-driver.md) pekee hufungua programu na kudhibiti kipanya na kibodi.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Jenga kutoka kwenye msimbo chanzo](../linux.md#gnome-on-wayland)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Angalia masasisho katika **Settings → Preferences → Check for Updates** au kwenye trei ya mfumo. Ukiamua, washa **Check GitHub daily for updates**. Mac na Linux AppImage zinaweza kusakinisha sasisho ndani ya programu. Sasisha kifurushi cha tar.gz mwenyewe.
 
@@ -200,6 +202,7 @@ Tumia Node.js 24 na npm. Kwenye Linux, sakinisha [zana za eneo-kazi](../linux.md
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

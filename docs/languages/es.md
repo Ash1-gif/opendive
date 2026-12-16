@@ -24,13 +24,15 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Ejecutar desde el código fuente](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+En el modo estándar, solo [Cua Driver](../cua-driver.md) abre aplicaciones y controla el ratón y el teclado, tanto para comandos locales como para acciones propuestas por la IA.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Ejecutar desde el código fuente](../linux.md#gnome-on-wayland)
 
 En Windows, Mac y la AppImage de Linux, elige **Check for Updates** en la bandeja o en **Settings → Preferences**. Puedes activar las comprobaciones diarias en GitHub. El archivo tar.gz se actualiza a mano.
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 En Mac abre **Settings → Permissions → Microphone** y pulsa **Allow**. Si ya denegaste el permiso, activa OpenDive en **Privacy & Security → Microphone**, sal de la aplicación y vuelve a abrirla.
 
@@ -226,6 +228,7 @@ Usa Node.js 24 y npm. En Linux instala primero las herramientas del escritorio.
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

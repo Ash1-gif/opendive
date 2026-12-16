@@ -260,14 +260,16 @@ test("translated READMEs keep installation, provider and support details current
   for (const file of guides) {
     const page = readFileSync(join(root, file), "utf8");
     assert.deepEqual(downloads(page), expected, file);
+    assert.match(page, /npm ci\r?\nnpm run driver\r?\nnpm start/, file);
+    assert.doesNotMatch(page, /\bxdotool\b/i, file);
     assert.ok(
       page.includes("https://elreco.github.io/opendive/download/"),
       file,
     );
     for (const term of [
       "Check for Updates",
-      "npm ci",
-      "npm start",
+      "[Cua Driver](../cua-driver.md)",
+      "../linux.md#niri-and-sway",
       "MiniCPM",
       "Whisper",
       "../screenshots/permissions.png",

@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Kompajliranje iz izvornog koda](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Proveri ažuriranja u **Settings → Preferences → Check for Updates** ili meniju na sistemskoj traci. Možeš da uključiš dnevnu proveru na GitHubu. Instaliranje iz aplikacije radi na macOS-u i uz AppImage na Linuxu. Arhivu `tar.gz` ažuriraj ručno.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+U standardnom režimu samo [Cua Driver](../cua-driver.md) pokreće aplikacije i upravlja mišem i tastaturom.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Kompajliranje iz izvornog koda](../linux.md#gnome-on-wayland)
 
@@ -228,6 +230,7 @@ Koristite Node.js 24 i npm. Na Linuksu, prvo instalirajte računske alate. [Linu
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Kompiliavimas iš pirminio kodo](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Naujinių ieškokite per **Settings → Preferences → Check for Updates** arba sistemos dėkle. Galite įjungti kasdienę patikrą „GitHub“. Programa naujinius diegia „macOS“ ir „Linux“ naudojant „AppImage“. Archyvą `tar.gz` atnaujinkite rankiniu būdu.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+Standartiniu režimu tik [Cua Driver](../cua-driver.md) paleidžia programas ir valdo pelę bei klaviatūrą.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Kompiliavimas iš pirminio kodo](../linux.md#gnome-on-wayland)
 
@@ -228,6 +230,7 @@ Naudokite Node.js 24 ir npm. "Linux" programėje pirmiausia įdiegtumėte kompiu
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

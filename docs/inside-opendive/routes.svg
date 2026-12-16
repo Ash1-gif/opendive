@@ -12,7 +12,7 @@
 <rect x="497" y="119" width="186" height="62" fill="#2d1c28" rx="12"/><text x="590" y="158" font-size="22" fill="white" font-weight="600" text-anchor="middle">Parse text</text>
 <path fill="none" stroke="#6b85ac" stroke-width="2.5" d="M683 150H724V107H758" marker-end="url(#arrow)"/>
 <rect x="762" y="76" width="126" height="62" fill="#d5f4e9" rx="12"/><text x="825" y="115" font-size="22" fill="#05785f" font-weight="600" text-anchor="middle">Scroll</text>
-<text x="824" y="166" font-size="19" fill="#05785f" font-weight="600" text-anchor="middle">Built-in</text>
+<text x="824" y="166" font-size="19" fill="#05785f" font-weight="600" text-anchor="middle">Cua Driver</text>
 <text x="497" y="220" font-size="19" fill="#c14225" font-weight="600" text-anchor="start">Needs a picture</text>
 <path fill="none" stroke="#6b85ac" stroke-width="2.5" d="M590 181V193M590 233V260H141V301" marker-end="url(#arrow)"/>
 <rect x="32" y="305" width="218" height="62" fill="#fff" rx="12"/><text x="141" y="344" font-size="22" fill="#2d1c28" font-weight="600" text-anchor="middle">Capture screen</text>

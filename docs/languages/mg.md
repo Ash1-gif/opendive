@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Fananganana avy amin’ny kaody](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+Amin’ny fomba mahazatra dia [Cua Driver](../cua-driver.md) irery no manokatra rindranasa sy mifehy ny totozy sy ny kitendry.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Fananganana avy amin’ny kaody](../linux.md#gnome-on-wayland)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Jereo ny fanavaozana amin’ny **Settings → Preferences → Check for Updates** na eo amin’ny faritra fampandrenesana. Alefaso **Check GitHub daily for updates** raha tianao. Azo apetraka ao amin’ny rindranasa ny fanavaozana amin’ny Mac sy Linux AppImage. Havaozy an-tanana ny fonosana tar.gz.
 
@@ -200,6 +202,7 @@ Ampiasao Node.js 24 sy npm. Amin’ny Linux apetraho aloha ireo [fitaovana ho an
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

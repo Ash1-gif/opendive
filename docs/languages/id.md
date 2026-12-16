@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Bangun dari kode sumber](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Periksa melalui **Settings → Preferences → Check for Updates** atau baki sistem. **Check GitHub daily for updates** bersifat opsional. Pembaruan bisa dipasang dari aplikasi di Mac dan Linux AppImage. Perbarui `tar.gz` secara manual.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+Dalam mode standar, hanya [Cua Driver](../cua-driver.md) yang membuka aplikasi dan mengendalikan mouse serta keyboard untuk perintah lokal maupun tindakan yang disarankan AI.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Bangun dari kode sumber](../linux.md#gnome-on-wayland)
 
@@ -205,6 +207,7 @@ Pakai Node.js 24 dan npm. Di Linux pasang [alat desktop](../linux.md) dulu.
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

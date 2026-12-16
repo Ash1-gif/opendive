@@ -25,7 +25,18 @@ flowchart TD
 
 Typed built-ins can skip the model. A request such as “find the next meeting in this calendar” may need a model to interpret the screen. An active Live session can transmit audio and screen updates even during a simple command. See [what leaves your computer](../SECURITY.md).
 
-Both routes use Cua for app launches, pointer movement, clicks, scrolling and keyboard input in normal desktop mode. OpenDive handles the bar, shortcuts, review, screen sharing, screen annotations, folder shortcuts, recording and provider connections. The limited niri and Sway command mode has its own [compositor-specific restrictions](linux.md#niri-and-sway).
+**Cua Driver is the only execution engine for launching apps and sending mouse and keyboard input in standard mode.** Both routes share it. If an action fails, OpenDive surfaces the error instead of retrying through another input engine.
+
+| Request | What runs |
+| --- | --- |
+| `open Firefox` | OpenDive resolves the installed app through Cua Driver and asks it to launch the app. |
+| `scroll down`, `click` or `press Enter` | OpenDive checks the request. Cua Driver sends the input. |
+| `open downloads` | OpenDive opens a known folder through the operating system. |
+| `label Hello` | OpenDive draws a temporary annotation. The agent cursor itself is rendered by Cua Driver where supported. |
+
+OpenDive manages voice, providers, screen sharing, recording, window focus checks and action approvals. The opt-in [niri and Sway mode](linux.md#niri-and-sway) disables AI and voice. It uses `wlrctl` for scrolling and `grim` with `wl-copy` for screenshots.
+
+See the [command dispatcher](../app/main.js), [Cua action mapping](../app/cua-actions.js) and [driver connection](../app/cua.js).
 
 ## Cursor and voice
 

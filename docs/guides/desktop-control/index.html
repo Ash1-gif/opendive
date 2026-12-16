@@ -77,12 +77,20 @@
       </div>
     </div>
 <main id="main"><div class="wrap guide-body"><aside><nav aria-label="On this page">
-<a class="eyebrow" href="../">← All guides</a><a href="#what-access-does-opendive-need">What access does OpenDive need?</a>
+<a class="eyebrow" href="../">← All guides</a><a href="#how-does-a-command-reach-an-app">How does a command reach an app?</a>
+<a href="#what-access-does-opendive-need">What access does OpenDive need?</a>
 <a href="#how-can-i-see-the-ai-cursor">How can I see the AI cursor?</a>
 <a href="#why-did-a-click-pause">Why did a click pause?</a>
 <a href="#what-does-stop-do">What does Stop do?</a><a href="../../download/">Download OpenDive ↓</a>
 </nav></aside>
-<article><div class="eyebrow"><a href="../">OpenDive guides</a> &nbsp; / &nbsp; desktop control</div><h1>Desktop control and permissions</h1><p>OpenDive uses Cua Driver to launch applications and send keyboard and pointer input. A built-in command or an AI model can request an action. Both use the permissions available in your desktop session.</p>
+<article><div class="eyebrow"><a href="../">OpenDive guides</a> &nbsp; / &nbsp; desktop control</div><h1>Desktop control and permissions</h1><p>In standard mode, <strong>Cua Driver is the only engine OpenDive uses to launch applications and send mouse and keyboard input</strong>. It ships with the desktop app and runs with your session permissions.</p>
+<h2 id="how-does-a-command-reach-an-app">How does a command reach an app?</h2>
+<ul>
+<li><strong>Built-in command.</strong> Type <code>scroll down</code> over a document. OpenDive recognizes the phrase locally and asks Cua Driver to scroll. No model is needed.</li>
+<li><strong>Model request.</strong> Ask a vision model to click a named button. OpenDive checks the proposed target and applies your approval settings. Cua Driver sends the click if the checks pass.</li>
+</ul>
+<p>OpenDive handles voice, screen capture, labels, folder shortcuts and approvals. For example, <code>label Hello</code> tests the overlay. To test Cua Driver, use <code>open Firefox</code> if Firefox appears in Browse apps.</p>
+<p>If the driver cannot perform an action, OpenDive reports the problem. It does not retry through a second input engine. The <a href="../linux/">experimental niri and Sway mode</a> is a separate, local-only mode that uses <code>wlrctl</code> for scrolling.</p>
 <h2 id="what-access-does-opendive-need">What access does OpenDive need?</h2>
 <div class="table-frame" tabindex="0" role="region" aria-label="Desktop control and permissions"><table>
 <thead>

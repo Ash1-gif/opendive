@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [సోర్స్ నుంచి నిర్మించండి](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 **Settings → Preferences → Check for Updates** లేదా ట్రే ద్వారా అప్‌డేట్‌లు చూడండి. కావాలంటే **Check GitHub daily for updates** ఆన్ చేయండి. Mac, Linux AppImageలో యాప్ నుంచే ఇన్‌స్టాల్ చేయవచ్చు. `tar.gz`ను చేతితో అప్‌డేట్ చేయండి.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+సాధారణ మోడ్‌లో [Cua Driver](../cua-driver.md) మాత్రమే యాప్‌లను తెరుస్తుంది, మౌస్ మరియు కీబోర్డ్‌ను నియంత్రిస్తుంది.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · సోర్స్ నుంచి నిర్మించండి](../linux.md#gnome-on-wayland)
 
@@ -205,6 +207,7 @@ Node.js 24, npm వాడండి. Linuxలో ముందుగా [డెస
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

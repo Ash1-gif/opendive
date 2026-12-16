@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Бастапқы кодтан жинау](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Жаңартуды **Settings → Preferences → Check for Updates** немесе жүйелік науа арқылы тексеріңіз. Қаласаңыз, **Check GitHub daily for updates** опциясын қосыңыз. Mac пен Linux AppImage жаңартуларды қолданба ішінен орнатады. `tar.gz` нұсқасын қолмен жаңартыңыз.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+Стандартты режимде қолданбаларды тек [Cua Driver](../cua-driver.md) іске қосып, тінтуір мен пернетақтаны басқарады.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Бастапқы кодтан жинау](../linux.md#gnome-on-wayland)
 
@@ -205,6 +207,7 @@ Node.js 24 және npm қолданыңыз. Linux үшін алдымен [ж�
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

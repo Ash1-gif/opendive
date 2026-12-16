@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Defar OpenDive ak kóod bi](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+Ci doxalinu saa su nekk, [Cua Driver](../cua-driver.md) rekk moo ubbi aplikasiyoŋ yi te yor souris bi ak clavier bi.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Defar OpenDive ak kóod bi](../linux.md#gnome-on-wayland)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Seetal yeesal yi ci **Settings → Preferences → Check for Updates** walla ci bérabu màndarga sistem bi. Soo ko bëggee, taalal **Check GitHub daily for updates**. Ci Mac ak Linux AppImage, mën nga samp yeesal ci biir porogaraam bi. Yeesalal pake tar.gz ci sa loxo.
 
@@ -200,6 +202,7 @@ Jëfandikool Node.js 24 ak npm. Ci Linux sampal [jumtukaayi biro bi](../linux.md
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Biên dịch từ mã nguồn](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Kiểm tra qua **Settings → Preferences → Check for Updates** hoặc khay hệ thống. Có thể bật **Check GitHub daily for updates**. Mac và Linux AppImage cài bản cập nhật ngay trong ứng dụng. Với `tar.gz`, hãy cập nhật thủ công.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+Ở chế độ tiêu chuẩn, chỉ [Cua Driver](../cua-driver.md) mở ứng dụng và điều khiển chuột, bàn phím cho cả lệnh cục bộ và thao tác do AI đề xuất.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Biên dịch từ mã nguồn](../linux.md#gnome-on-wayland)
 
@@ -205,6 +207,7 @@ Dùng Node.js 24 và npm. Cài [công cụ màn hình nền](../linux.md) trư�
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

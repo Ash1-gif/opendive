@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Kotonga na code](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+Na ndenge ya momeseno, kaka [Cua Driver](../cua-driver.md) nde efungolaka baaplikasyo mpe etambwisaka souris ná clavier.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Kotonga na code](../linux.md#gnome-on-wayland)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Luká mbongwana na **Settings → Preferences → Check for Updates** to na esika ya bilembo ya sistɛmɛ. Soki olingi, pelisá **Check GitHub daily for updates**. Na Mac mpe Linux AppImage, okoki kotya mbongwana na kati ya programɛ. Bongisá pake tar.gz na mabɔkɔ.
 
@@ -200,6 +202,7 @@ Salelá Node.js 24 mpe npm. Na Linux tyá naino [bisaleli ya biro](../linux.md).
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

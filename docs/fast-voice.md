@@ -1,5 +1,7 @@
 # How I got a page to scroll in 266 ms
 
+> **Historical results.** These recordings and timings predate OpenDive 1.0. In standard mode, [Cua Driver](cua-driver.md) now handles app launches and mouse and keyboard input. The offscreen scroll test sends events directly to an Electron test window and does not measure Cua Driver latency.
+
 When I say “scroll down”, my computer already knows which window has focus. Sending a picture of it to a model adds a round trip. I let Whisper start transcribing the command during the pause at the end of my sentence. By the time OpenDive decides I’ve stopped speaking, the words are usually ready.
 
 **266 ms** was the median time from the last voiced audio block to the first changed pixels in my test window. I had ChatGPT connected and GPT-6.1 Terra selected. **Whisper alone took 267 ms.** Neither set of scrolls called a vision model. I wouldn't buy an API key to speed up a scroll.
@@ -8,7 +10,7 @@ When I say “scroll down”, my computer already knows which window has focus. 
 
 ## Choose a setup
 
-[OpenDive 0.7.0](../README.md#download) includes the setup guide and local speech with ChatGPT. If you have an older version, choose **Check for Updates** in the tray.
+[OpenDive](../README.md#download) includes the setup guide and local speech with ChatGPT. If you have an older version, choose **Check for Updates** in the tray.
 
 Open **Settings → Connection → Help me choose**. Pick a goal, review the suggested model, then choose **Review setup**. You can change the model before saving. The guide checks connection details without using your camera, microphone or desktop. It won’t install a model or enable automatic listening.
 
@@ -86,6 +88,7 @@ For a fresh run, [start Whisper](#start-whisper), then in a second terminal use 
 
 ```sh
 npm ci
+npm run driver
 npm run test:scroll
 npm run test:scroll -- --chatgpt
 ```

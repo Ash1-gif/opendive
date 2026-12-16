@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Compilació des del codi font](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Comprova si hi ha actualitzacions a **Settings → Preferences → Check for Updates** o des de la safata del sistema. Pots activar una comprovació diària a GitHub. L’aplicació pot instal·lar l’actualització a macOS i amb l’AppImage de Linux. Si fas servir el `tar.gz`, actualitza’l manualment.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+En el mode estàndard, només [Cua Driver](../cua-driver.md) obre aplicacions i controla el ratolí i el teclat.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Compilació des del codi font](../linux.md#gnome-on-wayland)
 
@@ -228,6 +230,7 @@ Utilitza Node.js 24 i npm. En Linux, instal·lar les eines de escritori primer. 
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

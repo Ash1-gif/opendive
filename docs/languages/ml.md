@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [സോഴ്സ് കോഡിൽനിന്ന് നിർമിക്കുക](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 **Settings → Preferences → Check for Updates** വഴിയോ ട്രേ വഴിയോ അപ്ഡേറ്റ് പരിശോധിക്കുക. വേണമെങ്കിൽ **Check GitHub daily for updates** ഓൺ ചെയ്യുക. Mac-ലും Linux AppImage-ലും ആപ്പിൽനിന്ന് അപ്ഡേറ്റ് ചെയ്യാം. `tar.gz` കൈയോടെ അപ്ഡേറ്റ് ചെയ്യുക.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+സാധാരണ മോഡിൽ [Cua Driver](../cua-driver.md) മാത്രമാണ് ആപ്പുകൾ തുറക്കുന്നതും മൗസും കീബോർഡും നിയന്ത്രിക്കുന്നതും.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · സോഴ്സ് കോഡിൽനിന്ന് നിർമിക്കുക](../linux.md#gnome-on-wayland)
 
@@ -205,6 +207,7 @@ Node.js 24, npm ഉപയോഗിക്കുക. Linux-ൽ ആദ്യം [�
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

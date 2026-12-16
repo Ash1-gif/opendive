@@ -83,6 +83,7 @@
 <a href="#does-local-whisper-make-chatgpt-offline">Does local Whisper make ChatGPT offline?</a><a href="../../download/">Download OpenDive ↓</a>
 </nav></aside>
 <article><div class="eyebrow"><a href="../">OpenDive guides</a> &nbsp; / &nbsp; offline</div><h1>Offline voice control with Ollama and Whisper</h1><p>For offline voice control, Whisper converts speech to text and a local vision model interprets the screen. OpenDive handles recognized shortcuts directly. You need internet access for the initial downloads.</p>
+<p>Whisper transcribes speech. A local vision model can interpret the screen. The bundled <a href="../desktop-control/">Cua Driver</a> carries out standard desktop input, including clicks and typing, without a cloud connection.</p>
 <h2 id="check-vision-before-adding-voice">1. Check vision before adding voice</h2>
 <p>Install <a href="https://ollama.com/download">Ollama</a> on the same computer, disable cloud features and start the local server. Download a vision model in a terminal.</p>
 <pre><code class="language-sh">ollama pull qwen3-vl:2b-instruct

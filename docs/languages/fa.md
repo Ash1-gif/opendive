@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [ساخت از کد منبع](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+در حالت استاندارد، فقط [Cua Driver](../cua-driver.md) برنامه‌ها را اجرا و ماوس و صفحه‌کلید را کنترل می‌کند.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · ساخت از کد منبع](../linux.md#gnome-on-wayland)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 به‌روزرسانی‌ها را از **Settings → Preferences → Check for Updates** یا سینی سیستم بررسی کنید. در صورت تمایل **Check GitHub daily for updates** را روشن کنید. در مک و AppImage لینوکس، نصب از داخل برنامه ممکن است. بستهٔ tar.gz را دستی به‌روز کنید.
 
@@ -200,6 +202,7 @@ Node.js 24 و npm لازم است. در لینوکس نخست [ابزارهای 
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

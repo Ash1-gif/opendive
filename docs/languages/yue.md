@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [用原始碼建置](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 去 **Settings → Preferences → Check for Updates** 或者系統匣睇有冇更新。想每日去 GitHub 查，可以開 **Check GitHub daily for updates**。Mac 同 Linux AppImage 可以喺應用程式直接更新，`tar.gz` 就要自己更新。
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+喺標準模式下，無論係本機指令定係 AI 建議嘅操作，都只會由 [Cua Driver](../cua-driver.md) 開啟應用程式同控制滑鼠、鍵盤。
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · 用原始碼建置](../linux.md#gnome-on-wayland)
 
@@ -205,6 +207,7 @@ OpenDive 免費。內置指令同本機模型冇 API 費，ChatGPT 會用 Codex 
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

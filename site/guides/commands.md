@@ -4,6 +4,8 @@ Try typed commands to open apps, zoom, switch tabs and scroll without a model. L
 
 Type `label Hello` to try OpenDive without connecting a provider. You should see a temporary label. This test needs neither an API key nor a microphone.
 
+The label and folder shortcuts are handled by OpenDive. To test the bundled [Cua Driver](../desktop-control/), open a long page and type `scroll down`. Standard mouse and keyboard commands use the same driver whether a model is connected or not.
+
 ## Start with an empty browser window
 
 1. [Install OpenDive](../../download/). On first launch choose **Skip for now**. If you already have a Live connection, press **Stop** before testing.

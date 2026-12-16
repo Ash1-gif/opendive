@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Fordítás forráskódból](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Frissítést a **Settings → Preferences → Check for Updates** menüpontban vagy az értesítési területről kereshetsz. A napi GitHub-ellenőrzés bekapcsolható. Az alkalmazáson belüli telepítés macOS-en és Linux AppImage esetén működik. A `tar.gz` csomagot kézzel frissítsd.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+Normál módban kizárólag a [Cua Driver](../cua-driver.md) indítja el az alkalmazásokat, és vezérli az egeret és a billentyűzetet.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Fordítás forráskódból](../linux.md#gnome-on-wayland)
 
@@ -228,6 +230,7 @@ Használd a Node.js 24 és az npm. A Linuxon először telepítsd be az asztali 
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

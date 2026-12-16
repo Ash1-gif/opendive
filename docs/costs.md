@@ -1,6 +1,6 @@
 # What does an hour of OpenDive cost?
 
-**OpenDive is free.** If you use an API key, your provider charges for usage. I priced out an hour with 30 short voice commands.
+**OpenDive is free.** The bundled [Cua Driver](cua-driver.md) handles standard desktop input locally. A built-in command like `scroll down` needs no paid model. An active Live session can still incur audio or screen-sharing charges. If you use an API key, your provider charges for usage. I priced out an hour with 30 short voice commands.
 
 With Gemini Live, the same 30 commands came to **$0.63 for 10 minutes of sharing** or **$3.08 with sharing active for the whole hour**. While you’re thinking about what to ask next, Gemini Live still receives audio and changes on your screen.
 

@@ -1,5 +1,7 @@
 # Run OpenDive locally
 
+In standard mode, the bundled [Cua Driver](cua-driver.md) handles desktop input and app launches. Local models interpret speech or screen content. They do not replace the driver.
+
 If you want to say “scroll down” or point to a button without a cloud account, start with **Ollama and Whisper**. If you already use [MonstarX Studio](https://github.com/saadkamal/monstarx-studio), load a vision model there and skip Ollama. On Apple silicon you can also serve one with **Rapid-MLX** and connect through the OpenAI-compatible API. For live questions about a changing screen, try **MiniCPM Live**.
 
 Once the models are downloaded, all of these routes can run with the internet disconnected. There’s no API key or per-minute charge. The local servers run separately from OpenDive. Choose one route and follow its setup below.
@@ -51,7 +53,7 @@ Start with `base` for faster transcription, especially on a CPU. If Whisper ofte
 
 To switch, stop the server, run `npm run setup:opensky -- whisper --small`, then restart it with `npm run opensky -- whisper`. Repeat without `--small` to switch back.
 
-Leave the server running. In OpenDive, choose **Settings → Connection** and select Ollama, MonstarX Studio, Vercel AI Gateway, DeepSeek API, TrustedRouter API or OpenAI-compatible API. For ChatGPT, turn on **Use local Whisper for voice** in [OpenDive 0.7.0 or later](../README.md#download). Click **Refresh** and look for **Whisper ready**. Set **Language** for short requests, or use **Automatic** for language detection. If Whisper has no language code for your choice, use text or a voice provider that understands it.
+Leave the server running. In OpenDive, choose **Settings → Connection** and select Ollama, MonstarX Studio, Vercel AI Gateway, DeepSeek API, TrustedRouter API or OpenAI-compatible API. For ChatGPT, turn on **Use local Whisper for voice** in [OpenDive](../README.md#download). Click **Refresh** and look for **Whisper ready**. Set **Language** for short requests, or use **Automatic** for language detection. If Whisper has no language code for your choice, use text or a voice provider that understands it.
 
 Allow microphone access and try “scroll down” in a test window. With Ollama and Studio, requests that need vision go to the local model. With Vercel AI Gateway, the transcript and screenshot go to Vercel and the selected provider. With DeepSeek, they go to DeepSeek. With TrustedRouter, they go to TrustedRouter and the model provider. With an [OpenAI-compatible API](../SECURITY.md#custom-gateways), they go to your configured URL.
 

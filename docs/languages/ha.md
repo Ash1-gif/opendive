@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Gina daga lambar tushe](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+A yanayin da aka saba, [Cua Driver](../cua-driver.md) ne kaɗai ke buɗe manhajoji da sarrafa linzamin kwamfuta da madannai.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Gina daga lambar tushe](../linux.md#gnome-on-wayland)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Duba sabuntawa a **Settings → Preferences → Check for Updates** ko daga tire. Idan kana so, kunna **Check GitHub daily for updates**. A Mac da Linux AppImage ana iya shigar da sabuntawa daga manhajar. Sabunta fakitin tar.gz da hannu.
 
@@ -200,6 +202,7 @@ Yi amfani da Node.js 24 da npm. A Linux fara da [kayan aikin tebur](../linux.md)
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

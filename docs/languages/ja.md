@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [ソースからビルド](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 **Settings → Preferences → Check for Updates** またはトレイで更新を確認できます。**Check GitHub daily for updates** を有効にすると GitHub を毎日確認します。Mac 版と Linux の AppImage 版ではアプリからインストールでき、`tar.gz` 版は手動で更新します。
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+標準モードでは、ローカルコマンドでも AI が提案した操作でも、アプリの起動とマウス・キーボードの操作はすべて [Cua Driver](../cua-driver.md) が行います。
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · ソースからビルド](../linux.md#gnome-on-wayland)
 
@@ -205,6 +207,7 @@ Node.js 24 と npm を使います。Linux では先に[デスクトップ用ツ
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

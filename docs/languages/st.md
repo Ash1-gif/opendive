@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Haha ka khoutu](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+Boemong bo tloaelehileng, ke [Cua Driver](../cua-driver.md) feela e bulang lits'ebetso le ho laola maose le khiiboto.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Haha ka khoutu](../linux.md#gnome-on-wayland)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Hlahloba lintlafatso ho **Settings → Preferences → Check for Updates** kapa tereing. Ha u batla, bulela **Check GitHub daily for updates**. Ho Mac le Linux AppImage, kenya lintlafatso ka har’a lenaneo. Ntlafatsa sephutheloana sa tar.gz ka letsoho.
 
@@ -200,6 +202,7 @@ Sebelisa Node.js 24 le npm. Ho Linux kenya [lisebelisoa tsa desktophong](../linu
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

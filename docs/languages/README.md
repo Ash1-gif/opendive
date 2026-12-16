@@ -4,6 +4,8 @@
 
 Choose one of 74 translated READMEs below, or [read in English](../../README.md). Each guide links to the illustrated demos, compares OpenDive with OpenAI Skydive and shows you how to try two commands without an account.
 
+In standard mode, [Cua Driver](../cua-driver.md) handles all app launches, mouse and keyboard input for local commands and AI requests. See [Linux setup](../linux.md#niri-and-sway) for the separate niri and Sway mode.
+
 You’ll also find downloads, permissions, offline voice setup, model choices, costs, latency, troubleshooting and build instructions. Setting names match the English interface.
 
 [Watch the music demo](https://elreco.github.io/opendive/#mix) · [Local commands](../commands.md) · [Report a problem](https://github.com/elreco/opendive/issues/new?template=bug.yml)

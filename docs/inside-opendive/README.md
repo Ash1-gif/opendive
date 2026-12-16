@@ -6,7 +6,7 @@
 
 Say **“Scroll down.”** Now say **“Point to the mute button.”**
 
-_This edition keeps the first-person account and measurements from the [original benchmark](https://github.com/elreco/opendive#credits). The timings describe the original test machine._
+_This edition keeps the first-person account and measurements from the [original benchmark](https://github.com/elreco/opendive#credits). The measurements predate the switch to [Cua Driver](https://github.com/elreco/opendive/blob/main/docs/cua-driver.md) in OpenDive 1.0. They describe the original test machine._
 
 They sound like equally small requests. On my Mac, the first one took about a third of a second after I stopped talking. The second needs a picture. When I timed that part separately on seven controls in the original benchmark, even the quickest local model I tried took over a second.
 
@@ -30,7 +30,7 @@ For a typed command, the [command parser](https://github.com/elreco/opendive/blo
 
 “Point to the mute button” needs a picture. Even if I know you’re on a call, I don’t know which app you’re using, where the toolbar is, or whether the little microphone is visible. On the Ollama and Studio connections, that wording asks for one pair of coordinates. OpenDive puts a label there. The model can’t turn that particular request into a click.
 
-![A typed command goes straight to the parser. Local speech goes through Whisper. Only a request that needs vision takes the screenshot route. Both paths meet at the desktop controller.](routes.svg)
+![A typed command goes straight to the parser. Local speech goes through Whisper. Only a request that needs vision takes the screenshot route. Cua Driver scrolls the page. OpenDive draws the label.](routes.svg)
 
 ### What happens inside the app
 
@@ -38,7 +38,7 @@ The bar is a small Electron window. Its renderer handles the input, microphone a
 
 I use one coordinate system across providers. The top left is `[0, 0]` and the bottom right is `[1000, 1000]`. A point halfway across and a quarter of the way down is `[500, 250]`, whatever the screenshot resolution. OpenDive maps that back to the primary display and handles OS scaling before it moves the pointer.
 
-The last few inches are platform-specific. [Mac and Windows](https://github.com/elreco/opendive/blob/main/app/native.js) use native input APIs through Koffi. [Linux](https://github.com/elreco/opendive/blob/main/app/linux.js) uses `xdotool` on X11. On [Omarchy](https://github.com/elreco/opendive/blob/main/docs/linux.md), the Hyprland integration uses `grim` for capture and compositor commands for input. I’d stick to one active display there.
+In OpenDive 1.0, [Cua Driver](https://elreco.github.io/opendive/guides/desktop-control/) is the only engine for app launches and mouse and keyboard input in standard mode. The [action dispatcher](https://github.com/elreco/opendive/blob/main/app/main.js) checks the request before the [Cua adapter](https://github.com/elreco/opendive/blob/main/app/cua-actions.js) sends it. A typed scroll and a model-requested click use the same driver. OpenDive draws its own labels, checks the active window and handles screen capture. The [experimental niri and Sway mode](https://github.com/elreco/opendive/blob/main/docs/linux.md#niri-and-sway) handles scrolling separately.
 
 The bar itself caused one of the most annoying bugs. It could cover the very button I wanted to click. OpenDive now checks whether the target overlaps the unfocused bar, hides it if necessary and brings it back without stealing focus. The tray still has Stop. Spending 35 ms letting the bar disappear is a good trade if it means the click lands in the right window.
 
@@ -149,7 +149,7 @@ Studio’s separate **10 GB preset for Qwen4** reads expert weights from SSD. It
 
 ## What happens when I take over?
 
-When a model is deciding what to do, OpenDive watches for the user taking control. Moving the pointer more than six pixels from its starting position, typing where the driver can detect it, or focusing the bar can interrupt a turn.
+When a model is deciding what to do, OpenDive watches for the user taking control. Moving the pointer beyond the configured tolerance, typing where the driver can detect it, or focusing the bar can interrupt a turn.
 
 There’s a race here. A request might already be on the way back when I press Stop. Closing a socket alone doesn’t help if the reply has already arrived. OpenDive advances a session counter on cancellation. Pending work checks the counter again after waits. A screenshot that finishes late or a tool result from an old turn can then be discarded.
 

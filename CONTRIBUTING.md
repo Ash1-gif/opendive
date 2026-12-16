@@ -8,10 +8,13 @@ Fork the repository, clone your fork and run these commands with Node.js 24 and 
 
 ```sh
 npm ci
+npm run driver
 npm run check
 npm run smoke
 npm start
 ```
+
+Run `npm run test:driver` to check the bundled [Cua Driver](docs/cua-driver.md), its tools and cursor settings. Keep standard app launches and keyboard and pointer input on the shared [Cua action path](app/cua-actions.js). Test both built-in and model-requested actions. Document any changes to the restricted [niri and Sway mode](docs/linux.md#niri-and-sway) separately.
 
 The smoke test opens real windows in an isolated profile. It uses a simulated screen and makes no model calls. Run it in a graphical session or use `xvfb-run -a npm run smoke` on a Linux CI host.
 

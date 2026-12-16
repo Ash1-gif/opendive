@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [소스에서 빌드하기](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 **Settings → Preferences → Check for Updates** 또는 트레이에서 업데이트를 확인하세요. **Check GitHub daily for updates**는 선택 사항입니다. Mac과 Linux AppImage는 앱에서 업데이트를 설치할 수 있습니다. `tar.gz`는 수동으로 업데이트하세요.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+표준 모드에서는 로컬 명령과 AI가 제안한 작업 모두 [Cua Driver](../cua-driver.md)만 사용해 앱을 실행하고 마우스와 키보드를 제어합니다.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · 소스에서 빌드하기](../linux.md#gnome-on-wayland)
 
@@ -205,6 +207,7 @@ Node.js 24와 npm을 사용합니다. Linux에서는 먼저 [데스크톱 도구
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

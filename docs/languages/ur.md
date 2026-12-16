@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [سورس سے بنائیں](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+عام موڈ میں صرف [Cua Driver](../cua-driver.md) ایپس کھولتا ہے اور ماؤس اور کی بورڈ کو کنٹرول کرتا ہے۔
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · سورس سے بنائیں](../linux.md#gnome-on-wayland)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 **Settings → Preferences → Check for Updates** یا سسٹم ٹرے میں اپ ڈیٹس دیکھیں۔ چاہیں تو **Check GitHub daily for updates** فعال کریں۔ میک اور لینکس AppImage میں اپ ڈیٹ ایپ کے اندر سے انسٹال ہو سکتی ہے۔ tar.gz پیکیج دستی طور پر اپ ڈیٹ کریں۔
 
@@ -200,6 +202,7 @@ Node.js 24 اور npm استعمال کریں۔ Linux پر پہلے [ڈیسک ٹ
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

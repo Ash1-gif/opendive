@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Kääntäminen lähdekoodista](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Tarkista päivitykset kohdasta **Settings → Preferences → Check for Updates** tai ilmaisinalueelta. Halutessasi voit ottaa käyttöön päivittäisen GitHub-tarkistuksen. Sovellus voi asentaa päivityksen macOS:ssä ja Linuxin AppImage-paketissa. Päivitä `tar.gz` käsin.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+Vakiotilassa vain [Cua Driver](../cua-driver.md) käynnistää sovellukset ja ohjaa hiirtä ja näppäimistöä.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Kääntäminen lähdekoodista](../linux.md#gnome-on-wayland)
 
@@ -228,6 +230,7 @@ Käytä Node.js 24 ja npm. Linuxissa asennetaan ensin työpöytävälineet. [Lin
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

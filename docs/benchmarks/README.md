@@ -1,5 +1,7 @@
 # OpenDive test data
 
+> **Historical results.** These recordings and timings predate OpenDive 1.0. In standard mode, [Cua Driver](../cua-driver.md) now handles app launches and mouse and keyboard input. Use these results as a reference for the earlier setup.
+
 The [original test inputs](../../test/fixtures/pointing/) preserve the exact pixels shown to the models. The [interactive article](https://elreco.github.io/opendive/inside-opendive/#try-title) plots the saved results on OpenDive illustrations with the same dimensions and target positions. These illustrations are never sent to the models. [Credits](../../README.md#credits).
 
 [Methods and limits](../latency.md) · [Scoring code](../../scripts/results.js) · [Current interface](../../README.md#inside-opendive) · [Local setup](../local.md)

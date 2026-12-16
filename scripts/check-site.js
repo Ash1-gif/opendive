@@ -15,6 +15,9 @@ for (const file of fs.readdirSync(dir, { recursive: true })) {
   if (path.basename(file) !== "index.html") continue;
   const url = base + file.replaceAll("\\", "/").slice(0, -10);
   const html = read(file);
+  const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  assert(visible.includes("Cua Driver"), file + " missing driver information");
+  assert(!/\bxdotool\b/i.test(visible), file + " outdated input instructions");
   const one = (regex) => {
     const hits = [...html.matchAll(regex)];
     assert.equal(hits.length, 1, file + " " + regex);

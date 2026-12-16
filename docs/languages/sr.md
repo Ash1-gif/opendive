@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Компајлирање из изворног кода](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Провери ажурирања у **Settings → Preferences → Check for Updates** или менију на системској траци. Можеш да укључиш дневну проверу на GitHub-у. Инсталирање из апликације ради на macOS-у и уз AppImage на Linux-у. Архиву `tar.gz` ажурирај ручно.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+У стандардном режиму само [Cua Driver](../cua-driver.md) покреће апликације и управља мишем и тастатуром.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Компајлирање из изворног кода](../linux.md#gnome-on-wayland)
 
@@ -228,6 +230,7 @@ OpenDive је бесплатан. Уграђене команде и локал�
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

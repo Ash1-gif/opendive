@@ -1,5 +1,7 @@
 # How fast is OpenDive?
 
+> **Historical results.** These recordings and timings predate OpenDive 1.0. In standard mode, [Cua Driver](cua-driver.md) now handles app launches and mouse and keyboard input. The offscreen scroll test sends events directly to an Electron test window and does not measure Cua Driver latency.
+
 **A local voice shortcut.** I measured **266 ms** from the last voiced audio block to a page moving in an offscreen window with Whisper and ChatGPT connected. All ten warm scrolls ran locally. Whisper alone measured **267 ms**. [Choose a setup, inspect the architecture and rerun the scroll test](fast-voice.md).
 
 **A changing screen.** In eight tests with Gemini Live, OpenDive had its first action ready **0.91 to 1.58 seconds after the voice clip ended**. I used real API calls, a computer-generated voice and a simulated desktop. A real app still needs time to respond to the click or keystroke.

@@ -1,5 +1,7 @@
 # OpenDive illustrated demos
 
+These clips illustrate a workflow. In standard mode the app uses [Cua Driver](../../docs/cua-driver.md) for mouse and keyboard input. The animation scripts do not control the desktop.
+
 The Amazon clip follows one voice request across a fictional order history, a spreadsheet and a mail draft. The camera and headphones count toward the reimbursement. The cancelled book does not. The screen changes, confirmations and replies are scripted. No order was placed, no mail was sent and no account was accessed. The second clip drives a fictional record player using the keys returned by OpenDive’s English command parser.
 
 The timings are illustrative. Both videos use original graphics and music. [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) generates the speaker’s English commands locally with the `af_heart` voice. OpenDive’s responses appear as text. The model and voice are only needed for rendering.

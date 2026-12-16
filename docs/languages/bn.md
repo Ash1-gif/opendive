@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [সোর্স কোড থেকে তৈরি](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 **Settings → Preferences → Check for Updates** বা ট্রে থেকে আপডেট দেখুন। চাইলে **Check GitHub daily for updates** চালু করুন। Mac ও Linux AppImage-এ অ্যাপ থেকেই ইনস্টল করা যায়। `tar.gz` হাতে আপডেট করুন।
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+সাধারণ মোডে কেবল [Cua Driver](../cua-driver.md) অ্যাপ চালু করে এবং মাউস ও কিবোর্ড নিয়ন্ত্রণ করে।
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · সোর্স কোড থেকে তৈরি](../linux.md#gnome-on-wayland)
 
@@ -205,6 +207,7 @@ Node.js 24 ও npm ব্যবহার করুন। Linux-এ আগে [�
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

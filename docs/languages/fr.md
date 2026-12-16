@@ -24,7 +24,9 @@ Dans cette démo illustrée, OpenDive écarte une commande annulée, ajoute deux
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Lancer depuis les sources](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-X11 · Cua Driver · [Omarchy / Hyprland](../linux.md)
+En mode standard, seul [Cua Driver](../cua-driver.md) lance les applications et pilote la souris et le clavier, que la commande soit reconnue localement ou proposée par l’IA. OpenDive gère les autorisations, les captures, la voix et les raccourcis vers les dossiers. En mode expérimental niri/Sway, le défilement passe par `wlrctl`.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Lancer depuis les sources](../linux.md#gnome-on-wayland)
 
@@ -226,6 +228,7 @@ Utilisez Node.js 24 et npm. Sous Linux, installez d’abord les outils du bureau
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

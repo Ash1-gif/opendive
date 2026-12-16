@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Zostavenie zo zdrojového kódu](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Aktualizácie skontrolujete cez **Settings → Preferences → Check for Updates** alebo z oblasti oznámení. Môžete zapnúť dennú kontrolu na GitHube. Inštalácia priamo z aplikácie funguje v macOS a s Linux AppImage. Archív `tar.gz` aktualizujte ručne.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+V štandardnom režime spúšťa aplikácie a ovláda myš a klávesnicu iba [Cua Driver](../cua-driver.md).
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Zostavenie zo zdrojového kódu](../linux.md#gnome-on-wayland)
 
@@ -228,6 +230,7 @@ Použite Node.js 24 a npm. Na Linux, nainštalujte najprv stolové nástroje. [S
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

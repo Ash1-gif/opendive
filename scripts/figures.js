@@ -47,7 +47,7 @@ function routes() {
     box(497, 119, 186, "Parse text", ink, "white"),
     path("M683 150H724V107H758"),
     box(762, 76, 126, "Scroll", "#d5f4e9", teal),
-    text(824, 166, "Built-in", 19, teal, 600, "middle"),
+    text(824, 166, "Cua Driver", 19, teal, 600, "middle"),
     text(497, 220, "Needs a picture", 19, blue, 600),
     path("M590 181V193M590 233V260H141V301"),
     box(32, 305, 218, "Capture screen"),

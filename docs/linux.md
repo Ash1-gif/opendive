@@ -10,7 +10,7 @@ OpenDive supports **X11** and **Omarchy with Hyprland** on one active display. I
 sudo pacman -S --needed grim xorg-xwayland
 ```
 
-**On X11**, desktop input uses the bundled [Cua Driver](cua-driver.md). On Wayland, consult the [Cua platform matrix](https://cua.ai/docs/cua-driver/concepts/platform-support) for compositor requirements. Screen sharing and desktop input may need separate grants.
+**In standard mode**, [Cua Driver](cua-driver.md) handles app launches and all mouse and keyboard input on X11, GNOME and Hyprland. The opt-in [niri and Sway mode](#niri-and-sway) uses a separate scrolling helper. On Wayland, consult the [Cua platform matrix](https://cua.ai/docs/cua-driver/concepts/platform-support) for compositor requirements. Screen sharing and desktop input may need separate grants.
 
 **On GNOME with Wayland**, install the portal dependencies if your Ubuntu installation lacks them.
 
@@ -73,7 +73,7 @@ OpenDive asks GNOME for permission through the desktop portal. It doesn’t need
 
 **Take back control.** Move the mouse, click or press any key while OpenDive works.
 
-OpenDive waits for GNOME to confirm the pointer position before clicking. Recording requires an exact match between the selected display and the source Electron offers. If the match is missing or ambiguous, recording stops.
+OpenDive uses the GNOME portal for capture and permission checks. Cua Driver sends clicks in standard mode. Recording requires an exact match between the selected display and the source Electron offers. If the match is missing or ambiguous, recording stops.
 
 **Typing in other languages.** GNOME can only press keys on your active keyboard layout. For other characters, OpenDive pastes the text and then puts your clipboard back. If you copy something in the meantime, it keeps your new copy. If it can’t save what’s on the clipboard first, it doesn’t paste.
 
@@ -87,6 +87,7 @@ Use Node.js 24 and npm in a source checkout. Check that `XDG_CURRENT_DESKTOP` in
 
 ```sh
 npm ci
+npm run driver
 OPENDIVE_WAYLAND_LOCAL=1 npm start -- . --ozone-platform=wayland
 ```
 

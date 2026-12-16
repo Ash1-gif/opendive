@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Compilare din codul sursă](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Verifică actualizările din **Settings → Preferences → Check for Updates** sau din zona de notificare. Poți activa o verificare zilnică în GitHub. Instalarea din aplicație funcționează pe macOS și cu AppImage pe Linux. Actualizează manual arhiva `tar.gz`.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+În modul standard, doar [Cua Driver](../cua-driver.md) deschide aplicațiile și controlează mouse-ul și tastatura.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Compilare din codul sursă](../linux.md#gnome-on-wayland)
 
@@ -228,6 +230,7 @@ Foloseşte Node.js 24 şi npm. Pe Linux, instalaţi mai întâi instrumentele de
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

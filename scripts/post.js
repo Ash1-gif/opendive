@@ -50,7 +50,7 @@ save(
   new Resvg(cover, { font: { defaultFontFamily: "Arial" } }).render().asPng(),
 );
 const description =
-  "How OpenDive handles desktop commands, streams audio and screen updates, and measures latency with Gemini Live, Whisper, MiniCPM, Ollama and MonstarX Studio.";
+  "How OpenDive routes commands to Cua Driver, shares screen updates and checks targets. Explore earlier latency measurements with Whisper, Gemini Live and local models.";
 const names = [
   "Command routing",
   "Timing a scroll",

@@ -1,5 +1,7 @@
 # How fast can OpenDive recognize a short command?
 
+This test measures speech recognition. It ends before desktop input, so it does not measure [Cua Driver](../cua-driver.md) or the time an app takes to respond.
+
 I tried 12 commands in 12 languages on an Apple M3 Max. The awkward part was getting a useful transcript from just a few words. In Japanese, for example, Whisper sometimes heard a different word that sounded like “calculator.”
 
 I chose the matching language in OpenDive and sent the same clips to two multilingual [whisper.cpp](https://github.com/ggml-org/whisper.cpp) models. **Base was quicker. Small recognized two more commands.** For my sample, the extra 51 ms bought a better chance of skipping the vision model.

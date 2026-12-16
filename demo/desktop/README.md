@@ -1,5 +1,7 @@
 # Linux desktop timing test
 
+> **Historical results.** These recordings and timings predate OpenDive 1.0. In standard mode, [Cua Driver](../../docs/cua-driver.md) now handles app launches and mouse and keyboard input. Use these results as a reference for the earlier setup.
+
 I wanted to see if I could change my wallpaper without saying a filename. The page shows three planets. I asked for “the one with the rings.” By the time I asked OpenDive to copy it, there were three images in Downloads too.
 
 ## What actually ran

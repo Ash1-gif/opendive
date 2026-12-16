@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Bygg fra kildekoden](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Se etter oppdateringer i **Settings → Preferences → Check for Updates** eller i systemstatusfeltet. Du kan slå på en daglig sjekk mot GitHub. Appen kan installere oppdateringen på macOS og når du bruker AppImage på Linux. Oppdater `tar.gz` manuelt.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+I standardmodus er det bare [Cua Driver](../cua-driver.md) som åpner apper og styrer mus og tastatur.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Bygg fra kildekoden](../linux.md#gnome-on-wayland)
 
@@ -228,6 +230,7 @@ Bruk Node.js 24 og npm. På Linux, installere skrivebordet verktøy først. [Lin
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

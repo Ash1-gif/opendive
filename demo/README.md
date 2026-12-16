@@ -1,5 +1,7 @@
 # Hands full?
 
+> **Historical results.** These recordings and timings predate OpenDive 1.0. In standard mode, [Cua Driver](../docs/cua-driver.md) now handles app launches and mouse and keyboard input. Use these results as a reference for the earlier setup.
+
 [![A pizza recipe open beside the OpenDive voice bar](../docs/demo/poster.jpg)](https://elreco.github.io/opendive/demo/opendive.mp4)
 
 **[Watch the 30-second film](https://elreco.github.io/opendive/demo/opendive.mp4)** · [Gemini 4 Live at 1×](https://elreco.github.io/opendive/demo/replay.mp4) · [Local at 1×](https://elreco.github.io/opendive/demo/local.mp4)

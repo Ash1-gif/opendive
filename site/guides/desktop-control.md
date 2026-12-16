@@ -2,7 +2,16 @@ Desktop control and permissions
 How OpenDive uses Cua Driver on Windows, Mac and Linux
 Check app permissions, find installed apps, show the agent cursor and understand why OpenDive pauses before a click or when the pointer moves.
 
-OpenDive uses Cua Driver to launch applications and send keyboard and pointer input. A built-in command or an AI model can request an action. Both use the permissions available in your desktop session.
+In standard mode, **Cua Driver is the only engine OpenDive uses to launch applications and send mouse and keyboard input**. It ships with the desktop app and runs with your session permissions.
+
+## How does a command reach an app?
+
+- **Built-in command.** Type `scroll down` over a document. OpenDive recognizes the phrase locally and asks Cua Driver to scroll. No model is needed.
+- **Model request.** Ask a vision model to click a named button. OpenDive checks the proposed target and applies your approval settings. Cua Driver sends the click if the checks pass.
+
+OpenDive handles voice, screen capture, labels, folder shortcuts and approvals. For example, `label Hello` tests the overlay. To test Cua Driver, use `open Firefox` if Firefox appears in Browse apps.
+
+If the driver cannot perform an action, OpenDive reports the problem. It does not retry through a second input engine. The [experimental niri and Sway mode](../linux/) is a separate, local-only mode that uses `wlrctl` for scrolling.
 
 ## What access does OpenDive need?
 

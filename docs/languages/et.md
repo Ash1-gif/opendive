@@ -24,13 +24,15 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Käivitamine lähtekoodist](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+Tavarežiimis käivitab rakendusi ning juhib hiirt ja klaviatuuri ainult [Cua Driver](../cua-driver.md).
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Käivitamine lähtekoodist](../linux.md#gnome-on-wayland)
 
 Windowsis, Macis ja Linuxi AppImage’is vali süsteemisalvest või menüüst **Settings → Preferences** valik **Check for Updates**. Soovi korral kontrollib OpenDive GitHubi iga päev. Arhiivi tar.gz uuenda käsitsi.
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Macis vali **Settings → Permissions → Microphone → Allow**. Kui oled loa juba keelanud, luba OpenDive menüüs **Privacy & Security → Microphone**, sulge rakendus ja ava see uuesti.
 
@@ -226,6 +228,7 @@ Kasuta Node.js 24 ja npm-i. Linuxis paigalda esmalt töölaua tööriistad.
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

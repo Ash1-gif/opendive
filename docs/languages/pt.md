@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Compilação do código-fonte](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Procura atualizações em **Settings → Preferences → Check for Updates** ou na área de notificação. Podes ativar uma verificação diária no GitHub. A instalação pela aplicação funciona no macOS e com o AppImage no Linux. Atualiza manualmente o `tar.gz`.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+No modo normal, apenas o [Cua Driver](../cua-driver.md) abre aplicações e controla o rato e o teclado, tanto nos comandos locais como nas ações propostas pela IA.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Compilação do código-fonte](../linux.md#gnome-on-wayland)
 
@@ -228,6 +230,7 @@ Use Node.js 24 e npm. No Linux, instale as ferramentas de desktop primeiro. [Gui
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

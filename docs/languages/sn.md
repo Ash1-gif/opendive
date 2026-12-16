@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Kuvaka nekodhi](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+Mumamiriro enguva dzose, [Cua Driver](../cua-driver.md) chete ndiyo inovhura maapp uye inodzora mbeva nekibhodhi.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Kuvaka nekodhi](../linux.md#gnome-on-wayland)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Tarisa zvitsva mu **Settings → Preferences → Check for Updates** kana mutireyi. Kana uchida, batidza **Check GitHub daily for updates**. PaMac neLinux AppImage unogona kuisa zvitsva uri muchirongwa. Gadziridza tar.gz nemaoko.
 
@@ -200,6 +202,7 @@ Shandisa Node.js 24 nenpm. PaLinux tanga ne [maturusi edesktop](../linux.md).
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

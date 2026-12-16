@@ -4,6 +4,8 @@ Set up local vision and speech recognition for OpenDive. Check that screenshots 
 
 For offline voice control, Whisper converts speech to text and a local vision model interprets the screen. OpenDive handles recognized shortcuts directly. You need internet access for the initial downloads.
 
+Whisper transcribes speech. A local vision model can interpret the screen. The bundled [Cua Driver](../desktop-control/) carries out standard desktop input, including clicks and typing, without a cloud connection.
+
 ## 1. Check vision before adding voice
 
 Install [Ollama](https://ollama.com/download) on the same computer, disable cloud features and start the local server. Download a vision model in a terminal.

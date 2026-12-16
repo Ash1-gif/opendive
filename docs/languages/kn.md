@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [ಮೂಲ ಕೋಡ್‌ನಿಂದ ನಿರ್ಮಿಸಿ](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 **Settings → Preferences → Check for Updates** ಅಥವಾ ಟ್ರೇ ಮೂಲಕ ನವೀಕರಣ ಪರಿಶೀಲಿಸಿ. ಬೇಕಿದ್ದರೆ **Check GitHub daily for updates** ಆನ್ ಮಾಡಿ. Mac ಮತ್ತು Linux AppImage ಅನ್ನು ಆ್ಯಪ್‌ನಲ್ಲೇ ನವೀಕರಿಸಬಹುದು. `tar.gz` ಅನ್ನು ಕೈಯಾರೆ ನವೀಕರಿಸಿ.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+ಸಾಮಾನ್ಯ ಮೋಡ್‌ನಲ್ಲಿ [Cua Driver](../cua-driver.md) ಮಾತ್ರ ಆ್ಯಪ್‌ಗಳನ್ನು ತೆರೆಯುತ್ತದೆ ಮತ್ತು ಮೌಸ್ ಹಾಗೂ ಕೀಬೋರ್ಡ್ ಅನ್ನು ನಿಯಂತ್ರಿಸುತ್ತದೆ.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · ಮೂಲ ಕೋಡ್‌ನಿಂದ ನಿರ್ಮಿಸಿ](../linux.md#gnome-on-wayland)
 
@@ -205,6 +207,7 @@ Node.js 24 ಮತ್ತು npm ಬಳಸಿ. Linux ನಲ್ಲಿ ಮೊದಲ�
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

@@ -4,7 +4,7 @@
 
 ## Before you let OpenDive act
 
-OpenDive can click and type in apps with your desktop permissions. A model can misread a request, pick the wrong window or follow malicious instructions on a page. OpenDive 0.7.0 adds local approval checks for model actions. The app can’t determine every consequence of a shortcut or click. Keep private windows closed, watch each action and use a separate desktop with sample data when testing.
+OpenDive can click and type in apps with your desktop permissions. A model can misread a request, pick the wrong window or follow malicious instructions on a page. OpenDive runs local approval checks for model actions. The app can’t determine every consequence of a shortcut or click. Keep private windows closed, watch each action and use a separate desktop with sample data when testing.
 
 **Press Stop in the bar or tray to end the session.** You can use the tray even when the bar is hidden. Stop cancels pending work. It can’t undo a click or keystroke that already reached an app. On Omarchy, set up the [stop shortcut](docs/linux.md) before testing.
 
@@ -43,13 +43,13 @@ Use [trusted local servers](docs/local.md). Disable Ollama cloud features and St
 
 In source builds, [saved workflows](docs/commands.md#save-and-replay-a-workflow) store names and command templates in plain text in the app data directory. Only save templates you trust. Enter private values at replay time, and stop any live audio or video sharing first. OpenDive keeps recognized workflow requests from the bar and local Whisper out of model conversations. Sensitive steps still require approval even if you have reduced prompts for model actions.
 
-OpenDive 0.7.0 can read names, roles, locations and local identifiers for supported controls in the foreground window. These checks use macOS Accessibility, Windows UI Automation or Linux AT-SPI on X11. They exclude editable values and password fields. They run during requests, never as a continuous background scan. OpenDive drops the map when you stop or finish a task. Screenshots still cover the primary display.
+OpenDive can read names, roles, locations and local identifiers for supported controls in the foreground window. These checks use macOS Accessibility, Windows UI Automation or Linux AT-SPI on X11. They exclude editable values and password fields. They run during requests, never as a continuous background scan. OpenDive drops the map when you stop or finish a task. Screenshots still cover the primary display.
 
 For [numbered navigation](docs/commands.md#choose-a-control-by-number), OpenDive holds the selected window's control references locally between commands for up to 20 seconds. The overlay receives only badge positions. A numbered click requires local review, including a screen preview, and consumes the list. Stop clears the list. Number commands recognized from typed input or local Whisper do not send the selection or preview to a model.
 
 **Settings → Preferences → Share control names with the model** is off by default. Turning it on adds up to 48 control names, roles and center points to supported model requests. Screen readers may see labels you can’t see in the app, including private text. Filtering can miss sensitive names. Treat the active connection and any upstream model provider as recipients. Changing the connection resets this option. The switch does not control text already visible in screenshots, audio, or previous requests.
 
-[Cua Driver](docs/cua-driver.md) handles app launches and desktop input. It runs under your user permissions. OpenDive requests a standard session and sets DO_NOT_TRACK for the MCP process. On macOS, the embedded host inherits OpenDive’s system permissions. Stop if the wrong app receives focus or a target moves.
+In standard mode, [Cua Driver](docs/cua-driver.md) is the only engine for app launches and mouse and keyboard input. Local commands and model requests share this engine. OpenDive performs its own target checks and approvals. The [restricted niri and Sway mode](docs/linux.md#niri-and-sway) uses a separate scrolling helper. Cua Driver runs under your user permissions. OpenDive requests a standard session and sets DO_NOT_TRACK for the MCP process. On macOS, the embedded host inherits OpenDive’s system permissions. Stop if the wrong app receives focus or a target moves.
 
 **Advanced tools** in Browse apps lets you run individual driver tools after inspecting their arguments. They may execute scripts, read private data or modify files. Manual tool results are displayed locally. A model-requested raw tool call requires approval even in Never ask mode. Its text result may be sent to the model. Scripts, batched steps, executable paths and some configuration operations are reserved for manual use. Native tool calls have their own semantics and may operate on an entire window or app. Only approve calls you understand.
 

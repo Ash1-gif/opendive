@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [மூலக் குறியீட்டிலிருந்து உருவாக்குதல்](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 **Settings → Preferences → Check for Updates** அல்லது கணினித் தட்டு மூலம் புதுப்பிப்பைச் சரிபார்க்கவும். வேண்டுமானால் **Check GitHub daily for updates** இயக்கவும். Mac மற்றும் Linux AppImage ஐச் செயலியிலேயே புதுப்பிக்கலாம். `tar.gz` ஐக் கைமுறையாகப் புதுப்பிக்கவும்.
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+இயல்பான பயன்முறையில் [Cua Driver](../cua-driver.md) மட்டுமே செயலிகளைத் திறந்து சுட்டியையும் விசைப்பலகையையும் கட்டுப்படுத்தும்.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · மூலக் குறியீட்டிலிருந்து உருவாக்குதல்](../linux.md#gnome-on-wayland)
 
@@ -205,6 +207,7 @@ Node.js 24 மற்றும் npm தேவை. Linux இல் முதல�
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

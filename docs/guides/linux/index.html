@@ -82,6 +82,7 @@
 <a href="#test-each-permission-separately">Test each permission separately</a><a href="../../download/">Download OpenDive ↓</a>
 </nav></aside>
 <article><div class="eyebrow"><a href="../">OpenDive guides</a> &nbsp; / &nbsp; linux</div><h1>Linux desktop setup</h1><p>Choose the <a href="../../download/#linux">Linux AppImage or tar.gz</a> for your processor. OpenDive needs a graphical desktop session. On Wayland, the compositor determines which actions are available.</p>
+<p>In standard mode, both local and model-requested input go through <a href="../desktop-control/">Cua Driver</a>. Your compositor determines which actions are available.</p>
 <h2 id="identify-your-desktop">Identify your desktop</h2>
 <p>Run these read-only commands in a terminal inside the desktop session.</p>
 <pre><code class="language-sh">uname -m
@@ -94,7 +95,7 @@ echo &quot;$XDG_CURRENT_DESKTOP&quot;
 <li><strong>X11.</strong> Desktop input uses the bundled Cua Driver. Start with one active display and run OpenDive as your regular user.</li>
 <li><strong>GNOME on Wayland.</strong> Check <a href="https://github.com/elreco/opendive/blob/main/docs/linux.md#gnome-on-wayland">desktop portal requirements</a>. Screen capture and remote desktop input can require separate permissions.</li>
 <li><strong>Omarchy with Hyprland.</strong> Use one active display and check the <a href="https://github.com/elreco/opendive/blob/main/docs/linux.md#3-set-up-shortcuts-on-omarchy">capture tools and shortcut configuration</a>.</li>
-<li><strong>niri or Sway.</strong> The opt-in <a href="https://github.com/elreco/opendive/blob/main/docs/linux.md#niri-and-sway">local command mode</a> is experimental and limited to four commands. Voice and AI requests are disabled in this mode.</li>
+<li><strong>niri or Sway.</strong> The opt-in <a href="https://github.com/elreco/opendive/blob/main/docs/linux.md#niri-and-sway">local command mode</a> is experimental and limited to four commands. This mode uses <code>wlrctl</code> for scrolling and <code>grim</code> with <code>wl-copy</code> for screenshots. Voice and AI requests are disabled.</li>
 </ul>
 <h2 id="test-each-permission-separately">Test each permission separately</h2>
 <p>Choose <strong>Skip for now</strong> and type <code>label Hello</code> to test the overlay. On supported full desktop sessions, move the pointer over a long test page and try <code>scroll down</code>. Check screen capture separately in <strong>Settings → Permissions</strong> before connecting a model. If the bar responds but the page stays still, check focus and input access first.</p>

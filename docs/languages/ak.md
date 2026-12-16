@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Fa koodu no yɛ OpenDive](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+Sɛ wode di dwuma sɛnea wɔtaa yɛ a, [Cua Driver](../cua-driver.md) nko ara na ebue app ahorow no na ɛhwɛ mouse ne keyboard no so.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Fa koodu no yɛ OpenDive](../linux.md#gnome-on-wayland)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Fa **Settings → Preferences → Check for Updates** anaa sistem tray hwehwɛ nea wɔayɛ no foforo. Sɛ wopɛ a, paw **Check GitHub daily for updates**. Wubetumi ahyehyɛ foforo no wɔ Mac ne Linux AppImage dwumadi no mu. Sɛ wode tar.gz di dwuma a, yɛ no foforo wo nsa ano.
 
@@ -200,6 +202,7 @@ Fa Node.js 24 ne npm. Wɔ Linux so, di kan hyehyɛ [kɔmputa nnwinnade](../linux
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

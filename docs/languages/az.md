@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Mənbə kodundan yığma](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+Standart rejimdə tətbiqləri yalnız [Cua Driver](../cua-driver.md) açır, siçanı və klaviaturanı idarə edir.
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · Mənbə kodundan yığma](../linux.md#gnome-on-wayland)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Yeniləmələri **Settings → Preferences → Check for Updates** bölməsindən və ya sistem sahəsindən yoxlayın. İstəsəniz **Check GitHub daily for updates** seçimini aktivləşdirin. Mac və Linux AppImage yeniləməni tətbiqdən quraşdırır. tar.gz paketini əl ilə yeniləyin.
 
@@ -200,6 +202,7 @@ Node.js 24 və npm lazımdır. Linux-da əvvəlcə [masaüstü alətlərini](../
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

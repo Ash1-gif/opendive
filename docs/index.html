@@ -104,7 +104,7 @@
             "releaseNotes": "https://github.com/elreco/opendive/releases",
             "featureList": [
               "Open apps, click, type and scroll by voice or text",
-              "Native desktop actions with Cua Driver",
+              "Cua Driver for app launches, mouse and keyboard input in standard mode",
               "Optional spoken replies with Gemini Live or OpenAI Realtime",
               "Built-in desktop commands without an account or API key",
               "Offline voice control with Whisper and a local vision model",
@@ -198,8 +198,8 @@
             >
             <h1>Your desktop,<br /><em>by voice.</em></h1>
             <p>
-              OpenDive opens apps, clicks, scrolls and types for you. Use voice
-              or text with ChatGPT, Gemini Live or a local model.
+              OpenDive uses <a href="guides/desktop-control/"><strong>Cua Driver</strong></a> to open apps, click, scroll and type.
+              Use voice or text with ChatGPT, Gemini Live or a local model.
             </p>
             <div class="actions">
               <a class="button" href="download/"
@@ -418,10 +418,10 @@ npm start</code></pre>
           <details>
             <summary>How does OpenDive control my apps?</summary>
             <p>
-              OpenDive uses Cua Driver to launch apps, click, scroll and type.
-              Simple commands can run locally. A model can plan more complex
-              actions. Find installed apps under Settings → Preferences →
-              Browse apps. <a href="guides/desktop-control/">See how desktop control works</a>.
+              In standard mode, Cua Driver is the only engine that launches apps and sends mouse and keyboard input.
+              Type <code>scroll down</code> and OpenDive can send the command without a model.
+              Ask a model to find a button and it can propose a click. OpenDive checks the target before Cua Driver clicks.
+              <a href="guides/desktop-control/">See permissions and Linux exceptions</a>.
             </p>
           </details>
           <details>

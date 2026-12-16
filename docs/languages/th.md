@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [สร้างจากซอร์สโค้ด](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 ตรวจอัปเดตจาก **Settings → Preferences → Check for Updates** หรือถาดระบบ เปิด **Check GitHub daily for updates** ได้ตามต้องการ Mac และ Linux AppImage ติดตั้งอัปเดตจากแอปได้ ส่วน `tar.gz` ให้อัปเดตเอง
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+ในโหมดมาตรฐาน [Cua Driver](../cua-driver.md) เป็นตัวเดียวที่เปิดแอปและควบคุมเมาส์กับแป้นพิมพ์ ทั้งสำหรับคำสั่งในเครื่องและการทำงานที่ AI แนะนำ
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · สร้างจากซอร์สโค้ด](../linux.md#gnome-on-wayland)
 
@@ -205,6 +207,7 @@ OpenDive ใช้ฟรี คำสั่งในตัวและโมเ�
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

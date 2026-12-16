@@ -13,20 +13,20 @@ reset zoom
 open downloads
 ```
 
-[OpenDive 0.7.0](../README.md#download) supports the original English commands. For [numbered navigation](#choose-a-control-by-number), including ChatGPT with local Whisper, use a [source build](../README.md#build-from-source).
+In standard mode, [Cua Driver](cua-driver.md) handles every app launch, keystroke, click and scroll, including actions proposed by a model. OpenDive handles labels, screenshots and folder shortcuts. See [niri and Sway](linux.md#niri-and-sway) for the separate, limited command mode.
 
 ## What runs locally?
 
 - **Typed commands.** OpenDive checks the whole phrase before asking a model. Matching commands run directly. For a strict offline test, use **Skip for now** with no provider configured. With a provider connected, a phrase that doesn't match can go to the model. Use **Stop** to end any live sharing session first.
 - **Voice with local Whisper.** With Ollama, MonstarX Studio, Vercel AI Gateway, DeepSeek, TrustedRouter or an OpenAI-compatible API, OpenDive checks the local transcript before requesting a screenshot or asking the vision model. Other requests go to the selected model or gateway. Check [Whisper setup](local.md#add-voice-with-whisper) for supported languages.
-- **ChatGPT with local Whisper.** [OpenDive 0.7.0](fast-voice.md) handles exact scrolls, opening known apps and folders, and common navigation shortcuts locally. Try “go to the next tab” or “zoom in”. Other requests, including clicks and typing, send the transcript and a screenshot to ChatGPT.
+- **ChatGPT with local Whisper.** [OpenDive](fast-voice.md) handles exact scrolls, opening known apps and folders, and common navigation shortcuts locally. Try “go to the next tab” or “zoom in”. Other requests, including clicks and typing, send the transcript and a screenshot to ChatGPT.
 - **Other voice connections** process audio through the selected connection. Gemini Live and MiniCPM Live keep receiving audio and screen updates during a session. The latter runs locally. [Privacy details](../SECURITY.md)
 
 Spoken English can include “Hey OpenDive”, “Can you”, “Could you” and “please”. For example, try “Hey OpenDive, can you open Chrome?” The greeting is optional. It won't turn the microphone on. For other languages, see the [exact local phrases](../app/phrases.json) or choose a [translated README](languages/README.md).
 
 ## Save and replay a workflow
 
-In a source build, type each line separately in the bar. The first line saves the definition without running it. Bring the browser window you want to search to the front before running the second line.
+Type each line separately in the bar. The first line saves the definition without running it. Bring the browser window you want to search to the front before running the second line.
 
 ```text
 save workflow find-text ["find on page","type {{query}}"]
@@ -68,8 +68,8 @@ OpenDive stores names and step templates as plain text in `workflows.json` in it
 | `a little more` · `a bit more` | Scroll another 200 in the same direction within 15 seconds of a successful local scroll. An intervening command or **Stop** clears the direction. |
 | `再滚动一点` · `再滾動一點` · `再捲動一點` | The same follow-up works with **Language** set to Automatic or Chinese. Try `向下滚动`, then `再滚动一点`. |
 | `scroll to the top` · `scroll to the bottom` | Jump to the beginning or end in the focused app. |
-| `page up` · `page down` · `press the left arrow key` | Send a page key or any of the four arrows. In source builds, ChatGPT with local Whisper can send a single arrow key without taking a screenshot. |
-| `按向左键` · `按下向右鍵` | In source builds, set **Language** to Automatic or Chinese to send one arrow key. Use 左, 右, 上 or 下 in either script. |
+| `page up` · `page down` · `press the left arrow key` | Send a page key or any of the four arrows. ChatGPT with local Whisper can send a single arrow key without taking a screenshot. |
+| `按向左键` · `按下向右鍵` | Set **Language** to Automatic or Chinese to send one arrow key. Use 左, 右, 上 or 下 in either script. |
 | `click` · `double click` · `right click` | Click at the current pointer. Place the pointer first, then submit with Enter. |
 | `switch apps` | Send Command+Tab on Mac or Alt+Tab on Windows and Linux. |
 
@@ -105,7 +105,7 @@ On Windows 10 version 2004 and later, OpenDive requests that Windows exclude its
 
 ## Gamepads and pointer drift
 
-If OpenDive says “Paused · Pointer moved” while your hands are off the stick, open **Settings → Preferences → Pointer tolerance**. Changes apply immediately, even if you skipped connection setup. This setting is available in [OpenDive 0.7.0](../README.md#download) on all three desktops.
+If OpenDive says “Paused · Pointer moved” while your hands are off the stick, open **Settings → Preferences → Pointer tolerance**. Changes apply immediately, even if you skipped connection setup. This setting is available on all three desktops.
 
 | Setting | When to use it |
 | --- | --- |
@@ -129,7 +129,7 @@ If input goes to the wrong window, use **Stop**, refocus the app and try a singl
 
 ## Choose a control by number
 
-In a source build, try this in a window with several buttons on your primary display. Type the commands or say them with [local Whisper](local.md#add-voice-with-whisper) on a supported connection. Stop other live voice sessions first. Typed commands work without a model.
+Try this in a window with several buttons on your primary display. Type the commands or say them with [local Whisper](local.md#add-voice-with-whisper) on a supported connection. Stop other live voice sessions first. Typed commands work without a model.
 
 1. Enter `show numbers`. OpenDive numbers up to 48 named controls in the active window for 20 seconds. It skips ambiguous targets and badges that would overlap.
 2. Enter `click 2` or say “click number two”. Check the number, name and picture in the review panel. Choose **Allow once** or use the keyboard shortcut shown there. **Cancel** dismisses the request.
@@ -141,7 +141,7 @@ Numbering uses the [same desktop support as local pointing](#how-opendive-checks
 
 ## How OpenDive checks a target
 
-In OpenDive 0.7.0, open a window with a visible Search button and type **point to the Search button**. If OpenDive finds a single matching control and can verify its location, it marks it locally. An exact match also works with local Whisper on supported connections. If the lookup fails, your configured model can still receive a screenshot to help locate it. Use **Stop** first to end any live stream.
+Open a window with a visible Search button and type **point to the Search button**. If OpenDive finds a single matching control and can verify its location, it marks it locally. An exact match also works with local Whisper on supported connections. If the lookup fails, your configured model can still receive a screenshot to help locate it. Use **Stop** first to end any live stream.
 
 With **Language** set to Automatic or Chinese, try **指出静音按钮** for a button named **静音**, or **指出靜音按鈕** for **靜音**. The name must match the button's accessibility label. If the local lookup fails, Ollama and Studio can return coordinates for a marker. OpenDive rejects click instructions from these models for a pointing request.
 

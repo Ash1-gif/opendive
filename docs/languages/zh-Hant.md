@@ -24,11 +24,13 @@
 
 [↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [從原始碼建置](#build-from-source) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 從 **Settings → Preferences → Check for Updates** 或系統匣檢查更新。需要時可開啟 **Check GitHub daily for updates**。Mac 和 Linux AppImage 可在應用程式內安裝更新，`tar.gz` 須手動更新。
 
-X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
+在標準模式下，無論是本機指令還是 AI 建議的操作，都只由 [Cua Driver](../cua-driver.md) 啟動應用程式並控制滑鼠與鍵盤。
+
+[X11](../linux.md) · [Omarchy / Hyprland](../linux.md#3-set-up-shortcuts-on-omarchy) · [niri / Sway](../linux.md#niri-and-sway)
 
 [GNOME / Wayland · 從原始碼建置](../linux.md#gnome-on-wayland)
 
@@ -106,7 +108,7 @@ X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 | OpenAI API · Realtime | 預設 `gpt-realtime-2.1`，短指令也可試試 mini。開口時傳送一張截圖，停頓時若畫面有變，再傳送一張。費用與 ChatGPT 分開計算。 | [OpenAI API](https://platform.openai.com/api-keys) |
 | Vercel AI Gateway | 傳送文字及必要的螢幕畫面。預設為單價較高的 `google/gemini-4-neon-fast`，可選擇支援影像與工具呼叫的模型或自訂 `provider/model`。Whisper 在本機轉錄語音，Vercel 和模型供應商會收到轉錄文字及畫面。 | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
 | OpenRouter API | 有提供時預設使用 `google/gemini-4-neon`。請選支援影像與工具呼叫的模型。語音要有 **Voice** 標記。 | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
-| [OpenAI-compatible API](../screenshots/custom.png) · 0.7.0 | 連接自己的 Chat Completions 伺服器。請選擇支援影像輸入與工具呼叫的模型。 | [伺服器會收到哪些資料](../../SECURITY.md#custom-gateways) |
+| [OpenAI-compatible API](../screenshots/custom.png) | 連接自己的 Chat Completions 伺服器。請選擇支援影像輸入與工具呼叫的模型。 | [伺服器會收到哪些資料](../../SECURITY.md#custom-gateways) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |
 | MiniCPM Live | MiniCPM-o 4.5 · `127.0.0.1:9060` | [MiniCPM Live](../local.md#minicpm-live) |
@@ -145,7 +147,7 @@ npm run opensky -- minicpm --memory-saver
 
 ## 反應速度
 
-**為什麼用 ChatGPT 時要等好幾秒？** 首頁的[捲動測試](../fast-voice.md)在搭載 M3 Max 的 Mac 上用本機 Whisper 辨識合成語音。從語音結束到測試視窗開始捲動，暖機後 10 次測試的中位數為 **266 毫秒**。雖然已連上 ChatGPT，捲動時並未擷取畫面，也沒有呼叫 ChatGPT。
+**為什麼用 ChatGPT 時要等好幾秒？** 改用 Cua Driver 之前的[捲動測試](../fast-voice.md)在搭載 M3 Max 的 Mac 上用本機 Whisper 辨識合成語音。從語音結束到測試視窗開始捲動，暖機後 10 次測試的中位數為 **266 毫秒**。雖然已連上 ChatGPT，捲動時並未擷取畫面，也沒有呼叫 ChatGPT。
 
 在另一次 [Linux 桌面測試](../../demo/desktop/README.md#how-long-i-waited)中，GPT-6.3 Astra Fast 處理了 6 個語音請求。從語音結束到模型要求執行第一個動作，中位數為 **3.47 秒**。開啟選單、查看結果和繼續操作還需要時間。這兩組資料都無法預測在 Windows 上完成整項工作要多久。
 
@@ -216,6 +218,7 @@ OpenDive 免費。內建指令與本機模型沒有 API 費用。ChatGPT 使用 
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 

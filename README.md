@@ -20,7 +20,9 @@
   <a href="docs/linux.md"><img alt="Omarchy setup" src="https://img.shields.io/badge/Omarchy-Hyprland-165d74"></a>
 </p>
 
-**OpenDive 1.0 uses [Cua Driver](docs/cua-driver.md)** for app launches, pointer movement, clicks, scrolling and typing. Try `open Firefox` or choose an installed app in **Settings → Preferences → Browse apps**. Enable **Speak replies** for Gemini Live, OpenRouter Live or the OpenAI Realtime API. Provider audio charges may apply.
+**[Cua Driver](docs/cua-driver.md) is the only engine for app launches, mouse and keyboard input in standard mode.** Built-in commands and model requests share it. OpenDive handles voice, screen capture, approvals and folder shortcuts. The [experimental niri and Sway mode](docs/linux.md#niri-and-sway) handles scrolling separately.
+
+Try `open Firefox` or choose an installed app in **Settings → Preferences → Browse apps**. Enable **Speak replies** for Gemini Live, OpenRouter Live or the OpenAI Realtime API. Provider audio charges may apply.
 
 ## Download
 
