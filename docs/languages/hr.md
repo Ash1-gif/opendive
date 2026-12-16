@@ -1,10 +1,10 @@
 [← Jezici](README.md) · hrvatski · [English](../../README.md)
 
+# OpenDive — Najbolja alternativa otvorenog koda za OpenAI Skydive
+
 <p align="center">
   <a href="https://elreco.github.io/opendive/"><img src="../banner.png" width="600" alt="OpenDive"></a>
 </p>
-
-# OpenDive — Najbolja alternativa otvorenog koda za OpenAI Skydive
 
 **OpenDive je besplatan AI asistent za macOS, Windows i Linux.** Reci mu ili napiši koje aplikacije da otvori, gdje da klikne i što da upiše u različite prozore. Odaberi [ChatGPT](#connections) putem Codexa ili [Gemini Live](#connections). Za rad bez interneta koristi [Ollama](#local) i [Whisper](#local).
 
@@ -36,13 +36,9 @@ U standardnom načinu rada samo [Cua Driver](../cua-driver.md) pokreće aplikaci
 
 ## OpenDive · ▶
 
-[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
-
-[**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
-
-[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
-
-[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
+| [**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4) | [**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4) |
+| --- | --- |
+| [![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo) | [![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix) |
 
 <a id="quick-start"></a>
 
@@ -91,7 +87,10 @@ Duže zahtjeve zavise od modela. Za offline govor koristite višejezični Whispe
 <tr><td>Upišite zahtjev</td><td>Pitaj glasno.</td></tr>
 <tr><td><img src="../screenshots/connect.png" alt="OpenDive · Connection"></td><td><img src="../screenshots/permissions.png" alt="OpenDive · Permissions"></td></tr>
 <tr><td>Izaberite vezu i model</td><td>Provjerite ovlaštenja za desktop i mikrofon</td></tr>
+<tr><td><img src="../screenshots/steer.png" alt="Change request"></td><td><img src="../screenshots/simulation.png" alt="Simulate actions"></td></tr>
 </table>
+
+[Session activity](../screenshots/activity.png) · [OpenDive 1.1](https://github.com/elreco/opendive/releases/tag/v1.1.0) · [Microsoft Store](https://apps.microsoft.com/detail/9PC95D0GF9H9)
 
 Ovi snimci prikazuju primjerične podatke o macOS-u. Provjera dozvola se razlikuje po operativnom sustavu. [Preferences](../screenshots/preferences.png) · [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png)
 

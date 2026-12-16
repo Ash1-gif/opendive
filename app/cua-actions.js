@@ -1,4 +1,5 @@
-const { normalize, resolveApp } = require("./cua");
+const { normalize, resolveApp, suggestApp } = require("./cua");
+const { beforeInput } = require("./tasks");
 const studioOnly = new Set([
   "run_script",
   "run_steps",
@@ -116,7 +117,7 @@ async function buttonInput(cua, step, item, signal) {
     signal,
   );
   if (state?.pid !== pid || state.window_id !== window_id)
-    throw Error("Paused · The target changed. Ask again.");
+    throw beforeInput("Paused · The target changed. Ask again.");
   const box = item.target.control;
   const matches = state.elements?.filter(
     (e) =>
@@ -130,7 +131,7 @@ async function buttonInput(cua, step, item, signal) {
   if (matches?.length !== 1) return;
   const button = matches[0];
   if (button.enabled === false)
-    throw Error("Paused · The target changed. Ask again.");
+    throw beforeInput("Paused · The target changed. Ask again.");
   if (
     button.enabled !== true ||
     !button.actions?.includes("invoke") ||
@@ -249,17 +250,40 @@ async function openWindowsBrowser(cua, signal, desktop) {
   }
   throw Error("Browser launch requested. Focus the browser before continuing.");
 }
-async function launch(cua, name, signal, aliases = false, desktop) {
+async function launch(
+  cua,
+  name,
+  signal,
+  aliases = false,
+  desktop,
+  confirmMatch,
+  confirmExact,
+) {
   if (
     desktop &&
     /^(?:(?:default |web )?browser|(?:le |mon )?navigateur(?: par défaut)?)$/u.test(
       normalize(name),
     )
-  )
+  ) {
+    await confirmExact?.();
+    signal?.throwIfAborted();
     return openWindowsBrowser(cua, signal, desktop);
+  }
   const apps = await cua.apps(signal);
   const hit = resolveApp(apps, name);
-  if (hit) return cua.launch(hit, signal);
+  if (hit) {
+    await confirmExact?.();
+    signal?.throwIfAborted();
+    return cua.launch(hit, signal);
+  }
+  if (confirmMatch) {
+    const match = suggestApp(apps, name);
+    if (match) {
+      await confirmMatch(match.name);
+      signal?.throwIfAborted();
+      return cua.launch(match, signal);
+    }
+  }
   if (!aliases)
     throw Error("No exact app match. Browse apps to choose an installed app.");
   // Only built-in aliases may use the driver's name lookup. Never pass a

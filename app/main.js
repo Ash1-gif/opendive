@@ -200,6 +200,7 @@ setupHandler("studio", (event) => {
     event.senderFrame !== bar.webContents.mainFrame
   )
     throw Error("Invalid sender");
+  if (simulation) throw Error("Exit simulation before using manual tools.");
   studio.open();
 });
 let config = {},
@@ -209,6 +210,69 @@ let config = {},
   startedAtLogin = false;
 const ui = (name, data) =>
   bar && !bar.isDestroyed() && bar.webContents.send("ui", name, data);
+const {
+  beforeInput,
+  Journal,
+  Recovery,
+  preview,
+  revise,
+  sameForeground,
+} = require("./tasks");
+const journal = new Journal();
+let simulation = false,
+  recovery = new Recovery(),
+  goal = "",
+  editing;
+function ensureTask(source = provider()) {
+  if (!journal.active) {
+    recovery = new Recovery();
+    journal.start(source, simulation);
+  }
+}
+function allowRevision(text) {
+  if (typeof text !== "string" || !text.trim() || isWorkflow(text)) return;
+  ensureTask();
+  goal = text;
+  ui("editable", true);
+}
+function endTask(state) {
+  journal.end(state);
+  recovery = new Recovery();
+  if (goal) ui("editable", false);
+  goal = "";
+}
+function simulate(steps) {
+  ensureTask("local");
+  for (const s of steps) journal.step(s).state = "Preview";
+  endTask("Simulated");
+  stop(preview(steps));
+}
+function fromBar(event) {
+  return (
+    event.sender === bar?.webContents &&
+    event.senderFrame === bar.webContents.mainFrame
+  );
+}
+ipcMain.handle("activity", (event, op) => {
+  if (!fromBar(event)) throw Error("Invalid sender");
+  if (op === "clear")
+    journal.entries = journal.entries.filter((task) => task === journal.active);
+  if (typeof op === "boolean") {
+    if (busy || voice || reviewing() || studio.running())
+      throw Error("Stop the current task first.");
+    simulation = op;
+  }
+  return { simulation, entries: journal.entries };
+});
+ipcMain.on("revise", (event) => {
+  if (!fromBar(event) || !busy || !goal || !journal.active || reviewing())
+    return;
+  const previous = { goal, steps: journal.active.steps, provider: provider() };
+  endTask("Revised");
+  stop();
+  editing = previous;
+  ui("editing", true);
+});
 const replies = require("./reply-stream")(ui);
 const status = replies.status;
 const primary = () => screen.getPrimaryDisplay();
@@ -300,6 +364,7 @@ const numbers = new Numbers({
 });
 let numberedEpoch;
 async function navigate(command) {
+  if (simulation) return simulate([{ action: "numbers" }]);
   shortcuts.reset();
   if (command === "show" && voice && !live?.speech?.recognize)
     return tr("Stop live sharing before showing numbers.");
@@ -686,6 +751,10 @@ function readAnswer(raw, mode) {
     });
 }
 function cancel() {
+  if (editing) {
+    editing = null;
+    ui("editing", false);
+  }
   replies.cancel();
   silenceReader();
   // Whisper interrupts at speech onset, before we know the next command.
@@ -697,6 +766,7 @@ function cancel() {
   if (!numbers.active) clearOverlay();
 }
 function stop(message = "") {
+  endTask(message ? "Stopped" : "Cancelled");
   studio.cancel();
   numbers.clear();
   shortcuts.reset();
@@ -736,6 +806,7 @@ function finish(message, replyProvider) {
     );
   else if (guard.unverified)
     message = tr("No visible change. Check the result before continuing.");
+  endTask(verified ? "Finished" : "Check result");
   guard.reset(numbers.active);
   visibility?.restore();
   tray?.setToolTip(voice ? listeningTip() : "OpenDive");
@@ -788,6 +859,11 @@ function arm() {
         driver,
         bar,
       );
+      if (reason && goal && bar.isFocused() && !reviewing()) {
+        // The user can explicitly revise a request from the command bar.
+        // No desktop action can pass check() while the bar owns focus.
+        return;
+      }
       if (reason) {
         live?.interrupt();
         finish(tr(reason));
@@ -881,16 +957,60 @@ async function act(steps, localOnly = false) {
 async function runBatch(steps, localOnly, resolveStep) {
   if (executing === epoch || reviewing())
     throw Error("Paused · Another action is pending.");
+  ensureTask(localOnly ? "local" : provider());
+  if (simulation) {
+    simulate(steps);
+    return "Simulation ended. No actions applied.";
+  }
   const token = (executing = epoch);
+  const batch = { entry: null, sent: [], inputs: [] };
+  const signal = guard.signal,
+    task = journal.active;
   try {
-    return await execute(steps, localOnly, resolveStep);
+    const result = await execute(steps, localOnly, resolveStep, batch);
+    if (
+      token === epoch &&
+      !localOnly &&
+      (guard.awaitingScreen || guard.unverified)
+    )
+      recovery.protect(batch.inputs);
+    if (batch.entry?.state === "Dispatching")
+      batch.entry.state =
+        guard.unverified || guard.awaitingScreen ? "Unconfirmed" : "Sent";
+    return result;
+  } catch (error) {
+    if (token !== epoch || signal.aborted || journal.active !== task)
+      throw error;
+    const dispatched = batch.entry?.state === "Dispatching";
+    if (batch.entry) batch.entry.state = dispatched ? "Unconfirmed" : "Skipped";
+    if (localOnly || resolveStep || !error.beforeInput || dispatched)
+      throw error;
+    disarm();
+    recovery.protect(batch.inputs);
+    guard.cached = null;
+    guard.awaitingScreen = true;
+    return await recovery.replan(error, {
+      signal,
+      dispatched,
+      sent: batch.sent,
+      sample: cursor,
+      check() {
+        const reason = pauseReason(false, driver, bar);
+        if (reason) throw Error(reason);
+      },
+      notify() {
+        status("Checking the new window…");
+        if (batch.entry) batch.entry.state = "Replanning";
+      },
+    });
   } finally {
     if (executing === token) executing = undefined;
   }
 }
-async function execute(steps, localOnly, resolveStep) {
+async function execute(steps, localOnly, resolveStep, batch) {
   if (guard.awaitingScreen)
     return "Skipped. The foreground window changed. Inspect the next screen before continuing.";
+
   const origin = pointerAtWait;
   disarm();
   if (!localOnly) shortcuts.reset();
@@ -905,7 +1025,7 @@ async function execute(steps, localOnly, resolveStep) {
     steps.some(usesPointer) &&
     movedDuringAction(mode, origin, last)
   )
-    throw Error("Paused · Pointer moved");
+    throw beforeInput("Paused · Pointer moved");
   let trackPointer = true;
   const check = async (reviewed = false) => {
     if (token !== epoch) throw Error("Cancelled");
@@ -917,7 +1037,10 @@ async function execute(steps, localOnly, resolveStep) {
       driver,
       bar,
     );
-    if (reason) throw Error(reason);
+    if (reason)
+      throw reason === "Paused · Pointer moved"
+        ? beforeInput(reason)
+        : Error(reason);
     return current;
   };
   for (const [index, step] of steps.entries()) {
@@ -930,7 +1053,17 @@ async function execute(steps, localOnly, resolveStep) {
       if (!s) continue;
       validate([s]);
     }
+    signal.throwIfAborted();
+    if (batch.entry?.state === "Dispatching") batch.entry.state = "Sent";
+    if (batch.entry?.state === "Sent") batch.sent.push(batch.entry.action);
+    const entry = (batch.entry = journal.step(s));
+    const dispatch = () => {
+      signal.throwIfAborted();
+      batch.inputs.push(s);
+      entry.state = "Dispatching";
+    };
     const a = s.action;
+    if (!localOnly && !resolveStep) recovery.assertFresh(s);
     // Let Cua resolve an explicit target before deciding if motion matters.
     // Keep the original cursor reference for desktop delivery and workflows.
     const adaptive = mode === "adaptive" && !resolveStep && !localOnly;
@@ -943,11 +1076,36 @@ async function execute(steps, localOnly, resolveStep) {
     if (token !== epoch) throw Error("Cancelled");
     const pointerInput = a.includes("click") || a === "scroll";
     // Bind input to the window present BEFORE the approval panel opens.
+    if (
+      !localOnly &&
+      guard.observedFocus &&
+      driver.active &&
+      !(await sameForeground(
+        () => driver.active(),
+        guard.observedFocus,
+        signal,
+      ))
+    )
+      throw beforeInput("The active window changed.");
+    signal.throwIfAborted();
     const focus = driver.active?.();
+    if (
+      driver.active &&
+      !focus &&
+      !localOnly &&
+      !["wait", "box", "line", "label"].includes(a)
+    )
+      throw beforeInput("Waiting for a foreground window.");
     const changed = () => focus && driver.active() !== focus;
     const checkFocus = async (reviewed = false) => {
       await check(reviewed);
-      if (changed()) throw Error("Paused · Focus changed.");
+      if (
+        changed() &&
+        !(await sameForeground(() => driver.active(), focus, signal))
+      )
+        throw beforeInput("The target window changed before input.");
+      if (changed())
+        throw beforeInput("The target window changed before input.");
     };
 
     if (!["label", "line", "box", "open", "launch", "record"].includes(a))
@@ -971,12 +1129,30 @@ async function execute(steps, localOnly, resolveStep) {
         await checkFocus(true);
       };
       if (a === "cua") {
-        const output = await modelTool(cua, s, signal, review);
+        const output = await modelTool(cua, s, signal, async (text) => {
+          await review(text);
+          dispatch();
+        });
+        entry.state = "Sent";
         signal.throwIfAborted();
         return changed() ? guard.focusChanged(s) : output;
       }
-      if (!localOnly) await review(s.text);
-      await launch(cua, s.text, signal, false, browserContext(checkFocus));
+
+      await launch(
+        cua,
+        s.text,
+        signal,
+        false,
+        browserContext(checkFocus),
+        async (name) => {
+          await review("Open " + name + "?");
+          dispatch();
+        },
+        async () => {
+          if (!localOnly) await review(s.text);
+          dispatch();
+        },
+      );
       await delay(220);
       signal.throwIfAborted();
       if (!localOnly && changed()) return guard.focusChanged(s);
@@ -985,7 +1161,7 @@ async function execute(steps, localOnly, resolveStep) {
     const before = localOnly
       ? {}
       : await guard.before(s, checkFocus, {
-          requireReview: !!resolveStep,
+          requireReview: !!resolveStep || recovery.attempts > 0,
           nativeInput: true,
         });
     if (token !== epoch) throw Error("Cancelled");
@@ -996,6 +1172,7 @@ async function execute(steps, localOnly, resolveStep) {
       if (feedback) result = [result, feedback].filter(Boolean).join(" ");
     };
     if (["label", "box", "line"].includes(a)) {
+      dispatch();
       mark(s);
       continue;
     }
@@ -1010,11 +1187,13 @@ async function execute(steps, localOnly, resolveStep) {
           type: "image/png",
         },
       );
+      dispatch();
       await clipboard.write([new ClipboardItem({ "image/png": image })]);
       result = localOnly ? tr("Screenshot copied") : "Screenshot copied";
       continue;
     }
     if (a === "record") {
+      dispatch();
       const data = await media("record", s.seconds);
       if (token !== epoch) return;
       const file = path.join(
@@ -1028,6 +1207,7 @@ async function execute(steps, localOnly, resolveStep) {
       continue;
     }
     if (a === "open") {
+      dispatch();
       await openProgram(s.text, checkFocus);
       if (!localOnly) await delay(220);
       await verify();
@@ -1038,6 +1218,7 @@ async function execute(steps, localOnly, resolveStep) {
     }
     if (a === "wait") {
       await delay(400);
+      entry.state = "Waited";
       continue;
     }
     if (mac && !systemPreferences.isTrustedAccessibilityClient(false))
@@ -1073,6 +1254,7 @@ async function execute(steps, localOnly, resolveStep) {
         await guard.recheck(before, s, { check: checkFocus });
         await checkFocus();
       }
+      dispatch();
     };
     const escape =
       a === "press" &&
@@ -1090,6 +1272,17 @@ async function execute(steps, localOnly, resolveStep) {
         stable,
         before.item,
       );
+    } catch (error) {
+      if (
+        error.code === "CUA_NO_MOUSE_INPUT" &&
+        pointerInput &&
+        entry.state === "Dispatching"
+      ) {
+        batch.inputs.pop();
+        entry.state = "Skipped";
+        throw beforeInput(error.message);
+      }
+      throw error;
     } finally {
       if (escape && token === epoch && (busy || voice)) watchEscape();
     }
@@ -1165,6 +1358,8 @@ function connect() {
     prepare,
     tr,
     provider: mode,
+    usage: (data) => journal.usage(data),
+    needsScreen: () => guard.awaitingScreen,
     model: modelSettings(config, providerEnv)[mode],
     ...(mode === "custom" ? { baseUrl: config.customBaseUrl } : {}),
     speed: config.speed,
@@ -1186,13 +1381,17 @@ function connect() {
     ]
       .filter(Boolean)
       .join("\n"),
-    cancel,
+    cancel: () => {
+      if (voice && journal.active) endTask("Interrupted");
+      cancel();
+    },
     shortcuts,
     workflow: (text) =>
       isWorkflow(text) ? runWorkflow(text, true) : undefined,
     observe: (frame, share = true) =>
       guard.observe(frame, share && config.shareControls === true),
-    point: (text) => guard.point(text, config.language),
+    point: (text) => (simulation ? false : guard.point(text, config.language)),
+    goalKnown: allowRevision,
     partial: (text) => ui("partial", text),
     numbers: (text) => {
       const command = numberCommand(text, numbers.active, config.language);
@@ -1215,6 +1414,7 @@ function connect() {
         ui("reconnect");
     },
     status: (text, streaming = false) => {
+      if (voice && !journal.active && text !== "Listening…") ensureTask();
       if (!busy) {
         busy = true;
         ui("busy", true);
@@ -1458,6 +1658,10 @@ ipcMain.on("warm", () => {
   }
 });
 function runWorkflow(input, voice) {
+  if (simulation) {
+    simulate([{ action: "workflow" }]);
+    return Promise.resolve("");
+  }
   shortcuts.reset();
   numbers.clear();
   return workflow(input, {
@@ -1481,6 +1685,8 @@ async function waylandCommand(event, input) {
   if (!["scroll", "copy_region", "open", "label"].includes(step?.action))
     return status(tr(localOnlyMessage));
   cancel();
+  ensureTask("local");
+  if (simulation) return simulate([step]);
   const token = epoch;
   busy = true;
   ui("busy", true);
@@ -1525,8 +1731,14 @@ async function waitInputRelease(token) {
       ),
   });
 }
-ipcMain.on("command", async (event, input) => {
-  if (!input.trim()) return;
+ipcMain.on("command", (event, input) => {
+  if (fromBar(event)) return submit(event, input);
+});
+async function submit(event, input) {
+  if (typeof input !== "string" || !input.trim()) return;
+  if (editing && editing.provider === provider() && !isWorkflow(input)) {
+    input = revise(editing.goal, input, editing.steps);
+  }
   if (studio.running()) return status("Apps & tools is busy.");
   if (waylandOnly) return waylandCommand(event, input);
   const command = numberCommand(input, numbers.active, config.language);
@@ -1549,14 +1761,18 @@ ipcMain.on("command", async (event, input) => {
     ui("setup", input);
     return;
   }
+  endTask("Interrupted");
   if (live) live.interrupt();
   else cancel();
+  ensureTask(saved || step ? "local" : provider());
   watchEscape();
   clearTimeout(idleTimer);
   const token = epoch;
   busy = true;
   ui("busy", true);
   try {
+    if (simulation && (step || saved || target))
+      return simulate([step || { action: saved ? "workflow" : "label" }]);
     // Only grant a release window to Enter already held at submission.
     // A button submit or a later keypress must use the normal input guard.
     const enterHeld = driver.enterHeld?.();
@@ -1609,6 +1825,7 @@ ipcMain.on("command", async (event, input) => {
         return;
       }
       const client = connect();
+      allowRevision(input);
       const request = client.ask(input);
       // Realtime starts its own epoch synchronously inside ask().
       const requestEpoch = epoch;
@@ -1619,7 +1836,8 @@ ipcMain.on("command", async (event, input) => {
   } catch (e) {
     if (token === epoch) stop(e.message);
   }
-});
+}
+module.exports = { submit };
 function windowFor(file, options) {
   const win = new BrowserWindow({
     frame: false,

@@ -356,6 +356,7 @@ class Live {
           (this.id && e.response.id && this.id !== e.response.id)
         )
           return;
+        this.usage?.(e.response.usage);
         this.pending = false;
         if (e.response.status !== "completed")
           throw Error(

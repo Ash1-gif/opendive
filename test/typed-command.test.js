@@ -36,9 +36,8 @@ function loadCommand(t, Client, driver = {}, cursor) {
   stub("../app/codex", { Subscription: Client });
   const main = require.resolve("../app/main");
   t.after(() => delete require.cache[main]);
-  require("../app/main");
-  const [command] = ipcMain.listeners("command");
-  return command;
+  assert.equal(typeof require("../app/main").submit, "function");
+  return require("../app/main").submit;
 }
 
 test("a late typed command failure cannot stop its replacement", async (t) => {

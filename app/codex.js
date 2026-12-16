@@ -312,6 +312,7 @@ class Subscription {
       if (this.closed || g !== this.generation) return;
       audio = null;
     }
+    if (this.localVoice && text) this.goalKnown?.(text);
     this.status("Looking…");
     const url = await this.frame();
     if (this.closed || g !== this.generation) return;
@@ -352,6 +353,14 @@ class Subscription {
     ) {
       if (id != null)
         this.server.send({ id, result: { success: false, contentItems: [] } });
+      return;
+    }
+    if (method === "thread/tokenUsage/updated") {
+      const { last, total } = p.tokenUsage ?? {};
+      if (last && (!total || total.totalTokens !== active.tokens)) {
+        active.tokens = total?.totalTokens;
+        this.usage?.(last);
+      }
       return;
     }
     if (method === "item/tool/call") {

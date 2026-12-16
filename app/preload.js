@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld("dive", {
         "audio",
         "silenceReader",
         "command",
+        "revise",
         "warm",
       ].includes(name)
     )
@@ -27,6 +28,7 @@ contextBridge.exposeInMainWorld("dive", {
         "voice",
         "save",
         "settings",
+        "activity",
         "checkUpdates",
         "automaticUpdates",
         "startAtLogin",

@@ -277,3 +277,23 @@ test("locally transcribed workflows stay out of provider requests and history", 
     client.close();
   }
 });
+
+test("long transcripts and repeated workflow separators preserve the value", async (t) => {
+  const { options, actions } = setup(t);
+  const { spoken, normalizeShortcut } = require("../app/commands");
+  const punctuation = "!".repeat(50000);
+  assert.equal(spoken(" Scroll down" + punctuation), "scroll down");
+  assert.equal(spoken(punctuation + "b"), punctuation + "b");
+  assert.equal(normalizeShortcut("ctrl" + " ".repeat(50000) + "+ a"), "ctrl+a");
+  assert.equal(normalizeShortcut("ctrl + + a"), "ctrl++a");
+  await workflow('save workflow sample name ["type {{query}}"]', options);
+  await workflow(
+    "run workflow sample name WITH A with B with C" + punctuation + "。",
+    { ...options, voice: true },
+  );
+  assert.equal(actions[0].text, "A with B with C");
+  await assert.rejects(
+    workflow("run workflow a" + " with  ".repeat(15000) + "\nX", options),
+    /arguments/,
+  );
+});

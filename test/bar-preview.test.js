@@ -144,6 +144,11 @@ function loadBar(options = {}) {
     "utf8",
   );
   vm.runInNewContext(source, sandbox, { filename: "bar.js" });
+  vm.runInNewContext(
+    fs.readFileSync(path.join(__dirname, "..", "app", "activity.js"), "utf8"),
+    sandbox,
+    { filename: "activity.js" },
+  );
   return {
     elements,
     processor: () => sandbox.processor,

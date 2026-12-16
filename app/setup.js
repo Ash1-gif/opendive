@@ -747,6 +747,7 @@ function closeSettings() {
   generation++;
   $("settings").hidden = true;
   $("command").hidden = false;
+  taskStrip();
   $("identity").hidden = !prefs?.onboarded;
   $("key").value = "";
   resizeBar();
@@ -765,6 +766,8 @@ async function openSettings(saved, reconnect = false) {
     : tr("Manage your connection and desktop access.");
   $("command").hidden = $("identity").hidden = true;
   $("settings").hidden = false;
+  taskStrip();
+  refreshActivity();
   $("quit").textContent = tr("Quit OpenDive");
   $("shortcut").textContent = prefs.shortcut;
   $("startAtLogin").checked = !!prefs.startAtLogin;

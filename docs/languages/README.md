@@ -1,14 +1,14 @@
-[← OpenDive](../../README.md) · [Build from source](../../README.md#build-from-source) · [Watch the demo](https://elreco.github.io/opendive/#demo)
+# OpenDive · Setup guides in 74 languages
 
-# OpenDive in your language
+[English](../../README.md) · [Download for your desktop](https://elreco.github.io/opendive/download/) · [Watch the demos](https://elreco.github.io/opendive/#demo)
 
-Choose one of 74 translated READMEs below, or [read in English](../../README.md). Each guide links to the illustrated demos, compares OpenDive with OpenAI Skydive and shows you how to try two commands without an account.
+Pick your language to try a command, configure voice input and choose a model. Each guide keeps the names of settings as they appear in the app.
 
-In standard mode, [Cua Driver](../cua-driver.md) handles all app launches, mouse and keyboard input for local commands and AI requests. See [Linux setup](../linux.md#niri-and-sway) for the separate niri and Sway mode.
-
-You’ll also find downloads, permissions, offline voice setup, model choices, costs, latency, troubleshooting and build instructions. Setting names match the English interface.
-
-[Watch the music demo](https://elreco.github.io/opendive/#mix) · [Local commands](../commands.md) · [Report a problem](https://github.com/elreco/opendive/issues/new?template=bug.yml)
+| Start here | Try next |
+| --- | --- |
+| [Type a local command](../commands.md) | [Preview an action](../screenshots/simulation.png) |
+| [Set up offline speech](../local.md) | [Check session activity](../screenshots/activity.png) |
+| [Desktop permissions](../cua-driver.md) | [Linux sessions](../linux.md#niri-and-sway) |
 
 [العربية](ar.md) · [বাংলা](bn.md) · [简体中文](zh.md) · [Deutsch](de.md) · [Español](es.md) · [Français](fr.md) · [हिन्दी](hi.md) · [日本語](ja.md) · [Kiswahili](sw.md) · [Português](pt.md) · [Русский](ru.md) · [اردو](ur.md)
 

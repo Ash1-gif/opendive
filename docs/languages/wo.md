@@ -1,10 +1,10 @@
 [← Làkk yi](README.md) · Wolof · [English](../../README.md)
 
+# OpenDive — Porogaraam bi gën ci yi man a wuutu OpenAI Skydive te seen kóod ubbeeku
+
 <p align="center">
   <a href="https://elreco.github.io/opendive/"><img src="../banner.png" width="600" alt="OpenDive"></a>
 </p>
-
-# OpenDive — Porogaraam bi gën ci yi man a wuutu OpenAI Skydive te seen kóod ubbeeku
 
 **OpenDive ndimbal la bu AI bu ñuy jëfandikoo ci macOS, Windows ak Linux te doo fey dara.** Waxal walla nga bind ngir mu ubbi porogaraam yi, bës ci butoŋ yi te bind ci palanteer yu wuute. Jëfandikool [ChatGPT](#connections) jaarale ko ci Codex walla tànnal [Gemini Live](#connections). Boo amul internet, jëfandikool [Ollama](#local) ak [Whisper](#local).
 
@@ -71,13 +71,9 @@ Bësal **Stop** ci barr bi walla ci bérabu màndarga yi ngir taxawal séddoo la
 
 ## OpenDive · ▶
 
-[![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo)
-
-[**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4)
-
-[![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix)
-
-[**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4)
+| [**Amazon · OpenDive · 28 s**](https://elreco.github.io/opendive/#demo) · [MP4](https://elreco.github.io/opendive/demo/orders.mp4) | [**OpenDive Sessions · 16 s**](https://elreco.github.io/opendive/#mix) · [MP4](https://elreco.github.io/opendive/demo/mix.mp4) |
+| --- | --- |
+| [![Amazon · OpenDive](../demo/orders-preview.jpg)](https://elreco.github.io/opendive/#demo) | [![OpenDive Sessions](../demo/mix-preview.jpg)](https://elreco.github.io/opendive/#mix) |
 
 ### Palanteeri OpenDive
 
@@ -86,6 +82,9 @@ Bësal **Stop** ci barr bi walla ci bérabu màndarga yi ngir taxawal séddoo la
 | ![Ndigeel](../screenshots/command.png) | ![Voice](../screenshots/listening.png) |
 | **Settings → Connection** | **Permissions** |
 | ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Change request](../screenshots/steer.png) | ![Simulate actions](../screenshots/simulation.png) |
+
+[Session activity](../screenshots/activity.png) · [OpenDive 1.1](https://github.com/elreco/opendive/releases/tag/v1.1.0) · [Microsoft Store](https://apps.microsoft.com/detail/9PC95D0GF9H9)
 
 [Gemini Live](../screenshots/gemini.png) · [Vercel AI Gateway](../screenshots/vercel.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Studio](../screenshots/studio.png) · [MiniCPM Live](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
 

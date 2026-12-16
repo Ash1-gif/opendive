@@ -83,6 +83,7 @@ function google(key, model, preferences, voiceName) {
     read(e) {
       const content = e.serverContent;
       return {
+        ...(e.usageMetadata && { usage: e.usageMetadata }),
         ready: !!e.setupComplete,
         resume: e.sessionResumptionUpdate,
         renew: !!e.goAway,
@@ -183,8 +184,10 @@ function router(key, model, preferences) {
           const calls = e.response.output?.filter(
             (i) => i.type === "function_call",
           );
-          if (!calls?.length) return { done: true };
+          const usage = e.response.usage ? { usage: e.response.usage } : {};
+          if (!calls?.length) return { done: true, ...usage };
           return {
+            ...usage,
             calls: calls.map((c) => ({
               id: c.call_id,
               name: c.name,

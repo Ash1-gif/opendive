@@ -74,6 +74,35 @@ function resolveApp(apps, query) {
     if (matches.length) return matches[0];
   }
 }
+// Exact names win. Only consider whole names with an optional publisher
+// and version. Do not rank arbitrary substrings or discard + and #.
+function suggestApp(apps, query) {
+  function key(s) {
+    return normalize(s)
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "")
+      .replace(/[\s.-]/gu, "");
+  }
+  const q = key(query);
+  if (!/^[\p{L}\d+#]{3,}$/u.test(q)) return;
+  const matches = apps.filter(({ name }) => {
+    if (/\b(uninstall|désinstaller|remove|setup|installer)\b/iu.test(name))
+      return false;
+    const product = normalize(name).replace(
+      /^(microsoft|adobe|google|apple|mozilla|windows) /u,
+      "",
+    );
+    return (
+      [name, product, product.replace(/\s+v?\d+(\.\d+)*$/u, "")].some(
+        (n) => key(n) === q,
+      ) ||
+      (q === "code" && normalize(name) === "visual studio code")
+    );
+  });
+  if (matches.length > 1)
+    throw Error("Multiple matches. Use the full app name.");
+  return matches[0];
+}
 function appArgs(app, properties) {
   for (const key of [
     "aumid",
@@ -110,8 +139,11 @@ function unpack(result, name) {
           text,
         )
       )
-        throw Error(
-          "Paused · Windows could not activate the target. No click was sent.",
+        throw Object.assign(
+          Error(
+            "Paused · Windows could not activate the target. No click was sent.",
+          ),
+          { code: "CUA_NO_MOUSE_INPUT" },
         );
       throw Error(
         "Paused · Windows could not confirm focus. Check the result before continuing.",
@@ -319,4 +351,4 @@ class Cua {
     return this.closing;
   }
 }
-module.exports = { Cua, resolveApp, appArgs, appsFrom, normalize };
+module.exports = { Cua, resolveApp, suggestApp, appArgs, appsFrom, normalize };

@@ -21,7 +21,7 @@ const object = (value) =>
 
 // SSE events end on a blank line. A transport chunk can split a UTF-8
 // character, a CRLF, a field, or the middle of a tool argument.
-async function* events(body, signal) {
+async function* events(body, signal, onUsage) {
   if (!body?.getReader) invalid();
   const reader = body.getReader();
   const cancel = () => reader.cancel().catch(() => {});
@@ -56,6 +56,24 @@ async function* events(body, signal) {
       if (trailingCR && text.startsWith("\n")) text = text.slice(1);
       trailingCR = text.endsWith("\r");
       parser.feed(trailingCR ? text + "\n" : text);
+      // Some gateways put accounting in a separate event in the same read.
+      // Never wait on an open stream once we have a complete answer.
+      if (onUsage) {
+        for (const { data } of messages) {
+          if (!data.includes('"usage"')) continue;
+          let accounting;
+          try {
+            accounting = JSON.parse(data)?.usage;
+          } catch {
+            continue;
+          }
+          if (accounting) {
+            onUsage(accounting);
+            onUsage = undefined;
+            break;
+          }
+        }
+      }
       for (const { event, data } of messages) {
         signal?.throwIfAborted();
         if (event?.trim().toLowerCase() === "error")
@@ -96,7 +114,13 @@ function appendTool(call, part) {
   if (part.extra_content != null) call.extra_content = part.extra_content;
 }
 
-async function readMessage(response, signal, onText, label = "the model") {
+async function readMessage(
+  response,
+  signal,
+  onText,
+  label = "the model",
+  onUsage,
+) {
   const type = response.headers?.get?.("content-type") ?? "";
   if (!/^\s*text\/event-stream\s*(?:;|$)/i.test(type)) {
     signal?.throwIfAborted();
@@ -108,6 +132,7 @@ async function readMessage(response, signal, onText, label = "the model") {
       throw Error("Invalid response from " + label + ".");
     }
     signal?.throwIfAborted();
+    if (result?.usage) onUsage?.(result.usage);
     const choice = result?.choices?.[0];
     const message = choice?.message;
     if (!message) return message;
@@ -135,7 +160,7 @@ async function readMessage(response, signal, onText, label = "the model") {
 
   const message = { role: "assistant", content: null };
   let call, generation;
-  for await (const chunk of events(response.body, signal)) {
+  for await (const chunk of events(response.body, signal, onUsage)) {
     signal?.throwIfAborted();
     if (chunk?.error != null || chunk?.type === "error")
       throw Error("The model stream failed.");

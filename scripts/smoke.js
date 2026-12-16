@@ -184,6 +184,19 @@ app
     await check(
       '!$("replyOptions").hidden && $("speakReplies").checked && !$("geminiVoice").disabled',
     );
+    await run("refreshActivity(true)");
+    await run('dive.send("command","scroll down")');
+    await check('$("answer").textContent.includes("Nothing executed")');
+    const history = await run('dive.invoke("activity")');
+    assert(history.simulation);
+    assert.equal(history.entries[0].steps[0].state, "Preview");
+    assert.equal(history.entries[0].steps[0].action, "scroll");
+    await run("refreshActivity(false)");
+    assert.deepEqual(
+      (await run('dive.invoke("activity","clear")')).entries,
+      [],
+    );
+    await run('status("")');
     await run('$("geminiVoice").value="Kore"; $("geminiVoice").onchange()');
     assert.equal(
       await run('dive.invoke("settings").then(p=>p.geminiVoice)'),
@@ -1198,6 +1211,41 @@ app
     const typing = { action: "type", text: "hello" };
     assert(patchMatches(image(0), image(80), typing, field));
     assert(!patchMatches(image(0), image(300), typing, field));
+    // Same physical button, different pixels in the surrounding preview.
+    const button = {
+      role: "button",
+      x: 500,
+      y: 500,
+      w: 120,
+      h: 100,
+      left: 440,
+      top: 450,
+      target: {},
+    };
+    const near = { action: "click", x: 500, y: 500 };
+    const initial = image(400),
+      animated = image(410);
+    assert(!patchMatches(initial, animated, near));
+    const neighboringMotion = new Guard({
+      access: { close() {}, run: async () => true },
+      read: async () => animated,
+      delay: async () => {},
+      patchMatches,
+      approve: assert.fail,
+    });
+    await neighboringMotion.recheck(
+      { frame: initial, item: button, target: button.target },
+      near,
+      { check: async () => {} },
+    );
+    assert(
+      !patchMatches(initial, image(300), near, {
+        x: 0.44,
+        y: 0.45,
+        width: 0.12,
+        height: 0.1,
+      }),
+    );
     const samples = [image(40), image(80), image(300)];
     const feedback = new Guard({
       access: { close() {} },

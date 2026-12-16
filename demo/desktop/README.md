@@ -1,4 +1,6 @@
-# Linux desktop timing test
+# Linux desktop replay · selecting an image by voice
+
+[Experiment](#what-actually-ran) · [Timings](#how-long-i-waited) · [Reproduction](#check-the-result) · [Current desktop setup](../../docs/linux.md)
 
 > **Historical results.** These recordings and timings predate OpenDive 1.0. In standard mode, [Cua Driver](../../docs/cua-driver.md) now handles app launches and mouse and keyboard input. Use these results as a reference for the earlier setup.
 

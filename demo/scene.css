@@ -26,7 +26,7 @@ body {
   background: #fffcf3;
   color: #261e19;
   box-shadow:
-    0px 30px 80px #081c57a6,
+    0px 30px 80px #38132577,
     0 1px 8px #04163242;
 }
 .chrome {
@@ -246,7 +246,7 @@ h2 {
   transform: scale(1.23);
   transform-origin: bottom right;
   box-shadow:
-    0 8px 32px #1a26473b,
+    0 8px 32px #34152b3b,
     0 2px 6px #0002;
 }
 #bar i {
@@ -286,7 +286,7 @@ h2 {
   height: 5px;
   left: 0;
   bottom: 0;
-  background: #98deff;
+  background: #ff7043;
 }
 #subtitle {
   position: absolute;
@@ -295,12 +295,12 @@ h2 {
   display: flex;
   align-items: center;
   gap: 16px;
-  background: #081329f2;
+  background: #241526fa;
   border: 1px solid #fff3;
   color: white;
   padding: 13px 25px;
   border-radius: 38px;
-  box-shadow: 0 8px 20px #07204e40;
+  box-shadow: 0 8px 20px #30132a40;
   font-weight: 560;
   font-size: 28px;
   letter-spacing: -0.65px;
@@ -312,7 +312,7 @@ h2 {
   height: 35px;
 }
 .sound b {
-  background: #85cfff;
+  background: #ffac77;
   width: 4px;
   border-radius: 6px;
 }
@@ -423,3 +423,13 @@ body.social #bar {
     0 7px 28px #0b1b3d55,
     0 2px 6px #0001;
 }
+
+#bar{color-scheme:dark; width:452px;bottom:30px}
+#monitor,#endcard {color:#301e2b}
+#monitor {font-size:18px}
+#slate span {font-weight:550}
+#bar #sun.listening {animation:none}
+#bar #prompt {font-size:15px}
+#project {color:white;text-shadow:0 1px 5px #301e2b}
+#endcard {background-position:50% 28%}
+#paper .viewport section{padding-block:0}

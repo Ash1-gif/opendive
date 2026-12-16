@@ -121,6 +121,10 @@
           <svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6" /></svg>
         </button>
       </form>
+      <div id="taskStrip" hidden>
+        <span id="taskMode"></span
+        ><button type="button" id="editTask">Change request</button>
+      </div>
       <div id="approval" role="status" hidden>Waiting for approval</div>
       <section id="response" hidden>
         <div role="status" id="answer" dir="auto"></div>
@@ -364,6 +368,27 @@
           </div>
         </section>
         <section id="optionsPage" hidden>
+          <div class="sessionCard">
+            <label class="row" for="simulate"
+              >Simulate actions<input id="simulate" type="checkbox"
+            /></label>
+            <p>
+              Preview the first batch without acting. Screen and voice requests
+              still use your connection. Resets on quit.
+            </p>
+            <details id="activity">
+              <summary>
+                Session activity <span id="activityCount"></span>
+              </summary>
+              <p>
+                Last 50 requests. Only reported tokens and costs are shown.
+                Totals may be partial. No prompts or screenshots are stored
+                here.
+              </p>
+              <div id="activityList"></div>
+              <button type="button" id="clearActivity">Clear activity</button>
+            </details>
+          </div>
           <div class="row">
             <label>Show OpenDive</label><kbd id="shortcut"></kbd>
           </div>
@@ -491,6 +516,7 @@
     <script src="reply.js"></script>
     <script src="speaker.js"></script>
     <script src="bar.js"></script>
+    <script src="activity.js"></script>
     <script src="gateway-url.js"></script>
     <script src="setup.js"></script>
     <script src="setup-guide.js"></script>
