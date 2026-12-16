@@ -187,15 +187,26 @@
       });
     }
     if (i === 1) {
-      box(0, 33, 360, 210, "#3e364b");
-      for (let j = -10; j < 13; j++) {
-        box(0, 127 + j * 14, 360, 1, "#68556a");
-        c.beginPath();
-        c.moveTo(180 + j * 20, 42);
-        c.lineTo(180 + j * 43, 238);
-        c.strokeStyle = "#635067";
-        c.stroke();
+      // Keep the perspective grid and rotating plane below the title bar.
+      c.beginPath();
+      c.rect(0, 33, 360, 201);
+      c.clip();
+      box(0, 33, 360, 201, "#3e364b", 0);
+      const grid = c.createLinearGradient(0, 33, 0, 234);
+      grid.addColorStop(0, "rgba(255, 202, 180, 0)");
+      grid.addColorStop(0.35, "rgba(255, 202, 180, 0.16)");
+      grid.addColorStop(1, "rgba(255, 202, 180, 0.23)");
+      c.strokeStyle = grid;
+      c.beginPath();
+      for (let j = -9; j <= 9; j++) {
+        c.moveTo(180 + j * 20, 33);
+        c.lineTo(180 + j * 43, 234);
       }
+      for (let y = 42; y < 234; y += 9 + (y - 33) * 0.07) {
+        c.moveTo(0, y);
+        c.lineTo(360, y);
+      }
+      c.stroke();
       plane(c, 190, 140, 1.22, -0.44 + p * 5.94, p);
       for (let j = 0; j < 5; j++) {
         box(12, 46 + j * 27, 22, 22, "#241c2f");
