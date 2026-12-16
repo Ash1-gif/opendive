@@ -70,11 +70,11 @@ jobs:
       - name: Warm up Python before the timed GNOME helper test
         if: runner.os == 'Windows' && runner.arch == 'ARM64'
         run: python -I -B --version
-      - run: npm run check
       - if: runner.os == 'Linux'
         run: xvfb-run -a npm run smoke
       - if: runner.os != 'Linux'
         run: npm run smoke
+      - run: npm run check
       - name: Build and verify Linux packages
         if: runner.os == 'Linux'
         run: |

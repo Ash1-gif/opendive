@@ -97,7 +97,12 @@ test("the portal confirms movement before allowing a click", (t) => {
   const result = spawnSync(
     process.platform === "win32" ? "python" : "python3",
     ["-I", "-B", path.join(__dirname, "gnome-pointer.py")],
-    { timeout: 10000 },
+    {
+      timeout:
+        process.platform === "win32" && process.arch === "arm64"
+          ? 60000
+          : 10000,
+    },
   );
   if (result.error?.code === "ENOENT") return t.skip("Python 3 is unavailable");
   assert.equal(result.status, 0, String(result.stderr));
