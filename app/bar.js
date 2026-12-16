@@ -419,7 +419,7 @@ document.onkeydown = (e) => {
   }
   if (e.key === "Escape") {
     if (!$("settings").hidden) $("back").click();
-    else if (voice || busy || playback.active) dive.send("stop");
+    else if (voice || busy || changing || playback.active) dive.send("stop");
     else dive.send("hide");
   }
 };
@@ -534,10 +534,24 @@ dive.on("ui", async (name, data) => {
           status("Audio unavailable. Check your output device.");
         }
       break;
+    case "editable":
+      editable = data;
+      taskStrip();
+      break;
+    case "editing":
+      changing = data;
+      taskStrip();
+      if (data) {
+        if (folded) foldBar(false);
+        input.focus();
+        input.placeholder = "What should change?";
+      } else preview("");
+      break;
     case "review":
       if (data && folded) foldBar(false);
       if (data) playback.stop();
       $("approval").hidden = !data;
+      taskStrip();
       syncResponse();
       break;
     case "previewReply":
@@ -558,9 +572,11 @@ dive.on("ui", async (name, data) => {
       if (!data) clearPreview();
       busy = data;
       refresh();
+      taskStrip();
       break;
     case "reset":
       reset();
+      taskStrip();
       break;
     case "release":
       release();

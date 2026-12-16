@@ -46,9 +46,13 @@ function repeats(attempt, retry) {
     Math.abs(attempt.y - retry.y) < 5
   );
 }
+const { beforeInput } = require("../tasks");
 const stale = (reason = "Paused · The target changed. Ask again.") => {
   throw Error(reason);
 };
+function shifted(reason = "Paused · The target changed. Ask again.") {
+  throw beforeInput(reason);
+}
 
 class Guard {
   constructor({
@@ -277,7 +281,7 @@ class Guard {
       this.active() !== this.observedFocus &&
       mutates(step)
     )
-      stale("Paused · Focus changed.");
+      shifted("Paused · Focus changed.");
     if (this.unverified && !observation?.map && mutates(step))
       throw Error("Paused · Waiting for a new screen.");
     const click = step.action.includes("click");
@@ -357,7 +361,7 @@ class Guard {
       const now = await this.read();
       signal.throwIfAborted();
       if (!this.patchMatches(frame, now, step))
-        stale(
+        shifted(
           step.action.includes("click")
             ? "Paused · The target changed near the click."
             : "Paused · The target changed on screen.",
@@ -402,7 +406,7 @@ class Guard {
     const { signal } = this;
     const verifyIdentity = async () => {
       signal.throwIfAborted();
-      if (target && !(await this.access.run("matches", target))) stale();
+      if (target && !(await this.access.run("matches", target))) shifted();
       signal.throwIfAborted();
     };
     const read = async (verify = true) => {
@@ -418,7 +422,7 @@ class Guard {
     // check only needs to query accessibility if the preview changed.
     const now = await read(!afterReview);
     if (this.patchMatches(frame, now, step)) return;
-    if (!context) stale(changed);
+    if (!context) shifted(changed);
     // A closing dialog, pointer or animation can appear in one video frame.
     // Retry the observation once, never the input, even without an AX label.
     await this.delay(125);
@@ -426,6 +430,25 @@ class Guard {
     await context.check();
     const preview = await read();
     if (this.patchMatches(frame, preview, step)) return;
+    // A verified, centered button can share the preview rectangle with
+    // animated content. Compare the entire button plus its border instead,
+    // only after revalidating its native identity in the original window.
+    if (
+      target &&
+      item?.target === target &&
+      centerButton(step, item) &&
+      item.w >= 10 &&
+      item.h >= 8 &&
+      this.patchMatches(frame, preview, step, {
+        x: item.left / 1000,
+        y: item.top / 1000,
+        width: item.w / 1000,
+        height: item.h / 1000,
+      })
+    ) {
+      await verifyIdentity();
+      return;
+    }
     // Never transfer an approval to a changed image. Only the original,
     // verified control may receive one fresh review for a single click.
     if (
@@ -434,7 +457,7 @@ class Guard {
       item?.target !== target ||
       step.action !== "click"
     )
-      stale(changed);
+      shifted(changed);
     await context.check();
     signal.throwIfAborted();
     if (
@@ -456,7 +479,7 @@ class Guard {
       await context.restore();
     }
     const fresh = await read();
-    if (!this.patchMatches(preview, fresh, step)) stale(changed);
+    if (!this.patchMatches(preview, fresh, step)) shifted(changed);
     await context.check();
     signal.throwIfAborted();
     proposal.frame = preview;

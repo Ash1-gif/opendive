@@ -1297,3 +1297,71 @@ button:focus-visible {
     font-size: 11px;
   }
 }
+
+#taskStrip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 0 16px 10px 20px;
+  color: var(--accent);
+  font-weight: 650;
+  font-size: 12px;
+}
+#taskStrip button,
+#clearActivity {
+  border-radius: 14px;
+  padding: 5px 10px;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 650;
+}
+#taskStrip button:hover,
+#clearActivity:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.sessionCard {
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: 12px 15px;
+  margin-bottom: 16px;
+}
+#activity {
+  border-top: 1px solid var(--line);
+  margin: 10px 0 0;
+  padding-top: 10px;
+}
+#activity summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+#activity summary:hover {
+  color: var(--accent);
+}
+#activityCount {
+  color: var(--accent);
+  margin-left: 4px;
+}
+#activityList {
+  max-height: 210px;
+  overflow: auto;
+  scrollbar-width: thin;
+  margin-bottom: 8px;
+}
+#activityList details {
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+  margin: 0;
+}
+#activityList small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+  margin-top: 3px;
+}
+#activityList p {
+  overflow-wrap: anywhere;
+}

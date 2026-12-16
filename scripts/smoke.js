@@ -184,6 +184,19 @@ app
     await check(
       '!$("replyOptions").hidden && $("speakReplies").checked && !$("geminiVoice").disabled',
     );
+    await run("refreshActivity(true)");
+    await run('dive.send("command","scroll down")');
+    await check('$("answer").textContent.includes("Nothing executed")');
+    const history = await run('dive.invoke("activity")');
+    assert(history.simulation);
+    assert.equal(history.entries[0].steps[0].state, "Preview");
+    assert.equal(history.entries[0].steps[0].action, "scroll");
+    await run("refreshActivity(false)");
+    assert.deepEqual(
+      (await run('dive.invoke("activity","clear")')).entries,
+      [],
+    );
+    await run('status("")');
     await run('$("geminiVoice").value="Kore"; $("geminiVoice").onchange()');
     assert.equal(
       await run('dive.invoke("settings").then(p=>p.geminiVoice)'),

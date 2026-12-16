@@ -122,6 +122,14 @@ class LocalVision {
       throw Error("Invalid local model response.");
     }
     const choice = data?.choices?.[0];
+    if (!signal.aborted)
+      this.usage?.(
+        data.usage ??
+          (Number.isSafeInteger(data.prompt_eval_count) &&
+          Number.isSafeInteger(data.eval_count)
+            ? { totalTokens: data.prompt_eval_count + data.eval_count }
+            : null),
+      );
     const message = studio ? choice?.message : data?.message;
     if (typeof message?.content !== "string")
       throw Error("Missing local model response.");
@@ -148,6 +156,7 @@ class LocalVision {
         if (signal.aborted) return;
         if (!text) return noTranscript(this);
         this.partial?.(text);
+        this.goalKnown?.(text);
         const workflow = this.workflow?.(text);
         if (workflow) {
           const result = await workflow;

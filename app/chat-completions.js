@@ -93,6 +93,7 @@ class ChatCompletions {
         if (turn.signal.aborted) return;
         if (!text) return noTranscript(this);
         this.partial?.(text);
+        this.goalKnown?.(text);
         const workflow = this.workflow?.(text);
         if (workflow) {
           const result = await workflow;
@@ -201,6 +202,7 @@ class ChatCompletions {
             if (!turn.signal.aborted) this.status(partial, true);
           },
           label,
+          this.usage,
         );
         if (turn.signal.aborted) return;
         if (!message) throw Error("No response from " + label + ".");
