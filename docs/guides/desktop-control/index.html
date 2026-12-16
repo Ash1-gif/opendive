@@ -117,7 +117,8 @@
 <p>Under <strong>Settings → Preferences</strong>, enable <strong>Show agent cursor</strong> and choose a cursor theme. <strong>Slower mouse movement</strong> makes a path easier to follow. The indicator can disappear between actions. The system pointer can move, and a window can come to the front.</p>
 <h2 id="why-did-a-click-pause">Why did a click pause?</h2>
 <ul>
-<li><strong>The target changed near the click.</strong> A menu, animation or new window may have changed what was under the pointer. Wait for the screen to settle, verify the intended control and ask again.</li>
+<li><strong>The target changed near the click.</strong> OpenDive checks the screen again after a brief pause. If it still cannot verify the target, it stops before sending the click. Wait for the screen to settle, check the intended control and ask again.</li>
+<li><strong>Target looks different.</strong> If the same verified control changes appearance, OpenDive can show an updated preview for a single click. Check the marker and approve only if the action still matches your request. The second preview appears before any click is sent.</li>
 <li><strong>Pointer moved.</strong> OpenDive detected motion during a task. If you use a controller, check for stick drift and review <strong>Pointer tolerance</strong>. Larger movements can still pause the action.</li>
 <li><strong>Waiting for approval.</strong> Bring OpenDive forward from the tray and inspect the proposed target before choosing <strong>Allow once</strong>. Cancel if the target or text looks wrong.</li>
 </ul>

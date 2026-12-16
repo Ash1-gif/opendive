@@ -29,7 +29,8 @@ Under **Settings → Preferences**, enable **Show agent cursor** and choose a cu
 
 ## Why did a click pause?
 
-- **The target changed near the click.** A menu, animation or new window may have changed what was under the pointer. Wait for the screen to settle, verify the intended control and ask again.
+- **The target changed near the click.** OpenDive checks the screen again after a brief pause. If it still cannot verify the target, it stops before sending the click. Wait for the screen to settle, check the intended control and ask again.
+- **Target looks different.** If the same verified control changes appearance, OpenDive can show an updated preview for a single click. Check the marker and approve only if the action still matches your request. The second preview appears before any click is sent.
 - **Pointer moved.** OpenDive detected motion during a task. If you use a controller, check for stick drift and review **Pointer tolerance**. Larger movements can still pause the action.
 - **Waiting for approval.** Bring OpenDive forward from the tray and inspect the proposed target before choosing **Allow once**. Cancel if the target or text looks wrong.
 

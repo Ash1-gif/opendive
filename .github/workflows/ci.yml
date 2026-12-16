@@ -48,3 +48,6 @@ jobs:
         run: npm run smoke
       - name: Package and inspect application
         run: npm run pack -- --publish never
+      - name: Verify native click delivery on an isolated X11 display
+        if: runner.os == 'Linux'
+        run: xvfb-run -a node scripts/start.js scripts/check-cua-x11.js
