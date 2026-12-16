@@ -38,6 +38,14 @@ OpenDive manages voice, providers, screen sharing, recording, window focus check
 
 See the [command dispatcher](../app/main.js), [Cua action mapping](../app/cua-actions.js) and [driver connection](../app/cua.js).
 
+## What happens when a click changes windows?
+
+On Windows, OpenDive 1.0.2 can use a [Cua element token](https://cua.ai/docs/cua-driver/reference/mcp-tools/click-and-type) for a single click at the center of an identified button. A local Cua window snapshot must match the reviewed process, window, role, name and physical bounds. The element must support invocation. The driver receives its token and tree revision with background delivery. OpenDive rechecks the approved target before dispatch.
+
+Other standard clicks, including right-clicks and double-clicks, use desktop coordinates. The [Windows driver checks foreground before and after sending input](https://github.com/trycua/cua/blob/cua-driver-rs-v0.76.3/libs/cua-driver/rust/crates/platform-windows/src/input/mouse.rs#L676-L825). A refusal before input means no click was sent. A warning after dispatch means the click may already have taken effect. Check the destination window before trying again, especially for payments and messages.
+
+When a standard model click changes the foreground window, OpenDive drops queued actions and the previous screenshot. The model must inspect a new screen before acting again. A local command reports the transition. A saved workflow stops at the transition. OpenDive never retries a failed background click as a desktop click.
+
 ## Cursor and voice
 
 Under **Settings → Preferences**, use **Show agent cursor**, **Cursor theme** and **Slower mouse movement**. Choose **OpenDive · Sunset** or **Cua · Original**. Cua renders the pointer where the session supports it. The indicator does not guarantee independent input or background interaction. An action can still move your pointer or bring an app forward.
@@ -68,3 +76,5 @@ npm start
 ```
 
 The staging script downloads the official archive for the target platform and verifies its pinned SHA-256 digest. The driver check starts a local session, inspects the catalog and permissions, and checks theme selection. It can install the bundled theme in Cua’s user theme store. No model key is required.
+
+The Windows packaging workflow also runs `node scripts/start.js scripts/check-windows-focus.js`. Run it on an isolated interactive Windows desktop. It sends real clicks to a test button in a separate process and checks that the destination takes focus and the button receives exactly one click per case. The test uses simulated approval and screen frames. It does not exercise a live model or an elevated application.

@@ -75,6 +75,9 @@ jobs:
       - name: Check Cua on X11
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run test:driver
+      - name: Verify Cua click delivery across Windows processes
+        if: runner.os == 'Windows'
+        run: node scripts/start.js scripts/check-windows-focus.js
       - name: Verify native click delivery on an isolated X11 display
         if: runner.os == 'Linux'
         run: xvfb-run -a node scripts/start.js scripts/check-cua-x11.js

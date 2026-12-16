@@ -329,3 +329,21 @@ test("a failed video start releases its own stream without stopping a later one"
     assert.deepEqual(stopped, [1, 2]);
   }
 });
+
+test("empty voice previews and completed turns restore the prompt without erasing a draft", async () => {
+  const { elements, ui, submit } = loadBar();
+  const input = elements.get("prompt");
+  input.value = "  ";
+  await submit();
+  assert.equal(input.value, "");
+  await ui("partial", "   ");
+  assert.equal(input.placeholder, "Ask OpenDive…");
+  await ui("partial", "find receipts");
+  input.value = "my draft";
+  await ui("busy", false);
+  assert.equal(input.placeholder, "Ask OpenDive…");
+  assert.equal(input.value, "my draft");
+  input.value = " ";
+  await ui("reset");
+  assert.equal(input.value, "");
+});

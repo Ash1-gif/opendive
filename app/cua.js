@@ -86,15 +86,39 @@ function appArgs(app, properties) {
     if (properties[key] && app[key]) return { [key]: app[key] };
   throw Error("No native launch target for this app.");
 }
-function unpack(result) {
-  if (result.isError)
-    throw Error(
-      "Cua Driver · " +
-        (
-          result.content.find((b) => b.type === "text")?.text ||
-          "Request refused"
-        ).slice(0, 600),
-    );
+function unpack(result, name) {
+  if (result.isError) {
+    const text =
+      result.content.find((b) => b.type === "text")?.text || "Request refused";
+    if (/^foreground_unavailable:/.test(text)) {
+      // 0.76.3 Windows SendInput checks foreground both BEFORE and AFTER
+      // injection. Only the exact postcondition proves dispatch, not effect.
+      if (
+        ["click", "right_click", "double_click"].includes(name) &&
+        /^foreground_unavailable: exact target HWND 0x[\da-f]+ or a verified same-process post-action window was not foreground after the click \(actual foreground HWND 0x[\da-f]+\)$/i.test(
+          text.trim(),
+        )
+      ) {
+        const error = Error(
+          "Click sent. Another window took focus. Check the result before continuing.",
+        );
+        error.code = "CUA_CLICK_SENT_FOCUS_CHANGED";
+        throw error;
+      }
+      if (
+        /no mouse input was sent|disappeared before mouse input could be sent/.test(
+          text,
+        )
+      )
+        throw Error(
+          "Paused · Windows could not activate the target. No click was sent.",
+        );
+      throw Error(
+        "Paused · Windows could not confirm focus. Check the result before continuing.",
+      );
+    }
+    throw Error("Cua Driver · " + text.slice(0, 600));
+  }
   if (result.structuredContent) return result.structuredContent;
   const text = result.content
     .filter((b) => b.type === "text")
@@ -131,7 +155,7 @@ class Cua {
   async start() {
     const client = (this.client = new Client({
       name: "OpenDive",
-      version: "1.0.0",
+      version: require("../package.json").version,
     }));
     let config = { command: this.exe, args: ["mcp", "--direct"], env };
     // macOS overlays require the driver's AppKit service on the main thread.
@@ -252,7 +276,7 @@ class Cua {
         { signal, timeout: name === "check_permissions" ? 90000 : 30000 },
       );
       signal?.throwIfAborted();
-      return raw ? result : unpack(result);
+      return raw ? result : unpack(result, name);
     } catch (e) {
       if (signal?.aborted || e.code === -32001) this.close();
       throw e;

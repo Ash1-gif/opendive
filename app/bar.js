@@ -5,15 +5,20 @@ let wording;
 let spoken = "";
 let hint = defaultPrompt;
 function preview(text) {
-  spoken = text;
+  spoken = text?.trim() || "";
   input.placeholder = spoken || hint;
+}
+function clearPreview() {
+  if (!input.value.trim()) input.value = "";
+  preview("");
 }
 function applyLanguage(settings) {
   const entry = settings.languages.find((l) => l.id === settings.language);
   wording = entry?.status;
   input.lang = $("answer").lang = entry?.id || "";
-  hint =
-    entry?.examples && entry.id !== "en"
+  hint = settings.wayland
+    ? "label Hello"
+    : entry?.examples && entry.id !== "en"
       ? "“" + entry.examples[0] + "”"
       : tr(defaultPrompt);
   preview(spoken);
@@ -182,7 +187,7 @@ function reset() {
   stream = null;
   voice = busy = false;
   $("approval").hidden = true;
-  preview("");
+  clearPreview();
   refresh();
 }
 async function startVoice(automatic) {
@@ -219,6 +224,7 @@ async function startVoice(automatic) {
 $("command").onsubmit = async (e) => {
   e.preventDefault();
   if (!$("settings").hidden) return;
+  if (!input.value.trim()) input.value = "";
   if (input.value.trim()) {
     preview("");
     dive.send("command", input.value);
@@ -381,6 +387,7 @@ dive.on("ui", async (name, data) => {
       break;
     case "busy":
       if (data && !$("whisperHelp").hidden) status("");
+      if (!data) clearPreview();
       busy = data;
       refresh();
       break;

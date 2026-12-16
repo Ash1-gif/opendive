@@ -179,6 +179,8 @@ async function replay(steps, { guard, run }) {
     return step;
   });
   signal.throwIfAborted();
+  if (guard.awaitingScreen)
+    return "Workflow paused at a new window.";
   return guard.unverified
     ? "No visible change. Workflow paused."
     : "Workflow complete";

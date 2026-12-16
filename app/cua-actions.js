@@ -65,6 +65,10 @@ function makeInput(step, position, size, platform = process.platform) {
     ![position.x, position.y, size?.width, size?.height].every(
       Number.isFinite,
     ) ||
+    !Number.isSafeInteger(size.width) ||
+    size.width <= 0 ||
+    !Number.isSafeInteger(size.height) ||
+    size.height <= 0 ||
     position.x < 0 ||
     position.x >= 1 ||
     position.y < 0 ||
@@ -86,12 +90,78 @@ function makeInput(step, position, size, platform = process.platform) {
   if (["click", "double_click", "right_click"].includes(a)) return [a, args];
   throw Error("Unknown native input");
 }
-async function nativeStep(cua, step, last, bounds, signal, check) {
+// An OpenDive accessibility ID is not a Cua element_token. Bind the
+// approved Windows button to a fresh, local Cua snapshot. UIA frames in
+// Windows 0.76.3 are physical screen pixels, not window screenshot pixels.
+async function buttonInput(cua, step, item, signal) {
+  if (
+    step.action !== "click" ||
+    item?.role !== "button" ||
+    !item.nativeWindow ||
+    !(Math.abs(step.x - item.x) <= 1 && Math.abs(step.y - item.y) <= 1)
+  )
+    return;
+  const { pid, window_id } = item.nativeWindow;
+  const state = await cua.call(
+    "get_window_state",
+    {
+      pid,
+      window_id,
+      include_screenshot: false,
+      include_accessibility_tree: true,
+      full_output: true,
+      max_elements: 160,
+      timeout_ms: 650,
+    },
+    signal,
+  );
+  if (state?.pid !== pid || state.window_id !== window_id)
+    throw Error("Paused · The target changed. Ask again.");
+  const box = item.target.control;
+  const matches = state.elements?.filter(
+    (e) =>
+      e.role === "Button" &&
+      e.label === box.name &&
+      e.frame?.x === box.x &&
+      e.frame.y === box.y &&
+      e.frame.w === box.width &&
+      e.frame.h === box.height,
+  );
+  if (matches?.length !== 1) return;
+  const button = matches[0];
+  if (button.enabled === false)
+    throw Error("Paused · The target changed. Ask again.");
+  if (
+    button.enabled !== true ||
+    !button.actions?.includes("invoke") ||
+    typeof button.element_token !== "string" ||
+    !button.element_token ||
+    !Number.isSafeInteger(state.ui_tree_revision)
+  )
+    return;
+  return [
+    "click",
+    {
+      element_token: button.element_token,
+      ui_tree_revision: state.ui_tree_revision,
+      delivery_mode: "background",
+    },
+  ];
+}
+async function nativeStep(cua, step, last, bounds, signal, check, item) {
   await cua.connect();
   await cua.cursor();
-  const size = ["type", "press"].includes(step.action)
-    ? null
-    : await cua.call("get_screen_size", {}, signal);
+  const button = await buttonInput(cua, step, item, signal);
+  const size =
+    button || ["type", "press"].includes(step.action)
+      ? null
+      : await cua.call("get_screen_size", {}, signal);
+  if (
+    size &&
+    Math.abs(size.width * bounds.height - size.height * bounds.width) >
+      2 * Math.max(size.width, size.height)
+  )
+    throw Error("Paused · The display changed. Check the primary screen.");
   const pos = !size
     ? null
     : step.x == null
@@ -103,10 +173,17 @@ async function nativeStep(cua, step, last, bounds, signal, check) {
           x: Math.min(0.999999, step.x / 1000),
           y: Math.min(0.999999, step.y / 1000),
         };
-  const [name, args] = makeInput(step, pos, size);
+  const [name, args] = button || makeInput(step, pos, size);
   await check();
+  signal?.throwIfAborted();
   if (step.action === "scroll" && !step.dy) return;
-  return cua.call(name, args, signal);
+  try {
+    return await cua.call(name, args, signal);
+  } catch (error) {
+    signal?.throwIfAborted();
+    if (error.code !== "CUA_CLICK_SENT_FOCUS_CHANGED") throw error;
+    return { focusChanged: true, effect: "unverifiable" };
+  }
 }
 async function launch(cua, name, signal, aliases = false) {
   const apps = await cua.apps(signal);

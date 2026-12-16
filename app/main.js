@@ -217,6 +217,7 @@ const shared = () => {
 const apiKey = () => readKey(provider(), config, safeStorage, providerEnv);
 const guard = new Guard({
   access: platformAccess(),
+  active: () => driver.active?.(),
   bounds: () => {
     if (
       compositor ||
@@ -633,7 +634,13 @@ function listeningTip() {
     : tr("OpenDive · Listening");
 }
 function finish(message) {
-  if (guard.unverifiedClick)
+  if (guard.awaitingScreen)
+    message = tr(
+      guard.focusClick
+        ? "Click sent. Check the new window before continuing."
+        : "Check the new window before continuing.",
+    );
+  else if (guard.unverifiedClick)
     message = tr(
       "No visible change near the click. Check the result before continuing.",
     );
@@ -777,6 +784,8 @@ async function runBatch(steps, localOnly, resolveStep) {
   }
 }
 async function execute(steps, localOnly, resolveStep) {
+  if (guard.awaitingScreen)
+    return "Skipped. The foreground window changed. Inspect the next screen before continuing.";
   disarm();
   if (!localOnly) shortcuts.reset();
   const token = epoch;
@@ -810,6 +819,13 @@ async function execute(steps, localOnly, resolveStep) {
     const a = s.action;
     if (token !== epoch) throw Error("Cancelled");
     const pointerInput = a.includes("click") || a === "scroll";
+    // Bind input to the window present BEFORE the approval panel opens.
+    const focus = driver.active?.();
+    const changed = () => focus && driver.active() !== focus;
+    const checkFocus = async (reviewed = false) => {
+      await check(reviewed);
+      if (changed()) throw Error("Paused · Focus changed.");
+    };
 
     if (!["label", "line", "box", "open", "launch", "record"].includes(a))
       await check();
@@ -829,17 +845,23 @@ async function execute(steps, localOnly, resolveStep) {
         if (!(await guard.approve({ step: { action: a, text }, signal })))
           throw Error("Action cancelled");
         await delay(85);
-        await check(true);
+        await checkFocus(true);
       };
-      if (a === "cua") return modelTool(cua, s, signal, review);
+      if (a === "cua") {
+        const output = await modelTool(cua, s, signal, review);
+        signal.throwIfAborted();
+        return changed() ? guard.focusChanged(s) : output;
+      }
       if (!localOnly) await review(s.text);
       await launch(cua, s.text, signal);
       await delay(220);
+      signal.throwIfAborted();
+      if (!localOnly && changed()) return guard.focusChanged(s);
       continue;
     }
     const before = localOnly
       ? {}
-      : await guard.before(s, check, {
+      : await guard.before(s, checkFocus, {
           requireReview: !!resolveStep,
           nativeInput: true,
         });
@@ -886,6 +908,8 @@ async function execute(steps, localOnly, resolveStep) {
       await openProgram(s.text);
       if (!localOnly) await delay(220);
       await verify();
+      signal.throwIfAborted();
+      if (!localOnly && changed()) return guard.focusChanged(s);
       if (guard.unverified) break;
       continue;
     }
@@ -918,12 +942,6 @@ async function execute(steps, localOnly, resolveStep) {
         await check();
       }
     }
-    const focus = driver.active?.();
-    const checkFocus = async (reviewed = false) => {
-      await check(reviewed);
-      if (focus && driver.active() !== focus)
-        throw Error("Paused · Focus changed.");
-    };
     const stable = async () => {
       await checkFocus();
       if (!localOnly && a.includes("click")) {
@@ -936,15 +954,36 @@ async function execute(steps, localOnly, resolveStep) {
       s.text === "escape" &&
       globalShortcut.isRegistered("Escape");
     if (escape) globalShortcut.unregister("Escape");
+    let delivery;
     try {
-      await nativeStep(cua, s, last, bounds, signal, stable);
+      delivery = await nativeStep(
+        cua,
+        s,
+        last,
+        bounds,
+        signal,
+        stable,
+        before.item,
+      );
     } finally {
       if (escape && token === epoch && (busy || voice)) watchEscape();
     }
     signal.throwIfAborted();
     if (pointerInput || a === "move") last = await cursor();
     if (!localOnly) await delay(65);
+    signal.throwIfAborted();
+    if (
+      localOnly &&
+      a.includes("click") &&
+      (delivery?.focusChanged || changed())
+    )
+      return tr("Click sent. Check the new window before continuing.");
+    if (!localOnly && (delivery?.focusChanged || changed())) {
+      return guard.focusChanged(s);
+    }
     await verify();
+    signal.throwIfAborted();
+    if (!localOnly && changed()) return guard.focusChanged(s);
     if (guard.unverified) break;
   }
   return result;

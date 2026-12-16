@@ -54,6 +54,8 @@ public sealed class ActiveWindow {
   public List<ControlInfo> controls = new List<ControlInfo>();
   readonly IntPtr handle;
   readonly int owner, self;
+  public long window_id { get { return handle.ToInt64(); } }
+  public int pid { get { return owner; } }
   readonly AutomationElement root;
   readonly CacheRequest cache = new CacheRequest();
   readonly TreeWalker walker = TreeWalker.ControlViewWalker;
@@ -258,7 +260,17 @@ function snapshotData(value) {
     return null;
   const controls = value.controls.map(item).filter(Boolean);
   if (new Set(controls.map((c) => c.id)).size !== controls.length) return null;
-  return { window: value.window, controls };
+  const { pid, window_id } = value;
+  const nativeWindow = [pid, window_id].every(
+    (v) => Number.isSafeInteger(v) && v > 0,
+  )
+    ? { pid, window_id }
+    : undefined;
+  return {
+    window: value.window,
+    controls,
+    ...(nativeWindow && { nativeWindow }),
+  };
 }
 
 function sameTarget(reply, window, expected) {

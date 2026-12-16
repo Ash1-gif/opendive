@@ -1,0 +1,157 @@
+// Opt-in interactive test. Only dispatch to a button in our own child process.
+// Do not use a shared desktop while running this test.
+const { app, BrowserWindow, screen } = require("electron");
+const fs = require("node:fs"),
+  path = require("node:path"),
+  assert = require("node:assert/strict");
+const { spawn } = require("node:child_process");
+const { once } = require("node:events");
+const { setTimeout: wait } = require("node:timers/promises");
+const { Cua } = require("../app/cua");
+const { nativeStep } = require("../app/cua-actions");
+const { Guard } = require("../app/controls/guard");
+const { platformAccess } = require("../app/controls/platform");
+assert.equal(process.platform, "win32");
+const win = require("../app/native");
+app.setPath(
+  "userData",
+  fs.mkdtempSync(path.join(process.env.TEMP, "opendive-focus-")),
+);
+app.commandLine.appendSwitch("force-renderer-accessibility");
+
+async function test() {
+  const bounds = screen.getPrimaryDisplay().bounds;
+  const w = new BrowserWindow({
+    width: 480,
+    height: 320,
+    x: Math.round(bounds.width / 2) - 240,
+    y: Math.round(bounds.height / 2) - 160,
+    show: false,
+    frame: false,
+    webPreferences: { backgroundThrottling: false },
+  });
+  const self = w.getNativeWindowHandle().readBigUInt64LE();
+  if (process.send) {
+    const destination = BigInt(process.argv.at(-1));
+    const timer = setTimeout(() => app.exit(1), 45000);
+    process.on("disconnect", () => app.exit(0));
+    await w.loadURL(
+      "data:text/html," +
+        encodeURIComponent(
+          '<style>body{margin:0;display:grid;place-items:center;height:100vh;background:#f8e5d6}button{width:280px;height:120px;background:#30202e;border-radius:20px;color:white;font:18px system-ui}</style><button onclick="document.title=String(++clicks)">OpenDive test</button><script>window.clicks=0</script>',
+        ),
+    );
+    w.on("page-title-updated", (_, title) => {
+      if (!Number(title)) return;
+      w.setAlwaysOnTop(false);
+      win.focus(destination);
+      process.send({ clicks: Number(title) });
+    });
+    w.setAlwaysOnTop(true);
+    w.show();
+    await wait(250);
+    w.show();
+    w.focus();
+    process.send({ window_id: Number(self) });
+    await once(process, "message");
+    clearTimeout(timer);
+    return;
+  }
+  await w.loadURL("data:text/html,<center>OpenDive test destination</center>");
+  w.showInactive();
+  const cua = new Cua(
+    path.resolve("vendor/win32-" + process.arch),
+    path.resolve("packaging/cua/sunset.cua-theme"),
+  );
+  try {
+    const size = await cua.call("get_screen_size");
+    const display = screen.dipToScreenRect(null, bounds);
+    assert.equal(size.width, display.width);
+    assert.equal(size.height, display.height);
+    for (const button of [false, true]) {
+      const target = spawn(process.execPath, [__filename, String(self)], {
+        windowsHide: true,
+        stdio: ["ignore", "inherit", "inherit", "ipc"],
+      });
+      try {
+        const [{ window_id }] = await once(target, "message", {
+          signal: AbortSignal.timeout(8000),
+        });
+        const handle = BigInt(window_id);
+        let count = 0;
+        target.on("message", (m) => (count = m.clicks));
+        await cua.call("bring_to_front", { window_id, pid: target.pid });
+        await wait(600);
+        win.raiseReview(handle);
+        await wait(250);
+        const check = async () =>
+          assert(
+            target.connected &&
+              win.active() === handle &&
+              win.reviewExposed(handle) &&
+              !win.mouseDown() &&
+              !win.typing(),
+            "Test window unavailable",
+          );
+        await check();
+        const guard = new Guard({
+          access: platformAccess(),
+          bounds: () => (button ? display : null),
+          active: win.active,
+          read: async () => "test",
+          patchMatches: () => true,
+          approve: async () => true,
+        });
+        await guard.observe("test");
+        const step = { action: "click", x: 500, y: 500 };
+        const proposal = await guard.before(step, check, { nativeInput: true });
+        if (button) {
+          assert.deepEqual(proposal.item?.nativeWindow, {
+            pid: target.pid,
+            window_id,
+          });
+          assert.equal(proposal.item.name, "OpenDive test");
+        }
+        const result = await nativeStep(
+          cua,
+          step,
+          null,
+          bounds,
+          guard.signal,
+          async () => {
+            await check();
+            await guard.recheck(proposal, step, { check });
+            await check();
+          },
+          proposal.item,
+        );
+        await wait(250);
+        assert.equal(count, 1);
+        assert.equal(win.active(), self);
+        if (button) assert.equal(result.delivery.mode, "background");
+        else assert(result.focusChanged || result.effect === "unverifiable");
+        console.log(
+          cua.version,
+          button ? "background element" : "desktop",
+          "clicks",
+          count,
+          "focus transferred",
+          result.focusChanged ? "post-dispatch warning" : "sent",
+        );
+        guard.reset();
+      } finally {
+        if (target.connected) target.disconnect();
+      }
+    }
+  } finally {
+    await cua.close();
+  }
+}
+app
+  .whenReady()
+  .then(test)
+  .then(() => app.exit(0))
+  .catch((e) => {
+    console.error(e);
+    app.exit(1);
+  });

@@ -637,3 +637,30 @@ test("a Windows hover repaint needs a new approval for a verified native target"
     if (scenario === "approve") assert.equal(guard.observation.frame, "hover");
   }
 });
+
+test("a foreground transition invalidates cached frames and queued actions until observation", async () => {
+  const { guard, events } = setup();
+  let focus = 1n;
+  guard.active = () => focus;
+  await guard.observe("before");
+  focus = 2n;
+  const type = { action: "type", text: "do not type" };
+  await assert.rejects(guard.before(type, noop), /Focus changed/);
+  focus = 1n;
+  await guard.before(click, noop, { nativeInput: true });
+  guard.cached = { frame: "old", at: performance.now() };
+  focus = 2n;
+  assert.match(guard.focusChanged(click), /Remaining actions were skipped/);
+  assert.equal(guard.takeFrame(), null);
+  await guard.observe("");
+  await assert.rejects(guard.before(type, noop), /Waiting for a new screen/);
+  await guard.observe("new");
+  await assert.rejects(
+    guard.before({ ...click, action: "double_click", x: 502 }, noop),
+    /already sent/,
+  );
+  assert.equal(events.filter((n) => n === "ask").length, 1);
+  guard.reset();
+  assert.equal(guard.awaitingScreen, false);
+  assert.equal(guard.focusClick, null);
+});

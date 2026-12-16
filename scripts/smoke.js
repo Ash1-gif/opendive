@@ -749,6 +749,10 @@ app
       "qwen3-vl:8b-instruct",
     );
     await check('input.lang==="ar" && input.placeholder.includes("مرر")');
+    await run('input.value="  ";preview("   ");clearPreview()');
+    await check(
+      'input.matches(":placeholder-shown") && input.placeholder.includes("مرر") && input.clientWidth>100',
+    );
     assert.equal(
       await run('dive.invoke("settings").then(p=>p.language)'),
       "ar",
