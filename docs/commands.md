@@ -55,11 +55,8 @@ OpenDive stores names and step templates as plain text in `workflows.json` in it
 
 | Type | Result |
 | --- | --- |
-| `open browser` · `open chrome` · `open files` | Launch the configured browser, Chrome or the file manager. Linux uses Chromium for `open chrome`. |
-| `open calculator` · `open calendar` · `open notes` | Open the corresponding app if installed. See the [Mac and Windows list](../app/commands.js) or [Linux list](../app/linux.js). |
-| `open safari` · `open finder` · `open up the calculator app` | In a [source build](../README.md#build-from-source), common names such as Safari, Finder, File Explorer, Google Chrome and System Settings map to the entries above. `open up` and a trailing `app` are optional. |
-| `open edge` · `open word` · `open excel` · `open vs code` | On Windows, a [source build](../README.md#build-from-source) looks in the standard install folders for Edge, Office 16 or Microsoft 365, and VS Code. |
-| `open whatsapp` · `open teams` | On Windows, a source build opens the packaged version registered for your account. |
+| `open chrome` · `open calculator` · `open notes` | Ask Cua Driver to launch a known application on your system. |
+| `open Firefox` · `ouvre Firefox` | Use an installed application's display name. Find the name in **Settings → Preferences → Browse apps**. |
 | `open downloads` · `open my pictures folder` | Open a standard folder in the system file manager. Desktop, Documents and Videos also work. The command accepts only these five folder names. |
 
 ## Move around
@@ -102,11 +99,9 @@ Focus a scratch document before testing. Commands use the active application's k
 
 ## OpenDive cursor
 
-The sunset pointer previews a proposed position before a move, scroll or click. The preview alone does not mean a click was approved. A ring marks a click, including when a native button is activated without moving your mouse. The indicator lets clicks pass through and stays out of the way of numbered controls and labels. It does not create a second input device.
+In **Settings → Preferences**, use **Show agent cursor**, **Cursor theme** and **Slower mouse movement**. [Cua Driver](cua-driver.md) draws the cursor and click effects. Visibility depends on your graphical session. The indicator can disappear when idle. Actions may move your system pointer.
 
-On Windows 10 version 2004 and later, OpenDive requests that Windows exclude its bar and pointer from screen captures. They can be absent from screen sharing or recordings. The bar stays visible during normal screen checks and may step aside for an action directly underneath it. Other systems may hide the bar during a screen check.
-
-Turn **Settings → Preferences → Show OpenDive cursor** off to hide it. This takes effect immediately, even without a connection. **Slower mouse movement** makes each movement easier to follow.
+On Windows 10 version 2004 and later, OpenDive requests that Windows exclude its bar and annotations from capture. The bar can move aside when an action targets the area underneath it.
 
 ## Gamepads and pointer drift
 
@@ -154,13 +149,13 @@ With **Language** set to Automatic or Chinese, try **指出静音按钮** for a 
 - **Windows** uses the built-in Windows PowerShell and UI Automation. Restricted systems, elevated windows and slow applications can prevent a match.
 - **Linux** uses AT-SPI on X11 at normal display scaling. It needs system Python 3 with the D-Bus and Xlib modules. On Debian or Ubuntu the packages are `python3-dbus` and `python3-xlib`. Hyprland keeps the existing screenshot and pointer path.
 
-When the model targets the center of a supported button in the active window, OpenDive can invoke the button directly. By default it asks for approval first. The pointer stays where you left it. Changing windows or moving a control can cancel the action. This does not let OpenDive drive an unrelated app in the background.
+When the model requests a click, OpenDive checks the proposed target before Cua sends the input. The system pointer can move. A window switch or a change near the click can stop the action.
 
 ### Reviewing an action
 
 If a review appears, check the proposed input and the active app. **Allow once** applies to that action alone. The keyboard shortcut on the panel works only while it is visible. **Cancel**, **Stop** or waiting for the panel to close cancels the proposed action. On desktops that support global shortcuts, **Esc** cancels too. After an uncertain native button press, OpenDive stops to avoid clicking twice.
 
-In **Settings → Preferences → Action approval**, the default is **Ask for sensitive actions**: clicks, typing, recording, copying a screen region and most shortcuts require approval. Opening apps, moving the pointer, scrolling and safe navigation keys do not. With **Ask for clicks only**, the model can type, use shortcuts, record the screen and replace clipboard contents without asking. **Never ask** also lets it click. [Read the risks](../SECURITY.md) before reducing approval.
+In **Settings → Preferences → Action approval**, the default is **Ask for sensitive actions**: clicks, typing, recording, copying a screen region and most shortcuts require approval. Built-in app shortcuts, pointer movement, scrolling and safe navigation keys can run without a prompt. Model requests for an installed app by display name and individual Cua tool calls always require approval. With **Ask for clicks only**, the model can type, use shortcuts, record the screen and replace clipboard contents without asking. **Never ask** also lets it click. [Read the risks](../SECURITY.md) before reducing approval.
 
 Numbered selections always require approval. Switching providers or changing the custom API root restores the default. OpenDive still checks the target and pauses if you take control or an action has no visible effect.
 

@@ -3,7 +3,10 @@ const assert = require("node:assert/strict");
 const { createAdapter } = require("../app/controls/mac");
 
 // Synthetic Core Foundation and AX objects only. Never query the desktop.
-function fixture(t) {
+function fixture(t, tick = 0.01) {
+  // Synthetic AX calls have no real latency. Simulate it independently of CI load.
+  let now = 0;
+  t.mock.method(performance, "now", () => (now += tick));
   const point = (x, y) => ({ kind: 1, pair: [x, y] });
   const size = (w, h) => ({ kind: 2, pair: [w, h] });
   const pid = process.pid + 1;
@@ -121,6 +124,11 @@ function fixture(t) {
   return Object.assign(state, adapter, { button, add });
 }
 
+test("macOS abandons stale accessibility reads when the time budget expires", (t) => {
+  const ax = fixture(t, 161);
+  assert.equal(ax.snapshot(), null);
+  assert.deepEqual(ax.performed, []);
+});
 function target(ax) {
   const { window, controls } = ax.snapshot();
   return { window, control: controls[0] };

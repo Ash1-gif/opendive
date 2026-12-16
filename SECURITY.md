@@ -49,13 +49,17 @@ For [numbered navigation](docs/commands.md#choose-a-control-by-number), OpenDive
 
 **Settings → Preferences → Share control names with the model** is off by default. Turning it on adds up to 48 control names, roles and center points to supported model requests. Screen readers may see labels you can’t see in the app, including private text. Filtering can miss sensitive names. Treat the active connection and any upstream model provider as recipients. Changing the connection resets this option. The switch does not control text already visible in screenshots, audio, or previous requests.
 
-On Windows, if hovering changes a proposed click’s image, OpenDive can offer one new preview after it verifies the same native control. Review the new image before approving. A changed control, an unverified target with a changed image, or another visual change after the new approval stops the click.
+[Cua Driver](docs/cua-driver.md) handles app launches and desktop input. It runs under your user permissions. OpenDive requests a standard session and sets DO_NOT_TRACK for the MCP process. On macOS, the embedded host inherits OpenDive’s system permissions. Stop if the wrong app receives focus or a target moves.
+
+**Advanced tools** in Browse apps lets you run individual driver tools after inspecting their arguments. They may execute scripts, read private data or modify files. Manual tool results are displayed locally. A model-requested raw tool call requires approval even in Never ask mode. Its text result may be sent to the model. Scripts, batched steps, executable paths and some configuration operations are reserved for manual use. Native tool calls have their own semantics and may operate on an entire window or app. Only approve calls you understand.
+
+**Speak replies** is off by default. Supported Live providers can stream audio as well as a transcript. Anyone nearby can hear playback. Consider headphones and check your provider’s audio rates.
 
 Replies support Markdown. Raw HTML is displayed as text, remote images are never loaded, and HTTP or HTTPS links require confirmation before they open in the default browser. Check the destination in the dialog.
 
 By default, OpenDive asks for approval when a model proposes a click, text entry, screen recording, copying a screen region or most key combinations. **Allow once** authorizes one input. Cancel if the target, text or effect looks wrong. A trusted-looking label can be deceptive. Explicit built-in commands can run without a prompt. This review can’t guarantee that an app will handle an action safely.
 
-In **Settings → Preferences → Action approval**, keep **Ask for sensitive actions** selected to review these requests. Opening apps, moving the pointer, scrolling and safe navigation keys do not prompt in this mode. **Ask for clicks only** lets the model type, use keyboard shortcuts, record the screen and replace your clipboard without asking. **Never ask** also allows clicks. A misread request or a malicious page could trigger an action you didn’t intend.
+In **Settings → Preferences → Action approval**, keep **Ask for sensitive actions** selected to review these requests. Built-in app shortcuts, pointer movement, scrolling and safe navigation keys do not prompt in this mode. Model requests to launch an app by its full display name or run a raw Cua tool still require approval. **Ask for clicks only** lets the model type, use keyboard shortcuts, record the screen and replace your clipboard without asking. **Never ask** also allows clicks. A misread request or a malicious page could trigger an action you didn’t intend.
 
 Numbered selections always require approval. OpenDive still checks for target changes, user input, repeated actions and cancellation in every mode. Changing providers or the custom API root restores **Ask for sensitive actions**. Model replies and tool results can’t change this setting.
 

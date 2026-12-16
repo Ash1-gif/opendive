@@ -20,6 +20,8 @@
   <a href="docs/linux.md"><img alt="Omarchy setup" src="https://img.shields.io/badge/Omarchy-Hyprland-165d74"></a>
 </p>
 
+**OpenDive 1.0 uses [Cua Driver](docs/cua-driver.md)** for app launches, pointer movement, clicks, scrolling and typing. Try `open Firefox` or choose an installed app in **Settings → Preferences → Browse apps**. Enable **Speak replies** for Gemini Live, OpenRouter Live or the OpenAI Realtime API. Provider audio charges may apply.
+
 ## Download
 
 **[Download OpenDive for Windows, macOS or Linux](https://elreco.github.io/opendive/download/)** · [Source ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Build from source](#build-from-source) · [Releases](https://github.com/elreco/opendive/releases)
@@ -32,7 +34,7 @@ Windows packages are unsigned. The macOS app has an ad hoc signature and is not 
 
 **Using voice on Mac?** Open **Settings → Permissions → Microphone** and click **Allow**. If the button says **Settings**, enable OpenDive in **Privacy & Security → Microphone**, then quit and reopen the app. Choose a model marked **Voice** or **Live audio + video** in **Connection**.
 
-**Using Omarchy?** Follow the [Hyprland guide](docs/linux.md) to float the bar and bind shortcuts to show and stop it. Use one active display on Hyprland. X11 uses `xdotool`.
+**Using Omarchy?** Follow the [Hyprland guide](docs/linux.md) to float the bar and bind shortcuts to show and stop it. Use one active display on Hyprland. X11 uses the bundled Cua Driver.
 
 **Using GNOME on Wayland?** [Set up the desktop portal](docs/linux.md#gnome-on-wayland). Approve GNOME’s permission dialog when it opens.
 
@@ -70,7 +72,7 @@ To open OpenDive from a fully closed state, use an OS launcher shortcut. On Wind
 
 Where global shortcuts work, press <kbd>Esc</kbd> during a task to stop. Press it again within a second to hide the bar. On Hyprland, use the [stop shortcut](packaging/omarchy/opendive.lua) or run `opendive --stop`.
 
-**Try “point to the Search button.”** OpenDive 0.7.0 checks the active window locally first. When it finds a matching control, it can point without sending a new screenshot to the model. For supported buttons, it can perform a requested click without moving your mouse. Review prompts let you inspect the proposed action and choose **Allow once** or **Cancel**. [How targeting and review work](docs/commands.md#how-opendive-checks-a-target)
+**Try “point to the Search button.”** OpenDive 0.7.0 checks the active window locally first. When it finds a matching control, it can point without sending a new screenshot to the model. A click can move the system pointer. Review prompts let you inspect the proposed action and choose **Allow once** or **Cancel**. [How targeting and review work](docs/commands.md#how-opendive-checks-a-target)
 
 **Using a gamepad to move the mouse?** Choose **Settings → Preferences → Pointer tolerance → Controller** if stick drift keeps pausing commands. It works without an account or API key. [How to test it](docs/commands.md#gamepads-and-pointer-drift)
 
@@ -315,6 +317,7 @@ Use Node.js 24 and npm. On Linux, install the [desktop tools](docs/linux.md) fir
 git clone https://github.com/elreco/opendive.git
 cd opendive
 npm ci
+npm run driver
 npm start
 ```
 
