@@ -207,7 +207,10 @@ app
       await run(
         'document.querySelector("#optionsPage details").open = true; resizeBar()',
       );
-      await check("innerWidth === 480 && Math.abs(innerHeight - 514) <= 1");
+      await check("innerWidth === 544 && Math.abs(innerHeight - 514) <= 1");
+      await check(
+        '$("settings").scrollWidth <= $("settings").clientWidth && [...$("settings").querySelectorAll("select")].every(s => !CSS.supports("appearance","base-select") || getComputedStyle(s).appearance === "base-select")',
+      );
       await run('$("settings").scrollTop = $("settings").scrollHeight');
       assert(
         await run(
@@ -328,7 +331,7 @@ app
     for (let i = 0; i < 100 && bar.getBounds().height <= 300; i++)
       await wait(50);
     assert(bar.getBounds().height > 300);
-    await check("window.innerWidth === 480");
+    await check("window.innerWidth === 544");
     if (process.env.OPENDIVE_TEST_IMAGES)
       fs.writeFileSync(
         "/tmp/opendive-connect.png",
@@ -763,9 +766,9 @@ app
     );
     assert(!overlay.isVisible());
     // Exercise the real renderer and the frameless native window together.
-    // An invisible 480px window could still intercept desktop clicks.
-    await check("innerWidth === 432 && innerHeight <= 86");
-    assert.equal(bar.getBounds().width, 432);
+    // An invisible 544px window could still intercept desktop clicks.
+    await check("innerWidth === 472 && innerHeight <= 86");
+    assert.equal(bar.getBounds().width, 472);
     await check(
       '["#command img","#prompt","#identity","#go"].every(selector=>{ const r=document.querySelector(selector).getBoundingClientRect();return r.left>=8 && r.right<=innerWidth-8 && r.bottom<=innerHeight-8 && r.top>=8 })',
     );
@@ -773,7 +776,7 @@ app
     await run(
       'displayModel("ollama", "very-long-id-".repeat(30)); status("مرحبا ".repeat(200))',
     );
-    await check("innerHeight > 200 && innerHeight < 310 && innerWidth === 432");
+    await check("innerHeight > 200 && innerHeight < 310 && innerWidth === 472");
     await check(
       'panel.scrollWidth <= panel.clientWidth && $("answer").scrollHeight > $("answer").clientHeight && $("activeModel").title === $("activeModel").textContent',
     );
@@ -814,10 +817,10 @@ app
     await run('$("dismiss").click()');
     await check('innerHeight <= 86 && $("response").hidden');
     await run('$("gear").click()');
-    await check('innerWidth === 480 && !$("settings").hidden');
+    await check('innerWidth === 544 && !$("settings").hidden');
     await run('$("back").click()');
     await check(
-      "innerWidth === 432 && innerHeight <= 86 && document.activeElement === input",
+      "innerWidth === 472 && innerHeight <= 86 && document.activeElement === input",
     );
     console.log(
       "Compact bar, long reply, model label and settings round trip passed",

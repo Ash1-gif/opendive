@@ -44,9 +44,9 @@ function resizeBar() {
     parseFloat(style.marginTop) +
     parseFloat(style.marginBottom);
   if (!settings.hidden) {
-    // Ask for the full page even when it is squeezed into the compact window.
+    // Keep the window stable across tabs. The main process caps it to the work area.
     const limit = parseFloat(getComputedStyle(settings).maxHeight);
-    height += Math.min(settings.scrollHeight, limit) - settings.offsetHeight;
+    height += limit - settings.offsetHeight;
   }
   dive.send("resize", height, !settings.hidden);
 }

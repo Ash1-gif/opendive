@@ -9,6 +9,9 @@
 }
 :root {
   color-scheme: light dark;
+  --field: light-dark(#fff, #302531);
+  --edge: light-dark(#e2d5ce, #584555);
+  --tint: light-dark(#ffede0, #472b31);
   --ink: light-dark(#301d2a, #fff8f1);
   --muted: light-dark(#745e67, #ccb8c6);
   --line: light-dark(#52233921, #ffffff21);
@@ -64,7 +67,7 @@ main:has(#settings[hidden]) {
     0 1px 2px #5020361c;
 }
 #command {
-  padding: 9px 10px 9px 15px;
+  padding: 9px 11px 9px 15px;
   min-height: 60px;
   gap: 8px;
   -webkit-app-region: drag;
@@ -115,6 +118,9 @@ textarea:focus {
   caret-color: var(--accent);
   text-overflow: ellipsis;
 }
+#entry:focus-within #prompt::placeholder {
+  color: var(--ink);
+}
 ::placeholder {
   color: var(--muted);
 }
@@ -135,8 +141,8 @@ summary:hover {
 #command button {
   border-radius: 50%;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 6px;
   display: grid;
   place-items: center;
@@ -244,6 +250,7 @@ svg {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   max-height: 180px;
+  overscroll-behavior: contain;
   overflow: auto;
   padding: 2px 6px 2px 2px;
   line-height: 1.55;
@@ -328,9 +335,10 @@ svg {
   padding: 0 6px;
 }
 #settings {
-  padding: 15px 6px 18px;
-  max-height: 540px;
   overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
 }
 header,
 footer,
@@ -386,17 +394,9 @@ summary {
   padding: 7px 0;
 }
 footer {
-  margin-top: 14px;
+  margin-top: auto;
 }
-#provider {
-  font: inherit;
-  color: var(--ink);
-  background: var(--surface);
-  padding: 9px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  width: 100%;
-}
+
 #plan .row {
   margin-top: 8px;
   font-size: 13px;
@@ -450,9 +450,13 @@ footer {
 }
 #settings {
   border: 0;
-  padding: 19px 8px 16px;
-  scroll-padding-bottom: 72px;
-  max-height: 590px;
+  padding: 19px 10px 16px;
+  scroll-padding-block: 62px 85px;
+  height: 678px;
+  max-height: 678px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 header {
   -webkit-app-region: drag;
@@ -500,69 +504,145 @@ nav [aria-pressed="true"] {
   color: var(--ink);
   box-shadow: 0 1px 4px #4024391a;
 }
-#modelList,
-#guideProvider,
-#language,
-#cuaTheme,
-#pointerMode,
-#reviewMode,
-#speed {
-  font: inherit;
-  background: var(--surface);
-  color: inherit;
-  width: 100%;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 9px;
+
+#settings > * {
+  flex: none;
+  min-width: 0;
 }
-#cuaTheme,
-#pointerMode,
-#reviewMode {
+#settings #key {
+  flex: 1 1 120px;
   width: auto;
-  padding: 6px 8px;
-  font-weight: 500;
 }
-#cuaTheme {
+#settings #remove {
+  flex: none;
+  max-width: 48%;
+  font-size: 13px;
+  overflow-wrap: normal;
+}
+#settings .row:has(#key) {
+  flex-wrap: nowrap;
+}
+#settings :is(select, option) {
+  text-align: start;
+}
+#settings header div,
+.permission > div,
+.row > span {
+  min-width: 0;
+}
+#settings :is(select, input:not([type="checkbox"]), textarea) {
+  font:
+    500 14px/1.45 "DM Sans",
+    system-ui;
+  color: var(--ink);
+  padding: 10px 13px;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--edge);
+  background: var(--field);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px #1f0a1610;
+  caret-color: var(--accent);
+}
+#settings select {
   cursor: pointer;
-  padding-inline: 12px;
-  transition: border-color 120ms ease;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
 }
-#settings #cuaTheme:is(:hover, :focus-visible, :open) {
+#settings label.row:has(select) {
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+#settings label.row select {
+  width: auto;
+  max-width: 100%;
+  padding-block: 8px;
+  margin-inline-start: auto;
+}
+#settings :is(select, input:not([type="checkbox"]), textarea):enabled:hover {
+  border-color: color-mix(in srgb, var(--accent) 56%, var(--edge));
+}
+#settings :is(select, input:not([type="checkbox"]), textarea):focus-visible,
+#settings select:open {
+  outline: none;
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+#settings select:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 @supports (appearance: base-select) {
-  #cuaTheme,
-  #cuaTheme::picker(select) {
+  #settings select,
+  #settings select::picker(select) {
     appearance: base-select;
   }
-  #cuaTheme::picker(select) {
-    margin-block: 4px;
+  #settings select {
+    align-items: center;
+    gap: 12px;
+  }
+  #settings select::picker(select) {
     background: var(--surface);
+    font:
+      500 14px/1.4 "DM Sans",
+      system-ui;
     color: var(--ink);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    box-shadow: 0 6px 16px #301d2a24;
-    padding: 4px;
-    font: inherit;
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+    margin-block: 5px;
+    padding: 5px;
+    box-shadow: 0 10px 26px #240e232e;
+    max-block-size: min(310px, 46vh);
+    max-inline-size: calc(100vw - 48px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted) transparent;
   }
-  #cuaTheme::picker-icon {
+  #settings select::picker-icon {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 1.7px 1.7px 0;
     color: var(--muted);
-    align-self: center;
+    rotate: 45deg;
+    flex: none;
+    margin: 0 4px 4px auto;
   }
-  #cuaTheme:open::picker-icon {
-    rotate: 180deg;
-  }
-  #cuaTheme option {
-    padding: 7px 10px;
-    border-radius: 8px;
-    cursor: pointer;
-  }
-  #cuaTheme option:checked {
+  #settings select:open::picker-icon {
+    rotate: 225deg;
     color: var(--accent);
-    background: light-dark(#fff0e6, #442a2c);
+    margin-bottom: -3px;
   }
-  #cuaTheme option:is(:hover, :focus-visible) {
-    background: var(--line);
+  #settings option {
+    padding: 9px 11px;
+    border-radius: 9px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    gap: 8px;
+  }
+  #settings option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+    color: var(--accent);
+  }
+  #settings option:checked {
+    color: var(--accent);
+    background: var(--tint);
+    font-weight: 650;
+  }
+  #settings option:enabled:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--accent) 15%, var(--surface));
+    outline: 1px solid var(--edge);
+    outline-offset: -1px;
+  }
+  #settings optgroup {
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+    margin-top: 5px;
   }
 }
 .languagePicker {
@@ -662,6 +742,7 @@ button:disabled {
 footer {
   padding-top: 12px;
   border-top: 1px solid var(--line);
+  box-shadow: 0 -10px 12px -8px var(--surface);
   position: sticky;
   bottom: -16px;
   z-index: 2;
@@ -781,27 +862,26 @@ footer button {
   flex-shrink: 0;
   border-radius: 50%;
 }
-#settings input:not([type="checkbox"]),
-#settings select,
-#settings textarea {
-  background: light-dark(#ffffff, #2d2330);
-  color: var(--ink);
-  border-color: light-dark(#e2d5ce, #50404f);
-  font-size: 13.5px;
-  line-height: 1.45;
-  font-weight: 500;
-  min-width: 0;
-}
+
 #settings button.primary {
   padding-inline: 19px;
   font-weight: 650;
 }
 #settingsTabs {
   position: sticky;
-  top: -19px;
+  top: -13px;
   z-index: 2;
   background: light-dark(#f4eae3, #372b38);
-  box-shadow: 0 -8px 0 8px var(--surface);
+  box-shadow: 0 -10px 0 10px var(--surface);
+}
+#settingsTabs button {
+  padding-block: 9px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#settingsTabs button[aria-pressed="false"]:hover {
+  background: var(--line);
+  color: var(--ink);
 }
 #settingsTabs [aria-pressed="true"] {
   color: var(--accent);
@@ -829,7 +909,7 @@ footer button {
   box-shadow: 0 1px 3px #31182c50;
 }
 #settings input[type="checkbox"]:checked {
-  background: #d94826;
+  background: linear-gradient(120deg, #f8612e, #c33227);
 }
 #settings input[type="checkbox"]:checked::before {
   transform: translateX(14px);
@@ -903,10 +983,69 @@ button:focus-visible {
 }
 #studio {
   color: var(--accent);
-  float: right;
+  float: inline-end;
   font-weight: 650;
   padding: 0 4px;
   background: transparent;
+}
+#studio:hover,
+#settings :is(#getKey, #chooseSetup, #checkAll, #guideDocs, #rescan):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#settings input[type="checkbox"]:enabled:hover {
+  box-shadow: 0 0 0 4px var(--tint);
+}
+#stop:hover,
+#quit:hover,
+#remove:hover {
+  color: light-dark(#a0261c, #ffab92);
+  background: light-dark(#ffe5dc, #512a30);
+}
+#settings section {
+  padding-block-end: 14px;
+}
+#settings button:not(.primary):active,
+#command button:not(#go):active {
+  background: var(--tint);
+}
+#settings :is(input, textarea)::placeholder {
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #settings :is(select, input:not([type="checkbox"]), textarea),
+  #settings option {
+    transition:
+      border-color 0.15s,
+      background-color 0.15s,
+      box-shadow 0.15s;
+  }
+  #settings select::picker-icon {
+    transition: rotate 0.15s;
+  }
+}
+@media (max-width: 440px) {
+  #settings {
+    margin-inline: 4px;
+    padding-inline: 8px;
+  }
+  #settings label.row select {
+    width: 100%;
+  }
+  #settings .languagePicker {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #settings #language {
+    flex-basis: 100%;
+  }
+  #settingsTabs button {
+    padding-inline: 3px;
+  }
+  #settings .permission button {
+    white-space: normal;
+    max-width: 48%;
+  }
 }
 #driverHint {
   clear: both;
