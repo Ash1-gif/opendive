@@ -228,8 +228,34 @@ async function test() {
             "Test window unavailable",
           );
         await check();
+        const access = platformAccess();
+        if (button && process.env.GITHUB_ACTIONS === "true") {
+          // Keep diagnostics scoped to the hosted fixture. Never print a
+          // window title, control name, or field contents from a desktop.
+          access.adapter = require("../app/controls/windows").createAdapter(
+            (exe, args, options) => {
+              const child = spawn(exe, args, {
+                ...options,
+                stdio: ["pipe", "pipe", "pipe"],
+              });
+              let error = "";
+              child.stderr.on("data", (data) => (error += data));
+              child.on("close", (code) => {
+                if (code !== 0)
+                  console.warn(
+                    "UIA helper exit",
+                    code,
+                    error.match(
+                      /(?:[\w.]+Exception|CS\d+|line:\d+|FullyQualifiedErrorId\s*:\s*\w+)/gi,
+                    ),
+                  );
+              });
+              return child;
+            },
+          );
+        }
         const guard = new Guard({
-          access: platformAccess(),
+          access,
           bounds: () => (button ? display : null),
           active: win.active,
           read: async () => "test",
