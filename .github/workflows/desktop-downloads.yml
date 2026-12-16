@@ -42,7 +42,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           set -euo pipefail
-          npm run dist -- --linux AppImage "--$ARCH" --publish never --config.appImage.artifactName='OpenDive-${version}-linux-${arch}.${ext}'
+          npm run dist -- --linux AppImage "--$ARCH" --publish never --config.appImage.artifactName='OpenDive-${version}-linux-'"$ARCH"'.${ext}'
           npm run dist -- --linux tar.gz "--$ARCH" --publish never
           prefix="OpenDive-$(node -p 'require("./package.json").version')-linux-$ARCH"
           cd dist
@@ -68,6 +68,12 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          # Invoke the bundled native compiler directly. Its .cmd wrapper
+          # loses quotes in NSIS version strings containing spaces.
+          $bundle = node -e "require('app-builder-lib/out/toolsets/windows').getMakeNsisPath(require('./package.json').build.toolsets.nsis).then(p => console.log(require('node:path').dirname(p.path)))" | Select-Object -Last 1
+          if ($LASTEXITCODE) { throw 'NSIS download failed' }
+          $env:ELECTRON_BUILDER_NSIS_DIR = Join-Path $bundle 'windows'
+          if (!(Test-Path "$env:ELECTRON_BUILDER_NSIS_DIR/Bin/makensis.exe")) { throw 'Missing NSIS compiler' }
           npm run dist -- --win "--$env:ARCH" --publish never
           if ($LASTEXITCODE) { throw 'Packaging failed' }
           $portable = Join-Path $env:RUNNER_TEMP 'opendive-zip'
