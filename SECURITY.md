@@ -83,6 +83,10 @@ These checks cover known npm advisories and package integrity. They cannot estab
 
 ## Update checks
 
+The Microsoft Store edition uses Microsoft Store updates exclusively. Its optional Windows Game Bar widget can show the app or request Stop. Showing OpenDive can start listening if you enabled automatic listening. See [Privacy and reporting](https://elreco.github.io/opendive/privacy/).
+
+### Direct downloads
+
 **Check for Updates** asks GitHub for public releases. The request contains no commands, settings, API keys, screenshots or audio. GitHub receives your IP address. If you opt into daily checks, OpenDive also checks shortly after launch and every 24 hours while running.
 
 OpenDive asks before downloading a package and before restarting. The updater checks the file against the SHA-512 digest in the release metadata. Mac updates also require a valid app signature. The Linux AppImage and its digest come from the same GitHub release, so this check alone cannot protect against a compromised release account.
