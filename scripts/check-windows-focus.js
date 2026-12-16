@@ -19,6 +19,68 @@ app.setPath(
 );
 app.commandLine.appendSwitch("force-renderer-accessibility");
 
+// On the hosted Windows ARM image an on-screen, topmost fixture can be
+// denied foreground activation. Never send a desktop click in that state.
+// Require a real background delivery to this child's exact UIA element.
+async function checkBackground(cua, target, window_id, handle, clicks) {
+  console.warn(
+    "::warning::Windows ARM runner did not grant foreground. Checking refusal and native background delivery only.",
+  );
+  assert.notEqual(win.active(), handle);
+  const step = { action: "click", x: 500, y: 500 };
+  const bounds = screen.getPrimaryDisplay().bounds;
+  const signal = new AbortController().signal;
+  await assert.rejects(
+    nativeStep(cua, step, null, bounds, signal, async () => {
+      assert.notEqual(win.active(), handle);
+      throw Error("Test window unavailable");
+    }),
+    /Test window unavailable/,
+  );
+  assert.equal(clicks(), 0);
+  const nativeWindow = { pid: target.pid, window_id };
+  const state = await cua.call("get_window_state", {
+    ...nativeWindow,
+    include_screenshot: false,
+    include_accessibility_tree: true,
+    full_output: true,
+  });
+  const buttons = state.elements.filter(
+    (e) => e.role === "Button" && e.label === "OpenDive test",
+  );
+  assert.equal(buttons.length, 1);
+  const { x, y, w: width, h: height } = buttons[0].frame;
+  const item = {
+    role: "button",
+    x: 500,
+    y: 500,
+    nativeWindow,
+    target: { control: { x, y, width, height, name: buttons[0].label } },
+  };
+  const restricted = Object.create(cua);
+  restricted.call = async (name, args, ...rest) => {
+    assert(target.connected);
+    if (name === "click") {
+      assert.equal(args.delivery_mode, "background");
+      assert(args.element_token);
+    } else assert.equal(name, "get_window_state");
+    return cua.call(name, args, ...rest);
+  };
+  const result = await nativeStep(
+    restricted,
+    step,
+    null,
+    bounds,
+    signal,
+    async () => assert(target.connected),
+    item,
+  );
+  await wait(500);
+  assert.equal(result.delivery.mode, "background");
+  assert.equal(clicks(), 1);
+  console.log("Foreground input blocked. One background click received.");
+}
+
 async function test() {
   const bounds = screen.getPrimaryDisplay().bounds;
   const w = new BrowserWindow({
@@ -129,6 +191,22 @@ async function test() {
               v.z_index,
             ]),
           );
+          if (
+            process.env.GITHUB_ACTIONS === "true" &&
+            process.arch === "arm64" &&
+            !button &&
+            win.active() !== handle &&
+            !win.reviewExposed(handle)
+          ) {
+            assert(
+              windows.windows.some(
+                (v) =>
+                  v.window_id === window_id && v.is_on_screen && !v.minimized,
+              ),
+            );
+            await checkBackground(cua, target, window_id, handle, () => count);
+            return;
+          }
         }
         const check = async () =>
           assert(
