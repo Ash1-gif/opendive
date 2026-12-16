@@ -1,4 +1,4 @@
-name: Verify signed downloads
+name: Verify downloads
 on:
   release:
     types: [published]
@@ -18,6 +18,30 @@ permissions:
   contents: read
 
 jobs:
+  checksums:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check published files against SHA256SUMS
+        shell: bash
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          curl -fsSL --retry 4 "$base/SHA256SUMS" -o SHA256SUMS
+          count=0
+          while read -r hash file; do
+            [[ "$hash" =~ ^[0-9a-f]{64}$ ]]
+            [[ "$file" =~ ^(OpenDive-[a-zA-Z0-9.-]+|latest[-a-zA-Z0-9]*\.yml)$ ]]
+            actual=$(curl -fsSL --retry 4 "$base/$file" | sha256sum)
+            test "${actual%% *}" = "$hash"
+            echo "Verified $file"
+            count=$((count + 1))
+          done < SHA256SUMS
+          test "$count" -gt 0
   mac:
     if: (github.event_name == 'workflow_dispatch' && inputs.platform != 'windows') || contains(join(github.event.release.assets.*.name, ','), 'latest-mac.yml')
     runs-on: macos-latest

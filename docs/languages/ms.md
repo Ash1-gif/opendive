@@ -22,7 +22,7 @@
 
 ## Muat turun
 
-[OpenDive · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Bina daripada kod sumber](#build-from-source) · [Linux / Omarchy](../linux.md)
+[↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Bina daripada kod sumber](#build-from-source) · [Linux / Omarchy](../linux.md)
 
 **Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 

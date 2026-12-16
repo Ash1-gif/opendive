@@ -6,7 +6,7 @@ OpenDive is an independent project maintained at [elreco/opendive](https://githu
 
 ## Get started
 
-- [Downloads and installation](https://github.com/elreco/opendive#download) — Run from source on macOS, Windows or Linux with Node.js 24 and npm.
+- [Downloads and installation](https://elreco.github.io/opendive/download/) — Get the Windows installer, macOS DMG, Linux AppImage or archives for x64 and ARM64.
 - [Releases](https://github.com/elreco/opendive/releases)
 - [First command](https://github.com/elreco/opendive/blob/main/docs/commands.md) — Choose Skip for now, type `label Hello` and press Enter. Try `open downloads` next. Neither command needs a model or API key.
 - [OpenDive vs. OpenAI Skydive](https://github.com/elreco/opendive#opendive-vs-openai-skydive) — Platforms, access, model choice and screen sharing.

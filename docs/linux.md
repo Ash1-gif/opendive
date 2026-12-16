@@ -1,6 +1,6 @@
 # Linux and Omarchy
 
-OpenDive supports **X11** and **Omarchy with Hyprland** on one active display. The source build adds [GNOME on Wayland](#gnome-on-wayland) support and an opt-in mode for [niri and Sway](#niri-and-sway). Run it as your regular user.
+OpenDive supports **X11** and **Omarchy with Hyprland** on one active display. It also supports [GNOME on Wayland](#gnome-on-wayland) and an opt-in mode for [niri and Sway](#niri-and-sway). Run it as your regular user.
 
 ## 1. Install the desktop tools
 
@@ -23,27 +23,27 @@ For the tray icon, your desktop needs a status notifier host. To save an API key
 
 ## 2. Install OpenDive
 
-Follow the [source setup](../README.md#build-from-source) to run OpenDive. To produce the x64 AppImage and tar.gz, run `npm run dist:linux` on Linux and open the `dist` directory.
+Choose the [Linux download](https://elreco.github.io/opendive/download/#linux) for your processor. Run `uname -m` to check. Use x64 for `x86_64` or ARM64 for `aarch64`. The examples below use x64. Substitute `arm64` for `x64` on ARM. You can also [build from source](../README.md#build-from-source).
 
 ### AppImage with in-app updates
 
 Keep the AppImage in a writable directory. Run these commands from that directory.
 
 ```sh
-chmod +x OpenDive-0.7.0-linux-x64.AppImage
-./OpenDive-0.7.0-linux-x64.AppImage
+chmod +x OpenDive-0.7.1-linux-x64.AppImage
+./OpenDive-0.7.1-linux-x64.AppImage
 ```
 
 Choose **Check for Updates** in the tray or **Settings → Preferences**. You can opt into daily checks on GitHub. OpenDive asks before downloading and before restarting. For the Omarchy bindings below, use the full path to the AppImage in place of `opendive`.
 
 ### tar.gz with manual updates
 
-If your distribution can’t run AppImages, unpack the archive and link the executable. For each update, rebuild from the new source. If `~/.local/bin/opendive` already exists, check where it points before updating it.
+If your distribution can’t run AppImages, unpack the archive and link the executable. For each update, download and unpack the new archive. If `~/.local/bin/opendive` already exists, check where it points before updating it.
 
 ```sh
 mkdir -p ~/.local/opt ~/.local/bin
-tar -xzf OpenDive-0.7.0-linux-x64.tar.gz -C ~/.local/opt
-ln -s ~/.local/opt/OpenDive-0.7.0-linux-x64/opendive ~/.local/bin/opendive
+tar -xzf OpenDive-0.7.1-linux-x64.tar.gz -C ~/.local/opt
+ln -s ~/.local/opt/OpenDive-0.7.1-linux-x64/opendive ~/.local/bin/opendive
 ~/.local/bin/opendive
 ```
 

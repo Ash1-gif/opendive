@@ -22,9 +22,11 @@
 
 ## Download
 
-[Download the source ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Build from source](#build-from-source) · [Releases](https://github.com/elreco/opendive/releases)
+**[Download OpenDive for Windows, macOS or Linux](https://elreco.github.io/opendive/download/)** · [Source ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Build from source](#build-from-source) · [Releases](https://github.com/elreco/opendive/releases)
 
-OpenDive currently ships as source for macOS, Windows and Linux. Install Node.js 24 and npm, extract the ZIP, then run `npm ci` and `npm start` in the project directory. On Linux, install the [desktop tools](docs/linux.md) first.
+Choose an installer or archive for x64 or ARM64. The download page recommends a file when it can identify your processor. Packaged builds include the runtime. On Linux, install the [desktop tools](docs/linux.md) first.
+
+Windows packages are unsigned. The macOS app has an ad hoc signature and is not notarized by Apple. Your system may warn you or block the app. Each release includes SHA-256 checksums.
 
 **Try it without an account or API key.** Choose **Skip for now**, type `label Hello` and press Enter. A label appears on your screen. Next, type `open downloads` to open your Downloads folder. Both commands run on your computer.
 
@@ -32,15 +34,13 @@ OpenDive currently ships as source for macOS, Windows and Linux. Install Node.js
 
 **Using Omarchy?** Follow the [Hyprland guide](docs/linux.md) to float the bar and bind shortcuts to show and stop it. Use one active display on Hyprland. X11 uses `xdotool`.
 
-**Using GNOME on Wayland?** [Build from source and set up the desktop portal](docs/linux.md#gnome-on-wayland). Approve GNOME’s permission dialog when it opens.
+**Using GNOME on Wayland?** [Set up the desktop portal](docs/linux.md#gnome-on-wayland). Approve GNOME’s permission dialog when it opens.
 
-**Using niri or Sway?** The source build has an [experimental mode](docs/linux.md#niri-and-sway) for `scroll`, `screenshot`, `open` and `label` on one active display. Keyboard commands, voice and model requests are disabled.
+**Using niri or Sway?** There’s an [experimental mode](docs/linux.md#niri-and-sway) for `scroll`, `screenshot`, `open` and `label` on one active display. Keyboard commands, voice and model requests are disabled.
 
 ### Updates
 
-On Windows, Mac and Linux AppImage, choose **Check for Updates** from the tray or **Settings → Preferences**. OpenDive asks before downloading and again before restarting. To hear about new releases automatically, turn on **Check GitHub daily for updates**.
-
-Keep the AppImage in a folder you can write to. The Linux archive and source builds open the release page for manual updates.
+Choose **Check for Updates** from the tray or **Settings → Preferences**. Turn on **Check GitHub daily for updates** for automatic checks. Use the [download page](https://elreco.github.io/opendive/download/) for manual updates on Windows, macOS and Linux archives. The Linux AppImage supports in-app updates when a matching update manifest is available. Keep it in a writable folder.
 
 ## Quick start
 

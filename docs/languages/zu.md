@@ -22,7 +22,7 @@
 
 ## Ukulanda
 
-[OpenDive · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Yakha ngekhodi yomthombo](#build-from-source) · [Linux / Omarchy](../linux.md)
+[↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Yakha ngekhodi yomthombo](#build-from-source) · [Linux / Omarchy](../linux.md)
 
 X11 · `xdotool` · [Omarchy / Hyprland](../linux.md)
 

@@ -22,7 +22,7 @@
 
 ## Жүктеп алу
 
-[OpenDive · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Бастапқы кодтан жинау](#build-from-source) · [Linux / Omarchy](../linux.md)
+[↓ OpenDive · Windows / macOS / Linux](https://elreco.github.io/opendive/download/) · [GitHub · ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Бастапқы кодтан жинау](#build-from-source) · [Linux / Omarchy](../linux.md)
 
 **Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 

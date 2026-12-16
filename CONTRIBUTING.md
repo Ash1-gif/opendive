@@ -61,3 +61,12 @@ To publish updates, attach the final packages and the matching platform metadata
 Keep signing credentials out of the repository. For a fork, change the app ID, branding, publisher and update destinations in [package.json](package.json) and [app/updates.js](app/updates.js) before distributing builds.
 
 Contributions are accepted under the [MIT license](LICENSE).
+
+### Desktop downloads
+
+Run **Build desktop downloads** on the release commit. It packages and tests on six native runners. Windows builds are unsigned. The macOS apps use ad hoc signatures without Apple notarization. This workflow only stages artifacts and never publishes to GitHub Releases.
+
+1. Download the artifacts into an empty folder outside the repository with `gh run download RUN_ID -R elreco/opendive -D FOLDER`. Keep the platform subdirectories.
+2. Run `node scripts/prepare-downloads.js FOLDER` on the same version. It checks both AppImage manifests, writes `FOLDER/SHA256SUMS` and updates versioned links and sizes in the download page. Run `npm run check`.
+3. Create a draft release for the exact build commit. Upload the twelve desktop packages, the two Linux manifests and `SHA256SUMS`. Compare each uploaded digest to the local file. Do not publish automatic update manifests for unsigned Windows or ad hoc macOS builds.
+4. Publish the release, then deploy the updated download page. Confirm the direct links return the expected files. All translated guides link to this page.

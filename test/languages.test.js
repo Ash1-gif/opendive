@@ -260,6 +260,10 @@ test("translated READMEs keep installation, provider and support details current
   for (const file of guides) {
     const page = readFileSync(join(root, file), "utf8");
     assert.deepEqual(downloads(page), expected, file);
+    assert.ok(
+      page.includes("https://elreco.github.io/opendive/download/"),
+      file,
+    );
     for (const term of [
       "Check for Updates",
       "npm ci",
