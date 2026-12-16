@@ -112,14 +112,57 @@ module.exports = async function checkControls(bar) {
       await wait(30);
       assert(reviewing());
       if (allow) {
-        ipcMain.emit(
-          "opendive:review",
-          {
-            sender: panel.webContents,
-            senderFrame: panel.webContents.mainFrame,
-          },
-          true,
-        );
+        const accept = () =>
+          ipcMain.emit(
+            "opendive:review",
+            {
+              sender: panel.webContents,
+              senderFrame: panel.webContents.mainFrame,
+            },
+            true,
+          );
+        if (process.platform !== "win32") accept();
+        else {
+          const driver = require("../app/native");
+          const handle = panel.getNativeWindowHandle().readBigUInt64LE();
+          const probe = driver.reviewExposed;
+          try {
+            // A covered preview must reject even trusted IPC. Test this
+            // independently from the runner's desktop and animation timing.
+            driver.reviewExposed = () => false;
+            accept();
+            assert(reviewing(), "Covered panel accepted an approval");
+            driver.reviewExposed = probe;
+            for (let i = 0; i < 40 && !probe(handle); i++) await wait(50);
+            if (!probe(handle)) {
+              const user = require("koffi").load("user32.dll");
+              const desktop = user.func(
+                "void *OpenInputDesktop(unsigned int, int, unsigned int)",
+              )(0, 0, 1);
+              if (desktop) user.func("int CloseDesktop(void *)")(desktop);
+              const active = driver.active();
+              console.log("Review desktop", {
+                inputDesktop: !!desktop,
+                foreground: !!active,
+                visible: panel.isVisible(),
+                bounds: panel.getBounds(),
+              });
+              assert(
+                !desktop && !active,
+                "Preview not exposed on an interactive desktop",
+              );
+              // Session 0 has no input desktop. Only simulate exposure
+              // for this IPC plumbing check, never for a running OpenDive.
+              console.log(
+                "No input desktop. Simulating unobstructed review for IPC test.",
+              );
+              driver.reviewExposed = () => true;
+            }
+            accept();
+          } finally {
+            driver.reviewExposed = probe;
+          }
+        }
       } else controller.abort();
       assert.equal(await approval, allow);
       assert.equal(reviewing(), false);
