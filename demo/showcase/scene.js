@@ -636,7 +636,8 @@ function approve(t, start, mail) {
     : "Dec 12     Studio camera      Amazon     $259.00\nDec 15     Headphones          Amazon       $89.00";
   doc.getElementById("allow").style.filter =
     p > 1.63 ? "brightness(125%)" : "none";
-  hand.hidden = p < 0.75;
+  hand.removeAttribute("hidden");
+  hand.style.display = p < 0.75 ? "none" : "block";
   hand.style.left = 660 + 325 * phase(p, 0.75, 1.59) + "px";
   hand.style.top = 489 - 53 * phase(p, 0.75, 1.59) + "px";
   hand.style.transform =
@@ -706,6 +707,8 @@ function order(t) {
   if (a > 0 && b < 1) layer(sheet, b || a, !b);
   if (b > 0) layer(draft, b, true);
   c.restore();
+  byId("approvalCard").hidden = true;
+  byId("hand").style.display = "none";
   approve(t, 12.73, false);
   approve(t, 19.71, true);
   desk(t);

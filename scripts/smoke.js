@@ -414,12 +414,31 @@ app
     ipcMain.removeHandler("account");
     ipcMain.handle("account", () => [
       { id: "native", audio: true, tiers: [] },
+      ...Array.from({ length: 7 }, (_, i) => ({
+        id: "extra-" + i,
+        audio: false,
+        tiers: [],
+      })),
       { id: "vision", audio: false, tiers: [{ id: "priority", name: "Fast" }] },
     ]);
     await run('$("provider").value="chatgpt";loadProvider()');
     await check(
       '!$("chatVoice").hidden && !$("localVoice").checked && canSpeak()',
     );
+    assert(
+      await run(
+        '$("modelList").options.length === 6 && !$("moreModels").hidden',
+      ),
+    );
+    await run('$("moreModels").click()');
+    assert(await run('$("modelList").options.length === 9'));
+    await run(
+      '$("modelList").value="extra-6";$("modelList").onchange();$("moreModels").click()',
+    );
+    assert(
+      await run('modelId()==="extra-6" && $("modelList").options.length === 6'),
+    );
+    await run('$("moreModels").click()');
     await run(
       '$("modelList").value="vision";$("modelList").onchange();$("speed").value="priority"',
     );
@@ -439,6 +458,14 @@ app
     assert.equal(await run("canSpeak()"), false);
     await run('$("localVoice").click()');
     await check('canSpeak() && $("localPanel").hidden');
+    await run('$("chooseSetup").click();suggest("chat")');
+    await check(
+      '!$("useSetup").disabled && $("guideStatus").textContent.includes("Voice clips")',
+    );
+    await run('$("useSetup").onclick()');
+    await check(
+      'modelId()==="native" && !chatWhisper() && canSpeak() && !$("autoListen").checked && !voice',
+    );
     whisperReady = true;
     await run('$("chooseSetup").click();suggest("chat")');
     await check(

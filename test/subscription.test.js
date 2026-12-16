@@ -524,3 +524,24 @@ test("ChatGPT routes numbered Whisper commands locally", async () => {
   assert.deepEqual(events, ["Local: Show numbers"]);
   assert(!bot.server.messages.some((m) => m.method === "turn/start"));
 });
+
+test("a final Whisper correction carries the active task once and excludes step arguments", async () => {
+  const { voiceRevision } = require("../app/tasks");
+  const { bot, push } = withWhisper(() => "Non, le deuxième");
+  bot.voiceRevision = () =>
+    voiceRevision("Choisis un dossier", [
+      { action: "click", state: "Sent", text: "private" },
+    ]);
+  await bot.voiceReady();
+  push(10, true);
+  push(13);
+  await tick();
+  const call = bot.server.messages.find((m) => m.method === "turn/start");
+  assert(call);
+  const input = JSON.stringify(call.p.input);
+  assert.match(input, /Choisis un dossier/);
+  assert.match(input, /Previously dispatched actions: click/);
+  assert.match(input, /Non, le deuxième/);
+  assert.doesNotMatch(input, /private/);
+  bot.close();
+});

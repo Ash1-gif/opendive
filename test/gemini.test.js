@@ -1018,3 +1018,29 @@ test("only unique, confident, whole lines can refine a label", () => {
   assert.deepEqual(link(copy), { x: 150, y: 200 });
   assert.equal(link([...copy, ...copyLink]), null);
 });
+
+for (const provider of ["gemini", "routerlive"])
+  test(
+    provider +
+      " cancels pending work locally without cancelling the new turn mid-utterance",
+    async (t) => {
+      const { bot, cancelled } = setup(t, provider);
+      await start(bot);
+      bot.audio(Buffer.alloc(bot.rate / 25));
+      const turn = bot.begin();
+      turn.pending = new Set(["one"]);
+      const push = (n) => {
+        for (let i = 0; i < n; i++) bot.audio(Buffer.alloc(bot.rate / 25, 8));
+      };
+      push(3);
+      assert.equal(bot.turn, turn);
+      push(1);
+      assert.equal(bot.turn, null);
+      assert(turn.controller.signal.aborted);
+      const next = bot.begin();
+      next.pending = new Set(["two"]);
+      push(8);
+      assert.equal(bot.turn, next);
+      assert.equal(cancelled(), 1);
+    },
+  );

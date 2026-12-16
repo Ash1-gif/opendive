@@ -27,6 +27,8 @@ In my [changing-screen test](latency.md), Gemini 4 Live took a median **1.31 sec
 
 ### I have a ChatGPT subscription and want quick commands
 
+If Whisper is unavailable, the setup guide looks for a model on your account that accepts both images and audio. **Voice clips · Screen snapshots** sends a clip to ChatGPT after you finish speaking. The following steps use local transcription instead. In either mode, review the recommendation before saving.
+
 1. [Sign in to Codex with ChatGPT](https://developers.openai.com/codex/auth/) or choose **ChatGPT subscription · Codex → Sign in** in OpenDive.
 2. [Start Whisper](#start-whisper) and leave it running. In the guide choose **Quick commands with my ChatGPT plan** and check for **Whisper ready**.
 3. Review **Use local Whisper for voice** and the suggested model. I used [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra). If it’s missing, use a vision model in your account’s list. Whisper provides the transcript, so the model can work without audio input.

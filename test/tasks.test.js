@@ -272,3 +272,137 @@ test("usage from both JSON and streamed replies remains separate from text", asy
   assert.equal(journal.active.tokens, 20);
   assert.equal(journal.active.usd, 0.07);
 });
+
+test("correction context expires and cannot attach to unrelated requests", () => {
+  const { voiceRevision } = require("../app/tasks");
+  let now = 0;
+  const make = () => voiceRevision("old goal", [], () => now);
+  const update = make(),
+    other = make(),
+    expired = make();
+  assert.match(update("Actually, the second one"), /old goal/);
+  assert.equal(update("Non, annule"), "Non, annule");
+  assert.equal(other("Open notes"), "Open notes");
+  assert.equal(other("Non, annule"), "Non, annule");
+  now = 30001;
+  assert.equal(expired("Non, annule"), "Non, annule");
+});
+
+test("compact reads only reuse a complete reviewed snapshot for this window and request", async () => {
+  const { modelTool } = require("../app/cua-actions");
+  const tool = "get_window_state",
+    seen = [];
+  let truncated = false;
+  const cua = {
+    connect: async () =>
+      new Map([[tool, { inputSchema: { properties: { since: {} } } }]]),
+    call: async (_, args) => {
+      seen.push(args.since);
+      return {
+        pid: args.pid,
+        window_id: args.window_id,
+        snapshot_id: "s" + seen.length,
+        tree_markdown: "contents",
+        truncated,
+      };
+    },
+  };
+  const read = (extra = {}, s = signal) =>
+    modelTool(
+      cua,
+      {
+        text: JSON.stringify({
+          tool,
+          arguments: {
+            pid: 1,
+            window_id: 2,
+            include_screenshot: false,
+            ...extra,
+          },
+        }),
+      },
+      s,
+      async (preview) =>
+        assert.equal(preview.includes('"since"'), seen.length === 1),
+    );
+  await read();
+  await read();
+  await read({ window_id: 3 });
+  await read();
+  await read({}, new AbortController().signal);
+  await read({ full_output: true });
+  truncated = true;
+  await read();
+  await read();
+  assert.deepEqual(seen, [
+    undefined,
+    "s1",
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+  ]);
+});
+test("only a precise driver refusal proves that a stale click did not run", async () => {
+  const { Cua } = require("../app/cua");
+  const c = new Cua(".");
+  c.tools = new Map(
+    ["click", "double_click"].map((n) => [n, { inputSchema: {} }]),
+  );
+  const msg =
+    "click refused: the window's tree changed since ui_tree_revision 11 (now 22). Read it again with get_window_state (since: <snapshot_id>) and plan the action from that read.";
+  let text = msg;
+  c.client = {
+    callTool: async () => ({
+      isError: true,
+      content: [{ type: "text", text }],
+    }),
+  };
+  await assert.rejects(c.request("click", {}), { code: "CUA_NO_MOUSE_INPUT" });
+  await assert.rejects(
+    c.request("double_click", {}),
+    (e) => e.code !== "CUA_NO_MOUSE_INPUT",
+  );
+  text = msg + " It may have been sent.";
+  await assert.rejects(
+    c.request("click", {}),
+    (e) => e.code !== "CUA_NO_MOUSE_INPUT",
+  );
+});
+test("catalogs exclude malformed, batch, text-only and tool-less entries", () => {
+  const { codexModels, routerModels } = require("../app/providers");
+  const data = {
+    id: "live-one",
+    architecture: {
+      input_modalities: ["image", "audio"],
+      output_modalities: ["text"],
+    },
+    supported_parameters: ["tools"],
+  };
+  assert.deepEqual(
+    routerModels([
+      null,
+      data,
+      { ...data, id: "offline-batch" },
+      { ...data, supported_parameters: "tools" },
+      {
+        ...data,
+        architecture: {
+          input_modalities: ["image"],
+          output_modalities: ["image"],
+        },
+      },
+      { ...data, architecture: { input_modalities: ["text"] } },
+    ]),
+    [{ id: "live-one", audio: true }],
+  );
+  assert.deepEqual(
+    codexModels([
+      { model: "test", inputModalities: "image" },
+      { model: "good", inputModalities: ["image"], serviceTiers: "invalid" },
+    ]).map((m) => m.id),
+    ["good"],
+  );
+});

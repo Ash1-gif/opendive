@@ -58,7 +58,32 @@ app
     await run(
       `navigator.mediaDevices.getDisplayMedia=()=>Promise.reject(Error('Real capture disabled'));media=async()=>"${image}";document.getElementById('settings').requestSubmit();document.getElementById('secondary').click()`,
     );
+    // Give Windows a real, disposable target instead of relying on whichever
+    // app happens to be behind the setup window during the test.
+    let target;
+    if (process.platform === "win32") {
+      target = new BrowserWindow({ width: 360, height: 240, show: false });
+      await target.loadFile(path.join(__dirname, "../assets/icon.png"));
+      target.show();
+      target.focus();
+    }
     await wait(1500);
+    if (target) {
+      assert(target.isFocused(), "Test target did not gain focus");
+      // A runner can be on an inactive desktop. Exercise the full handoff
+      // only if Windows confirms that this test owns the foreground.
+      const desktop = require("../app/native");
+      if (
+        desktop.active() === target.getNativeWindowHandle().readBigUInt64LE()
+      ) {
+        bar.focus();
+        await wait(200);
+        assert.equal(
+          desktop.active(),
+          bar.getNativeWindowHandle().readBigUInt64LE(),
+        );
+      } else console.log("Background session. Testing provider only.");
+    }
     await run(
       "dive.send('command','Name the color of the sun in this icon in one word. Do not act.')",
     );
@@ -66,6 +91,7 @@ app
       await wait(100);
       const answer = await run('document.getElementById("answer").textContent');
       if (/\b(orange|red|coral|vermilion|amber|gold|yellow)\b/i.test(answer)) {
+        if (target) assert(target.isFocused(), "Target did not regain focus");
         console.log("Received correct icon color");
         await run("dive.send('stop')");
         await wait(100);

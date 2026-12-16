@@ -341,3 +341,79 @@ test("Realtime connection failures use fixed messages without upstream text", ()
     }
   }
 });
+
+test("local speech interrupts once, keeps streaming, and discards late calls", async (t) => {
+  const { client, ws, acted } = setup();
+  t.after(() => client.close());
+  ws.open();
+  await client.ask("Click");
+  const g = client.generation,
+    push = (n) => {
+      for (let i = 0; i < n; i++) client.audio(Buffer.alloc(960, 8));
+    };
+  push(3);
+  assert.equal(client.generation, g);
+  client.audio(Buffer.alloc(960));
+  push(3);
+  assert.equal(client.generation, g);
+  push(5);
+  assert.equal(client.generation, g + 1);
+  assert.equal(ws.sent.filter((x) => x.type === "response.cancel").length, 1);
+  assert.equal(
+    ws.sent.filter((x) => x.type === "input_audio_buffer.append").length,
+    12,
+  );
+  await client.receive({
+    type: "response.done",
+    response: {
+      metadata: { turn: String(g) },
+      status: "completed",
+      output: [
+        {
+          type: "function_call",
+          name: "desktop",
+          call_id: "late",
+          arguments: JSON.stringify({ steps: [{ action: "scroll", dy: 200 }] }),
+        },
+      ],
+    },
+  });
+  assert.deepEqual(acted, []);
+});
+test("speech after response.done cancels remaining desktop work", async (t) => {
+  const { promise, resolve } = Promise.withResolvers();
+  let count = 0;
+  const { client, ws } = setup({
+    act: async () => {
+      count++;
+      await promise;
+    },
+  });
+  t.after(() => client.close());
+  ws.open();
+  await client.ask("two steps");
+  const call = {
+    type: "function_call",
+    name: "desktop",
+    arguments: JSON.stringify({ steps: [{ action: "scroll", dy: 200 }] }),
+  };
+  const done = client.receive({
+    type: "response.done",
+    response: {
+      metadata: { turn: "1" },
+      status: "completed",
+      output: [
+        { ...call, call_id: "one" },
+        { ...call, call_id: "two" },
+      ],
+    },
+  });
+  await tick();
+  assert.equal(count, 1);
+  assert.equal(client.pending, false);
+  for (let i = 0; i < 4; i++) client.audio(Buffer.alloc(960, 8));
+  resolve();
+  await done;
+  assert.equal(count, 1);
+  assert.equal(ws.sent.filter((x) => x.type === "response.create").length, 1);
+});
