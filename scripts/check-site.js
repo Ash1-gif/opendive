@@ -6,6 +6,7 @@ const dir = path.join(__dirname, "../docs");
 const base = "https://elreco.github.io/opendive/";
 const read = (f) => fs.readFileSync(path.join(dir, f), "utf8");
 const manifest = read("sitemap.xml");
+assert.match(read("indexnow.txt").trim(), /^[a-f0-9]{32}$/);
 const sitemap = [...manifest.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
 const pages = new Map(),
   titles = new Set(),
@@ -75,6 +76,9 @@ for (const file of fs.readdirSync(dir, { recursive: true })) {
   pages.set(url, { ids, refs, html });
 }
 assert.deepEqual([...pages.keys()].sort(), sitemap.sort());
+const guide = read("llms.txt");
+for (const url of sitemap)
+  assert(guide.includes("(" + url + ")"), "Missing from llms.txt: " + url);
 const visited = new Set();
 let count = 0;
 function visit(url) {

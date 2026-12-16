@@ -139,8 +139,12 @@ function publish(
     about: app,
   };
   if (!slug || slug === "fr/") {
+    meta("og:locale:alternate", lang === "fr" ? "en_US" : "fr_FR");
     tags.push(
       links(),
+      '<link rel="preload" as="font" type="font/woff2" crossorigin href="' +
+        rel +
+        'fonts/instrument-serif-italic.woff2">',
       '<link rel="preload" as="image" href="' +
         rel +
         'coast.svg" fetchpriority="high">',

@@ -21,6 +21,7 @@ OpenDive 1.0.0 ships with Cua Driver 0.76.3 for native desktop actions. The app 
 
 ## Get started
 
+- [OpenDive homepage](https://elreco.github.io/opendive/) — Desktop control, demos and common questions.
 - [Downloads and installation](https://elreco.github.io/opendive/download/) — Get the Windows installer, macOS DMG, Linux AppImage or archives for x64 and ARM64.
 - [Releases](https://github.com/elreco/opendive/releases)
 - [First command](https://github.com/elreco/opendive/blob/main/docs/commands.md) — Choose Skip for now, type `label Hello` and press Enter. Try `open downloads` next. Neither command needs a model or API key.
@@ -43,9 +44,7 @@ OpenDive 1.0.0 ships with Cua Driver 0.76.3 for native desktop actions. The app 
 ## Project resources
 
 - [Setup, models and troubleshooting in 74 languages](https://github.com/elreco/opendive/blob/main/docs/languages/README.md)
-- [Voice setup and historical scroll benchmark](https://github.com/elreco/opendive/blob/main/docs/fast-voice.md) — Gemini Live, local Whisper with a ChatGPT subscription, and offline vision.
 - [Where the milliseconds go in OpenDive](https://elreco.github.io/opendive/inside-opendive/) — Architecture, local and hosted latency, live streaming and interactive pointing results.
-- [Local setup](https://github.com/elreco/opendive/blob/main/docs/local.md) — Ollama, MonstarX Studio, Whisper and MiniCPM Live.
 - [Latency results and methodology](https://github.com/elreco/opendive/blob/main/docs/latency.md)
 - [API cost estimates](https://github.com/elreco/opendive/blob/main/docs/costs.md)
 - [Linux setup for X11, Omarchy and GNOME on Wayland](https://github.com/elreco/opendive/blob/main/docs/linux.md)
