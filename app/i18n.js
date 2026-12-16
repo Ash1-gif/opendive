@@ -338,6 +338,13 @@ const korean = {
   "Run command": "명령 실행",
   "End voice": "음성 종료",
   "Sharing mic + screen": "마이크 및 화면 공유 중",
+  "Starting mic…": "마이크 시작 중…",
+  "Voice stopped. Check your microphone and try again, or type a command.":
+    "음성 입력이 중지되었습니다. 마이크를 확인하고 다시 시도하거나 명령을 입력해 주세요.",
+  "Whisper didn’t recognize a command. Try again or type it.":
+    "Whisper가 명령을 인식하지 못했습니다. 다시 말하거나 직접 입력해 주세요.",
+  "The response from {provider} ended early. Check your connection.":
+    "{provider} 응답이 중간에 끊겼습니다. 네트워크 연결을 확인하세요.",
   Listening: "듣는 중",
   Working: "작업 중",
   "Tray only": "트레이에서만 열기",
@@ -718,6 +725,13 @@ const simplifiedChinese = {
   "Run command": "执行指令",
   "End voice": "结束语音",
   "Sharing mic + screen": "正在共享麦克风和屏幕",
+  "Starting mic…": "正在启动麦克风…",
+  "Voice stopped. Check your microphone and try again, or type a command.":
+    "语音输入已停止。请检查麦克风后重试，或输入指令。",
+  "Whisper didn’t recognize a command. Try again or type it.":
+    "Whisper 未能识别指令。请再说一次或输入指令。",
+  "The response from {provider} ended early. Check your connection.":
+    "{provider} 的回复中断了。请检查网络连接。",
   Listening: "正在监听",
   Working: "正在处理",
   "Tray only": "仅通过托盘打开",
@@ -1198,6 +1212,13 @@ const traditionalChinese = {
   "Run command": "執行指令",
   "End voice": "結束語音",
   "Sharing mic + screen": "正在分享麥克風與螢幕",
+  "Starting mic…": "正在啟動麥克風…",
+  "Voice stopped. Check your microphone and try again, or type a command.":
+    "語音輸入已停止。請檢查麥克風後再試一次，或輸入指令。",
+  "Whisper didn’t recognize a command. Try again or type it.":
+    "Whisper 無法辨識指令。請再說一次或輸入指令。",
+  "The response from {provider} ended early. Check your connection.":
+    "{provider} 的回覆中斷了。請檢查網路連線。",
   Listening: "正在聆聽",
   Working: "正在處理",
   "Tray only": "僅從系統匣開啟",

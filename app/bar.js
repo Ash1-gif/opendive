@@ -25,6 +25,8 @@ function applyLanguage(settings) {
   refresh();
 }
 let voice = false,
+  audioReady = false,
+  audioTimer,
   muted = false,
   folded = false,
   busy = false,
@@ -147,7 +149,9 @@ function refresh() {
       : voice
         ? muted
           ? "Mic off"
-          : wording?.listening || tr("Listening")
+          : audioReady
+            ? wording?.listening || tr("Listening")
+            : tr("Starting mic…")
         : "";
   $("compactText").textContent = voice
     ? $("sharingMode").textContent
@@ -173,8 +177,10 @@ $("answer").addEventListener("click", (e) => {
   e.preventDefault();
   if (e.isTrusted) dive.invoke("replyLink", link.href).catch(fail);
 });
-let whisperAttempt = 0;
-function status(text, whisperHelp = false) {
+let whisperAttempt = 0,
+  startErrorTimer;
+function status(text, whisperHelp = false, streaming = false) {
+  if (text) clearTimeout(startErrorTimer);
   if (
     folded &&
     text &&
@@ -186,6 +192,7 @@ function status(text, whisperHelp = false) {
   $("whisperHelp").hidden = !whisperHelp;
   $("whisperCheck").disabled = false;
   const answer = $("answer");
+  answer.setAttribute("aria-busy", String(streaming));
   const { scrollTop, scrollHeight, clientHeight } = answer;
   const atBottom = scrollHeight - clientHeight - scrollTop <= 1;
   listeningMessage = text === "Listening…" || text === tr("Listening…");
@@ -197,7 +204,7 @@ function status(text, whisperHelp = false) {
         ? wording.done
         : text;
   if (reply !== previousReply || !answer.textContent)
-    renderReply(answer, reply);
+    renderReply(answer, reply, reply.startsWith(previousReply));
   syncResponse();
   // Keep the reader's place only while the same reply is growing or finishing.
   answer.scrollTop =
@@ -252,6 +259,8 @@ function releaseDisplay() {
   opening = null;
 }
 function reset() {
+  clearTimeout(audioTimer);
+  audioReady = false;
   playback.stop();
   release();
   context?.close();
@@ -282,13 +291,30 @@ async function startVoice(automatic) {
   }
   stream = mic;
   for (const track of mic.getAudioTracks()) track.enabled = !muted;
-  stream.getAudioTracks()[0].onended = () => {
-    if (stream === mic) dive.send("stop");
-  };
-  context = new AudioContext({ sampleRate: session.rate || 24000 });
+  function audioFailed() {
+    if (v !== version) return;
+    dive.send("stop", "microphone");
+    reset();
+  }
+  const track = mic.getAudioTracks()[0];
+  if (!track || track.readyState === "ended") return audioFailed();
+  track.onended = audioFailed;
+  // The worklet produces frames even when the track is muted. One deadline
+  // detects device stalls without starting a timer for every audio block.
+  let lastBlock = performance.now();
+  function checkAudio() {
+    if (v !== version) return;
+    const remaining = 5000 - (performance.now() - lastBlock);
+    if (remaining <= 0) return audioFailed();
+    audioTimer = setTimeout(checkAudio, remaining);
+  }
+  checkAudio();
+  const rate = session.rate || 24000;
+  context = new AudioContext({ sampleRate: rate });
   await context.audioWorklet.addModule("audio.js");
   if (v !== version) return;
   const processor = new AudioWorkletNode(context, "pcm");
+  processor.onprocessorerror = audioFailed;
   const source = context.createMediaStreamSource(stream);
   source.connect(processor).connect(context.destination);
   // Sample the same microphone locally. No second stream, timer or playback.
@@ -304,6 +330,12 @@ async function startVoice(automatic) {
   let paint = false;
   processor.port.onmessage = (e) => {
     if (!voice || v !== version) return;
+    if (e.data?.byteLength !== rate / 25) return audioFailed();
+    lastBlock = performance.now();
+    if (!audioReady) {
+      audioReady = true;
+      refresh();
+    }
     // Keep synthesized replies out of a non-Live microphone turn.
     if (!playback.reading) dive.send("audio", e.data);
     paint = !paint;
@@ -333,6 +365,7 @@ $("command").onsubmit = async (e) => {
   if (!$("settings").hidden) return;
   if (!input.value.trim()) input.value = "";
   if (input.value.trim()) {
+    clearTimeout(startErrorTimer);
     preview("");
     dive.send("command", input.value);
     input.value = "";
@@ -346,6 +379,7 @@ $("command").onsubmit = async (e) => {
 let starting;
 async function beginVoice(automatic = false) {
   if (starting === version) return;
+  clearTimeout(startErrorTimer);
   const requested = (starting = version);
   try {
     if (!prefs?.onboarded) {
@@ -358,7 +392,7 @@ async function beginVoice(automatic = false) {
     // A cancelled start must never shut down the next recording.
     if (requested !== version) return;
     dive.send("stop");
-    setTimeout(() => fail(e), 60);
+    startErrorTimer = setTimeout(() => fail(e), 60);
   } finally {
     if (starting === requested) starting = undefined;
   }
@@ -505,6 +539,9 @@ dive.on("ui", async (name, data) => {
       if (data) playback.stop();
       $("approval").hidden = !data;
       syncResponse();
+      break;
+    case "previewReply":
+      status(data, false, true);
       break;
     case "status":
       status(data);

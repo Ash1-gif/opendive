@@ -804,6 +804,16 @@ app
     );
     const untrusted =
       '<img src="bad" onerror="alert(1)"> [bad](javascript:alert) [file](file:///local) ![test](https://example.com/x.png) [spoof](https://user@example.com)';
+    await run(
+      'status("**Result**\\n\\nBon",false,true); window.stableBlock=$("answer").firstChild; status("**Result**\\n\\nBonjour",false,true)',
+    );
+    assert(
+      await run(
+        '$("answer").firstChild===window.stableBlock && $("answer").getAttribute("aria-busy")==="true" && $("answer").textContent.endsWith("Bonjour")',
+      ),
+    );
+    await run('status("**Result**\\n\\nBonjour")');
+    assert(await run('$("answer").getAttribute("aria-busy")==="false"'));
     await run("status(" + JSON.stringify(untrusted) + ")");
     assert(
       await run(

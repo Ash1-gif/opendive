@@ -96,9 +96,13 @@ function loadBar(options = {}) {
   class AudioWorkletNode {
     constructor() {
       this.port = {};
+      sandbox.processor = this;
     }
   }
   const sandbox = {
+    performance,
+    setTimeout: options.setTimeout || (() => 0),
+    clearTimeout,
     document,
     ResizeObserver: class {
       observe() {}
@@ -142,6 +146,7 @@ function loadBar(options = {}) {
   vm.runInNewContext(source, sandbox, { filename: "bar.js" });
   return {
     elements,
+    processor: () => sandbox.processor,
     escape: () => document.onkeydown({ key: "Escape" }),
     micBands: sandbox.micBands,
     sent,
@@ -176,6 +181,16 @@ test("the bar distinguishes live sharing from snapshots while speaking and stops
     await ui("reset");
     assert.equal(elements.get("sharing").hidden, true);
   }
+});
+test("the microphone reports real audio readiness and stops on an invalid frame", async () => {
+  const { elements, submit, sent, processor } = loadBar();
+  await submit();
+  assert.equal(elements.get("state").textContent, "Starting mic…");
+  processor().port.onmessage({ data: new ArrayBuffer(960) });
+  assert.equal(elements.get("state").textContent, "Listening");
+  processor().port.onmessage({ data: new ArrayBuffer(2) });
+  assert.deepEqual(sent.at(-1), ["stop", "microphone"]);
+  assert.equal(elements.get("sharing").hidden, true);
 });
 test("the microphone display follows speech frequencies and rests in silence", () => {
   const { micBands } = loadBar();

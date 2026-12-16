@@ -80,6 +80,18 @@ class MiniCPM {
         )
           return;
         this.missed = 0;
+        if (
+          this.emitted &&
+          (event.kind === "listen" ||
+            (event.type === "response.done" &&
+              this.response === event.response_id))
+        ) {
+          this.emitted = false;
+          if (this.status && this.caption?.trim())
+            this.done(this.caption.trim(), true);
+          this.caption = "";
+          if (event.kind !== "listen") return;
+        }
         if (event.kind === "listen") {
           this.caption = "";
           this.emitted = false;
@@ -94,19 +106,12 @@ class MiniCPM {
             this.caption = (this.caption + event.text).slice(-3000);
           return;
         }
-        // Some builds send only a final answer. Others split speech across chunks.
-        if (
-          event.type === "response.done" &&
-          this.emitted &&
-          this.response === event.response_id
-        ) {
-          this.emitted = false;
-          return;
-        }
+        // The caption is provisional until the server ends the response.
         this.emitted = event.type === "response.output.delta";
         this.response = event.response_id;
         this.caption = ((this.caption || "") + event.text).slice(-3000);
-        this.done(this.caption.trim());
+        if (this.emitted && this.status) this.status(this.caption.trim(), true);
+        else this.done(this.caption.trim(), !this.emitted);
       });
     });
   }

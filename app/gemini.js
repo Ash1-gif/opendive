@@ -418,7 +418,7 @@ class Gemini {
     }
     if (e.delta) {
       turn.reply += e.delta;
-      this.status(turn.reply);
+      this.status(turn.reply, true);
       // Audio playback can outlast the transcript by more than a second.
       if (!turn.previewed && !turn.rounds && turn.reply.trim()) {
         turn.previewed = true;

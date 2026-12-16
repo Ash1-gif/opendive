@@ -1,6 +1,6 @@
 // Model replies are untrusted. Only build the elements listed below. No HTML
 // parser, remote images, custom attributes, forms or automatic navigation.
-function renderReply(root, value) {
+function renderReply(root, value, growing = false) {
   const doc = root.ownerDocument;
   const make = (tag) => doc.createElement(tag);
   const inline = {
@@ -91,7 +91,25 @@ function renderReply(root, value) {
       const fragment = doc.createDocumentFragment();
       append(fragment, marked.lexer(text, { gfm: true, breaks: true }));
       if (fragment.textContent.trim()) {
-        root.replaceChildren(fragment);
+        // Keep completed paragraphs in place while the last one grows.
+        // Re-evaluate the whole document for late Markdown definitions.
+        if (growing) {
+          let old = root.firstChild;
+          while (
+            old &&
+            fragment.firstChild &&
+            old.isEqualNode(fragment.firstChild)
+          ) {
+            old = old.nextSibling;
+            fragment.firstChild.remove();
+          }
+          while (old) {
+            const next = old.nextSibling;
+            old.remove();
+            old = next;
+          }
+          root.append(fragment);
+        } else root.replaceChildren(fragment);
         return;
       }
     } catch {

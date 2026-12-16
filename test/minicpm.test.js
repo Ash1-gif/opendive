@@ -100,3 +100,19 @@ test("MiniCPM preserves whitespace between caption deltas without repeating a pa
 
   assert.deepEqual(done, ["Hello", "Hello world", "Hello world\nNext line"]);
 });
+
+test("MiniCPM streams captions but only requests narration once at the end", async (t) => {
+  const { client, ws } = await connected();
+  t.after(() => client.close());
+  const preview = [],
+    answers = [];
+  client.status = (s) => preview.push(s);
+  client.done = (s, read) => answers.push([s, read]);
+  for (const text of ["Bon", "jour", " à tous"])
+    ws.receive({ type: "response.output.delta", response_id: "r1", text });
+  assert.deepEqual(preview, ["Bon", "Bonjour", "Bonjour à tous"]);
+  assert.equal(answers.length, 0);
+  ws.receive({ type: "response.done", response_id: "r1" });
+  ws.receive({ type: "response.done", kind: "listen" });
+  assert.deepEqual(answers, [["Bonjour à tous", true]]);
+});

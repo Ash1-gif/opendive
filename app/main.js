@@ -209,7 +209,8 @@ let config = {},
   startedAtLogin = false;
 const ui = (name, data) =>
   bar && !bar.isDestroyed() && bar.webContents.send("ui", name, data);
-const status = (text) => ui("status", text);
+const replies = require("./reply-stream")(ui);
+const status = replies.status;
 const primary = () => screen.getPrimaryDisplay();
 // On GNOME the person picks which display to share.
 const shared = () => {
@@ -685,6 +686,7 @@ function readAnswer(raw, mode) {
     });
 }
 function cancel() {
+  replies.cancel();
   silenceReader();
   // Whisper interrupts at speech onset, before we know the next command.
   guard.reset(numbers.active);
@@ -1199,7 +1201,8 @@ function connect() {
     },
     act: (steps, localOnly) =>
       act(steps, !!localOnly && !steps.some((s) => needsReview(s))),
-    done: (message) => finish(message, mode),
+    done: (message, answer = false) =>
+      finish(message, answer ? mode : undefined),
     preview: () => visibility?.restore(),
     error: (message) => {
       stop(message);
@@ -1211,11 +1214,14 @@ function connect() {
       )
         ui("reconnect");
     },
-    status: (text) => {
-      busy = true;
-      ui("busy", true);
-      watchEscape();
-      status(text);
+    status: (text, streaming = false) => {
+      if (!busy) {
+        busy = true;
+        ui("busy", true);
+        watchEscape();
+      }
+      if (streaming) replies.preview(text);
+      else status(text);
     },
     frame: async (background = false) => {
       const token = epoch;
@@ -1319,7 +1325,15 @@ ipcMain.on("resize", (event, height, settings, folded = false) => {
   foldedBar = folded === true;
   position(height);
 });
-ipcMain.on("stop", () => stop());
+ipcMain.on("stop", (event, reason) => {
+  if (event.sender === bar?.webContents && reason === "microphone")
+    return stop(
+      tr(
+        "Voice stopped. Check your microphone and try again, or type a command.",
+      ),
+    );
+  stop();
+});
 ipcMain.on("quit", (event) => {
   if (event.sender === bar?.webContents) app.quit();
 });
