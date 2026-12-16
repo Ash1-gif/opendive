@@ -29,8 +29,8 @@ Choose the [Linux download](https://elreco.github.io/opendive/download/#linux) f
 Keep the AppImage in a writable directory. Run these commands from that directory.
 
 ```sh
-chmod +x OpenDive-1.0.1-linux-x64.AppImage
-./OpenDive-1.0.1-linux-x64.AppImage
+chmod +x OpenDive-1.0.3-linux-x64.AppImage
+./OpenDive-1.0.3-linux-x64.AppImage
 ```
 
 Choose **Check for Updates** in the tray or **Settings → Preferences**. You can opt into daily checks on GitHub. OpenDive asks before downloading and before restarting. For the Omarchy bindings below, use the full path to the AppImage in place of `opendive`.
@@ -41,8 +41,8 @@ If your distribution can’t run AppImages, unpack the archive and link the exec
 
 ```sh
 mkdir -p ~/.local/opt ~/.local/bin
-tar -xzf OpenDive-1.0.1-linux-x64.tar.gz -C ~/.local/opt
-ln -s ~/.local/opt/OpenDive-1.0.1-linux-x64/opendive ~/.local/bin/opendive
+tar -xzf OpenDive-1.0.3-linux-x64.tar.gz -C ~/.local/opt
+ln -s ~/.local/opt/OpenDive-1.0.3-linux-x64/opendive ~/.local/bin/opendive
 ~/.local/bin/opendive
 ```
 
@@ -142,4 +142,4 @@ If you use display scaling, check that the pointer lands where you expect. **Sto
 
 - **The bar or pointer is misplaced.** The bar uses XWayland for positioning. On Hyprland, OpenDive reads the display size and cursor position with `hyprctl` and uses Cua for desktop actions. See [Omarchy bindings](https://github.com/basecamp/omarchy/blob/master/config/hypr/bindings.lua) and [Hyprland dispatchers](https://wiki.hypr.land/configuring/core/dispatchers/).
 - **Typing, clicking or capture fails.** Check Cua permissions and compositor support. Hyprland screenshots require `grim`. Screen recording uses Electron and may require desktop portal support.
-- **An app won’t open.** Check the name under **Settings → Preferences → Browse apps**. Enter the exact display name or launch it there.
+- **An app won’t open.** Check the name under **Settings → Preferences → Apps & tools → Applications**. Enter the exact display name or launch it there.

@@ -11,7 +11,7 @@ body:
     attributes:
       label: Which version of OpenDive and which desktop are you using?
       description: Include your OS, processor architecture, desktop session and display scale if you know them.
-      placeholder: OpenDive 0.7.0, Omarchy, x64, Hyprland, one display at 125%
+      placeholder: OpenDive 1.0.3, Omarchy, x64, Hyprland, one display at 125%
     validations:
       required: true
   - type: dropdown

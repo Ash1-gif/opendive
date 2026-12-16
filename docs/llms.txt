@@ -4,7 +4,7 @@
 
 OpenDive is an independent project maintained at [elreco/opendive](https://github.com/elreco/opendive). You can use it without an OpenDive account or a ChatGPT subscription. Built-in commands run locally. Hosted models may use a subscription allowance or incur API charges.
 
-OpenDive 1.0.0 bundles Cua Driver 0.76.3. In standard mode it is the only engine for app launches and mouse and keyboard input. Built-in commands and AI requests use the same driver. OpenDive manages approvals, screen capture, voice, annotations and folder shortcuts. The experimental niri and Sway mode uses wlrctl for scrolling and disables AI and voice. The app uses the permissions of your session. Elevated windows on Windows and some Wayland sessions restrict interaction. Screen and audio sharing depend on the provider. Press Stop to end the session. The 266 ms scroll measurement predates the Cua Driver integration and is not a benchmark for version 1.0.0.
+OpenDive 1.0.3 bundles Cua Driver 0.76.3. In standard mode it is the only engine for app launches and mouse and keyboard input. Built-in commands and AI requests use the same driver. OpenDive manages approvals, screen capture, voice, annotations and folder shortcuts. On Windows, an identified button can receive a background click through a matching Cua element token. Other standard clicks use desktop coordinates. The experimental niri and Sway mode uses wlrctl for scrolling and disables AI and voice. The app uses the permissions of your session. Elevated windows on Windows and some Wayland sessions restrict interaction. Screen and audio sharing depend on the provider. Press Stop to end the session. The 266 ms scroll measurement predates the Cua Driver integration.
 
 ## Site guides
 

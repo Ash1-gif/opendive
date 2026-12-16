@@ -34,7 +34,11 @@ function save(f, s) {
 const clean = (s) =>
   s.replace(/\s*<!-- site:start -->[\s\S]*?<!-- site:end -->/g, "");
 const original = (slug) => clean(read("docs/" + slug + "index.html"));
-const home = original("");
+const { version } = require("../package.json");
+const home = original("").replace(
+  /"softwareVersion": "\d+\.\d+\.\d+"/,
+  '"softwareVersion": "' + version + '"',
+);
 const data = JSON.parse(
   home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1],
 )["@graph"];
@@ -488,9 +492,14 @@ const map = [...pages]
   );
 save(
   "llms.txt",
-  read("docs/llms.txt").replace(
-    /(?:## Site guides[\s\S]+?)?## Get started/,
-    "## Site guides\n\n" + map.join("\n") + "\n\n## Get started",
-  ),
+  read("docs/llms.txt")
+    .replace(
+      /OpenDive \d+\.\d+\.\d+ bundles Cua Driver/,
+      "OpenDive " + version + " bundles Cua Driver",
+    )
+    .replace(
+      /(?:## Site guides[\s\S]+?)?## Get started/,
+      "## Site guides\n\n" + map.join("\n") + "\n\n## Get started",
+    ),
 );
 console.log(pages.size + " pages, " + Object.keys(movies).length + " videos");

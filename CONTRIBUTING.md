@@ -28,7 +28,7 @@ Two optional tests contact providers. `npm run test:chatgpt` sends a fixed quest
 | --- | --- |
 | Command recognition, tool contract and batch validation | [commands.js](app/commands.js) |
 | Window lifecycle, interruption and action execution | [main.js](app/main.js) |
-| Desktop drivers | [native.js](app/native.js) and [linux.js](app/linux.js) |
+| Cua Driver and desktop input | [cua.js](app/cua.js), [cua-actions.js](app/cua-actions.js) and [the input audit](docs/desktop-input-audit.md) |
 | Renderer and trusted bridge | [bar.js](app/bar.js) and [preload.js](app/preload.js) |
 | Audio and speech boundaries | [audio.js](app/audio.js) and [speech.js](app/speech.js) |
 | Model sessions | [gemini.js](app/gemini.js), [gemini-wire.js](app/gemini-wire.js), [codex.js](app/codex.js), [realtime.js](app/realtime.js), [local-vision.js](app/local-vision.js), [minicpm.js](app/minicpm.js) and [openrouter.js](app/openrouter.js) |
@@ -36,6 +36,8 @@ Two optional tests contact providers. `npm run test:chatgpt` sends a fixed quest
 | Icons and banner | Edit the SVG files, then run `npm run assets` |
 
 ## Before opening a pull request
+
+Read the [community guidelines](CODE_OF_CONDUCT.md). Create a topic branch and open a pull request against `main`. Keep it up to date with `main`, resolve review threads and wait for the Windows, macOS and Linux checks before merging. For security reports use the [private reporting channel](SECURITY.md).
 
 - Describe what changed, which OS you tried it on and what you couldn’t test. Call out new dependencies, permissions and network destinations.
 - Keep built-in commands independent of the model. If you measured a speedup, include the machine, sample count, timing boundaries and whether the app or model connection was already running.

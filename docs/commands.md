@@ -56,7 +56,7 @@ OpenDive stores names and step templates as plain text in `workflows.json` in it
 | Type | Result |
 | --- | --- |
 | `open chrome` · `open calculator` · `open notes` | Ask Cua Driver to launch a known application on your system. |
-| `open Firefox` · `ouvre Firefox` | Use an installed application's display name. Find the name in **Settings → Preferences → Browse apps**. |
+| `open Firefox` · `ouvre Firefox` | Use an installed application's display name. Find the name in **Settings → Preferences → Apps & tools → Applications**. |
 | `open downloads` · `open my pictures folder` | Open a standard folder in the system file manager. Desktop, Documents and Videos also work. The command accepts only these five folder names. |
 
 ## Move around

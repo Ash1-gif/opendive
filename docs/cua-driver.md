@@ -5,8 +5,8 @@ OpenDive 1.0 includes [Cua Driver 0.76.3](https://github.com/trycua/cua/releases
 ## Try it locally
 
 1. Choose **Skip for now** or stop any live voice session.
-2. Open **Settings → Preferences → Browse apps**. Search for a familiar app and note its exact display name. You can launch it from this list.
-3. Return to the command bar. Type `open Firefox` if Firefox is listed, or use another name from the list. French commands like `ouvre Firefox` also work. Choose an entry manually if several apps have the same name.
+2. Type `open Firefox` if installed, or try `open browser`. On Windows the latter uses your HTTPS default. French commands such as `ouvre Firefox` also work.
+3. If an app name is ambiguous, **Settings → Preferences → Apps & tools → Applications** lets you find it manually. The overview checks the driver connection and loads no installed app list.
 4. Type `scroll down` with the pointer over a long page. Use **Stop** in the bar or tray to interrupt an action. Completed actions stay in effect.
 
 ## How requests reach the desktop
@@ -40,11 +40,15 @@ See the [command dispatcher](../app/main.js), [Cua action mapping](../app/cua-ac
 
 ## What happens when a click changes windows?
 
-On Windows, OpenDive 1.0.2 can use a [Cua element token](https://cua.ai/docs/cua-driver/reference/mcp-tools/click-and-type) for a single click at the center of an identified button. A local Cua window snapshot must match the reviewed process, window, role, name and physical bounds. The element must support invocation. The driver receives its token and tree revision with background delivery. OpenDive rechecks the approved target before dispatch.
+On Windows, OpenDive 1.0.3 can use a [Cua element token](https://cua.ai/docs/cua-driver/reference/mcp-tools/click-and-type) for a single click at the center of an identified button. A local Cua window snapshot must match the reviewed process, window, role, name and physical bounds. The element must support invocation. The driver receives its token and tree revision with background delivery. OpenDive rechecks the approved target before dispatch.
 
 Other standard clicks, including right-clicks and double-clicks, use desktop coordinates. The [Windows driver checks foreground before and after sending input](https://github.com/trycua/cua/blob/cua-driver-rs-v0.76.3/libs/cua-driver/rust/crates/platform-windows/src/input/mouse.rs#L676-L825). A refusal before input means no click was sent. A warning after dispatch means the click may already have taken effect. Check the destination window before trying again, especially for payments and messages.
 
 When a standard model click changes the foreground window, OpenDive drops queued actions and the previous screenshot. The model must inspect a new screen before acting again. A local command reports the transition. A saved workflow stops at the transition. OpenDive never retries a failed background click as a desktop click.
+
+## Why can typing pause?
+
+For standard Windows typing and sensitive shortcuts, OpenDive can compare a focused edit field, button or combo box before and after review. It checks a local identifier, position and nearby pixels. This check reads no field value. The shared screen image can still contain text. A different target stops input. If Windows cannot identify a supported field at the start, the broader screen comparison still applies.
 
 ## Cursor and voice
 
@@ -54,7 +58,7 @@ Under **Settings → Preferences**, use **Show agent cursor**, **Cursor theme** 
 
 ## Advanced tools
 
-In **Browse apps → Advanced tools**, the list comes from the running driver's MCP catalog. Select a tool to inspect its schema. Try `check_permissions` with `{}` and review the request before running it. Results in this window stay separate from the model conversation. Tools can change files and applications. Avoid commands you do not understand.
+In **Apps & tools → Advanced tools**, the list comes from the running driver's MCP catalog. Select a tool to inspect its schema. Try `check_permissions` with `{}` and review the request before running it. Results in this window stay separate from the model conversation. Tools can change files and applications. Avoid commands you do not understand.
 
 The model can discover tools and request an individual call. OpenDive asks for approval before execution and can return text from the result to the provider. Scripts, batched steps, raw executable launches, configuration changes and some other operations are reserved for manual use. A model can request an installed app by display name. OS permission checks still apply to every route.
 
@@ -78,3 +82,7 @@ npm start
 The staging script downloads the official archive for the target platform and verifies its pinned SHA-256 digest. The driver check starts a local session, inspects the catalog and permissions, and checks theme selection. It can install the bundled theme in Cua’s user theme store. No model key is required.
 
 The Windows packaging workflow also runs `node scripts/start.js scripts/check-windows-focus.js`. Run it on an isolated interactive Windows desktop. It sends real clicks to a test button in a separate process and checks that the destination takes focus and the button receives exactly one click per case. The test uses simulated approval and screen frames. It does not exercise a live model or an elevated application.
+
+If GitHub's hosted Windows ARM64 session cannot bring the test window forward, the workflow reports a warning. In that case it checks refusal before desktop dispatch and requires exactly one background click on the test process. A successful background check leaves foreground transfer unverified on that runner.
+
+See the [desktop input audit](desktop-input-audit.md) for reproduction steps, evidence and remaining coverage gaps.
