@@ -46,11 +46,14 @@ for (const file of fs.readdirSync(dir, { recursive: true })) {
   if (file === path.join("download", "index.html")) {
     const items = page.mainEntity.itemListElement;
     assert.equal(items.length, 12);
-    for (const i of items)
+    assert.equal(new Set(items.map((item) => item.url)).size, 12);
+    for (const i of items) {
       assert(
         i.url.includes("/v" + require("../package.json").version + "/"),
         i.url,
       );
+      assert(html.includes('href="' + i.url + '"'), "Missing link: " + i.url);
+    }
   }
   for (const node of graph.filter(
     (n) => n["@type"] === "VideoObject" && n.transcript,

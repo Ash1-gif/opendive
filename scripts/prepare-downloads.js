@@ -56,8 +56,9 @@ async function prepare(folder) {
             assert.ok(info.includes(key), manifest + " expected " + key);
           }
         }
+        // The JSON-LD download list also contains the URL, before the anchor.
         const start = html.indexOf(
-          "/releases/download/v" + version + "/" + name + '"',
+          `href="https://github.com/elreco/opendive/releases/download/v${version}/${name}"`,
         );
         assert.ok(start >= 0, "Missing direct link for " + name);
         const left = html.lastIndexOf("<a", start);
