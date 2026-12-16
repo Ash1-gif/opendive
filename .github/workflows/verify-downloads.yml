@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   mac:
-    if: (github.event_name == 'workflow_dispatch' && inputs.platform != 'windows') || contains(join(github.event.release.assets.*.name, ','), '-mac-arm64.')
+    if: (github.event_name == 'workflow_dispatch' && inputs.platform != 'windows') || contains(join(github.event.release.assets.*.name, ','), 'latest-mac.yml')
     runs-on: macos-latest
     timeout-minutes: 10
     steps:
@@ -45,7 +45,7 @@ jobs:
           codesign --verify --strict "$prefix.dmg"
           xcrun stapler validate "$prefix.dmg"
   windows:
-    if: (github.event_name == 'workflow_dispatch' && inputs.platform != 'mac') || contains(join(github.event.release.assets.*.name, ','), '-win-x64-Setup.exe')
+    if: (github.event_name == 'workflow_dispatch' && inputs.platform != 'mac') || contains(join(github.event.release.assets.*.name, ','), 'latest.yml')
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
