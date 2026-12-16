@@ -191,7 +191,7 @@ These are medians from real API calls with generated speech. Setup happens once 
 
 ### How fast are local models?
 
-I asked each model to point at seven controls in the [original screenshots](docs/benchmarks/screenshots/). The clock starts with an image in memory and stops when OpenDive has checked the proposed mark. Every attempt counts, including misses.
+I asked each model to point at seven controls in the [benchmark screens](docs/benchmarks/README.md). The clock starts with an image in memory and stops when OpenDive has checked the proposed mark. Every attempt counts, including misses.
 
 | Vision model | Median wait | Points inside the control |
 | --- | ---: | ---: |
@@ -332,7 +332,9 @@ npm start
 
 If you try OpenDive on a new desktop, I’d love to hear which shortcuts worked and whether the clicks landed where you expected. [Report a bug](https://github.com/elreco/opendive/issues/new?template=bug.yml) or [find your way around the code](CONTRIBUTING.md).
 
-OpenDive is an independent fork of [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors. The engineering article, measurements and original demo footage come from that project. The videos have been edited for OpenDive. Historical test screenshots retain their original branding.
+## Credits
+
+OpenDive is an independent fork of [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors. The engineering article, measurements and original demo footage come from that project. The videos have been edited for OpenDive. The interactive article uses OpenDive illustrations. The original model inputs are isolated in the test fixtures.
 
 ## License
 

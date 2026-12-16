@@ -1,8 +1,8 @@
 # OpenDive test data
 
-These measurements and their original screenshot fixtures come from [Opensky](https://github.com/saadkamal/opensky). Keep the original pixels for reproducible scoring. See the [current OpenDive gallery](../../README.md#inside-opendive) for the application’s appearance.
+The [original test inputs](../../test/fixtures/pointing/) preserve the exact pixels shown to the models. The [interactive article](https://elreco.github.io/opendive/inside-opendive/#try-title) plots the saved results on OpenDive illustrations with the same dimensions and target positions. These illustrations are never sent to the models. [Credits](../../README.md#credits).
 
-[Methods and limits](../latency.md) · [Scoring code](../../scripts/results.js) · [Original screenshots](screenshots/) · [Local setup](../local.md)
+[Methods and limits](../latency.md) · [Scoring code](../../scripts/results.js) · [Current interface](../../README.md#inside-opendive) · [Local setup](../local.md)
 
 Run `npm run results` from the project root. No API calls or model downloads. Each JSONL file has one JSON object per line. Times are milliseconds. In the pointing files, `point` is in 0–1000 coordinates and `box` is in original PNG pixels. The original `hit` flags use the first version of the test, which misplaced the checkbox. The scorer applies the [corrected reference rectangle](../latency.md#pointing-at-controls) without changing the logs. An unanswered question counts as a miss.
 

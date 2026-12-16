@@ -2,7 +2,7 @@
 // the app window and must never be used to re-score a historical run.
 const path = require("node:path");
 const fixture = (name) =>
-  path.join(__dirname, "../docs/benchmarks/screenshots", name + ".png");
+  path.join(__dirname, "../test/fixtures/pointing", name + ".png");
 const controls = [
   ["permissions", "Start listening button", [644, 1039, 884, 1115]],
   ["connect", "Permissions tab", [348, 196, 613, 262]],

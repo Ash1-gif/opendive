@@ -6,13 +6,13 @@
 
 Say **“Scroll down.”** Now say **“Point to the mute button.”**
 
-They sound like equally small requests. On my Mac, the first one took about a third of a second after I stopped talking. The second needs a picture. When I timed that part separately on seven controls in OpenDive’s own interface, even the quickest local model I tried took over a second.
+They sound like equally small requests. On my Mac, the first one took about a third of a second after I stopped talking. The second needs a picture. When I timed that part separately on seven controls in the original benchmark, even the quickest local model I tried took over a second.
 
-That difference changed how I built [OpenDive](https://github.com/elreco/opendive), an open-source app for controlling a Mac, Windows or Linux desktop by voice or text. Before I send anything to a model, I want to know whether the computer already has enough information to do the job.
+That difference shaped the architecture of [OpenDive](https://github.com/elreco/opendive), an open-source app for controlling a Mac, Windows or Linux desktop by voice or text. Before I send anything to a model, I want to know whether the computer already has enough information to do the job.
 
 I got interested in this after watching [OpenAI’s Skydive demo](https://openai.com/index/meet-skydive/). The part I kept coming back to was the timing. If a menu opens while I’m still describing what I want, can the assistant see the new choices? And if I reach for the mouse halfway through, will it get out of my way?
 
-I built OpenDive with **[GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) in Codex**. Astra wrote the desktop app and the test harnesses, helped me debug the streaming connections and packaged the builds. The model you use inside OpenDive is up to you.
+I built the original app with **[GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) in Codex**. Astra wrote the desktop app and the test harnesses, helped me debug the streaming connections and packaged the builds. The model you use inside OpenDive is up to you.
 
 ## First, decide what needs a screenshot
 
@@ -24,7 +24,7 @@ Here’s the whole action OpenDive prepares for “scroll down” on a local voi
 { "action": "scroll", "dy": 600 }
 ```
 
-For a typed command, the [command parser](https://github.com/saadkamal/opensky/blob/562f9ff8ee2e910bfa512b6d2f682ea8f16e34c2/app/commands.js) can produce that object immediately. For local speech, Whisper transcribes the audio first. Once the transcript matches a built-in command, we’re done with the model work. No screenshot. No second request. The same trick works for “open calculator.”
+For a typed command, the [command parser](https://github.com/elreco/opendive/blob/main/app/commands.js) can produce that object immediately. For local speech, Whisper transcribes the audio first. Once the transcript matches a built-in command, we’re done with the model work. No screenshot. No second request. The same trick works for “open calculator.”
 
 “Point to the mute button” needs a picture. Even if I know you’re on a call, I don’t know which app you’re using, where the toolbar is, or whether the little microphone is visible. On the Ollama and Studio connections, that wording asks for one pair of coordinates. OpenDive puts a label there. The model can’t turn that particular request into a click.
 
@@ -32,11 +32,11 @@ For a typed command, the [command parser](https://github.com/saadkamal/opensky/b
 
 ### What happens inside the app
 
-The bar is a small Electron window. Its renderer handles the input, microphone and screen capture. The [preload bridge](https://github.com/saadkamal/opensky/blob/562f9ff8ee2e910bfa512b6d2f682ea8f16e34c2/app/preload.js) limits which messages it can exchange with the main process. The [main process](https://github.com/saadkamal/opensky/blob/562f9ff8ee2e910bfa512b6d2f682ea8f16e34c2/app/main.js) owns the session, reads saved keys, selects a provider and decides when to run actions. A separate transparent window draws labels, boxes and lines.
+The bar is a small Electron window. Its renderer handles the input, microphone and screen capture. The [preload bridge](https://github.com/elreco/opendive/blob/main/app/preload.js) limits which messages it can exchange with the main process. The [main process](https://github.com/elreco/opendive/blob/main/app/main.js) owns the session, reads saved keys, selects a provider and decides when to run actions. A separate transparent window draws labels, boxes and lines.
 
 I use one coordinate system across providers. The top left is `[0, 0]` and the bottom right is `[1000, 1000]`. A point halfway across and a quarter of the way down is `[500, 250]`, whatever the screenshot resolution. OpenDive maps that back to the primary display and handles OS scaling before it moves the pointer.
 
-The last few inches are platform-specific. [Mac and Windows](https://github.com/saadkamal/opensky/blob/562f9ff8ee2e910bfa512b6d2f682ea8f16e34c2/app/native.js) use native input APIs through Koffi. [Linux](https://github.com/saadkamal/opensky/blob/562f9ff8ee2e910bfa512b6d2f682ea8f16e34c2/app/linux.js) uses `xdotool` on X11. On [Omarchy](https://github.com/elreco/opendive/blob/main/docs/linux.md), the Hyprland integration uses `grim` for capture and compositor commands for input. I’d stick to one active display there.
+The last few inches are platform-specific. [Mac and Windows](https://github.com/elreco/opendive/blob/main/app/native.js) use native input APIs through Koffi. [Linux](https://github.com/elreco/opendive/blob/main/app/linux.js) uses `xdotool` on X11. On [Omarchy](https://github.com/elreco/opendive/blob/main/docs/linux.md), the Hyprland integration uses `grim` for capture and compositor commands for input. I’d stick to one active display there.
 
 The bar itself caused one of the most annoying bugs. It could cover the very button I wanted to click. OpenDive now checks whether the target overlaps the unfocused bar, hides it if necessary and brings it back without stealing focus. The tray still has Stop. Spending 35 ms letting the bar disappear is a good trade if it means the click lands in the right window.
 
@@ -46,7 +46,7 @@ The bar itself caused one of the most annoying bugs. It could cover the very but
 
 I used an Apple M3 Max with 48 GB of unified memory, macOS 27.2.1 and a synthetic voice. I fed the same recording through the real local client at speaking speed. Instead of scrolling a real page, the test recorded the action that would have gone to the desktop driver. That let me check the direction, amount and number of screenshots on every trial.
 
-The audio worklet delivers 20 ms blocks. The [speech detector](https://github.com/saadkamal/opensky/blob/562f9ff8ee2e910bfa512b6d2f682ea8f16e34c2/app/speech.js) keeps a short prefix so it doesn’t lose the first syllable. On the local route, 13 quiet blocks end the utterance. That means **260 ms of the wait is deliberate**. It gives you a moment to pause without splitting your sentence.
+The audio worklet delivers 20 ms blocks. The [speech detector](https://github.com/elreco/opendive/blob/main/app/speech.js) keeps a short prefix so it doesn’t lose the first syllable. On the local route, 13 quiet blocks end the utterance. That means **260 ms of the wait is deliberate**. It gives you a moment to pause without splitting your sentence.
 
 | Local Whisper test | First command | Next five commands, in order | Warm median |
 | --- | ---: | --- | ---: |
@@ -61,7 +61,7 @@ For a lower bound on the UI work, I had the test submit `label Hello` once, then
 
 [Skydive](https://learn.chatgpt.com/docs/features/skydive) keeps receiving video and audio while it acts. I couldn’t find a public OpenAI API that exposes that same desktop session. The [computer use API](https://developers.openai.com/api/docs/guides/tools-computer-use) lets a developer build a loop that takes screenshots and performs actions. Signing into ChatGPT through Codex gives OpenDive a way to send a voice clip and screenshot after a pause.
 
-**Gemini Live** gets closer to what I wanted to test. A WebSocket carries audio throughout the session. A separate [screen loop](https://github.com/saadkamal/opensky/blob/562f9ff8ee2e910bfa512b6d2f682ea8f16e34c2/app/gemini.js) samples the primary screen, skips identical background images and allows only one capture at a time. While an action runs, audio and screen updates can keep flowing.
+**Gemini Live** gets closer to what I wanted to test. A WebSocket carries audio throughout the session. A separate [screen loop](https://github.com/elreco/opendive/blob/main/app/gemini.js) samples the primary screen, skips identical background images and allows only one capture at a time. While an action runs, audio and screen updates can keep flowing.
 
 There’s a catch. [Google limits the video stream to one frame per second](https://aistudio.google.com/docs/live-api/capabilities#send-video). A menu could open and close between two samples. Asking the browser for 24 frames a second locally doesn’t change what the model receives.
 
@@ -92,7 +92,7 @@ I wanted the model to get the new picture in a way that made its relationship to
 
 ## Which local model found the button fastest?
 
-I picked seven visible controls from the app’s own screenshots, including a tab, a small settings icon and a checkbox. Each model got one warm-up request, then the same seven images with a prompt asking for the center of a named control. Each had to give one coordinate pair. I counted a hit if it fell inside the control’s rectangle.
+I picked seven visible controls from the benchmark screenshots, including a tab, a small settings icon and a checkbox. Each model got one warm-up request, then the same seven images with a prompt asking for the center of a named control. Each had to give one coordinate pair. I counted a hit if it fell inside the control’s rectangle.
 
 The timer includes checking the local server and model, sending the request, generating the coordinates and validating the response. I left image capture and drawing outside it. These are typed requests on prepared PNGs. If you speak the request, transcription takes additional time.
 
@@ -108,7 +108,7 @@ The timer includes checking the local server and model, sending the request, gen
 
 I’d start with **Qwen3-VL 2B** for this job. That’s why it’s the new Ollama default. Gemma 3 finished quickly too, but six of its seven points were outside the target. I’d hesitate to turn any of these scores into a prediction about someone else’s apps. Seven controls in the same interface is a small test.
 
-I also tried shrinking the screenshots. At 480 pixels on the long edge, the 2B model lost one of the seven targets and took 1.92 seconds at the median. Different system load and JPEG encoding make it hard to isolate the cause. I left the original images in the benchmark. [See the smaller-image trials and repeat runs](https://github.com/elreco/opendive/blob/main/docs/benchmarks/README.md).
+I also tried shrinking the screenshots. At 480 pixels on the long edge, the 2B model lost one of the seven targets and took 1.92 seconds at the median. Different system load and JPEG encoding make it hard to isolate the cause. The benchmark preserves the original inputs. The interactive figure reproduces their layout in OpenDive colors. [See the smaller-image trials and repeat runs](https://github.com/elreco/opendive/blob/main/docs/benchmarks/README.md).
 
 ### Four models missed the same checkbox. Or so I thought.
 
@@ -122,13 +122,13 @@ I measured the checkbox again in Electron and checked that the new capture match
 
 The four points were inside the actual checkbox. I fixed the [scorer](https://github.com/elreco/opendive/blob/main/scripts/pointing.js), kept the [original responses and flags](https://github.com/elreco/opendive/tree/main/docs/benchmarks), and rescored the saved points. No model got a second guess. Gemma’s score stayed at 1/7. You can check the correction with `npm run results`.
 
-[Inspect all 35 predictions on the original screenshots in the interactive edition →](https://elreco.github.io/opendive/inside-opendive/#try-title)
+[Explore all 35 predictions on OpenDive illustrations using the original pixel grid →](https://elreco.github.io/opendive/inside-opendive/#try-title)
 
 <!-- explorer -->
 
 ## Can one local model listen and watch?
 
-**MiniCPM-o 4.5 can.** I added a local server to [MonstarX Studio](https://github.com/saadkamal/monstarx-studio/blob/main/docs/opensky.md) that accepts a second of 16 kHz microphone audio and one JPEG at a time. It keeps receiving input while it answers. You don’t need Whisper or another language model for this mode.
+**MiniCPM-o 4.5 can.** I added a [local server for MonstarX Studio](https://github.com/elreco/opendive/blob/main/docs/local.md#minicpm-live) that accepts a second of 16 kHz microphone audio and one JPEG at a time. It keeps receiving input while it answers. You don’t need Whisper or another language model for this mode.
 
 I asked “What color is the big circle now?” and changed the circle two seconds into the question. In each session I ran six eight-second trials with a mix of red, green and blue. The timer started at the last voiced 20 ms block and stopped at the first nonempty text. The wait for the next one-second packet counts.
 

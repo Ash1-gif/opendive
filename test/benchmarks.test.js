@@ -70,3 +70,34 @@ test("timings use the two middle values for an even number of runs", () => {
     1159.5,
   );
 });
+
+test("the public explorer uses OpenDive artwork on the recorded pixel grid", () => {
+  const path = require("node:path");
+  const preview = require("../scripts/pointing-preview");
+  const article = (...parts) =>
+    fs.readFileSync(
+      path.join(__dirname, "../docs/inside-opendive", ...parts),
+      "utf8",
+    );
+  const html = article("index.html");
+  const data = JSON.parse(
+    html.match(
+      /<script id="observations" type="application\/json">(.*?)<\/script>/,
+    )[1],
+  );
+  assert.match(article("explorer.js"), /"samples\/" \+ screen \+ "\.svg"/);
+  assert.equal(data.length, controls.length);
+  for (const [i, [screen, target, box]] of controls.entries()) {
+    const png = fs.readFileSync(fixture(screen));
+    const width = png.readUInt32BE(16);
+    const height = png.readUInt32BE(20);
+    const svg = article("samples", screen + ".svg");
+    assert.equal(svg, preview(screen, width, height));
+    assert.match(svg, /OpenDive/);
+    const trials = vision.map(([name, label]) => ({
+      label,
+      ...pointing(name).results[i],
+    }));
+    assert.deepEqual(data[i], { screen, target, box, width, height, trials });
+  }
+});

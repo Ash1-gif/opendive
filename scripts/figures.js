@@ -197,7 +197,7 @@ function checkbox() {
     text(
       32,
       457,
-      "Blue marks are the four Qwen predictions. Two fell on exactly the same pixel.",
+      "Coral dots show four Qwen predictions. Two landed on the same pixel.",
       20,
       gray,
     ),

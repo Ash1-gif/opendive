@@ -64,14 +64,19 @@ const slugs = [
   "stop",
   "next",
 ];
+const preview = require("./pointing-preview");
+fs.mkdirSync(path.join(folder, "samples"), { recursive: true });
 const data = controls.map(([screen, target, box], index) => {
   const file = fs.readFileSync(fixture(screen));
+  const width = file.readUInt32BE(16);
+  const height = file.readUInt32BE(20);
+  save("samples/" + screen + ".svg", preview(screen, width, height));
   return {
     screen,
     target,
     box,
-    width: file.readUInt32BE(16),
-    height: file.readUInt32BE(20),
+    width,
+    height,
     trials: vision.map(([name, label]) => ({
       label,
       ...pointing(name).results[index],
@@ -81,7 +86,7 @@ const data = controls.map(([screen, target, box], index) => {
 const explore = `<section class="explorer" aria-labelledby="try-title" hidden>
  <div class="kicker">Interactive figure</div>
  <h3 id="try-title">Where did the model point?</h3>
- <p>Pick a screenshot and a model. The blue dot is the saved answer. The green outline is the control I asked it to find.</p>
+ <p>Pick a target and a model. The coral dot shows the recorded prediction. The green outline marks the target. These OpenDive illustrations use the original pixel grid.</p>
  <div class="selectors">
  <label>Target<select id="screen">${data.map(({ target }, i) => `<option value="${i}"${i === 2 ? " selected" : ""}>${target}</option>`).join("")}</select></label>
  <label>Model<select id="model">${vision.map(([, label], i) => `<option value="${i}">${label}</option>`).join("")}</select></label>
@@ -126,7 +131,7 @@ save(
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icon.svg">
 <link rel="stylesheet" href="post.css">
-<script defer src="explorer.js"></script>
+<script defer src="explorer.js?v=2"></script>
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description, author: { "@type": "Person", name: "Saad Kamal", url: "https://github.com/saadkamal" }, datePublished: "2026-12-15", image: url + "cover.png", url, mainEntityOfPage: url })}</script>
 </head>
 <body>
