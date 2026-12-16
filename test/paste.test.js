@@ -46,8 +46,9 @@ function place(data) {
     },
   };
 }
-const run = (places, send = async () => {}) =>
-  paste("سلام", { places, ClipboardItem, send, limit: 50 });
+// Use the real clipboard deadline in success cases, even on busy VM runners.
+const run = (places, send = async () => {}, limit) =>
+  paste("سلام", { places, ClipboardItem, send, limit });
 
 test("paste, then restore every format of both clipboards", async () => {
   const files = {
@@ -173,7 +174,7 @@ test("write nothing unless every clipboard can be saved", async () => {
       [broken, healthy],
     ])
       await assert.rejects(
-        run(places, async () => (sent = true)),
+        run(places, async () => (sent = true), 50),
         /nothing was pasted/,
         name,
       );

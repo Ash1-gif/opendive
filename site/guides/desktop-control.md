@@ -25,13 +25,13 @@ For speech, check microphone access separately in **Settings → Permissions**. 
 
 ## How can I see the AI cursor?
 
-Under **Settings → Preferences**, enable **Show agent cursor** and choose a cursor theme. **Slower mouse movement** makes a path easier to follow. The indicator can disappear between actions. The system pointer can move, and a window can come to the front.
+Under **Settings → Preferences**, enable **Show agent cursor** and choose a cursor theme. **Slower agent cursor** makes a path easier to follow. The indicator can disappear between actions. The system pointer can move, and a window can come to the front.
 
 ## Why did a click pause?
 
 - **The target changed near the click.** OpenDive checks the screen again after a brief pause. If it still cannot verify the target, it stops before sending the click. Wait for the screen to settle, check the intended control and ask again.
 - **Target looks different.** If the same verified control changes appearance, OpenDive can show an updated preview for a single click. Check the marker and approve only if the action still matches your request. The second preview appears before any click is sent.
-- **Pointer moved.** OpenDive detected motion during a task. If you use a controller, check for stick drift and review **Pointer tolerance**. Larger movements can still pause the action.
+- **Pointer moved.** **Adaptive** lets you move the mouse while the model thinks or Cua clicks a verified button in the background. Movement can still interrupt desktop input, especially a click or scroll at the current pointer. Choose **Controller** under **Pointer tolerance** for stick drift.
 - **Waiting for approval.** Bring OpenDive forward from the tray and inspect the proposed target before choosing **Allow once**. Cancel if the target or text looks wrong.
 
 ## What does Stop do?

@@ -52,9 +52,11 @@ For standard Windows typing and sensitive shortcuts, OpenDive can compare a focu
 
 ## Cursor and voice
 
-Under **Settings → Preferences**, use **Show agent cursor**, **Cursor theme** and **Slower mouse movement**. Choose **OpenDive · Sunset** or **Cua · Original**. Cua renders the pointer where the session supports it. The indicator does not guarantee independent input or background interaction. An action can still move your pointer or bring an app forward.
+**Adaptive** is the default pointer tolerance. Motion alone during model inference or a verified background button click does not interrupt the request. Input that depends on the original cursor position can still pause. Other modes keep their movement limits. Cua controls the visual glide separately. Keep using Stop to interrupt a task.
 
-**Speak replies** plays the audio returned by Gemini Live, OpenRouter Live or the OpenAI Realtime API. It starts off. Enable it before connecting and ask a question that needs a spoken answer. Local commands and other connections keep text feedback. Use headphones to limit microphone echo. Stop interrupts playback. Provider audio charges may apply. See [Gemini Live](https://ai.google.dev/gemini-api/docs/live-guide) and [OpenAI Realtime conversations](https://developers.openai.com/api/docs/guides/realtime-conversations).
+Under **Settings → Preferences**, use **Show agent cursor**, **Cursor theme** and **Slower agent cursor**. Choose **OpenDive · Sunset** or **Cua · Original**. Cua renders the pointer where the session supports it. The indicator does not guarantee independent input or background interaction. An action can still move your pointer or bring an app forward.
+
+**Speak replies** plays the audio returned by Gemini Live, OpenRouter Live or the OpenAI Realtime API. It is on by default. Change it in **Settings → Connection**. A previous explicit off setting is preserved. Choose a voice below the model for direct Gemini Live or OpenAI Realtime. OpenRouter Live chooses its own default voice. Local commands and other connections keep text feedback. Use headphones to limit microphone echo. Stop interrupts playback. Provider audio charges may apply. See [Gemini Live](https://ai.google.dev/gemini-api/docs/live-guide) and [OpenAI Realtime conversations](https://developers.openai.com/api/docs/guides/realtime-conversations).
 
 ## Advanced tools
 

@@ -3,6 +3,15 @@ const byId = (id) => document.getElementById(id);
 const samples = JSON.parse(byId("observations").textContent);
 const screenPicker = byId("screen");
 const modelPicker = byId("model");
+const illustrations = new Map([
+  ["command", "samples/command.svg"],
+  ["connect", "samples/connect.svg"],
+  ["gemini", "samples/gemini.svg"],
+  ["listening", "samples/listening.svg"],
+  ["openrouter", "samples/openrouter.svg"],
+  ["permissions", "samples/permissions.svg"],
+  ["preferences", "samples/preferences.svg"],
+]);
 function drawPoint() {
   const { screen, target, box, width, height, trials } =
     samples[screenPicker.value];
@@ -12,7 +21,8 @@ function drawPoint() {
   const sample = byId("sample");
   sample.style.width = Math.min(510, (460 * width) / height) + "px";
   sample.style.aspectRatio = width + " / " + height;
-  img.src = "samples/" + screen + ".svg";
+  if (!illustrations.has(screen)) throw Error("Unknown illustration");
+  img.src = illustrations.get(screen);
   img.alt = "OpenDive illustration showing the " + target;
   const position = (el, left, top) => {
     el.style.left = (100 * left) / width + "%";

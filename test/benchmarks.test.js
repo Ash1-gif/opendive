@@ -85,9 +85,17 @@ test("the public explorer uses OpenDive artwork on the recorded pixel grid", () 
       /<script id="observations" type="application\/json">(.*?)<\/script>/,
     )[1],
   );
-  assert.match(article("explorer.js"), /"samples\/" \+ screen \+ "\.svg"/);
+  const explorer = article("explorer.js");
+  assert.match(explorer, /img\.src = illustrations\.get\(screen\)/);
+  const illustrations = new Map(
+    [...explorer.matchAll(/\["([a-z]+)", "(samples\/[a-z]+\.svg)"\]/g)].map(
+      ([, key, src]) => [key, src],
+    ),
+  );
+  assert.equal(illustrations.size, new Set(data.map((row) => row.screen)).size);
   assert.equal(data.length, controls.length);
   for (const [i, [screen, target, box]] of controls.entries()) {
+    assert.equal(illustrations.get(screen), "samples/" + screen + ".svg");
     const png = fs.readFileSync(fixture(screen));
     const width = png.readUInt32BE(16);
     const height = png.readUInt32BE(20);

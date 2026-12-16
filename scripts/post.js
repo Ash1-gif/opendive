@@ -147,7 +147,7 @@ save(
 <link rel="icon" href="../icon.svg">
 <link rel="stylesheet" href="post.css">
 <link rel="stylesheet" href="../navigation.css">
-<script defer src="explorer.js?v=3"></script>
+<script defer src="explorer.js?v=4"></script>
 <script defer src="../navigation.js"></script>
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description, author: { "@type": "Organization", name: "OpenDive contributors", url: repo }, editor: { "@type": "Person", name: "Alexandre Le Corre", url: "https://github.com/elreco" }, datePublished: "2026-12-15", dateModified: "2026-12-16", image: url + "cover.png", url, mainEntityOfPage: url })}</script>
 </head>

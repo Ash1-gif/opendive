@@ -16,13 +16,8 @@ async function render() {
   });
   await w.loadFile(path.join(__dirname, "index.html"));
   const run = (s) => w.webContents.executeJavaScript(s);
-  const images = ["skyline", "icon"].map(
-    (n) =>
-      "data:image/svg+xml;base64," +
-      fs.readFileSync(path.join(__dirname, "../../docs", n + ".svg"), "base64"),
-  );
   await run(
-    `Promise.all([...document.images].map((im,i)=>{im.src=${JSON.stringify(images)}[i];return im.decode()})).then(()=>Promise.all([document.fonts.load('600 32px DM'), document.fonts.load('italic 64px Instrument')])).then(()=>true)`,
+    `Promise.all([...document.images].map(im => im.decode())).then(()=>Promise.all([document.fonts.load('600 32px DM'), document.fonts.load('italic 64px Instrument')])).then(()=>true)`,
   );
   const keys = [
     [2.1, "Press space"],

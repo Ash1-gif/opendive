@@ -30,7 +30,7 @@
 <link rel="icon" href="../icon.svg">
 <link rel="stylesheet" href="post.css">
 <link rel="stylesheet" href="../navigation.css">
-<script defer src="explorer.js?v=3"></script>
+<script defer src="explorer.js?v=4"></script>
 <script defer src="../navigation.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Where the milliseconds go in OpenDive","description":"How OpenDive routes commands to Cua Driver, shares screen updates and checks targets. Explore earlier latency measurements with Whisper, Gemini Live and local models.","author":{"@type":"Organization","name":"OpenDive contributors","url":"https://github.com/elreco/opendive"},"editor":{"@type":"Person","name":"Alexandre Le Corre","url":"https://github.com/elreco"},"datePublished":"2026-12-15","dateModified":"2026-12-16","image":"https://elreco.github.io/opendive/inside-opendive/cover.png","url":"https://elreco.github.io/opendive/inside-opendive/","mainEntityOfPage":"https://elreco.github.io/opendive/inside-opendive/"}</script>
 </head>
@@ -217,7 +217,7 @@
 <p>I’d start with <strong>Qwen3-VL 2B</strong> for this job. That’s why it’s the new Ollama default. Gemma 3 finished quickly too, but six of its seven points were outside the target. I’d hesitate to turn any of these scores into a prediction about someone else’s apps. Seven controls in the same interface is a small test.</p>
 <p>I also tried shrinking the screenshots. At 480 pixels on the long edge, the 2B model lost one of the seven targets and took 1.92 seconds at the median. Different system load and JPEG encoding make it hard to isolate the cause. The benchmark preserves the original inputs. The interactive figure reproduces their layout in OpenDive colors. <a href="https://github.com/elreco/opendive/blob/main/docs/benchmarks/README.md">See the smaller-image trials and repeat runs</a>.</p>
 <h3>Four models missed the same checkbox. Or so I thought.</h3>
-<p>The first results said 6/7 for every Qwen model. Every one missed <strong>Slower mouse movement</strong>. When I looked at the coordinates, the answers were almost on top of each other. That seemed worth checking.</p>
+<p>The first results said 6/7 for every Qwen model. Every one missed <strong>Slower agent cursor</strong>. When I looked at the coordinates, the answers were almost on top of each other. That seemed worth checking.</p>
 <p>The 2B model returned <code>[894, 634]</code>. On the 960 × 1070 image, that’s pixel <code>[858, 678]</code>. Here’s the problem with my original test.</p>
 <figure><img src="checkbox.svg" alt="A magnified coordinate plot. The measured checkbox covers rows 664 to 697. The original scoring box started at row 694, below every Qwen prediction."></figure>
 <p>I measured the checkbox again in Electron and checked that the new capture matched the original PNG byte for byte. The top was at <strong>664.44 pixels</strong>. My scoring box started at <strong>694</strong>. I’d put the target about 30 pixels too low.</p>

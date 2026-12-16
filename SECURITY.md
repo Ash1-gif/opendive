@@ -53,7 +53,7 @@ In standard mode, [Cua Driver](docs/cua-driver.md) is the only engine for app la
 
 **Apps & tools → Advanced tools** lets you run individual driver tools after inspecting their arguments. They may execute scripts, read private data or modify files. Manual tool results are displayed locally. A model-requested raw tool call requires approval even in Never ask mode. Its text result may be sent to the model. Scripts, batched steps, executable paths and some configuration operations are reserved for manual use. Native tool calls have their own semantics and may operate on an entire window or app. Only approve calls you understand.
 
-**Speak replies** is off by default. Supported Live providers can stream audio as well as a transcript. Anyone nearby can hear playback. Consider headphones and check your provider’s audio rates.
+**Speak replies** is on by default for Gemini Live, OpenRouter Live and OpenAI Realtime. An explicit off setting is preserved. Anyone nearby can hear responses, including answers to typed requests. Disable playback in **Settings → Connection** before working with private information. Check your provider’s audio rates. The microphone meter uses the existing local audio stream.
 
 Replies support Markdown. Raw HTML is displayed as text, remote images are never loaded, and HTTP or HTTPS links require confirmation before they open in the default browser. Check the destination in the dialog.
 

@@ -139,6 +139,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
+    "parse5": "8.1.1",
     "prettier": "^3.10.3"
   },
   "dependencies": {

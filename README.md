@@ -1,5 +1,7 @@
 <p align="center">
   <a href="https://elreco.github.io/opendive/"><img src="docs/banner.png" width="600" alt="OpenDive — Your desktop, by voice or text."></a>
+  <br>
+  <a href="https://apps.microsoft.com/detail/9PC95D0GF9H9"><img src="docs/ms-store.svg" width="161" height="44" alt="Get OpenDive from Microsoft Store"></a>
 </p>
 
 # OpenDive — an open-source alternative to OpenAI Skydive
@@ -22,9 +24,11 @@
 
 **[Cua Driver](docs/cua-driver.md) is the only engine for app launches, mouse and keyboard input in standard mode.** Built-in commands and model requests share it. OpenDive handles voice, screen capture, approvals and folder shortcuts. The [experimental niri and Sway mode](docs/linux.md#niri-and-sway) handles scrolling separately.
 
-Type `open Firefox` in the command bar. OpenDive uses Cua Driver automatically. **Settings → Preferences → Apps & tools** is optional. Enable **Speak replies** for Gemini Live, OpenRouter Live or the OpenAI Realtime API. Provider audio charges may apply.
+Type `open Firefox` in the command bar. OpenDive uses Cua Driver automatically. **Settings → Preferences → Apps & tools** is optional. Spoken replies are on by default for Gemini Live, OpenRouter Live and OpenAI Realtime. Choose a voice or switch off **Speak replies** under **Settings → Connection**. Provider audio charges may apply.
 
 ## Download
+
+On Windows, [install from Microsoft Store](https://apps.microsoft.com/detail/9PC95D0GF9H9) for Store-managed updates. Store releases may arrive later than GitHub releases.
 
 **[Download OpenDive for Windows, macOS or Linux](https://elreco.github.io/opendive/download/)** · [Source ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Build from source](#build-from-source) · [Releases](https://github.com/elreco/opendive/releases)
 

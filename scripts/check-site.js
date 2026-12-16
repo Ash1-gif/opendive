@@ -2,6 +2,15 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const assert = require("node:assert/strict");
+const { parse } = require("parse5");
+// Inspect text nodes in the page body. Do not interpret metadata, scripts
+// or stylesheets as user-facing copy.
+function pageText(node) {
+  if (node.nodeName === "#text") return node.value;
+  if (["head", "style", "script", "template"].includes(node.nodeName))
+    return "";
+  return (node.childNodes || []).map(pageText).join(" ");
+}
 const dir = path.join(__dirname, "../docs");
 const base = "https://elreco.github.io/opendive/";
 const read = (f) => fs.readFileSync(path.join(dir, f), "utf8");
@@ -15,7 +24,7 @@ for (const file of fs.readdirSync(dir, { recursive: true })) {
   if (path.basename(file) !== "index.html") continue;
   const url = base + file.replaceAll("\\", "/").slice(0, -10);
   const html = read(file);
-  const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const visible = pageText(parse(html));
   assert(visible.includes("Cua Driver"), file + " missing driver information");
   assert(!/\bxdotool\b/i.test(visible), file + " outdated input instructions");
   const one = (regex) => {
