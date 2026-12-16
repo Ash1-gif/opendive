@@ -30,8 +30,8 @@ Choose the [Linux download](https://elreco.github.io/opendive/download/#linux) f
 Keep the AppImage in a writable directory. Run these commands from that directory.
 
 ```sh
-chmod +x OpenDive-0.7.3-linux-x64.AppImage
-./OpenDive-0.7.3-linux-x64.AppImage
+chmod +x OpenDive-0.7.5-linux-x64.AppImage
+./OpenDive-0.7.5-linux-x64.AppImage
 ```
 
 Choose **Check for Updates** in the tray or **Settings → Preferences**. You can opt into daily checks on GitHub. OpenDive asks before downloading and before restarting. For the Omarchy bindings below, use the full path to the AppImage in place of `opendive`.
@@ -42,8 +42,8 @@ If your distribution can’t run AppImages, unpack the archive and link the exec
 
 ```sh
 mkdir -p ~/.local/opt ~/.local/bin
-tar -xzf OpenDive-0.7.3-linux-x64.tar.gz -C ~/.local/opt
-ln -s ~/.local/opt/OpenDive-0.7.3-linux-x64/opendive ~/.local/bin/opendive
+tar -xzf OpenDive-0.7.5-linux-x64.tar.gz -C ~/.local/opt
+ln -s ~/.local/opt/OpenDive-0.7.5-linux-x64/opendive ~/.local/bin/opendive
 ~/.local/bin/opendive
 ```
 
