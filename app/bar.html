@@ -80,9 +80,17 @@
           ></span>
         </button>
       </form>
+      <div id="sharing" role="status" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="14" rx="3" />
+          <path d="M12 18v3M8 21h8" />
+        </svg>
+        <span id="sharingMode"></span>
+      </div>
       <div id="approval" role="status" hidden>Waiting for approval</div>
       <section id="response" hidden>
         <div role="status" id="answer" dir="auto"></div>
+        <div id="voiceNotice" role="status" hidden></div>
         <button id="dismiss" title="Dismiss">×</button>
         <div id="whisperHelp" hidden>
           <button type="button" id="whisperGuide">Local setup guide ↗</button>
@@ -231,9 +239,31 @@
             <label class="row" for="speakReplies"
               >Speak replies<input type="checkbox" id="speakReplies"
             /></label>
-            <p id="replyHint"></p>
+            <label id="readerRow" class="row" hidden
+              >Reply engine
+              <select id="reader" aria-describedby="replyHint">
+                <option value="system">On device · System voice</option>
+                <optgroup label="Google · API key required">
+                  <option value="gemini-3.8-flash-lite-tts">
+                    Gemini 3.8 Flash-Lite TTS
+                  </option>
+                  <option value="gemini-3.8-flash-tts">
+                    Gemini 3.8 Flash TTS
+                  </option>
+                </optgroup>
+                <optgroup label="OpenAI · API key required">
+                  <option value="gpt-realtime-2.1-mini">
+                    GPT Realtime 2.1 Mini
+                  </option>
+                  <option value="gpt-realtime-2.1">GPT Realtime 2.1</option>
+                </optgroup>
+              </select>
+            </label>
+            <label class="row" id="systemVoiceRow" hidden
+              >Device voice<select id="systemVoice"></select
+            ></label>
             <label class="row" id="geminiVoiceRow" hidden
-              >Gemini Live voice<select
+              >Gemini voice<select
                 id="geminiVoice"
                 aria-describedby="replyHint"
               ></select
@@ -244,6 +274,7 @@
                 aria-describedby="replyHint"
               ></select
             ></label>
+            <p id="replyHint"></p>
           </div>
           <div class="languagePicker">
             <label for="language">Language</label>

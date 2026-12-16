@@ -62,8 +62,18 @@ const playback = new ReplyAudio();
 playback.change = (active) => {
   $("muteReply").hidden = !active;
   $("stop").hidden = !active && !busy && !voice;
+  $("identity").classList.toggle("speaking", active);
+  refresh();
 };
-$("muteReply").onclick = () => playback.stop();
+playback.unavailable = () => {
+  $("voiceNotice").textContent =
+    "Voice unavailable. Check your reply engine in Connection.";
+  $("voiceNotice").hidden = false;
+};
+$("muteReply").onclick = () => {
+  dive.send("silenceReader");
+  playback.stop();
+};
 function syncResponse() {
   $("response").hidden =
     !$("approval").hidden ||
@@ -81,14 +91,24 @@ function refresh() {
       ? tr("End voice")
       : tr("Start voice");
   $("go").setAttribute("aria-label", $("go").title);
-  $("stop").hidden = !busy && !voice && !playback.nodes.size;
-  $("state").textContent = voice
-    ? prefs?.liveModels?.[prefs.provider] || prefs?.provider === "minicpm"
-      ? tr("Sharing mic + screen")
-      : wording?.listening || tr("Listening")
+  $("stop").hidden = !busy && !voice && !playback.active;
+  $("sharing").hidden = !voice;
+  if (voice) {
+    const live =
+      prefs?.liveModels?.[prefs.provider] || prefs?.provider === "minicpm";
+    $("sharingMode").textContent = live
+      ? tr("Live screen · About one image per second")
+      : tr("Screen snapshots · On requests and actions");
+  }
+  $("state").textContent = playback.active
+    ? playback.pending
+      ? "Preparing voice…"
+      : "Speaking"
     : busy
       ? wording?.working || tr("Working")
-      : "";
+      : voice
+        ? wording?.listening || tr("Listening")
+        : "";
   $("identity").classList.toggle("listening", voice);
   syncResponse();
 }
@@ -109,6 +129,7 @@ $("answer").addEventListener("click", (e) => {
 });
 let whisperAttempt = 0;
 function status(text, whisperHelp = false) {
+  $("voiceNotice").hidden = true;
   whisperAttempt++;
   $("whisperHelp").hidden = !whisperHelp;
   $("whisperCheck").disabled = false;
@@ -228,7 +249,8 @@ async function startVoice(automatic) {
   let paint = false;
   processor.port.onmessage = (e) => {
     if (!voice || v !== version) return;
-    dive.send("audio", e.data);
+    // Keep synthesized replies out of a non-Live microphone turn.
+    if (!playback.reading) dive.send("audio", e.data);
     paint = !paint;
     if (!paint || !meter || document.hidden) return;
     meter.getByteFrequencyData(bins);
@@ -289,6 +311,7 @@ document.onkeydown = (e) => {
   if (e.isComposing) return;
   if (e.key === "Escape") {
     if (!$("settings").hidden) $("back").click();
+    else if (voice || busy || playback.active) dive.send("stop");
     else dive.send("hide");
   }
 };
@@ -389,6 +412,9 @@ dive.on("ui", async (name, data) => {
     case "focus":
       input.focus();
       break;
+    case "narrate":
+      await playback.narrate(data);
+      break;
     case "speaker":
       if (!data) playback.stop();
       else
@@ -414,6 +440,7 @@ dive.on("ui", async (name, data) => {
       preview(data);
       break;
     case "busy":
+      if (data && playback.reading) $("muteReply").onclick();
       if (data && !$("whisperHelp").hidden) status("");
       if (!data) clearPreview();
       busy = data;

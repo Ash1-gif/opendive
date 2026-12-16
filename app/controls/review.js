@@ -38,6 +38,27 @@ function region(frame, step, marker, compare = false) {
   }
   return image.crop({ x, y, width: w, height: h });
 }
+function fieldPatch(image, field) {
+  const size = image.getSize();
+  if (!size.width || !size.height)
+    throw Error("Cannot check the current screen.");
+  const x = Math.max(0, Math.floor(field.x * size.width) - 6);
+  const y = Math.max(0, Math.floor(field.y * size.height) - 6);
+  return image.crop({
+    x,
+    y,
+    width:
+      Math.min(
+        size.width,
+        Math.ceil((field.x + field.width) * size.width) + 6,
+      ) - x,
+    height:
+      Math.min(
+        size.height,
+        Math.ceil((field.y + field.height) * size.height) + 6,
+      ) - y,
+  });
+}
 function patchMatches(old, current, step, field) {
   if (!old || !current) return false;
   if (old === current) return !nativeImage.createFromDataURL(old).isEmpty();
@@ -46,25 +67,8 @@ function patchMatches(old, current, step, field) {
   const size = previous.getSize(),
     other = next.getSize();
   if (size.width !== other.width || size.height !== other.height) return false;
-  const sample = (image) => {
-    if (!field) return region(image, step, null, true);
-    const x = Math.max(0, Math.floor(field.x * size.width) - 6);
-    const y = Math.max(0, Math.floor(field.y * size.height) - 6);
-    return image.crop({
-      x,
-      y,
-      width:
-        Math.min(
-          size.width,
-          Math.ceil((field.x + field.width) * size.width) + 6,
-        ) - x,
-      height:
-        Math.min(
-          size.height,
-          Math.ceil((field.y + field.height) * size.height) + 6,
-        ) - y,
-    });
-  };
+  const sample = (image) =>
+    field ? fieldPatch(image, field) : region(image, step, null, true);
   const a = sample(previous),
     b = sample(next);
   const first = a.toBitmap(),
@@ -90,7 +94,7 @@ let pending,
   counter = 0;
 const shortcut = "CommandOrControl+Shift+Enter";
 function approve(
-  { step, item, frame, signal, changed = false },
+  { step, item, frame, signal, area, changed = false },
   tr,
   {
     locale = "en",
@@ -130,6 +134,11 @@ function approve(
   );
   const marker = click ? {} : null;
   let picture = click ? region(frame, step, marker).toDataURL() : null;
+  if (area)
+    picture = fieldPatch(
+      nativeImage.createFromDataURL(frame),
+      area,
+    ).toDataURL();
   if (step.action === "copy_region") {
     const image = region(frame, step),
       { width, height } = image.getSize();
@@ -293,11 +302,13 @@ function approve(
             : tr("Review this action"),
           cancel: tr("Cancel"),
           allow: tr("Allow once"),
-          note: changed
-            ? tr("Review the new image before allowing this click.")
-            : globalKeys
-              ? tr("Check the active app before continuing. Esc cancels.")
-              : tr("Check the active app before continuing."),
+          note: area
+            ? tr("Check the focused field before allowing keyboard input.")
+            : changed
+              ? tr("Review the new image before allowing this click.")
+              : globalKeys
+                ? tr("Check the active app before continuing. Esc cancels.")
+                : tr("Check the active app before continuing."),
         });
       })
       .catch(cancel);

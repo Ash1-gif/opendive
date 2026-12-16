@@ -274,7 +274,7 @@ const korean = {
     "OpenDive를 열면 마이크 음성이 OpenAI로 전송됩니다.",
   "Starts the microphone when OpenDive opens. Spoken commands and screen images go to {provider}.":
     "OpenDive를 열면 마이크가 켜집니다. 음성 명령과 화면 이미지는 {provider}에 전송됩니다.",
-  " · Voice": " · 음성",
+  " · Voice input": " · 음성 입력",
   "Custom model…": "사용자 지정 모델…",
   "Finish signing in in your browser…": "브라우저에서 로그인을 완료하세요…",
   "Checking ChatGPT…": "ChatGPT 연결 확인 중…",
@@ -659,7 +659,7 @@ const simplifiedChinese = {
     "打开 OpenDive 时，麦克风音频就会开始实时传输给 OpenAI。",
   "Starts the microphone when OpenDive opens. Spoken commands and screen images go to {provider}.":
     "打开 OpenDive 时会开启麦克风。语音指令和屏幕画面会发送给 {provider}。",
-  " · Voice": " · 语音",
+  " · Voice input": " · 语音输入",
   "Custom model…": "自定义模型…",
   "Finish signing in in your browser…": "请在浏览器中完成登录…",
   "Checking ChatGPT…": "正在检查 ChatGPT…",
@@ -1139,7 +1139,7 @@ const traditionalChinese = {
     "開啟 OpenDive 時，麥克風音訊就會開始即時傳送給 OpenAI。",
   "Starts the microphone when OpenDive opens. Spoken commands and screen images go to {provider}.":
     "開啟 OpenDive 時會開啟麥克風。語音指令和螢幕畫面會傳送給 {provider}。",
-  " · Voice": " · 語音",
+  " · Voice input": " · 語音輸入",
   "Custom model…": "自訂模型…",
   "Finish signing in in your browser…": "請在瀏覽器中完成登入…",
   "Checking ChatGPT…": "正在檢查 ChatGPT…",

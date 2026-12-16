@@ -256,7 +256,7 @@ class Subscription {
     if (this.localVoice) return ready("whisper", this.request);
     if (!this.hasAudio)
       throw Error(
-        "This ChatGPT model needs local Whisper for voice. Enable it in Connection or use system dictation.",
+        "For microphone input, choose a model marked Voice input in Connection, use local Whisper, or dictate into the text box.",
       );
   }
   audio(bytes) {

@@ -681,7 +681,7 @@ test("typing and Enter bind to the observed field and reject another control in 
     ]) {
       const { guard } = setup({
         snapshot: () => ({ ...view(), keyboard }),
-        screen: ["motion elsewhere"],
+        screen: Array(10).fill("motion elsewhere"),
       });
       guard.active = () => 1n;
       guard.access.adapter.keyboard = () => ({
@@ -700,20 +700,64 @@ test("typing and Enter bind to the observed field and reject another control in 
         return scenario !== "repaint";
       };
       assert.equal(await guard.observe("image", true), "");
-      const before = await guard.before(step, noop, { nativeInput: true });
       let inputs = 0;
       const c = { connect: noop, cursor: noop, call: async () => inputs++ };
-      const send = () =>
-        nativeStep(c, step, null, bounds, guard.signal, async () =>
+      const send = async () => {
+        const before = await guard.before(step, noop, { nativeInput: true });
+        return nativeStep(c, step, null, bounds, guard.signal, async () =>
           guard.checkKeyboard(
             before,
             step,
             scenario === "cancel" ? () => guard.reset() : noop,
           ),
         );
+      };
       if (scenario === "same") await send();
-      else await assert.rejects(send(), /changed|abort/i);
+      else await assert.rejects(send(), /changed|abort|settle/i);
       assert.equal(inputs, scenario === "same" ? 1 : 0);
     }
+  }
+});
+
+test("Windows keyboard repaint recovery never replays input or changes destination", async () => {
+  const keyboard = { id: "local", x: 120, y: 80, width: 480, height: 40 };
+  for (const [frames, choice, count, reviews] of [
+    [["active", "blink", "active"], true, 1, 1],
+    [["active", "blink", "blink", "active"], true, 1, 1],
+    [["active", "new", "new", "new", "new"], true, 1, 2],
+    [["active", "new", "new", "new"], false, 0, 2],
+    [["active", "new", "new", "new", "other", "other", "other"], true, 0, 2],
+  ]) {
+    const proposals = [];
+    const { guard } = setup({
+      snapshot: () => ({ ...view(), keyboard }),
+      screen: frames.slice(),
+      allow: (p) => {
+        proposals.push(p);
+        return !p.changed || choice;
+      },
+    });
+    guard.active = () => 1n;
+    guard.access.adapter.keyboard = () => ({ keyboard });
+    const step = { action: "type", text: "hello" };
+    await guard.observe("old");
+    const before = await guard.before(step, noop, { nativeInput: true });
+    let sent = 0;
+    const send = () =>
+      nativeStep(
+        { connect: noop, cursor: noop, call: async () => sent++ },
+        step,
+        null,
+        bounds,
+        guard.signal,
+        () => guard.checkKeyboard(before, step, noop),
+      );
+    if (count) await send();
+    else await assert.rejects(send(), /cancelled|settle/);
+    assert.equal(sent, count);
+    assert.equal(proposals.length, reviews);
+    assert.equal(proposals[0].frame, "active");
+    assert.equal(proposals[0].area.width, 0.4);
+    if (reviews > 1) assert.equal(proposals[1].frame, "new");
   }
 });

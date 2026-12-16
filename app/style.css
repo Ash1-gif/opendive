@@ -103,6 +103,27 @@ textarea:focus {
   flex: none;
   border-radius: 10px;
 }
+#sharing {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 14px 10px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+#sharing svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
 #entry {
   flex: 1;
   min-width: 0;
@@ -427,6 +448,31 @@ footer {
 #identity.listening #dot {
   background: light-dark(#13835c, #53deab);
   box-shadow: 0 0 0 3px #36ce9a16;
+}
+#identity.speaking #dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+#voiceNotice {
+  order: 2;
+  flex: 1 0 100%;
+  font-size: 12px;
+  color: var(--muted);
+}
+#readerRow select,
+#systemVoiceRow select {
+  min-width: 0;
+  max-width: 63%;
+  text-overflow: ellipsis;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #identity #dot,
+  #state {
+    transition:
+      color 0.18s,
+      background-color 0.18s,
+      box-shadow 0.18s;
+  }
 }
 #state {
   flex: none;

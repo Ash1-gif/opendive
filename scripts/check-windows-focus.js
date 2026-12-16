@@ -290,6 +290,23 @@ async function test() {
         await check();
         await guard.observe("test");
         if (button && process.env.GITHUB_ACTIONS === "true") {
+          // Exercise real JPEG field comparisons through a transient repaint
+          // without capturing the runner desktop or retrying any input.
+          const { nativeImage } = require("electron");
+          const { read, patchMatches } = guard;
+          let reads = 0;
+          guard.read = async () => {
+            const rgba = Buffer.alloc(320 * 180 * 4, ++reads === 2 ? 32 : 238);
+            for (let i = 3; i < rgba.length; i += 4) rgba[i] = 255;
+            const image = nativeImage.createFromBitmap(rgba, {
+              width: 320,
+              height: 180,
+            });
+            return (
+              "data:image/jpeg;base64," + image.toJPEG(78).toString("base64")
+            );
+          };
+          guard.patchMatches = require("../app/controls/review").patchMatches;
           const type = { action: "type", text: "opendive" };
           const input = await guard.before(type, check, { nativeInput: true });
           assert(input.keyboard, "Missing Windows UIA keyboard target");
@@ -304,6 +321,8 @@ async function test() {
           });
           target.send("verify");
           assert.equal((await reply)[0].typed, true);
+          assert.equal(reads, 3);
+          Object.assign(guard, { read, patchMatches });
           console.log("Cua typed into the verified field");
           await guard.observe("test");
         }

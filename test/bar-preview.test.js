@@ -122,7 +122,12 @@ function loadBar(options = {}) {
         if (name === "ui") emit = fn;
       },
     },
-    prefs: { onboarded: true, wayland: false, provider: "chatgpt" },
+    prefs: {
+      onboarded: true,
+      wayland: false,
+      provider: "chatgpt",
+      ...options.prefs,
+    },
     tr: (text) => text,
     renderReply(root, value) {
       root.textContent = value;
@@ -137,6 +142,7 @@ function loadBar(options = {}) {
   vm.runInNewContext(source, sandbox, { filename: "bar.js" });
   return {
     elements,
+    escape: () => document.onkeydown({ key: "Escape" }),
     micBands: sandbox.micBands,
     sent,
     ui: (name, data) => emit(name, data),
@@ -144,6 +150,33 @@ function loadBar(options = {}) {
     submit: () => elements.get("command").onsubmit({ preventDefault() {} }),
   };
 }
+test("the bar distinguishes live sharing from snapshots while speaking and stops on Escape", async () => {
+  for (const provider of [
+    "gemini",
+    "routerlive",
+    "minicpm",
+    "chatgpt",
+    "api",
+  ]) {
+    const { elements, ui, submit, sent, escape } = loadBar({
+      prefs: {
+        provider,
+        liveModels: { gemini: ["model"], routerlive: ["model"] },
+      },
+    });
+    await submit();
+    await ui("narrate", { pending: true });
+    assert.equal(elements.get("sharing").hidden, false);
+    assert.match(
+      elements.get("sharingMode").textContent,
+      ["chatgpt", "api"].includes(provider) ? /snapshots/ : /Live screen/,
+    );
+    escape();
+    assert.equal(sent.at(-1)[0], "stop");
+    await ui("reset");
+    assert.equal(elements.get("sharing").hidden, true);
+  }
+});
 test("the microphone display follows speech frequencies and rests in silence", () => {
   const { micBands } = loadBar();
   for (const rate of [16000, 24000, 48000]) {
