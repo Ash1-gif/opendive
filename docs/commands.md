@@ -4,6 +4,8 @@
 
 For a first test, choose **Skip for now**, type `label Hello` in the bar and press Enter. A label appears for a few seconds. You can do this without an account, API key or installed model.
 
+For a longer request, use Shift+Enter to insert a line break and Enter to submit. The command field grows as you type and scrolls when the draft reaches four lines.
+
 Try the following in an empty browser window. Submit each line separately.
 
 ```text
