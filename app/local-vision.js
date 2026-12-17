@@ -1,5 +1,5 @@
 const { conversation } = require("./conversation");
-const { LocalCommands, validate, tool } = require("./commands");
+const { LocalCommands, validate, modelSteps, tool } = require("./commands");
 const { pointTarget } = require("./controls/map");
 const { instructions } = require("./realtime");
 
@@ -285,7 +285,7 @@ class LocalVision {
         messages.push({ role: "assistant", content });
         let checked;
         try {
-          checked = validate(steps);
+          checked = modelSteps(steps);
         } catch (e) {
           // Small local models often misname an app or a key. Nothing ran yet,
           // so say why once and let the model correct the batch.

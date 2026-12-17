@@ -123,6 +123,7 @@ function approve(
     {
       cua: "Cua Driver · Shared with model",
       launch: "Open installed app",
+      visit: "Open website",
       click: "Click",
       double_click: "Double-click",
       right_click: "Right-click",

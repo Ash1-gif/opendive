@@ -285,7 +285,10 @@ async function launch(
     }
   }
   if (!aliases)
-    throw Error("No exact app match. Browse apps to choose an installed app.");
+    throw Object.assign(
+      Error("No exact app match. Use the full app name or a website address."),
+      { code: "APP_NOT_FOUND" },
+    );
   // Only built-in aliases may use the driver's name lookup. Never pass a
   // model-supplied path, URL, shell fragment or argument list to launch_app.
   const win = process.platform === "win32";

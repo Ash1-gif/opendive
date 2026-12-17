@@ -1,6 +1,7 @@
 const { quickCommand } = require("./languages");
 const { shortcut } = require("./shortcuts");
 const { windowsApps } = require("./windows-apps");
+const { website, webCommand } = require("./websites");
 const folders = ["desktop", "downloads", "documents", "pictures", "videos"];
 const programs = {
   calendar: ["Calendar", "outlookcal:"],
@@ -175,6 +176,8 @@ function local(input, language, platform = process.platform) {
     if (arrow) return { action: "press", text: arrows[arrow[1]] };
   }
   const text = spoken(input);
+  const site = webCommand(text);
+  if (site) return site;
   // "Open up Safari", "open the calculator app" and "open my pictures folder".
   const open =
     /^open (?:up )?(?:(?:my|the) )?([a-z ]+?)(?: (app|folder))?$/.exec(text);
@@ -244,6 +247,7 @@ class LocalCommands {
 const actions = [
   "open",
   "launch",
+  "visit",
   "cua",
   "move",
   "click",
@@ -285,7 +289,7 @@ const tool = {
             text: {
               type: "string",
               description:
-                "Literal typing, label, shortcut or app name: " +
+                "For visit, use a public HTTPS homepage such as https://excalidraw.com/. For launch, use an installed app name. Otherwise type literal text, a label, shortcut or open alias: " +
                 appNames.join(", "),
             },
             dy: {
@@ -313,6 +317,15 @@ function validate(steps) {
       (typeof s.text !== "string" || !s.text || s.text.length > 5000)
     )
       throw Error("Invalid text");
+    if (a === "visit") {
+      const site = website(s.text);
+      if (!site)
+        throw Object.assign(
+          Error("Use a website homepage such as https://excalidraw.com/."),
+          { code: "INVALID_DESTINATION" },
+        );
+      s.text = site.text;
+    }
     if (a === "cua") {
       if (steps.length !== 1) throw Error("Use one native tool at a time");
       require("./cua-actions").parseTool(s.text);
@@ -323,7 +336,9 @@ function validate(steps) {
         /\.exe$/i.test(s.text) ||
         s.text.includes("&&"))
     )
-      throw Error("Use an installed app name");
+      throw Object.assign(Error("Use an installed app name"), {
+        code: "INVALID_DESTINATION",
+      });
     if (a === "open") {
       const name = appName(s.text);
       if (!appNames.includes(name)) throw Error("Unsupported app");
@@ -358,7 +373,28 @@ function validate(steps) {
   }
   return steps;
 }
+// Model adapters sometimes use open or launch for a web destination.
+// Keep the command validator for saved workflows and local aliases strict.
+function modelSteps(steps) {
+  if (!Array.isArray(steps) || steps.length > maxSteps) return validate(steps);
+  return validate(
+    steps.map((step) => {
+      if (
+        !["open", "launch"].includes(step?.action) ||
+        typeof step.text !== "string"
+      )
+        return step;
+      const site = website(step.text);
+      if (site) return site;
+      if (step.action === "open" && !appNames.includes(appName(step.text))) {
+        return { ...step, action: "launch" };
+      }
+      return step;
+    }),
+  );
+}
 module.exports = {
+  modelSteps,
   chineseCommands,
   spoken,
   trimSentence,

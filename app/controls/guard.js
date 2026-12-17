@@ -196,6 +196,13 @@ class Guard {
       ? cached.frame
       : null;
   }
+  websiteRequested() {
+    this.observation = this.cached = this.preparing = null;
+    this.awaitingScreen = true;
+    this.focusClick = this.retry = null;
+    this.unverified = this.unverifiedClick = false;
+    return "Website requested in the default browser. Remaining steps were skipped. Check the new screen before continuing the original task. If still loading, wait. Never open it twice.";
+  }
   // A new foreground window invalidates every pending action, including
   // later tool calls already queued in the same model response.
   focusChanged(step) {

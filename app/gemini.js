@@ -1,7 +1,7 @@
 const WebSocket = require("ws");
 const { isDeepStrictEqual } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
-const { validate, local, trimSentence } = require("./commands");
+const { validate, modelSteps, local, trimSentence } = require("./commands");
 const { matchLabel, readWords } = require("./pointing");
 const { SpeechOnset } = require("./speech");
 const { google, router } = require("./gemini-wire");
@@ -356,7 +356,11 @@ class Gemini {
     const text = trimSentence(raw);
     const step = local(text, this.language);
     turn.builtin =
-      step?.action === "scroll" || /^press space$/i.test(text) ? step : null;
+      step?.action === "scroll" ||
+      step?.action === "visit" ||
+      /^press space$/i.test(text)
+        ? step
+        : null;
     turn.target = /^(?:point (?:at|to)|highlight) (?:the )?(.{1,120})$/i.exec(
       text,
     )?.[1];
@@ -418,6 +422,7 @@ class Gemini {
       this.deadline(turn);
     }
     if (e.delta) {
+      if (turn.rounds && !turn.pending) turn.followup = true;
       turn.reply += e.delta;
       this.status(turn.reply, true);
       // Audio playback can outlast the transcript by more than a second.
@@ -428,10 +433,11 @@ class Gemini {
       this.deadline(turn);
     }
     if (e.calls?.length) return this.execute(turn, e.calls);
+    if (e.intermediate) turn.toolTurn = false;
     if (e.done) {
       // Native NON_BLOCKING tools close the originating model turn before
       // generating a follow-up. The router folds the calls into response.done.
-      if (turn.toolTurn) {
+      if (turn.toolTurn && !e.completed && !turn.followup) {
         turn.toolTurn = false;
         return;
       }
@@ -466,14 +472,67 @@ class Gemini {
       )
         throw Error("Invalid Gemini Live tool call.");
       ids.add(c.id);
-      return validate(c.args?.steps);
+      return c.args?.steps;
     });
     if (!this.screen.previous)
       throw Error("Waiting for a screen image. Retry your request.");
+    let invalid = false;
+    for (const [i, steps] of batches.entries()) {
+      try {
+        batches[i] = modelSteps(steps);
+      } catch (e) {
+        if (e.code !== "INVALID_DESTINATION") throw e;
+        invalid = true;
+      }
+    }
+    if (invalid) {
+      for (const id of ids) this.seen.add(id);
+      const stop = !!turn.rejectedLocation;
+      turn.rejectedLocation = true;
+      turn.rounds += calls.length;
+      turn.toolTurn = this.direct;
+      turn.followup = false;
+      const results = calls.map(({ id }) => ({
+        id,
+        name: "desktop",
+        response: {
+          output:
+            "No actions ran in this batch. Use visit with a public HTTPS homepage only, or launch with an installed app name. If unsure, ask for clarification.",
+        },
+      }));
+      for (const message of this.wire.results(
+        results,
+        this.screen.previous.slice(jpeg.length),
+        stop,
+      ))
+        this.send(message);
+      if (stop) {
+        turn.controller.abort();
+        this.turn = null;
+        clearTimeout(this.timer);
+        this.done(
+          "Couldn’t open that destination. Try the website’s homepage or the full app name.",
+        );
+        this.renewIfIdle();
+      } else this.deadline(turn);
+      return;
+    }
     if (single) {
       const first = batches[0][0];
-      if (turn.builtin) {
-        if (first.action !== turn.builtin.action)
+      if (
+        turn.builtin?.action === "visit" &&
+        turn.rounds &&
+        first.action === "wait"
+      ) {
+        batches[0] = [{ action: "wait" }];
+      } else if (turn.builtin) {
+        if (
+          first.action !== turn.builtin.action &&
+          !(
+            turn.builtin.action === "visit" &&
+            ["open", "launch"].includes(first.action)
+          )
+        )
           throw Error("Action did not match the spoken command.");
         batches[0] = validate([turn.builtin]);
       } else if (!["label", "box"].includes(first.action)) {
@@ -496,9 +555,11 @@ class Gemini {
     turn.skipped = repeat;
     turn.pending = ids;
     turn.toolTurn = this.direct;
+    turn.followup = false;
     turn.rounds += calls.length;
     for (const id of ids) this.seen.add(id);
     const results = [];
+    let visited = false;
     try {
       // Live audio has no initial text turn. Keep the first lookup local.
       if (!turn.observed && this.observe) {
@@ -507,7 +568,7 @@ class Gemini {
         turn.observed = true;
       }
       for (const [i, steps] of batches.entries()) {
-        const skip = repeat || (i > 0 && single);
+        const skip = repeat || visited || (i > 0 && single);
         let input = steps;
         if (!skip && turn.target && turn.reading) {
           const point = await turn.reading;
@@ -517,9 +578,12 @@ class Gemini {
               { action: "label", text: turn.target, ...point },
             ]);
         }
-        const output = skip
-          ? "This action already ran. The duplicate was skipped. Stop and wait for a new request."
-          : await this.act(input);
+        const output = visited
+          ? "Skipped. Inspect the new page before continuing."
+          : skip
+            ? "This action already ran. The duplicate was skipped. Stop and wait for a new request."
+            : await this.act(input);
+        if (!skip && input.some((s) => s.action === "visit")) visited = true;
         if (this.turn !== turn) return;
         results.push({
           id: calls[i].id,
