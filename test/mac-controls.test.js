@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { createAdapter } = require("../app/controls/mac");
 
 // Synthetic Core Foundation and AX objects only. Never query the desktop.
-function fixture(t, tick = 0.01) {
+function fixture(t, tick = 0.01, ownerPid = process.pid) {
   // Synthetic AX calls have no real latency. Simulate it independently of CI load.
   let now = 0;
   t.mock.method(performance, "now", () => (now += tick));
@@ -114,9 +114,10 @@ function fixture(t, tick = 0.01) {
       return state.result || 0;
     },
   };
-  const adapter = createAdapter({
-    func: (proto) => api[proto.match(/(\w+)\(/)[1]],
-  });
+  const adapter = createAdapter(
+    { func: (proto) => api[proto.match(/(\w+)\(/)[1]] },
+    ownerPid,
+  );
   t.after(() => {
     adapter.dispose();
     assert.equal(refs.size, 0, "all copied and retained references released");
@@ -128,6 +129,11 @@ test("macOS abandons stale accessibility reads when the time budget expires", (t
   const ax = fixture(t, 161);
   assert.equal(ax.snapshot(), null);
   assert.deepEqual(ax.performed, []);
+});
+test("macOS helper never reads the parent OpenDive application", (t) => {
+  const ax = fixture(t, 0.01, process.pid + 1);
+  assert.equal(ax.snapshot(), null);
+  assert.deepEqual(ax.hits, []);
 });
 function target(ax) {
   const { window, controls } = ax.snapshot();

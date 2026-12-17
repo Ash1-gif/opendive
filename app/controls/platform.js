@@ -1,23 +1,30 @@
-const { Worker } = require("node:worker_threads");
+const { fork } = require("node:child_process");
 
-function macAdapter() {
+function macAdapter(start = fork) {
   let worker;
   function close() {
     const old = worker;
     if (!old) return;
     worker = null;
-    old.postMessage({ method: "close" });
-    const timeout = setTimeout(() => old.terminate(), 500);
+    if (old.connected) old.disconnect();
+    // A native AX call can be blocked even after cancellation. End only this
+    // helper if it cannot exit promptly, and never block the Electron process.
+    const timeout = setTimeout(() => {
+      if (old.exitCode === null && old.signalCode === null) old.kill("SIGKILL");
+    }, 500);
     timeout.unref();
     old.once("exit", () => clearTimeout(timeout));
   }
   function invoke(method, { signal, check, ...target }) {
     if (signal.aborted || (!worker && method !== "snapshot")) return null;
     if (!worker) {
-      worker = new Worker(require.resolve("./worker"), {
-        env: {},
-        stdout: true,
-        stderr: true,
+      // System-wide AX hit testing can reach our own AppKit windows. A thread
+      // inside Electron can crash if AppKit handles that request off-main.
+      // Keep AX calls and retained identities in an isolated process instead.
+      worker = start(require.resolve("./worker"), [], {
+        env: { ELECTRON_RUN_AS_NODE: "1" },
+        execArgv: [],
+        stdio: ["ignore", "ignore", "ignore", "ipc"],
       });
       const created = worker;
       const reset = () => {
@@ -26,21 +33,34 @@ function macAdapter() {
       worker.on("error", reset).once("exit", reset);
     }
     const current = worker;
-    const aborted = new Int32Array(new SharedArrayBuffer(4));
     return new Promise((resolve) => {
+      let settled = false;
       const finish = (value) => {
-        current.off("message", finish).off("error", abort).off("exit", abort);
+        if (settled) return;
+        settled = true;
+        current
+          .off("message", received)
+          .off("error", abort)
+          .off("exit", abort)
+          .off("disconnect", abort);
         signal.removeEventListener("abort", abort);
         resolve(value);
       };
+      const received = ({ result }) => finish(result);
       const abort = () => {
-        Atomics.store(aborted, 0, 1);
+        if (settled) return;
         if (current === worker) close();
         finish(null);
       };
       signal.addEventListener("abort", abort, { once: true });
-      current.once("message", finish).once("error", abort).once("exit", abort);
-      current.postMessage({ method, target, aborted });
+      current
+        .once("message", received)
+        .once("error", abort)
+        .once("exit", abort)
+        .once("disconnect", abort);
+      current.send({ method, target }, (error) => {
+        if (error) abort();
+      });
     });
   }
   return {
@@ -94,4 +114,4 @@ function platformAccess() {
       return new Access(null);
   }
 }
-module.exports = { Access, platformAccess };
+module.exports = { Access, platformAccess, macAdapter };

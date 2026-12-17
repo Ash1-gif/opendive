@@ -1,4 +1,4 @@
-// Worker only. AX identities are retained locally. No window titles, field
+// Helper process only. AX identities are retained locally. No window titles, field
 // contents, AXValue attributes or native pointers leave this adapter.
 const { randomUUID } = require("node:crypto");
 const { cleanName } = require("./map");
@@ -35,7 +35,7 @@ const containers = new Set([
 const fields = ["id", "role", "name", "x", "y", "width", "height"];
 const same = (a, b) => fields.every((key) => a[key] === b?.[key]);
 
-function createAdapter(lib) {
+function createAdapter(lib, ownerPid = process.pid) {
   const bind = (prototype) => lib.func(prototype);
   const trusted = bind("bool AXIsProcessTrusted(void)");
   const system = bind("void *AXUIElementCreateSystemWide(void)");
@@ -170,7 +170,12 @@ function createAdapter(lib) {
         const owner = pid(app);
         // Setting a timeout on the system-wide object changes the entire
         // process. Limit individual application/element calls instead.
-        if (owner <= 0 || owner === process.pid || timeout(app, 0.04))
+        if (
+          owner <= 0 ||
+          owner === ownerPid ||
+          owner === process.pid ||
+          timeout(app, 0.04)
+        )
           return null;
         const [front, hidden, win] = read(
           app,
@@ -356,11 +361,3 @@ function createAdapter(lib) {
 }
 
 module.exports = { createAdapter };
-if (process.platform === "darwin") {
-  const lib = require("koffi").load(
-    "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices",
-  );
-  const adapter = createAdapter(lib);
-  process.once("exit", adapter.dispose);
-  Object.assign(module.exports, adapter);
-}

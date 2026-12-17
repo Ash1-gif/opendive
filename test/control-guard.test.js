@@ -4,7 +4,7 @@ const { validate } = require("../app/commands");
 const { Guard, needsReview } = require("../app/controls/guard");
 const { nativeStep } = require("../app/cua-actions");
 const { controlMap, hints, hit, cleanName } = require("../app/controls/map");
-const { Access } = require("../app/controls/platform");
+const { Access, macAdapter } = require("../app/controls/platform");
 const { saveConfig, reviewModes } = require("../app/providers");
 const bounds = { x: 0, y: 0, width: 1200, height: 800 };
 const click = { action: "click", x: 500, y: 500 };
@@ -532,6 +532,40 @@ test("timeouts cancel a slow native request and discard its late result", async 
     10,
   );
   assert.equal(await access.run("snapshot"), null);
+});
+test("an exited macOS AX process invalidates the snapshot and can be restarted", async (t) => {
+  const { fork } = require("node:child_process");
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const dir = fs.mkdtempSync(
+    path.join(require("node:os").tmpdir(), "opendive-ax-test-"),
+  );
+  const fixture = path.join(dir, "helper.cjs");
+  fs.writeFileSync(
+    fixture,
+    `process.on("message", () => {
+      if (process.argv[2] === "crash") process.exit(1);
+      process.send({ result: { window: "local-test", controls: [] } });
+    }); process.on("disconnect", () => process.exit(0));`,
+  );
+  let starts = 0;
+  const access = new Access(
+    macAdapter((_path, _args, options) =>
+      fork(fixture, [starts++ === 0 ? "crash" : "restart"], options),
+    ),
+    2000,
+  );
+  t.after(() => {
+    access.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+  assert.equal(await access.run("snapshot"), null);
+  assert.equal(await access.run("matches", { window: "local-test" }), null);
+  assert.deepEqual(await access.run("snapshot"), {
+    window: "local-test",
+    controls: [],
+  });
+  assert.equal(starts, 2);
 });
 
 test("open aliases resolve to listed programs and still run without review", () => {

@@ -64,6 +64,8 @@ On macOS 14 and later, screen observations use ScreenCaptureKit in the OpenDive 
 
 On macOS, the floating command window gives keyboard focus back to the previously active application while remaining visible. If the intended application cannot regain focus, OpenDive pauses desktop input and keeps the bar available.
 
+Accessibility observations run in a separate local process on macOS. A stalled or failed accessibility call invalidates the observation and can be retried on the next screen read without closing the command bar.
+
 For a reviewed `get_window_state` request without screenshots, OpenDive can compare against the previous complete snapshot for the same process, window, options and task. It uses an explicit snapshot ID when the driver supports `since`. Pre-click checks still read fresh controls. A smaller reply does not authorize an action.
 
 A temporary foreground change can occur while an approval closes. OpenDive waits briefly for the original window without bringing another app forward. If an animation changes pixels near a verified button, the Windows check compares the button itself, its border and identity again. A new button at the old coordinates is not enough.

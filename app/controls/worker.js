@@ -1,23 +1,19 @@
-// AX calls can block on an unresponsive application. Keep them off the UI
-// thread, and retain native references only for the current observation.
-const { parentPort } = require("node:worker_threads");
-const adapter = require("./mac");
-parentPort.on("message", async ({ method, target, aborted }) => {
-  if (method === "close") {
-    adapter.dispose?.();
-    parentPort.close();
-    return;
-  }
+// Dedicated macOS process. AX calls may reach OpenDive's own accessibility
+// provider or block on another app. A failure must not terminate the UI.
+const { createAdapter } = require("./mac");
+const lib = require("koffi").load(
+  "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices",
+);
+const adapter = createAdapter(lib, process.ppid);
+process.on("message", ({ method, target }) => {
   try {
-    const signal = {
-      get aborted() {
-        return Atomics.load(aborted, 0) !== 0;
-      },
-    };
-    const result =
-      !signal.aborted && (await adapter[method]({ ...target, signal }));
-    parentPort.postMessage(result);
+    const result = adapter[method](target);
+    if (process.connected) process.send({ result: result ?? null }, () => {});
   } catch {
-    parentPort.postMessage(null);
+    if (process.connected) process.send({ result: null }, () => {});
   }
+});
+process.once("disconnect", () => {
+  adapter.dispose?.();
+  process.exit(0);
 });
