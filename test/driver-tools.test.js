@@ -138,3 +138,28 @@ test("a failed postcondition preserves the MCP report and never replays input", 
     assert(output.length < 12200);
   }
 });
+
+test("window-local Cua sequences cannot receive normalized desktop points", async () => {
+  const schema = definitions(tools).find(
+    (t) => t.name === "run_steps",
+  ).parameters;
+  const props = schema.properties.steps.items.properties;
+  assert(!("x" in props.args.properties));
+  for (const args of [
+    { x: 190, y: 368 },
+    { ...click.args, x: 190, y: 368 },
+    { role: "button" },
+    {},
+  ]) {
+    const step = request({ ...valid, steps: [{ tool: "click", args }] });
+    await assert.rejects(
+      modelTool(
+        { connect: async () => tools, call: assert.fail },
+        step,
+        new AbortController().signal,
+        assert.fail,
+      ),
+      { code: "INVALID_BATCH_TARGET" },
+    );
+  }
+});

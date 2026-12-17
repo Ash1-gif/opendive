@@ -1023,6 +1023,17 @@ async function runBatch(steps, localOnly, resolveStep) {
       !localOnly &&
       !resolveStep &&
       !dispatched &&
+      error.code === "INVALID_BATCH_TARGET" &&
+      !batch.inputs.length &&
+      !recovery.invalidTarget
+    ) {
+      recovery.invalidTarget = true;
+      return error.message;
+    }
+    if (
+      !localOnly &&
+      !resolveStep &&
+      !dispatched &&
       error.code === "APP_NOT_FOUND" &&
       !batch.inputs.length &&
       !recovery.missingApp

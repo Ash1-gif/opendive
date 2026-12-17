@@ -15,7 +15,7 @@ const direct = {
     "pid window_id expect timeout_ms stable_samples",
   ],
   run_steps: [
-    "Execute a reviewed sequence of native Cua actions in order. Prefer named controls (role and name in args), one app or exact pid and window_id. Use wait_for before and expect after changes. Stops on failure. Never retry a sent step.",
+    "Execute a reviewed sequence of native Cua actions in order. Click by name and role in args or by element_token. Never pass coordinates. Use desktop for coordinates and drags. Target one app or an exact pid and window_id. Use wait_for for preconditions. Only set expect when the new result is known. Omit expect when a button may change or disappear. Stops on failure. Never retry a sent step.",
     "app window pid window_id steps",
   ],
 };
@@ -35,8 +35,12 @@ function definitions(tools) {
       const item = properties.steps?.items?.properties;
       if (!item?.tool?.enum || !item.args) continue;
       // Expand otherwise opaque objects for models that require concrete fields.
+      const names = item.tool.enum.filter(
+        (n) => tools.has(n) && !["drag", "move_cursor"].includes(n),
+      );
+      if (!names.length) continue;
       const args = {};
-      for (const n of item.tool.enum) {
+      for (const n of names) {
         const props = tools.get(n)?.inputSchema?.properties || {};
         for (const k of [
           "key",
@@ -45,14 +49,8 @@ function definitions(tools) {
           "value",
           "element_token",
           "ui_tree_revision",
-          "x",
-          "y",
           "direction",
           "amount",
-          "from_x",
-          "from_y",
-          "to_x",
-          "to_y",
         ]) {
           if (props[k]) {
             const { description: _, ...field } = props[k];
@@ -81,7 +79,7 @@ function definitions(tools) {
           type: "object",
           required: ["tool", "args"],
           properties: {
-            tool: item.tool,
+            tool: { ...item.tool, enum: names },
             args: {
               type: "object",
               properties: { ...selector, nth: integer, ...args },
