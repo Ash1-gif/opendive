@@ -141,6 +141,36 @@ ipcMain.handle("localModels", (_, id) => ({
 app
   .whenReady()
   .then(async () => {
+    if (process.platform === "darwin") {
+      // Exercise the real native image transfer in Electron without requesting
+      // screen access on CI. The bridge hands ownership of C memory to JS.
+      const ffi = require("koffi");
+      const { bindScreenCapture } = require("../app/screen-capture");
+      const expected = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+      const pointer = ffi.alloc("uint8_t", expected.length);
+      ffi.encode(pointer, "uint8_t", expected, expected.length);
+      let freed = false;
+      const captureScreen = bindScreenCapture({
+        func(signature) {
+          if (signature.startsWith("int opendive_capture_display"))
+            return {
+              async(_display, _edge, bytes, length, _message, _size, done) {
+                bytes[0] = pointer;
+                length[0] = expected.length;
+                setImmediate(() => done(null, 0));
+              },
+            };
+          return (value) => {
+            assert.equal(value, pointer);
+            ffi.free(value);
+            freed = true;
+          };
+        },
+      });
+      assert.deepEqual(await captureScreen(1, 1440), expected);
+      assert(freed);
+      console.log("Native screenshot bytes copied and released in Electron");
+    }
     let bar;
     for (let i = 0; i < 200; i++) {
       bar = BrowserWindow.getAllWindows().find(
