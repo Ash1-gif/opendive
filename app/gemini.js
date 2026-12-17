@@ -1,3 +1,4 @@
+const { InputPause } = require("./input-guard");
 const native = require("./driver-tools");
 const WebSocket = require("ws");
 const { isDeepStrictEqual } = require("node:util");
@@ -603,7 +604,12 @@ class Gemini {
       for (const message of this.wire.results(results, data))
         this.send(message);
     } catch (e) {
-      if (this.turn === turn) throw e;
+      if (this.turn !== turn) return;
+      if (!this.streaming || !(e instanceof InputPause)) throw e;
+      // Invalidate pending calls and the old socket. Only the next explicit
+      // utterance can begin another turn, with a fresh screen and context.
+      this.interrupt(e);
+      this.done(this.tr?.(e.message) ?? e.message);
     }
   }
   barge() {
@@ -615,9 +621,9 @@ class Gemini {
     this.cancel();
     this.done("Listening…");
   }
-  interrupt() {
+  interrupt(reason) {
     this.turn?.controller.abort();
-    this.cancel();
+    this.cancel(reason);
     if (this.turn || this.speaking) {
       this.turn = null;
       this.speaking = false;

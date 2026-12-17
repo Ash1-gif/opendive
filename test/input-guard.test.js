@@ -442,3 +442,45 @@ test("Windows submission distinguishes the held Enter window from the eventual t
     "Paused · Pointer moved",
   );
 });
+
+test("headset and reserved Windows states don't cancel review or conceal a real key", async () => {
+  for (const vk of [
+    0xad, 0xae, 0xaf, 0xb0, 0xb1, 0xb2, 0xb3, 0xb9, 0x0b, 0x88, 0xda,
+  ]) {
+    const held = (n) => (n === vk ? -32768 : 0);
+    assert.equal(windowsTyping(held), false);
+    await approvalKeys([[13, 16, 17, vk], [vk]]).run();
+    await enterKeys([[13, vk], [vk]]).run();
+    for (const key of [0x41, 0x1b, 0xa6, 0xdf, 0xe2, 0xe5, 0xe7]) {
+      assert.equal(
+        windowsTyping((n) => (n === key ? -32768 : held(n)), true),
+        true,
+      );
+    }
+  }
+});
+
+test("lone Windows modifiers may lift during thought but never pass through dispatch", async () => {
+  const { settleModifiers, InputPause } = require("../app/input-guard");
+  const ctrl = [17, 0xa2];
+  const sample = (samples, opts) => keySamples(settleModifiers, samples, opts);
+  const keys = sample([ctrl, ctrl, []]);
+  const driver = { typing: (waiting) => windowsTyping(keys.held, waiting) };
+  const bar = { isFocused: () => false };
+  assert.equal(pauseReason(false, driver, bar, true), null);
+  assert.match(pauseReason(false, driver, bar), /Keyboard/);
+  await keys.run();
+  assert.equal(keys.elapsed(), 24);
+  assert.equal(pauseReason(false, driver, bar), null);
+  for (const k of [1, 13, 16, 0x41, 0x1b, 0xe2]) {
+    await assert.rejects(sample([ctrl, [...ctrl, k], []]).run(), InputPause);
+  }
+  await assert.rejects(
+    sample([ctrl, ctrl, []], { interruptAt: 1 }).run(),
+    /Focus/,
+  );
+  await assert.rejects(sample([ctrl, []], { stopAt: 1 }).run(), {
+    name: "AbortError",
+  });
+  await assert.rejects(sample([ctrl]).run(), /Release/);
+});

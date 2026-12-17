@@ -1,5 +1,6 @@
 // A task only survives a single request. Keep the audit trail in memory and
 // never retain arguments, window identifiers, prompts, screenshots or replies.
+const { InputPause } = require("./input-guard");
 const { setTimeout: delay } = require("node:timers/promises");
 
 function preview(steps) {
@@ -51,6 +52,10 @@ function stopReason(message) {
     )
   )
     return "Stopped · Destination";
+  if (message === "Paused · Keyboard input detected")
+    return "Stopped · Keyboard";
+  if (message === "Paused · Release the shortcut and try again.")
+    return "Stopped · Held key";
   if (/^Cua Driver/i.test(message)) return "Stopped · Driver";
   if (
     /^(?:Paused|The active window|The target|Waiting for a foreground|Focus the intended)/i.test(
@@ -200,8 +205,11 @@ class Recovery {
             : s.text === step.text),
       )
     )
-      throw Error(
-        "That input was already sent. Check the result before continuing.",
+      throw Object.assign(
+        new InputPause(
+          "That input was already sent. Check the result before continuing.",
+        ),
+        { code: "ALREADY_SENT" },
       );
   }
   async replan(error, options) {
@@ -209,7 +217,7 @@ class Recovery {
     // to the model through the provider's normal fresh-observation loop.
     if (!error.beforeInput || options.dispatched) throw error;
     if (this.attempts >= 2)
-      throw Error(
+      throw new InputPause(
         "The target is still changing. No further input sent. Check the window and ask again.",
       );
     this.attempts++;
