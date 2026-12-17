@@ -45,8 +45,10 @@ let prefs,
   choices = [],
   remove = false,
   first = false,
-  checking = false;
+  checking = false,
+  pendingProviderLoad = false;
 const tested = new Set();
+const attempted = new Set();
 const selected = () => $("provider").value;
 const modelId = () =>
   $("model").hidden ? $("modelList").value : $("model").value.trim();
@@ -130,18 +132,25 @@ function displayModel(provider, id) {
 }
 function buttons() {
   const next = first && page !== "Permissions";
+  const access = prefs?.permissions;
+  const needsAccess =
+    access &&
+    ["input", "screen", "mic"].some((name) => !isReady(name, access[name]));
   $("save").textContent = next
     ? tr("Continue")
     : first && canSpeak()
-      ? tr("Start listening")
+      ? tr(needsAccess ? "Check access & start" : "Start listening")
       : tr("Save changes");
-  $("secondary").textContent = next
-    ? tr("Skip for now")
-    : first && canSpeak()
-      ? tr("Use text only")
-      : tr("Cancel");
+  $("secondary").textContent = pendingProviderLoad
+    ? tr("Done")
+    : next
+      ? tr("Skip for now")
+      : first && canSpeak()
+        ? tr("Use text only")
+        : tr("Cancel");
   $("save").disabled =
     checking ||
+    pendingProviderLoad ||
     (!choices.length &&
       [
         "chatgpt",
@@ -171,7 +180,12 @@ function tabs(name) {
   $("settings").scrollTop = 0;
   warning();
   buttons();
-  if (page === "Permissions") refreshPermissions();
+  if (page === "Permissions")
+    refreshPermissions().catch((e) => warning(tr(message(e))));
+  if (page === "Connection" && pendingProviderLoad) {
+    pendingProviderLoad = false;
+    loadProvider(false, first).catch((e) => warning(tr(message(e))));
+  }
 }
 for (const tab of ["Connection", "Permissions", "Options"])
   $("tab" + tab).onclick = () => tabs(tab);
@@ -690,9 +704,10 @@ async function refreshPermissions() {
   for (const name of ["input", "screen", "mic"]) {
     const ready = isReady(name, p[name]);
     const button = $(name + "Perm");
-    button.disabled = ready || checking || p[name] === "restricted";
+    button.disabled =
+      checking || p[name] === "ready" || p[name] === "restricted";
     button.textContent = ready
-      ? tr("✓ Ready")
+      ? tr(p[name] === "test" ? "Retest ✓" : "✓ Ready")
       : p[name] === "settings"
         ? tr("Settings ↗")
         : p[name] === "restricted"
@@ -702,14 +717,39 @@ async function refreshPermissions() {
             : p[name] === "allow"
               ? tr("Allow ↗")
               : tr("Test");
+    const repair = $(name + "Repair");
+    repair.hidden =
+      !p.repairable?.includes(name) ||
+      !attempted.has(name) ||
+      !["allow", "settings"].includes(p[name]);
+    repair.disabled = checking;
   }
+  const desktopReady = isReady("input", p.input) && isReady("screen", p.screen);
+  $("permissionStatus").textContent = checking
+    ? tr("Checking access…")
+    : desktopReady
+      ? tr("Desktop access is ready.")
+      : isReady("input", p.input)
+        ? tr("Screen capture still needs access.")
+        : isReady("screen", p.screen)
+          ? tr("Desktop control still needs access.")
+          : tr("Check both desktop permissions.");
+  buttons();
 }
-async function checkPermission(name) {
+async function checkPermission(name, repair = false) {
+  attempted.add(name);
+  if (repair) {
+    await dive.invoke("permissions", "repair:" + name);
+    return;
+  }
   if (prefs.permissions[name] === "help") {
     await dive.invoke("permissions", "help");
     return;
   }
-  if (name === "mic" && prefs.platform === "darwin") {
+  if (
+    name === "mic" &&
+    (prefs.platform === "darwin" || prefs.permissions.mic === "settings")
+  ) {
     await dive.invoke("permissions", "mic");
     return;
   }
@@ -718,26 +758,32 @@ async function checkPermission(name) {
     // GNOME has no setting to read, so this opened a session and captured the
     // screen. One permission covers both. Don't ask twice.
     if (prefs.gnome) tested.add("input").add("screen");
+    else if (prefs.permissions.input === "test") tested.add("input");
     return;
   }
   try {
-    if (name === "screen" && (await dive.invoke("testScreen"))) {
+    if (name === "screen") {
+      await dive.invoke("testScreen");
       tested.add(name);
+      if (prefs.gnome) tested.add("input");
       return;
     }
-    const sample =
-      name === "mic"
-        ? await navigator.mediaDevices.getUserMedia({ audio: true })
-        : await navigator.mediaDevices.getDisplayMedia({
-            video: true,
-            audio: false,
-          });
-    sample.getTracks().forEach((t) => t.stop());
+    const sample = await navigator.mediaDevices.getUserMedia({ audio: true });
+    try {
+      if (!sample.getAudioTracks().some((track) => track.readyState === "live"))
+        throw Error("No microphone input is available.");
+    } finally {
+      sample.getTracks().forEach((t) => t.stop());
+    }
     tested.add(name);
   } catch (e) {
+    tested.delete(name);
+    if (prefs.gnome && name === "screen") tested.delete("input");
     if (
       prefs.platform === "darwin" ||
-      (name === "mic" && prefs.platform === "win32")
+      (name === "mic" &&
+        prefs.platform === "win32" &&
+        e.name === "NotAllowedError")
     )
       await dive.invoke("permissions", name);
     throw Error(
@@ -751,8 +797,8 @@ async function checkPermission(name) {
     );
   }
 }
-async function checkAccess(names) {
-  if (checking) return;
+async function checkAccess(names, recheck = false, repair = false) {
+  if (checking) return false;
   checking = true;
   buttons();
   warning();
@@ -760,11 +806,17 @@ async function checkAccess(names) {
   for (const tab of ["Connection", "Permissions", "Options"])
     $("tab" + tab).disabled = true;
   const errors = [];
+  const checked = new Set();
   try {
     await refreshPermissions();
     for (const name of names) {
       if ($("settings").hidden) break;
-      if (isReady(name, prefs.permissions[name])) continue;
+      if (checked.has(name)) continue;
+      if (
+        isReady(name, prefs.permissions[name]) &&
+        !(recheck && prefs.permissions[name] === "test")
+      )
+        continue;
       if (prefs.permissions[name] === "help" && names.length > 1) {
         errors.push(
           tr(
@@ -776,32 +828,75 @@ async function checkAccess(names) {
         continue;
       }
       try {
-        await checkPermission(name);
+        if (prefs.gnome && name !== "mic") checked.add("input").add("screen");
+        if (prefs.permissions[name] === "restricted") {
+          errors.push(tr("Access is restricted by your operating system."));
+          continue;
+        }
+        tested.delete(name);
+        if (prefs.gnome && name !== "mic")
+          tested.delete(name === "input" ? "screen" : "input");
+        await checkPermission(name, repair);
+        // macOS may open System Settings and return before the person has
+        // granted access. Let that step finish before asking for another one.
+        if (prefs.platform === "darwin") {
+          await refreshPermissions();
+          if (!isReady(name, prefs.permissions[name])) break;
+        }
       } catch (e) {
         errors.push(tr(message(e)));
+        if (prefs.platform === "darwin") break;
       }
     }
+  } catch (e) {
+    errors.push(tr(message(e)));
   } finally {
     checking = false;
     $("checkAll").disabled = false;
     for (const tab of ["Connection", "Permissions", "Options"])
       $("tab" + tab).disabled = false;
     buttons();
-    await refreshPermissions();
-    if (errors.length) warning(errors.join(" "));
+    await refreshPermissions().catch((e) => errors.push(tr(message(e))));
   }
+  const ready = names.every((name) => isReady(name, prefs.permissions[name]));
+  if (!ready && prefs.platform === "darwin" && !errors.length)
+    errors.push(
+      tr(
+        "Finish enabling access in System Settings, then return here. Screen capture may require quitting and reopening OpenDive.",
+      ),
+    );
+  else if (
+    !ready &&
+    names.includes("mic") &&
+    prefs.platform === "win32" &&
+    !errors.length
+  )
+    errors.push(
+      tr(
+        "Turn on microphone access in Windows Settings, then return to OpenDive.",
+      ),
+    );
+  if (errors.length) warning(errors.join(" "));
+  return ready && errors.length === 0;
 }
-for (const name of ["input", "screen", "mic"])
-  $(name + "Perm").onclick = () => checkAccess([name]);
-$("checkAll").onclick = () => checkAccess(["input", "screen", "mic"]);
+for (const name of ["input", "screen", "mic"]) {
+  $(name + "Perm").onclick = () => checkAccess([name], true);
+  $(name + "Repair").onclick = () => checkAccess([name], true, true);
+}
+$("checkAll").onclick = () => checkAccess(["input", "screen", "mic"], true);
 window.addEventListener("focus", () => {
   if (page === "Permissions" && !$("settings").hidden && !checking) {
-    tested.clear();
-    refreshPermissions();
+    refreshPermissions().catch((e) => warning(tr(message(e))));
   }
+});
+navigator.mediaDevices?.addEventListener?.("devicechange", () => {
+  tested.delete("mic");
+  if (page === "Permissions" && !$("settings").hidden && !checking)
+    refreshPermissions().catch((e) => warning(tr(message(e))));
 });
 function closeSettings() {
   generation++;
+  pendingProviderLoad = false;
   $("settings").hidden = true;
   $("command").hidden = false;
   taskStrip();
@@ -810,10 +905,15 @@ function closeSettings() {
   resizeBar();
   input.focus();
 }
-async function openSettings(saved, reconnect = false) {
+async function openSettings(
+  saved,
+  reconnect = false,
+  initialPage = "Connection",
+) {
   dive.send("stop");
   prefs = saved || (await dive.invoke("settings"));
   tested.clear();
+  attempted.clear();
   first = !prefs.onboarded;
   $("title").textContent = first
     ? tr("Welcome to OpenDive")
@@ -857,9 +957,10 @@ async function openSettings(saved, reconnect = false) {
   $("voiceApproval").checked = !!prefs.voiceApproval;
   $("reviewMode").value = prefs.reviewMode;
   $("autoListen").checked = prefs.autoListen;
-  tabs("Connection");
+  pendingProviderLoad = initialPage !== "Connection";
+  tabs(initialPage);
   resizeBar();
-  await loadProvider(false, first || reconnect);
+  if (!pendingProviderLoad) await loadProvider(false, first || reconnect);
 }
 $("back").onclick = closeSettings;
 $("quit").onclick = () => dive.send("quit");
@@ -908,8 +1009,8 @@ async function save(listen) {
   }
   const start = listen && canSpeak() && (!remove || !!$("key").value.trim());
   if (start) {
-    await checkAccess(["input", "screen", "mic"]);
-    if ($("settings").hidden || !$("setupError").hidden) return;
+    const ready = await checkAccess(["input", "screen", "mic"]);
+    if ($("settings").hidden || !ready) return;
   }
   try {
     $("save").disabled = true;
@@ -949,7 +1050,9 @@ $("settings").onsubmit = (e) => {
   save(first);
 };
 $("secondary").onclick = () =>
-  first && page === "Permissions" && canSpeak() ? save(false) : closeSettings();
+  !pendingProviderLoad && first && page === "Permissions" && canSpeak()
+    ? save(false)
+    : closeSettings();
 dive
   .invoke("settings")
   .then(async (saved) => {

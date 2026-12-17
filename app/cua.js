@@ -2,6 +2,7 @@ const path = require("node:path");
 const fs = require("node:fs");
 const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
+const { pathToFileURL } = require("node:url");
 const { Client } = require("@modelcontextprotocol/sdk/client/index.js");
 const {
   StdioClientTransport,
@@ -182,6 +183,23 @@ function unpack(result, name) {
     return { text };
   }
 }
+function embeddedEntry(appRoot = path.dirname(__dirname)) {
+  if (path.basename(appRoot) !== "app.asar")
+    return "@trycua/cua-driver/embedded";
+  // The SDK resolves its dynamic library relative to its own modules. Import
+  // from real unpacked files so native dlopen receives a filesystem path.
+  return pathToFileURL(
+    path.join(
+      path.dirname(appRoot),
+      "app.asar.unpacked",
+      "node_modules",
+      "@trycua",
+      "cua-driver",
+      "dist",
+      "embedded.js",
+    ),
+  ).href;
+}
 class Cua {
   constructor(root, themeFile, prefs = () => ({})) {
     this.exe = path.join(
@@ -212,8 +230,7 @@ class Cua {
     let config = { command: this.exe, args: ["mcp", "--direct"], env };
     // macOS overlays require the driver's AppKit service on the main thread.
     if (process.platform === "darwin") {
-      const { EmbeddedCuaDriverHost } =
-        await import("@trycua/cua-driver/embedded");
+      const { EmbeddedCuaDriverHost } = await import(embeddedEntry());
       if (this.client !== client) throw Error("Session ended");
       const host = (this.host = new EmbeddedCuaDriverHost(
         this.exe,
@@ -371,4 +388,12 @@ class Cua {
     return this.closing;
   }
 }
-module.exports = { Cua, resolveApp, suggestApp, appArgs, appsFrom, normalize };
+module.exports = {
+  Cua,
+  resolveApp,
+  suggestApp,
+  appArgs,
+  appsFrom,
+  normalize,
+  embeddedEntry,
+};

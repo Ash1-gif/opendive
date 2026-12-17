@@ -58,6 +58,9 @@ const driver =
     ? require("../app/linux").linux()
     : require("../app/native");
 if (process.platform === "linux") require("../app/linux").linux = () => driver;
+// Every screen in this smoke test is a synthetic renderer frame. The native
+// capture bridge is exercised separately against the packaged macOS app.
+if (process.platform === "darwin") driver.captureScreen = undefined;
 // Keep physical input on the host out of the simulated takeover scenarios.
 if (process.platform === "win32") driver.mouseDown = () => false;
 require("../app/codex").Server = class {
@@ -647,7 +650,7 @@ app
     // Hand the bar a known, local foreground target instead of a window
     // left behind by the approval test (or by the user's desktop).
     let fixture;
-    if (process.platform === "win32") {
+    if (process.platform === "win32" || process.platform === "darwin") {
       fixture = new BrowserWindow({
         width: 200,
         height: 100,
@@ -656,12 +659,29 @@ app
       });
       await fixture.loadURL("data:text/html,<title>Test</title>");
       fixture.show();
+      if (process.platform === "darwin") {
+        bar.blur();
+        app.focus();
+      }
       fixture.focus();
+      if (process.platform === "darwin") {
+        for (let i = 0; i < 20 && !fixture.isFocused(); i++) await wait(25);
+      }
       assert(fixture.isFocused());
       const orig = driver.active,
-        ofocus = driver.focus;
-      const handle = fixture.getNativeWindowHandle().readBigUInt64LE();
-      driver.active = () => (fixture.isFocused() ? handle : null);
+        ofocus = driver.focus,
+        ownFocus = driver.ownFocus;
+      const mac = process.platform === "darwin";
+      const handle = mac
+        ? process.pid + 1
+        : fixture.getNativeWindowHandle().readBigUInt64LE();
+      driver.active = () =>
+        fixture.isFocused()
+          ? handle
+          : mac && bar.isFocused()
+            ? process.pid
+            : null;
+      if (mac) driver.ownFocus = () => bar.isFocused();
       driver.focus = (id) => {
         assert.equal(id, handle);
         fixture.focus();
@@ -669,10 +689,14 @@ app
       fixture.once("closed", () => {
         driver.active = orig;
         driver.focus = ofocus;
+        driver.ownFocus = ownFocus;
       });
       secondLaunch([], false);
+      if (mac) {
+        for (let i = 0; i < 20 && !bar.isFocused(); i++) await wait(25);
+      }
       assert(bar.isFocused());
-      if (Number(require("node:os").release().split(".")[2]) >= 19041)
+      if (!mac && Number(require("node:os").release().split(".")[2]) >= 19041)
         assert(bar.isContentProtected());
       await wait(180);
       await run('if(!$("settings").hidden)$("back").click()');
@@ -966,7 +990,7 @@ app
     );
     console.log("Language selection and RTL labels passed");
     console.log("Settings, overlay and offline error passed");
-    fixture?.destroy();
+    if (process.platform !== "darwin") fixture?.destroy();
     // macOS asks for microphone permission before checking the voice service.
     if (process.platform !== "darwin") {
       const originalFetch = global.fetch;
@@ -1110,7 +1134,7 @@ app
             secondLaunch([], false);
             assert(bar.isFocused());
             await check(
-              '$("answer").textContent==="Paused · OpenDive bar has focus"',
+              '$("answer").textContent==="Paused · Focus the intended window and try again."',
             );
           } finally {
             bar.blur = blur;
@@ -1481,14 +1505,22 @@ app
     }
     console.log("Gemini Live indicators, PCM rates and Stop passed");
     ipcMain.removeHandler("permissions");
+    let inputAccess = "allow";
     let mic = "allow";
     let prompts = 0;
+    let inputPrompts = 0;
     ipcMain.handle("permissions", (_, action) => {
+      if (action === "input") inputPrompts++;
       if (action === "mic") {
         prompts++;
         mic = "ready";
       }
-      return { input: "ready", screen: "ready", mic, detail: "Test device" };
+      return {
+        input: inputAccess,
+        screen: "ready",
+        mic,
+        detail: "Test device",
+      };
     });
     await run(
       'prefs.platform="darwin"; $("settings").hidden=false; tabs("Permissions")',
@@ -1496,6 +1528,17 @@ app
     await check(
       '!$("micRow").hidden && $("micPerm").textContent.includes("Allow")',
     );
+    await run('$("checkAll").click()');
+    await check('!checking && !$("setupError").hidden');
+    assert.equal(inputPrompts, 1);
+    assert.equal(
+      prompts,
+      0,
+      "Wait for the first system permission before asking for the next one",
+    );
+    inputAccess = "ready";
+    await run('window.dispatchEvent(new Event("focus"))');
+    await check('$("inputPerm").textContent.includes("Ready")');
     await run('$("checkAll").click()');
     await check('$("micPerm").textContent.includes("Ready")');
     assert.equal(prompts, 1);

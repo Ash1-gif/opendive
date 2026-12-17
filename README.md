@@ -118,7 +118,7 @@ OpenDive is an independent open-source alternative to [OpenAI Skydive](https://o
 
 ## Build from source
 
-Use Node.js 24 and npm. On Linux, follow the [desktop setup](docs/linux.md) first.
+Use Node.js 24 and npm. On macOS, install the Xcode command line tools with a macOS 14 or newer SDK. On Linux, follow the [desktop setup](docs/linux.md) first.
 
 ```sh
 git clone https://github.com/elreco/opendive.git

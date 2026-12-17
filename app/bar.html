@@ -346,30 +346,61 @@
         </section>
         <section id="permissionPage" hidden>
           <p id="intro">
-            Check access on this device. These tests keep the screen and
-            microphone samples on your computer.
+            Screen capture and desktop control let OpenDive work with your apps.
+            The microphone is optional. Tests stay on this computer.
           </p>
           <div class="permission">
             <div>
               <b id="inputName">Desktop control</b>
               <p id="inputDetail"></p>
             </div>
-            <button type="button" id="inputPerm"></button>
+            <div class="permissionActions">
+              <button type="button" id="inputPerm"></button>
+              <button
+                type="button"
+                id="inputRepair"
+                title="Reset only this macOS permission and request it again"
+                hidden
+              >
+                Repair access
+              </button>
+            </div>
           </div>
           <div class="permission">
             <div>
               <b>Screen capture</b>
               <p id="screenDetail">Read the active screen to find controls.</p>
             </div>
-            <button type="button" id="screenPerm"></button>
+            <div class="permissionActions">
+              <button type="button" id="screenPerm"></button>
+              <button
+                type="button"
+                id="screenRepair"
+                title="Reset only this macOS permission and request it again"
+                hidden
+              >
+                Repair access
+              </button>
+            </div>
           </div>
           <div class="permission" id="micRow">
             <div>
               <b>Microphone</b>
               <p id="micDetail">Listen for spoken commands.</p>
             </div>
-            <button type="button" id="micPerm"></button>
+            <div class="permissionActions">
+              <button type="button" id="micPerm"></button>
+              <button
+                type="button"
+                id="micRepair"
+                title="Reset only this macOS permission and request it again"
+                hidden
+              >
+                Repair access
+              </button>
+            </div>
           </div>
+          <p id="permissionStatus" role="status" aria-live="polite"></p>
           <button type="button" id="checkAll">Check all permissions</button>
           <div id="voiceOptions">
             <label class="row"

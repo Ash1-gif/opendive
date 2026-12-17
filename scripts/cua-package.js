@@ -81,6 +81,34 @@ function stage(os, arch) {
   const dest = path.join(folder, path.basename(exe));
   if (!fs.statSync(dest).isFile()) throw Error("Driver missing");
   if (os !== "win32") fs.chmodSync(dest, 0o755);
+  if (os === "darwin") {
+    // Build the in-process ScreenCaptureKit bridge alongside the pinned driver.
+    execFileSync(
+      "xcrun",
+      [
+        "--sdk",
+        "macosx",
+        "clang",
+        "-arch",
+        arch === "x64" ? "x86_64" : arch,
+        "-mmacosx-version-min=12.3",
+        "-fobjc-arc",
+        "-dynamiclib",
+        "-framework",
+        "Foundation",
+        "-framework",
+        "ScreenCaptureKit",
+        "-framework",
+        "CoreGraphics",
+        "-framework",
+        "ImageIO",
+        path.join(__dirname, "../packaging/macos/screen-capture.m"),
+        "-o",
+        path.join(folder, "opendive-screen.dylib"),
+      ],
+      { stdio: "inherit" },
+    );
+  }
   console.log("Verified Cua Driver", version, target);
 }
 module.exports = async ({ electronPlatformName, arch }) =>

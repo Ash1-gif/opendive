@@ -64,16 +64,14 @@ test("first paint never reveals a Windows bar already parked for capture", () =>
   assert.ok(win.isVisible());
 });
 
-test("ordinary Windows launches and other platforms still activate the bar", () => {
-  for (const [platform, listening] of [
-    ["win32", false],
-    ["darwin", true],
-    ["linux", true],
-  ]) {
+test("ordinary launches activate the bar but automatic listening preserves focus", () => {
+  for (const listening of [false, true]) {
     const win = fakeWindow();
+    win.hide();
     const visibility = new Visibility(win);
-    visibility.showOnReady(() => win.setFocused(true), listening, platform);
-    assert.ok(win.isFocused());
+    visibility.showOnReady(() => win.setFocused(true), listening);
+    assert.equal(win.isFocused(), !listening);
+    if (listening) assert.ok(win.isVisible());
   }
 });
 

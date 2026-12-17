@@ -180,3 +180,85 @@ test("closed Subscription ignores late ask and audio calls", async () => {
   assert.equal(frames, 0);
   assert.deepEqual(statuses, []);
 });
+
+test("ChatGPT handles a completed turn before the start RPC replies", async () => {
+  const { Subscription } = require("../app/codex");
+  const done = [];
+  class Mock {
+    account() {
+      return true;
+    }
+    async request(method) {
+      if (method === "model/list")
+        return { data: [{ model: "mock", inputModalities: ["image"] }] };
+      if (method === "thread/start") return { thread: { id: "t1" } };
+      if (method === "turn/start") {
+        this.onEvent({
+          method: "item/agentMessage/delta",
+          params: { threadId: "t1", turnId: "turn1", delta: "Ready." },
+        });
+        this.onEvent({
+          method: "turn/completed",
+          params: {
+            threadId: "t1",
+            turn: { id: "turn1", status: "completed" },
+          },
+        });
+        return { turn: { id: "turn1" } };
+      }
+    }
+    send() {}
+    close() {}
+  }
+  const bot = new Subscription(
+    null,
+    {
+      arm() {},
+      cancel() {},
+      status() {},
+      frame: async () => "sample",
+      done: (s) => done.push(s),
+      error: assert.fail,
+    },
+    Mock,
+  );
+  await bot.ask("hello");
+  assert.deepEqual(done, ["Ready."]);
+  assert.equal(bot.current, null);
+  bot.close();
+});
+
+test("a silent ChatGPT turn times out without waiting for the user to stop it", async (t) => {
+  const { Subscription } = require("../app/codex");
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const errors = [];
+  class Mock {
+    account() {
+      return true;
+    }
+    async request(method) {
+      if (method === "model/list")
+        return { data: [{ model: "mock", inputModalities: ["image"] }] };
+      if (method === "thread/start") return { thread: { id: "t1" } };
+      if (method === "turn/start") return { turn: { id: "turn1" } };
+    }
+    send() {}
+    close() {}
+  }
+  const bot = new Subscription(
+    null,
+    {
+      arm() {},
+      cancel() {},
+      status() {},
+      frame: async () => "sample",
+      done: assert.fail,
+      error: (e) => errors.push(e),
+    },
+    Mock,
+  );
+  await bot.ask("hello");
+  t.mock.timers.tick(90000);
+  assert.equal(bot.closed, true);
+  assert.match(errors[0], /stopped responding/);
+});

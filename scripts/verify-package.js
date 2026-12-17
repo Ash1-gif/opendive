@@ -83,6 +83,21 @@ module.exports = async ({
       );
     return;
   }
+  if (electronPlatformName === "darwin") {
+    if (!existsSync(join(root, "cua", "opendive-screen.dylib")))
+      throw Error("Missing macOS screen capture library");
+    const unpacked = join(root, "app.asar.unpacked", "node_modules");
+    for (const file of [
+      "@trycua/cua-driver/dist/embedded.js",
+      `@trycua/cua-driver-darwin-${cpu}/libcua_driver_sdk.dylib`,
+      `@trycua/cua-driver-darwin-${cpu}/cua_driver_node_runtime.node`,
+      "@ubjs/core/package.json",
+      "@ubjs/node/typescript/dist/resolve-lib.js",
+    ]) {
+      if (!existsSync(join(unpacked, file)))
+        throw Error("Missing unpacked Cua SDK file: " + file);
+    }
+  }
   const name = "koffi-" + electronPlatformName + "-" + cpu;
   if (
     !existsSync(

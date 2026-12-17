@@ -9,7 +9,11 @@ const {
   routerModels,
   codexModels,
 } = require("../app/providers");
-const { permissions, requestMicrophone } = require("../app/permissions");
+const {
+  permissions,
+  requestMicrophone,
+  repairAccess,
+} = require("../app/permissions");
 const { Visibility } = require("../app/visibility");
 const { OpenRouter } = require("../app/openrouter");
 test("Gemini 4 defaults respect explicit model choices and provider credentials", () => {
@@ -153,10 +157,18 @@ test("permission checks represent the active OS and missing Omarchy tools", () =
   );
   assert.equal(
     permissions("linux", null, false, {}, () => false).input,
-    "ready",
+    "help",
+  );
+  assert.equal(
+    permissions("linux", null, false, { DISPLAY: ":0" }, () => false).input,
+    "test",
   );
   const win = permissions("win32");
-  assert.deepEqual([win.input, win.screen, win.mic], ["ready", "test", "test"]);
+  assert.deepEqual([win.input, win.screen, win.mic], ["test", "test", "test"]);
+  assert.equal(
+    permissions("win32", { getMediaAccessStatus: () => "denied" }).mic,
+    "settings",
+  );
   assert.match(
     permissions("linux", null, true, {}, (bin) => bin !== "hyprctl").detail,
     /hyprctl/,
@@ -169,6 +181,16 @@ test("permission checks represent the active OS and missing Omarchy tools", () =
       { WAYLAND_DISPLAY: "wayland-1" },
       () => true,
     ).input,
+    "help",
+  );
+  assert.equal(
+    permissions(
+      "linux",
+      null,
+      false,
+      { WAYLAND_DISPLAY: "wayland-1" },
+      () => true,
+    ).screen,
     "help",
   );
 });
@@ -311,6 +333,31 @@ test("declining the native prompt does not bounce the user into Settings", async
     requestMicrophone(system, assert.fail),
     /Privacy & Security/,
   );
+});
+
+test("repairing access resets only the requested OpenDive privacy entry", async () => {
+  const calls = [];
+  const run = (file, args, options, done) => {
+    calls.push({ file, args, options });
+    done(null);
+  };
+  await repairAccess("screen", "app.opendive.desktop", run);
+  assert.deepEqual(calls, [
+    {
+      file: "/usr/bin/tccutil",
+      args: ["reset", "ScreenCapture", "app.opendive.desktop"],
+      options: { timeout: 5000 },
+    },
+  ]);
+  await assert.rejects(
+    repairAccess("all", "app.opendive.desktop", run),
+    /reset access/,
+  );
+  await assert.rejects(
+    repairAccess("mic", "com.apple.Safari", run),
+    /reset access/,
+  );
+  assert.equal(calls.length, 1);
 });
 
 test("Mac builds include microphone usage text and an audio-input entitlement for app and helpers", () => {
