@@ -74,7 +74,8 @@ async function exercise() {
     );
     await wait(450);
     assert.equal(await win.webContents.executeJavaScript("window.clicks"), 1);
-    assert.equal(reads, 3);
+    // One obstructed frame and one retry. A third read would be redundant.
+    assert.equal(reads, 2);
     console.log("One guarded Cua click received on X11.");
     await nativeStep(
       cua,
