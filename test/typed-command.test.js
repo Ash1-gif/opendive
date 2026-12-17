@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
 const { setImmediate: tick } = require("node:timers/promises");
 
-function loadCommand(t, Client, driver = {}, cursor) {
+function loadCommand(t, Client, driver = {}, cursor, fixture) {
   const ipcMain = new EventEmitter();
   ipcMain.handle = () => {};
   // Load the real command handler with no desktop, credentials, or provider.
@@ -20,7 +20,12 @@ function loadCommand(t, Client, driver = {}, cursor) {
     ipcMain,
     app: { requestSingleInstanceLock: () => false, quit() {}, on() {} },
     globalShortcut: { isRegistered: () => true, unregister() {} },
-    screen: { getCursorScreenPoint: cursor },
+    screen: {
+      getCursorScreenPoint: cursor,
+      getPrimaryDisplay: () => ({
+        bounds: { x: 0, y: 0, width: 1280, height: 800 },
+      }),
+    },
   });
   stub("../app/updates", { Updates: class {} });
   stub("../app/native", driver);
@@ -40,6 +45,7 @@ function loadCommand(t, Client, driver = {}, cursor) {
     modelSettings: () => ({}),
   });
   stub("../app/codex", { Subscription: Client });
+  fixture?.(stub);
   const main = require.resolve("../app/main");
   t.after(() => delete require.cache[main]);
   assert.equal(typeof require("../app/main").submit, "function");
@@ -130,4 +136,52 @@ test("only a held Enter waits and takeover prevents dispatch", async (t) => {
     "Describe the third picture",
     "Describe the fourth picture",
   ]);
+});
+
+test("the command handler skips a duplicate website and blocks queued input until a fresh observation", async (t) => {
+  let model;
+  class Client {
+    constructor(_, callbacks) {
+      model = callbacks;
+      this.interrupt = callbacks.cancel;
+    }
+    async ask() {}
+  }
+  const opened = [];
+  const command = loadCommand(
+    t,
+    Client,
+    {},
+    () => ({ x: 1, y: 2 }),
+    (stub) => {
+      const guards = require("../app/controls/guard");
+      stub("../app/controls/guard", {
+        ...guards,
+        Guard: class extends guards.Guard {
+          map() {
+            return Promise.resolve([]);
+          }
+          async settle() {}
+        },
+      });
+      stub("../app/websites", {
+        ...require("../app/websites"),
+        openWebsite: async (_, url) => opened.push(url),
+      });
+    },
+  );
+  await command(null, "Look up something on the web");
+  model.goalKnown("visit https://example.org/");
+  const first = [{ action: "visit", text: "https://example.org/" }];
+  await model.act(first);
+  await model.observe("new page");
+  assert.match(await model.act(first), /already sent/);
+  assert.match(
+    await model.act([{ action: "type", text: "ignored" }]),
+    /Inspect the next screen/,
+  );
+  await model.observe("fresh");
+  model.goalKnown("visit https://example.com/");
+  await model.act([{ action: "visit", text: "https://example.com/" }]);
+  assert.deepEqual(opened, ["https://example.org/", "https://example.com/"]);
 });

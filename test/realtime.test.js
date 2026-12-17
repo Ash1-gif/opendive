@@ -417,3 +417,38 @@ test("speech after response.done cancels remaining desktop work", async (t) => {
   assert.equal(count, 1);
   assert.equal(ws.sent.filter((x) => x.type === "response.create").length, 1);
 });
+
+test("a local pause cancels the entire Realtime tool batch but keeps the socket open", async () => {
+  const { guardInput, InputPause } = require("../app/input-guard");
+  let pauses = 0;
+  const { client, ws, errors } = setup({
+    act: () =>
+      guardInput(
+        new AbortController().signal,
+        () => {
+          throw new InputPause("keyboard");
+        },
+        () => {
+          pauses++;
+          client.interrupt();
+        },
+      ),
+  });
+  ws.open();
+  await client.ask("first");
+  const output = ["one", "two"].map((call_id) => ({
+    type: "function_call",
+    name: "desktop",
+    call_id,
+    arguments: JSON.stringify({ steps: [{ action: "type", text: "sample" }] }),
+  }));
+  await client.receive({
+    type: "response.done",
+    response: { metadata: { turn: "1" }, status: "completed", output },
+  });
+  assert.equal(pauses, 1);
+  await client.ask("another question");
+  assert.equal(ws.readyState, 1);
+  assert.deepEqual(errors, []);
+  client.close();
+});

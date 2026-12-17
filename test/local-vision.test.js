@@ -252,3 +252,42 @@ test("LocalVision keeps a cancelled turn silent and translates timeouts", async 
   assert.deepEqual(errors, []);
   assert.deepEqual(done, []);
 });
+
+test("a local pause discards a vision turn and the next request still succeeds", async () => {
+  const { guardInput, InputPause } = require("../app/input-guard");
+  for (const provider of ["ollama", "studio"]) {
+    let count = 0;
+    const { client, errors, done } = setup(
+      {
+        provider,
+        model: provider === "ollama" ? "qwen3-vl:2b-instruct" : "Qwen 4+test",
+        act: () =>
+          guardInput(
+            new AbortController().signal,
+            () => {
+              throw new InputPause("keyboard");
+            },
+            () => client.interrupt(),
+          ),
+      },
+      async (url) => {
+        if (url.endsWith("/api/show")) return ok({ capabilities: ["vision"] });
+        if (url.endsWith("/models")) return studioInfo();
+        const message = {
+          content: JSON.stringify(
+            ++count === 1
+              ? { answer: "", steps: [{ action: "type", text: "sample" }] }
+              : { answer: "Ready", steps: [] },
+          ),
+        };
+        return ok({ message, choices: [{ message }] });
+      },
+    );
+    await client.ask("first request");
+    assert.equal(count, 1, provider + errors.join());
+    await client.ask("next request");
+    assert.deepEqual(errors, []);
+    assert.deepEqual(done, ["Ready"]);
+    client.close();
+  }
+});
