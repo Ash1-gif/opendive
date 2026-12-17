@@ -19,9 +19,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Match the Apple Silicon release environment.
+        # Use the same macOS major version on Intel for PR availability.
+        # The release matrix separately builds and tests native Apple Silicon.
         os: [ubuntu-22.04, macos-15, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'macos-15' && 'macos-15-intel' || matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
