@@ -234,20 +234,16 @@ async function releaseMacBar(
   wait = require("node:timers/promises").setTimeout,
 ) {
   signal?.throwIfAborted();
-  if (previous) driver.focus(previous);
-  if (!bar.isFocused()) return;
-  bar.blur();
-  // AppKit activates the target asynchronously. Give it time to relinquish
-  // the key window before resorting to a single visibility transition.
-  for (const ms of [40, 60]) {
+  if (bar.isDestroyed() || !previous) return;
+  driver.focus(previous);
+  // Electron's macOS blur() orders the window out and behind other windows.
+  // Let AppKit transfer key-window focus naturally; never hide the bar here.
+  // The caller verifies the destination before allowing input.
+  for (const ms of [40, 60, 100]) {
     if (bar.isDestroyed() || !bar.isFocused()) return;
     await wait(ms, undefined, { signal });
   }
   signal?.throwIfAborted();
-  if (!bar.isDestroyed() && bar.isFocused() && bar.isVisible()) {
-    bar.hide();
-    bar.showInactive();
-  }
 }
 function releaseReason(bar, driver, window, origin, current, mode, focused) {
   if (

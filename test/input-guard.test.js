@@ -342,21 +342,14 @@ test("successful blur or a hidden bar never forces a redisplay", () => {
   }
 });
 
-test("macOS releases a lingering key panel without leaving Stop hidden", async () => {
-  let focused = true;
-  let visible = true;
+test("macOS keeps a visible bar when the target refuses activation", async () => {
   const bar = {
     isDestroyed: () => false,
-    isFocused: () => focused,
-    isVisible: () => visible,
-    blur() {},
-    hide() {
-      focused = false;
-      visible = false;
-    },
-    showInactive() {
-      visible = true;
-    },
+    isFocused: () => true,
+    isVisible: () => true,
+    blur: assert.fail,
+    hide: assert.fail,
+    showInactive: assert.fail,
   };
   const requested = [];
   await releaseMacBar(
@@ -367,8 +360,8 @@ test("macOS releases a lingering key panel without leaving Stop hidden", async (
     async () => {},
   );
   assert.deepEqual(requested, [123]);
-  assert.equal(visible, true);
-  assert.equal(focused, false);
+  assert(bar.isVisible());
+  assert.match(pauseReason(false, { typing: () => false }, bar), /focus/i);
 });
 
 test("macOS lets asynchronous activation settle without hiding the bar", async () => {
@@ -378,7 +371,7 @@ test("macOS lets asynchronous activation settle without hiding the bar", async (
     isDestroyed: () => false,
     isFocused: () => focused,
     isVisible: () => true,
-    blur() {},
+    blur: assert.fail,
     hide: assert.fail,
     showInactive: assert.fail,
   };
