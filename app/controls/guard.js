@@ -82,6 +82,9 @@ class Guard {
     });
     this.reset();
   }
+  get resultPending() {
+    return this.awaitingScreen || this.unverifiedClick || this.unverified;
+  }
   asks(step, item) {
     // A numbered selection is chosen locally from a badge, so it always gets
     // the preview and one-time approval promised in SECURITY.md.
@@ -542,7 +545,7 @@ class Guard {
       return frame;
     };
     const local =
-      step.action.includes("click") &&
+      (step.action.includes("click") || step.action === "drag") &&
       Number.isFinite(step.x) &&
       Number.isFinite(step.y);
     const unchanged = (frame) =>
@@ -556,7 +559,7 @@ class Guard {
       same = unchanged(frame);
     }
     this.unverified = same;
-    this.unverifiedClick = same && local;
+    this.unverifiedClick = same && local && step.action.includes("click");
     this.retry = this.unverified ? this.attempt : null;
     this.focusClick = null;
     this.cached = { frame, at: performance.now(), focus: this.active() };
@@ -564,7 +567,7 @@ class Guard {
     // Keep its baseline, but never reuse the previous control identities.
     this.observation = { frame, map: null };
     return this.unverified
-      ? (local ? uncertainClick : uncertain) +
+      ? (this.unverifiedClick ? uncertainClick : uncertain) +
           (more ? " Remaining actions were skipped." : "")
       : changed;
   }

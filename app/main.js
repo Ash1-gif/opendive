@@ -795,8 +795,7 @@ function listeningTip() {
     : tr("OpenDive · Listening");
 }
 function finish(message, replyProvider) {
-  const verified =
-    !guard.awaitingScreen && !guard.unverifiedClick && !guard.unverified;
+  const verified = !guard.resultPending;
   if (guard.awaitingScreen)
     message = tr(
       guard.focusClick
@@ -1085,7 +1084,16 @@ async function execute(steps, localOnly, resolveStep, batch) {
     if (
       adaptive &&
       !usesPointer(s) &&
-      ["click", "type", "press", "open", "launch", "visit", "wait"].includes(a)
+      [
+        "click",
+        "drag",
+        "type",
+        "press",
+        "open",
+        "launch",
+        "visit",
+        "wait",
+      ].includes(a)
     )
       trackPointer = false;
     if (token !== epoch) throw Error("Cancelled");
@@ -1274,7 +1282,24 @@ async function execute(steps, localOnly, resolveStep, batch) {
                   Math.round((bounds.height * s.y) / 1000),
                 ),
             };
-      if (visibility.park(target)) {
+      if (
+        visibility.park(target) ||
+        (a === "drag" &&
+          visibility.park({
+            x:
+              bounds.x +
+              Math.min(
+                bounds.width - 1,
+                Math.round((bounds.width * s.toX) / 1000),
+              ),
+            y:
+              bounds.y +
+              Math.min(
+                bounds.height - 1,
+                Math.round((bounds.height * s.toY) / 1000),
+              ),
+          }))
+      ) {
         await delay(35);
         await check();
       }
@@ -1405,7 +1430,10 @@ function connect() {
     speaker:
       config.speakReplies !== false &&
       ["api", "gemini", "routerlive"].includes(mode)
-        ? (data) => ui("speaker", data)
+        ? (data) => {
+            // Live audio can arrive before finish() corrects an unverified claim.
+            if (!data || !guard.resultPending) ui("speaker", data);
+          }
         : undefined,
     preferences: [
       guide,
@@ -1457,8 +1485,9 @@ function connect() {
         ui("busy", true);
         watchEscape();
       }
-      if (streaming) replies.preview(text);
-      else status(text);
+      if (streaming) {
+        if (!guard.resultPending) replies.preview(text);
+      } else status(text);
     },
     frame: async (background = false) => {
       const token = epoch;

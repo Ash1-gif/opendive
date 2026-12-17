@@ -820,3 +820,23 @@ test("opening a new tab in the same window invalidates every pending target unti
   await guard.observe("updated");
   assert.equal(guard.awaitingScreen, false);
 });
+
+test("a drag needs approval and an observed effect before announcing success", async () => {
+  const drag = { action: "drag", x: 250, y: 200, toX: 750, toY: 700 };
+  for (const mode of ["clicks", "all", "never"]) {
+    const { guard, events } = setup({ reviewMode: () => mode });
+    await guard.observe("before");
+    const proposal = await guard.before(drag, noop, { nativeInput: true });
+    assert.equal(events.includes("ask"), mode !== "never");
+    await guard.recheck(proposal, drag, { check: noop });
+    assert.match(await guard.after(drag, false), /No visible change/);
+    assert.equal(guard.resultPending, true);
+    await guard.observe("before");
+    await assert.rejects(
+      guard.before(drag, noop, { nativeInput: true }),
+      /no visible effect/,
+    );
+    guard.reset();
+    assert.equal(guard.resultPending, false);
+  }
+});
