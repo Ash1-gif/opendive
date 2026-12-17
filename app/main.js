@@ -345,6 +345,10 @@ const guard = new Guard({
     if (allowed && keyboard && driver.waitForApprovalRelease) {
       const origin = screen.getCursorScreenPoint();
       const window = driver.active();
+      // A non-input MCP permission can be opened from the bar itself.
+      // Keep that focus stable through key-up. Desktop steps still require
+      // an external foreground target before dispatch.
+      const focused = proposal.permissionOnly === true && bar.isFocused();
       await driver.waitForApprovalRelease({
         signal: proposal.signal,
         interrupted: () =>
@@ -355,7 +359,7 @@ const guard = new Guard({
             origin,
             screen.getCursorScreenPoint(),
             config.pointerMode,
-            false,
+            focused,
           ),
       });
     }
@@ -2075,8 +2079,14 @@ function mcpDesktop() {
     status("MCP · Waiting for approval");
     return guard.signal;
   };
-  const confirm = async (text, signal) => {
-    if (!(await guard.approve({ step: { action: "mcp", text }, signal })))
+  const confirm = async (text, signal, permissionOnly = false) => {
+    if (
+      !(await guard.approve({
+        step: { action: "mcp", text },
+        signal,
+        permissionOnly,
+      }))
+    )
       throw Error("Declined");
     signal.throwIfAborted();
   };
@@ -2105,6 +2115,7 @@ function mcpDesktop() {
       await confirm(
         "Resume requests from the local MCP client? Every screenshot and action still requires approval.",
         signal,
+        true,
       );
       signal.throwIfAborted();
       finish("MCP · Ready");
@@ -2115,6 +2126,7 @@ function mcpDesktop() {
       await confirm(
         "Share one image of your full primary screen and the active application name with the MCP client? It may forward this to a remote model.",
         signal,
+        true,
       );
       signal.throwIfAborted();
       await release();
@@ -2363,7 +2375,8 @@ else
         require("./mcp-server")
           .start(mcpDesktop())
           .catch(() => app.exit(1));
-      if (!startedAtLogin) visibility.showOnReady(show, voice);
+      if (mcpMode) bar.showInactive();
+      else if (!startedAtLogin) visibility.showOnReady(show, voice);
     });
     bar.on("closed", () => {
       cleanup();
