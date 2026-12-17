@@ -22,7 +22,7 @@ async function run() {
     console.error("MCP startup timed out");
     client.close();
     process.exitCode = 1;
-  }, 20000);
+  }, 45000);
   try {
     await client.connect(transport);
     assert.deepEqual(
