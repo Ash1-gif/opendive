@@ -6,7 +6,11 @@
   "description": "Control your desktop by voice or text",
   "author": "elreco and OpenDive contributors",
   "main": "app/main.js",
+  "bin": {
+    "opendive": "bin/opendive.cjs"
+  },
   "scripts": {
+    "test:mcp": "node scripts/check-mcp.js",
     "test:driver": "node scripts/check-cua.js",
     "driver": "node scripts/cua-package.js",
     "start": "node scripts/start.js",
@@ -88,6 +92,7 @@
     "beforePack": "./scripts/cua-package.js",
     "extraResources": [
       "LICENSE",
+      "bin/opendive.cjs",
       {
         "from": "vendor/${platform}-${arch}",
         "to": "cua"

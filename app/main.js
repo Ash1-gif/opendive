@@ -172,6 +172,8 @@ const relaunch =
   !process.argv.some((arg) => arg.startsWith("--ozone-platform="));
 const providerEnv = relaunch ? {} : takeProviderEnvironment(process.env);
 const mac = process.platform === "darwin";
+const mcpMode = process.argv[app.isPackaged ? 1 : 2] === "mcp";
+let mcpStopped;
 let bar,
   overlay,
   tray,
@@ -574,7 +576,7 @@ function settings() {
     startAtLoginAvailable: loginStatus.available,
     startAtLoginError: loginStatus.error,
     startedAtLogin,
-    autoListen: !!config.autoListen,
+    autoListen: !mcpMode && !!config.autoListen,
     localVoice: !!config.localVoice,
     onboarded: !!config.onboarded,
     platform: process.platform,
@@ -836,6 +838,7 @@ function cancel() {
   if (!numbers.active) clearOverlay();
 }
 function stop(message = "") {
+  if (journal.active?.provider === "mcp") mcpStopped?.();
   endTask(stopReason(message));
   studio.cancel();
   numbers.clear();
@@ -904,6 +907,7 @@ function disarm() {
   pointerAtWait = null;
 }
 function pauseTask(reason) {
+  if (journal.active?.provider === "mcp") mcpStopped?.();
   endTask(stopReason(reason));
   if (live) live.interrupt();
   else cancel();
@@ -1320,7 +1324,10 @@ async function execute(steps, localOnly, resolveStep, batch) {
     const before = localOnly
       ? {}
       : await guard.before(s, checkFocus, {
-          requireReview: !!resolveStep || recovery.attempts > 0,
+          requireReview:
+            !!resolveStep ||
+            recovery.attempts > 0 ||
+            journal.active?.provider === "mcp",
           checkAtDispatch: true,
         });
     if (token !== epoch) throw Error("Cancelled");
@@ -1719,6 +1726,8 @@ ipcMain.on("audio", (event, bytes) => {
   else live?.audio(bytes);
 });
 ipcMain.handle("voice", async (_, automatic = false) => {
+  if (journal.active?.provider === "mcp")
+    throw Error("Stop the MCP request first.");
   if (studio.running()) throw Error("Apps & tools is busy.");
   if (waylandOnly) throw Error(tr(localOnlyMessage));
   const requested = epoch;
@@ -1914,6 +1923,7 @@ ipcMain.on("command", (event, input) => {
   if (fromBar(event)) return submit(event, input);
 });
 async function submit(event, input) {
+  if (journal.active?.provider === "mcp") stop();
   if (typeof input !== "string" || !input.trim()) return;
   if (editing && editing.provider === provider() && !isWorkflow(input)) {
     input = revise(editing.goal, input, editing.steps);
@@ -2040,6 +2050,108 @@ function windowFor(file, options) {
   win.webContents.on("will-navigate", (e) => e.preventDefault());
   win.loadFile(path.join(__dirname, file + ".html"));
   return win;
+}
+// The stdio client never receives unrelated activity, transcripts, or raw
+// exceptions. Retain the Guard observation only until its one reviewed use.
+function mcpDesktop() {
+  const owns = () => journal.active?.provider === "mcp";
+  const begin = () => {
+    if (
+      waylandOnly ||
+      voice ||
+      busy ||
+      reviewing() ||
+      simulation ||
+      studio.running() ||
+      numbers.active ||
+      journal.active
+    )
+      throw Error("Desktop busy");
+    cancel();
+    ensureTask("mcp");
+    busy = true;
+    ui("busy", true);
+    watchEscape();
+    status("MCP · Waiting for approval");
+    return guard.signal;
+  };
+  const confirm = async (text, signal) => {
+    if (!(await guard.approve({ step: { action: "mcp", text }, signal })))
+      throw Error("Declined");
+    signal.throwIfAborted();
+  };
+  return {
+    onStop(callback) {
+      mcpStopped = callback;
+    },
+    stop() {
+      if (owns()) stop("MCP · Stopped");
+    },
+    close() {
+      app.quit();
+    },
+    activity() {
+      return journal.entries
+        .filter((t) => t.provider === "mcp")
+        .slice(0, 10)
+        .map(({ status, at, elapsed, steps }) => ({
+          status,
+          elapsed: elapsed ?? Date.now() - at,
+          steps: steps.map(({ action, ms, state }) => ({ action, ms, state })),
+        }));
+    },
+    async resume() {
+      const signal = begin();
+      await confirm(
+        "Resume requests from the local MCP client? Every screenshot and action still requires approval.",
+        signal,
+      );
+      signal.throwIfAborted();
+      finish("MCP · Ready");
+    },
+    async observe() {
+      if (owns()) finish("MCP · Refreshing");
+      const signal = begin();
+      await confirm(
+        "Share one image of your full primary screen and the active application name with the MCP client? It may forward this to a remote model.",
+        signal,
+      );
+      signal.throwIfAborted();
+      await release();
+      signal.throwIfAborted();
+      if (visibility.park()) await delay(60, undefined, { signal });
+      signal.throwIfAborted();
+      const image = await guard.capture(() => media("frame", "next"));
+      signal.throwIfAborted();
+      if (!image) throw Error("Capture failed");
+      await guard.observe(image, false);
+      signal.throwIfAborted();
+      const name = require("./controls/front").frontApp()?.name || null;
+      ui("release");
+      visibility.restore();
+      status("MCP · Waiting for the next action");
+      return { image, app: name };
+    },
+    async act(step) {
+      if (!owns() || !guard.observation) throw Error("Expired");
+      const { signal } = guard;
+      if (step.action === "scroll") {
+        await confirm(
+          "Scroll by " + step.dy + " at the current pointer position?",
+          signal,
+        );
+        signal.throwIfAborted();
+      }
+      const feedback = await act([step]);
+      signal.throwIfAborted();
+      const state = journal.active.steps.at(-1)?.state;
+      finish("MCP · " + (state || "Check result"));
+      return {
+        state,
+        feedback: feedback || "Inspect the result before continuing.",
+      };
+    },
+  };
 }
 function cleanup() {
   cua.close();
@@ -2219,7 +2331,7 @@ else
       ]),
     );
     tray.on("click", show);
-    if (!waylandOnly) updates.schedule(config.automaticUpdates);
+    if (!waylandOnly && !mcpMode) updates.schedule(config.automaticUpdates);
     // macOS activates the app on its first launch. That must not reveal a
     // login start; a later Dock click still opens the bar.
     app.on("activate", () => {
@@ -2247,6 +2359,10 @@ else
     // A login launch waits in the tray; the shortcut and tray menu still work.
     bar.once("ready-to-show", () => {
       barReady = true;
+      if (mcpMode)
+        require("./mcp-server")
+          .start(mcpDesktop())
+          .catch(() => app.exit(1));
       if (!startedAtLogin) visibility.showOnReady(show, voice);
     });
     bar.on("closed", () => {

@@ -132,6 +132,7 @@ function approve(
             : step.text;
   const action = tr(
     {
+      mcp: "OpenDive · MCP request",
       cua: "Cua Driver · Shared with model",
       launch: "Open installed app",
       visit: "Open website",

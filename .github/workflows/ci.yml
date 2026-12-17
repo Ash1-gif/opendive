@@ -54,6 +54,12 @@ jobs:
       - name: Check optional Apps and tools on the native desktop
         if: runner.os != 'Linux'
         run: node scripts/start.js scripts/check-studio.js
+      - name: Verify the local MCP handshake and Stop on X11
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:mcp
+      - name: Verify the local MCP handshake and Stop on the native desktop
+        if: runner.os != 'Linux'
+        run: npm run test:mcp
       - name: Package and inspect application
         run: npm run pack -- --publish never
       - name: Verify native click delivery on an isolated X11 display

@@ -61,6 +61,8 @@ The website action accepts HTTPS homepages. It rejects credentials, explicit por
 
 On Windows, the command bar is excluded from supported screen captures by default. In **Settings → Preferences**, you can show it in the taskbar and Alt + Tab independently. Enabling **Allow screenshots of the bar** can expose prompts, replies and settings in recordings, remote support and screen sharing. Turn it off again before working with private content. Approval panels keep their own capture protection.
 
+The optional [MCP launcher](docs/mcp.md) starts a separate stdio session. Only use it with a trusted client. Each approved observation sends a full primary screen image and, when available, the current app name to that client. It may send them to a remote model. Each click, scroll, text entry or launch requires approval, even under **Never ask**. Review the intended destination before accepting. A Stop cannot undo a dispatched action.
+
 Session activity keeps short stop categories in memory. Raw provider messages, website addresses and transcripts are excluded from this history. OpenDive stores only the latest keyboard check event in `keyboard-check.json` in the application data directory. It contains a timestamp and reason code. It excludes field values, screenshots, app names and typed text.
 
 Replies support Markdown. Raw HTML is displayed as text, remote images are never loaded, and HTTP or HTTPS links require confirmation before they open in the default browser. Check the destination in the dialog.

@@ -35,6 +35,10 @@ OpenDive is a free, open-source desktop agent for **Windows, macOS and Linux**. 
 
 ![Preview a proposed action in the OpenDive bar](docs/screenshots/simulation.png)
 
+## Connect a coding agent
+
+Use the [local MCP server](docs/mcp.md) with a stdio client. Each screen image and desktop action requires a separate approval. This feature is available from source and in builds that include the launcher.
+
 ## Inside OpenDive
 
 | While you work | What happens |
