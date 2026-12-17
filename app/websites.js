@@ -1,25 +1,7 @@
-// Only product names with unambiguous public home pages get a shortcut.
-// Never invent a domain by appending ".com" to an application name.
-const homes = new Map([
-  ["excalidraw", "excalidraw.com"],
-  ["excalidraw web", "excalidraw.com"],
-  ["excali draw", "excalidraw.com"],
-  ["youtube", "www.youtube.com"],
-  ["gmail", "mail.google.com"],
-  ["google maps", "maps.google.com"],
-  ["google docs", "docs.google.com"],
-  ["google sheets", "sheets.google.com"],
-  ["google drive", "drive.google.com"],
-  ["github", "github.com"],
-  ["wikipedia", "www.wikipedia.org"],
-  ["wikipédia", "www.wikipedia.org"],
-]);
-const known = new Set(homes.values());
 function website(value) {
   if (typeof value !== "string" || value.length > 270) return;
   const text = value.trim().toLowerCase();
-  const host =
-    homes.get(text) || text.replace(/^https:\/\//, "").replace(/\/$/, "");
+  const host = text.replace(/^https:\/\//, "").replace(/\/$/, "");
   // Only a public-looking HTTPS origin. No path, ports, credentials,
   // query, local address, non-web protocols or command line arguments.
   if (!host.includes(".") || host.length > 253 || !/^[a-z0-9.-]+$/.test(host))
@@ -40,26 +22,15 @@ function website(value) {
     )
   )
     return;
-  const canonical = host === "www.excalidraw.com" ? "excalidraw.com" : host;
-  return { action: "visit", text: "https://" + canonical + "/" };
+  return { action: "visit", text: "https://" + host + "/" };
 }
-function knownWebsite(url) {
-  const site = website(url);
-  return !!site && site.text === url && known.has(new URL(url).hostname);
-}
+// An explicit navigation command carries its own destination. Product
+// names and natural language requests are for the connected model.
 function webCommand(text) {
-  const match =
-    /^(?:ouvre|lance|va sur|affiche|open|launch|visit|go to)\s+(?:(?:le site|the website)\s+)?(.+)$/u.exec(
-      text,
-    );
-  if (!match) return;
-  const site = website(
-    match[1].replace(
-      / (?:dans (?:mon |le )?navigateur|in (?:my |the )?browser)$/u,
-      "",
-    ),
+  const match = /^(?:visit|va sur|go to) (https:\/\/[a-z0-9.-]+\/?)$/u.exec(
+    text,
   );
-  if (site && knownWebsite(site.text)) return site;
+  if (match) return website(match[1]);
 }
 async function openWebsite(
   cua,
@@ -78,4 +49,4 @@ async function openWebsite(
   } else await external(url);
   signal.throwIfAborted();
 }
-module.exports = { website, webCommand, knownWebsite, openWebsite };
+module.exports = { website, webCommand, openWebsite };

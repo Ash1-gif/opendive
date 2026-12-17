@@ -24,12 +24,13 @@ function needsReview(step) {
   // A control's name comes from the active app and cannot establish intent.
   if (step.action.includes("click")) return true;
   if (step.action === "press") return !safeKey.test(step.text);
-  return ["record", "copy_region", "type"].includes(step.action);
+  return ["drag", "record", "copy_region", "type"].includes(step.action);
 }
 const mutates = (s) =>
   s.action.includes("click") ||
-  ["type", "press", "scroll", "open"].includes(s.action);
-function signature({ action, x, y, dy, text }, item) {
+  ["drag", "type", "press", "scroll", "open"].includes(s.action);
+function signature({ action, x, y, toX, toY, dy, text }, item) {
+  if (action === "drag") return JSON.stringify([action, x, y, toX, toY]);
   if (action.includes("click")) {
     if (!item) return { action, x, y };
     return JSON.stringify([action, item.target.window, item.target.control.id]);
@@ -87,7 +88,8 @@ class Guard {
     if (item?.number != null) return true;
     const mode = this.reviewMode();
     if (mode === "never") return false;
-    if (mode === "clicks") return step.action.includes("click");
+    if (mode === "clicks")
+      return step.action.includes("click") || step.action === "drag";
     return true;
   }
   reset(keepAccess = false) {
@@ -387,7 +389,7 @@ class Guard {
     if (keyboard) return { keyboard, frame, area };
     // Cua does not move the pointer before dispatch. Apply the same bounded
     // repaint recovery here and at dispatch, sharing one approval budget.
-    if (nativeInput && click) {
+    if (nativeInput && (click || step.action === "drag")) {
       const proposal = { frame, target: item?.target, item };
       await this.recheck(proposal, step, { check }, true);
       await check();
@@ -455,7 +457,10 @@ class Guard {
       if (!image) stale();
       return image;
     };
-    const changed = "Paused · The target changed near the click.";
+    const changed =
+      step.action === "drag"
+        ? "Paused · The drag target changed."
+        : "Paused · The target changed near the click.";
     // Dispatch always verifies the native identity. The earlier post-dialog
     // check only needs to query accessibility if the preview changed.
     const now = await read(!afterReview);

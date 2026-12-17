@@ -356,11 +356,7 @@ class Gemini {
     const text = trimSentence(raw);
     const step = local(text, this.language);
     turn.builtin =
-      step?.action === "scroll" ||
-      step?.action === "visit" ||
-      /^press space$/i.test(text)
-        ? step
-        : null;
+      step?.action === "scroll" || /^press space$/i.test(text) ? step : null;
     turn.target = /^(?:point (?:at|to)|highlight) (?:the )?(.{1,120})$/i.exec(
       text,
     )?.[1];
@@ -519,20 +515,8 @@ class Gemini {
     }
     if (single) {
       const first = batches[0][0];
-      if (
-        turn.builtin?.action === "visit" &&
-        turn.rounds &&
-        first.action === "wait"
-      ) {
-        batches[0] = [{ action: "wait" }];
-      } else if (turn.builtin) {
-        if (
-          first.action !== turn.builtin.action &&
-          !(
-            turn.builtin.action === "visit" &&
-            ["open", "launch"].includes(first.action)
-          )
-        )
+      if (turn.builtin) {
+        if (first.action !== turn.builtin.action)
           throw Error("Action did not match the spoken command.");
         batches[0] = validate([turn.builtin]);
       } else if (!["label", "box"].includes(first.action)) {

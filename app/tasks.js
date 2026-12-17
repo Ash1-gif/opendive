@@ -15,18 +15,21 @@ function preview(steps) {
             "% down"
           : "";
       const detail =
-        s.action === "type"
-          ? " · " + [...s.text].length + " characters"
-          : s.action === "scroll"
-            ? s.dy < 0
-              ? " up"
-              : " down"
-            : ["open", "launch", "visit", "press"].includes(s.action)
-              ? " · " + s.text.replace(/[^\p{L}\p{N} .+-]/gu, " ").slice(0, 70)
-              : s.action === "cua"
-                ? " · " + toolName(s)
-                : "";
-      return i + 1 + ". " + s.action.replaceAll("_", " ") + detail + at;
+        s.action === "drag"
+          ? " to " + s.toX / 10 + "%, " + s.toY / 10 + "%"
+          : s.action === "type"
+            ? " · " + [...s.text].length + " characters"
+            : s.action === "scroll"
+              ? s.dy < 0
+                ? " up"
+                : " down"
+              : ["open", "launch", "visit", "press"].includes(s.action)
+                ? " · " +
+                  s.text.replace(/[^\p{L}\p{N} .+-]/gu, " ").slice(0, 70)
+                : s.action === "cua"
+                  ? " · " + toolName(s)
+                  : "";
+      return i + 1 + ". " + s.action.replaceAll("_", " ") + at + detail;
     }),
   ].join("\n");
 }
@@ -171,6 +174,7 @@ class Recovery {
       ...steps.filter(
         (s) =>
           s.action.includes("click") ||
+          s.action === "drag" ||
           [
             "type",
             "press",
@@ -189,7 +193,7 @@ class Recovery {
       this.protectedSteps.some(
         (s) =>
           s.action === step.action &&
-          (s.action.includes("click")
+          (s.action.includes("click") || s.action === "drag"
             ? step.x == null ||
               s.x == null ||
               Math.hypot(step.x - s.x, step.y - s.y) < 5

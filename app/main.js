@@ -42,7 +42,7 @@ const {
   whisperLanguage,
 } = require("./languages");
 const { LocalCommands, folders, validate, spoken } = require("./commands");
-const { openWebsite, knownWebsite, webCommand } = require("./websites");
+const { openWebsite, webCommand } = require("./websites");
 
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
@@ -1089,7 +1089,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
     )
       trackPointer = false;
     if (token !== epoch) throw Error("Cancelled");
-    const pointerInput = a.includes("click") || a === "scroll";
+    const pointerInput = a.includes("click") || a === "scroll" || a === "drag";
     // Bind input to the window present BEFORE the approval panel opens.
     if (
       !localOnly &&
@@ -1140,11 +1140,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
     }
     if (a === "visit") {
       const explicit = localOnly || webCommand(spoken(goal))?.text === s.text;
-      if (
-        !knownWebsite(s.text) ||
-        resolveStep ||
-        (!explicit && config.reviewMode !== "never")
-      ) {
+      if (resolveStep || !explicit) {
         if (!(await guard.approve({ step: s, signal })))
           throw Error("Action cancelled");
         await delay(85);
@@ -1287,7 +1283,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
       if (pointerInput && !background) trackPointer = true;
       await checkFocus();
       if (before.keyboard) await guard.checkKeyboard(before, s, checkFocus);
-      if (!localOnly && a.includes("click")) {
+      if (!localOnly && (a.includes("click") || a === "drag")) {
         await guard.recheck(before, s, { check: checkFocus });
         await checkFocus();
       }
@@ -1792,7 +1788,7 @@ async function submit(event, input) {
     command === undefined
       ? shortcuts.match(input, config.language)
       : { action: "numbers", command };
-  if (!step) {
+  if (!step && !configured()) {
     const match =
       /^(?:ouvre|lance|open|launch|start)\s+([\p{L}\p{N}][\p{L}\p{N} .()+&_-]{0,95})$/iu.exec(
         input.trim(),

@@ -62,6 +62,11 @@ function fieldPatch(image, field) {
 function patchMatches(old, current, step, field) {
   if (!old || !current) return false;
   if (old === current) return !nativeImage.createFromDataURL(old).isEmpty();
+  if (step.action === "drag")
+    return (
+      patchMatches(old, current, { action: "click", x: step.x, y: step.y }) &&
+      patchMatches(old, current, { action: "click", x: step.toX, y: step.toY })
+    );
   const previous = nativeImage.createFromDataURL(old);
   const next = nativeImage.createFromDataURL(current);
   const size = previous.getSize(),
@@ -107,23 +112,29 @@ function approve(
 ) {
   if (signal.aborted || pending) return Promise.resolve(false);
   const click = step.action.includes("click");
-  const details = click
-    ? (item?.number ? "#" + item.number + " · " : "") +
-      (item ? item.name + " · " : "") +
-      Math.round(step.x / 10) +
-      "%, " +
-      Math.round(step.y / 10) +
-      "%"
-    : step.action === "record"
-      ? step.seconds + " s"
-      : step.action === "copy_region"
-        ? tr("Replace the clipboard with a screenshot")
-        : step.text;
+  const details =
+    step.action === "drag"
+      ? [step.x, step.y].map((n) => Math.round(n / 10) + "%").join(", ") +
+        " → " +
+        [step.toX, step.toY].map((n) => Math.round(n / 10) + "%").join(", ")
+      : click
+        ? (item?.number ? "#" + item.number + " · " : "") +
+          (item ? item.name + " · " : "") +
+          Math.round(step.x / 10) +
+          "%, " +
+          Math.round(step.y / 10) +
+          "%"
+        : step.action === "record"
+          ? step.seconds + " s"
+          : step.action === "copy_region"
+            ? tr("Replace the clipboard with a screenshot")
+            : step.text;
   const action = tr(
     {
       cua: "Cua Driver · Shared with model",
       launch: "Open installed app",
       visit: "Open website",
+      drag: "Drag",
       click: "Click",
       double_click: "Double-click",
       right_click: "Right-click",

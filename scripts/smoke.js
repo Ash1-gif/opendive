@@ -191,7 +191,46 @@ app
     assert(history.simulation);
     assert.equal(history.entries[0].steps[0].state, "Preview");
     assert.equal(history.entries[0].steps[0].action, "scroll");
+    await run(
+      'status("");dive.send("command","visit https://excalidraw.com/")',
+    );
+    await check(
+      '$("answer").textContent.includes("excalidraw.com") && $("answer").textContent.includes("Nothing executed")',
+    );
+    assert.equal(
+      (await run('dive.invoke("activity")')).entries[0].steps[0].state,
+      "Preview",
+    );
     await run("refreshActivity(false)");
+    {
+      const { shell } = require("electron");
+      const open = shell.openExternal,
+        originalCall = Cua.prototype.call;
+      const urls = [];
+      try {
+        shell.openExternal = async (url) => urls.push(url);
+        Cua.prototype.call = async function (name, args, ...rest) {
+          if (name !== "launch_app")
+            return originalCall.call(this, name, args, ...rest);
+          assert.deepEqual(Object.keys(args), ["urls"]);
+          urls.push(...args.urls);
+        };
+        await run(
+          'status("");dive.send("command","visit https://excalidraw.com/")',
+        );
+        await check('$("answer").textContent.includes("Website requested")');
+        assert.deepEqual(urls, ["https://excalidraw.com/"]);
+        const activity = await run('dive.invoke("activity")');
+        assert.equal(activity.entries[0].steps[0].state, "Sent");
+        assert.doesNotMatch(JSON.stringify(activity), /excalidraw/i);
+        console.log(
+          "French website command, simulation and redacted activity passed",
+        );
+      } finally {
+        shell.openExternal = open;
+        Cua.prototype.call = originalCall;
+      }
+    }
     assert.deepEqual(
       (await run('dive.invoke("activity","clear")')).entries,
       [],

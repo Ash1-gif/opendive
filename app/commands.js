@@ -250,6 +250,7 @@ const actions = [
   "visit",
   "cua",
   "move",
+  "drag",
   "click",
   "double_click",
   "right_click",
@@ -284,12 +285,14 @@ const tool = {
             action: { type: "string", enum: actions },
             x: number,
             y: number,
+            toX: number,
+            toY: number,
             w: number,
             h: number,
             text: {
               type: "string",
               description:
-                "For visit, use a public HTTPS homepage such as https://excalidraw.com/. For launch, use an installed app name. Otherwise type literal text, a label, shortcut or open alias: " +
+                "For visit, use a public HTTPS homepage. For launch, use an installed app name. Otherwise type literal text, a label, shortcut or open alias: " +
                 appNames.join(", "),
             },
             dy: {
@@ -321,7 +324,7 @@ function validate(steps) {
       const site = website(s.text);
       if (!site)
         throw Object.assign(
-          Error("Use a website homepage such as https://excalidraw.com/."),
+          Error("Use a website homepage with a valid public HTTPS address."),
           { code: "INVALID_DESTINATION" },
         );
       s.text = site.text;
@@ -356,13 +359,21 @@ function validate(steps) {
     )
       throw Error("Record 1–15 seconds");
     if (
-      ["move", "label", "line", "box", "copy_region"].includes(a) ||
+      ["move", "drag", "label", "line", "box", "copy_region"].includes(a) ||
       x != null ||
       y != null
     ) {
       if (![x, y].every((n) => Number.isFinite(n) && n >= 0 && n <= 1000))
         throw Error("Invalid position");
     }
+    if (
+      a === "drag" &&
+      (![s.toX, s.toY].every(
+        (n) => Number.isFinite(n) && n >= 0 && n <= 1000,
+      ) ||
+        (x === s.toX && y === s.toY))
+    )
+      throw Error("Invalid drag destination");
     if (
       ["box", "line", "copy_region"].includes(a) &&
       (![w, h].every((n) => Number.isFinite(n) && n > 0) ||

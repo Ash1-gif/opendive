@@ -807,3 +807,16 @@ test("a second focus switch stops observation", async () => {
   );
   assert.equal(focus, 3);
 });
+
+test("opening a new tab in the same window invalidates every pending target until observed", async () => {
+  const { guard } = setup();
+  guard.active = () => 42;
+  await guard.observe("old");
+  guard.cached = { at: performance.now(), frame: "old", focus: 42 };
+  assert.match(guard.websiteRequested(), /Check the new screen/);
+  assert.equal(guard.takeFrame(), null);
+  assert.equal(guard.observation, null);
+  await assert.rejects(guard.before(click, noop), /Waiting for a new screen/);
+  await guard.observe("updated");
+  assert.equal(guard.awaitingScreen, false);
+});
