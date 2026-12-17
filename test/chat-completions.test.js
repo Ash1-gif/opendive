@@ -311,3 +311,39 @@ test("a stream that outlasts the request deadline reports a timeout", async () =
   await client.ask("What is on screen?");
   assert.deepEqual(errors, ["Custom gateway 响应超时。请重试。"]);
 });
+
+test("a local pause leaves a chat completion gateway usable on the next request", async () => {
+  const { guardInput, InputPause } = require("../app/input-guard");
+  let count = 0;
+  const errors = [],
+    answers = [];
+  const client = makeClient(
+    async () =>
+      ++count === 1
+        ? toolResponse(
+            JSON.stringify({ steps: [{ action: "type", text: "sample" }] }),
+            "tool_calls",
+          )
+        : Response.json({
+            choices: [
+              { finish_reason: "stop", message: { content: "Ready." } },
+            ],
+          }),
+    errors,
+  );
+  client.act = () =>
+    guardInput(
+      new AbortController().signal,
+      () => {
+        throw new InputPause("keyboard");
+      },
+      () => client.interrupt(),
+    );
+  client.done = (t) => answers.push(t);
+  await client.ask("first");
+  assert.equal(count, 1);
+  await client.ask("new request");
+  assert.deepEqual(errors, []);
+  assert.deepEqual(answers, ["Ready."]);
+  client.close();
+});

@@ -204,9 +204,12 @@ class Guard {
       ? cached.frame
       : null;
   }
-  invalidate() {
+  requireObservation() {
     this.observation = this.cached = this.preparing = null;
     this.awaitingScreen = true;
+  }
+  invalidate() {
+    this.requireObservation();
     this.focusClick = this.retry = null;
     this.unverified = this.unverifiedClick = false;
   }

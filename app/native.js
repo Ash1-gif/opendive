@@ -2,6 +2,7 @@
 const ffi = require("koffi");
 const {
   windowsTyping,
+  settleModifiers,
   waitForApprovalRelease,
   waitForEnterRelease,
 } = require("./input-guard");
@@ -58,7 +59,8 @@ function windows() {
         return win && ancestor(win, 2) === handle;
       });
     },
-    typing: () => windowsTyping(held),
+    typing: (waiting) => windowsTyping(held, waiting),
+    settleModifiers: (options) => settleModifiers(held, options),
     mouseDown: () => [1, 2, 4, 5, 6].some((vk) => held(vk) < 0),
     enterHeld: () => held(13) < 0,
     waitForApprovalRelease: (options) => waitForApprovalRelease(held, options),

@@ -1209,3 +1209,51 @@ test("Gemini routes an advertised native call and returns its name and updated i
   assert.equal(response.id, "find");
   assert(response.parts[0].inlineData);
 });
+
+test("a local keyboard pause discards queued Live tools and accepts only a new spoken turn", async (t) => {
+  const { InputPause, guardInput } = require("../app/input-guard");
+  for (const provider of ["gemini", "routerlive"]) {
+    const received = [];
+    const { bot, errors, answers, cancelled } = setup(t, provider, {
+      act: ([step]) =>
+        guardInput(
+          bot.turn.controller.signal,
+          () => {
+            received.push(step.action);
+            if (step.action === "type")
+              throw new InputPause("Paused · Keyboard input detected");
+          },
+          (reason) => {
+            bot.interrupt();
+            bot.done(reason);
+          },
+        ),
+    });
+    const first = await start(bot);
+    bot.audio(Buffer.alloc(bot.rate / 25));
+    await flush();
+    await bot.receive({ spoken: true });
+    const old = bot.turn;
+    await bot.receive({
+      calls: [
+        { ...call, args: { steps: [{ action: "type", text: "sample" }] } },
+        { ...call, id: "queued" },
+      ],
+    });
+    assert.equal(first.readyState, 3);
+    assert.ok(old.controller.signal.aborted);
+    assert.deepEqual(received, ["type"]);
+    assert.equal(cancelled(), 1);
+    assert.match(answers.at(-1), /Keyboard/);
+    const next = await start(bot);
+    await flush();
+    assert.notEqual(next, first);
+    assert.equal(bot.streaming, true);
+    await bot.receive({ calls: [{ ...call, id: "late" }] });
+    assert.deepEqual(received, ["type"]);
+    await bot.receive({ spoken: true });
+    await bot.receive({ calls: [{ ...call, id: "new" }] });
+    assert.deepEqual(received, ["type", "label"]);
+    assert.deepEqual(errors, []);
+  }
+});

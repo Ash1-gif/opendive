@@ -545,3 +545,28 @@ test("a final Whisper correction carries the active task once and excludes step 
   assert.doesNotMatch(input, /private/);
   bot.close();
 });
+
+test("a local pause cancels a ChatGPT tool without closing the subscription", async () => {
+  const { guardInput, InputPause } = require("../app/input-guard");
+  let pauses = 0;
+  const { bot, events } = client(Mock, {
+    act: () =>
+      guardInput(
+        new AbortController().signal,
+        () => {
+          throw new InputPause("keyboard");
+        },
+        () => {
+          pauses++;
+          bot.interrupt();
+        },
+      ),
+  });
+  await bot.ask("first");
+  await bot.receive(tool);
+  assert.equal(pauses, 1);
+  assert.ok(!bot.closed);
+  await bot.ask("another question");
+  assert.deepEqual(events, ["frame", "frame"]);
+  bot.close();
+});

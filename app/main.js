@@ -101,6 +101,8 @@ const {
   watchMovement,
   releaseWindowsBar,
   releaseReason,
+  InputPause,
+  guardInput,
   pauseReason,
 } = require("./input-guard");
 const { language, translate } = require("./i18n");
@@ -870,6 +872,12 @@ function disarm() {
   monitor = null;
   pointerAtWait = null;
 }
+function pauseTask(reason) {
+  endTask(stopReason(reason));
+  if (live) live.interrupt();
+  else cancel();
+  finish(tr(reason));
+}
 function arm() {
   disarm();
   const moved = watchMovement(config.pointerMode);
@@ -894,16 +902,14 @@ function arm() {
         pointerMode(config.pointerMode) !== "adaptive" && moved(current),
         driver,
         bar,
+        true,
       );
       if (reason && goal && bar.isFocused() && !reviewing()) {
         // The user can explicitly revise a request from the command bar.
         // No desktop action can pass check() while the bar owns focus.
         return;
       }
-      if (reason) {
-        live?.interrupt();
-        finish(tr(reason));
-      }
+      if (reason) pauseTask(reason);
     },
     driver.hypr ? 140 : 45,
   ));
@@ -990,7 +996,14 @@ async function act(steps, localOnly = false) {
 }
 // A workflow resolves names as the desktop changes. Keep ownership of the
 // desktop and the expected pointer for the entire sequence, including waits.
-async function runBatch(steps, localOnly, resolveStep) {
+function runBatch(steps, localOnly, resolveStep) {
+  return guardInput(
+    guard.signal,
+    () => dispatchBatch(steps, localOnly, resolveStep),
+    pauseTask,
+  );
+}
+async function dispatchBatch(steps, localOnly, resolveStep) {
   if (executing === epoch || reviewing())
     throw Error("Paused · Another action is pending.");
   ensureTask(localOnly ? "local" : provider());
@@ -1019,43 +1032,38 @@ async function runBatch(steps, localOnly, resolveStep) {
       throw error;
     const dispatched = batch.entry?.state === "Dispatching";
     if (batch.entry) batch.entry.state = dispatched ? "Unconfirmed" : "Skipped";
-    if (
-      !localOnly &&
-      !resolveStep &&
-      !dispatched &&
-      error.code === "INVALID_BATCH_TARGET" &&
-      !batch.inputs.length &&
-      !recovery.invalidTarget
-    ) {
-      recovery.invalidTarget = true;
-      return error.message;
-    }
-    if (
-      !localOnly &&
-      !resolveStep &&
-      !dispatched &&
-      error.code === "APP_NOT_FOUND" &&
-      !batch.inputs.length &&
-      !recovery.missingApp
-    ) {
-      recovery.missingApp = true;
-      if (batch.entry) batch.entry.state = "App not found";
-      return "No matching installed application. Nothing ran in this batch. If the user requested a website, use visit with its public HTTPS homepage. Otherwise ask which app they meant. Do not retry the same launch.";
+    if (!localOnly && !resolveStep && !dispatched && !batch.inputs.length) {
+      if (error.code === "ALREADY_SENT" && !recovery.duplicate) {
+        // Only a new observation can unlock input. Keep all existing protections
+        // even when the previous change was too small to verify on screen.
+        recovery.duplicate = true;
+        guard.requireObservation();
+        if (batch.entry) batch.entry.state = "Duplicate skipped";
+        return "No new input. That action was already sent. Inspect the next screen for its result. Do not repeat it or assume it worked. Continue from the visible state or ask the user.";
+      }
+      if (error.code === "INVALID_BATCH_TARGET" && !recovery.invalidTarget) {
+        recovery.invalidTarget = true;
+        return error.message;
+      }
+      if (error.code === "APP_NOT_FOUND" && !recovery.missingApp) {
+        recovery.missingApp = true;
+        if (batch.entry) batch.entry.state = "App not found";
+        return "No matching installed application. Nothing ran in this batch. If the user requested a website, use visit with its public HTTPS homepage. Otherwise ask which app they meant. Do not retry the same launch.";
+      }
     }
     if (localOnly || resolveStep || !error.beforeInput || dispatched)
       throw error;
     disarm();
     recovery.protect(batch.inputs);
-    guard.cached = null;
-    guard.awaitingScreen = true;
+    guard.requireObservation();
     return await recovery.replan(error, {
       signal,
       dispatched,
       sent: batch.sent,
       sample: cursor,
       check() {
-        const reason = pauseReason(false, driver, bar);
-        if (reason) throw Error(reason);
+        const reason = pauseReason(false, driver, bar, true);
+        if (reason) throw new InputPause(reason);
       },
       notify() {
         status("Checking the new window…");
@@ -1088,8 +1096,28 @@ async function execute(steps, localOnly, resolveStep, batch) {
   let trackPointer = true;
   const check = async (reviewed = false) => {
     if (token !== epoch) throw Error("Cancelled");
-    const current = await cursor();
+    let current = await cursor();
     if (reviewed) last = current;
+    if (driver.settleModifiers) {
+      const window = driver.active();
+      const wait = driver.settleModifiers({
+        signal,
+        interrupted: () =>
+          releaseReason(
+            bar,
+            driver,
+            window,
+            current,
+            screen.getCursorScreenPoint(),
+            mode,
+            false,
+          ),
+      });
+      if (wait) {
+        await wait;
+        current = await cursor();
+      }
+    }
     if (token !== epoch) throw Error("Cancelled");
     const reason = pauseReason(
       trackPointer && movedDuringAction(mode, last, current),
@@ -1099,7 +1127,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
     if (reason)
       throw reason === "Paused · Pointer moved"
         ? beforeInput(reason)
-        : Error(reason);
+        : new InputPause(reason);
     return current;
   };
   for (const [index, step] of steps.entries()) {

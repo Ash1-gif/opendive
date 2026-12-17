@@ -91,16 +91,41 @@ async function settlePointer(
   }
 }
 
+// GetAsyncKeyState reports all virtual keys, including system controls.
+// Volume and playback events (e.g. a headset) don't edit the foreground
+// document. Browser navigation and application shortcuts still count.
+// https://learn.microsoft.com/windows/win32/inputdev/virtual-key-codes
+const keyboardRanges = [
+  [8, 9],
+  [12, 13],
+  [0x10, 0x39],
+  [0x41, 0x5d],
+  [0x5f, 0x87],
+  [0x90, 0x96],
+  [0xa0, 0xac],
+  [0xb4, 0xb7],
+  [0xba, 0xc0],
+  [0xdb, 0xdf],
+  [0xe2, 0xe2],
+  [0xe5, 0xe5],
+  [0xe7, 0xe7],
+];
+const modifiers = new Set([16, 17, 18, 0xa0, 0xa1, 0xa2, 0xa3, 0xa4, 0xa5]);
 function* windowsKeys(held) {
-  for (let vk = 8; vk < 223; vk++) {
-    // VK_GAMEPAD_A through VK_GAMEPAD_RIGHT_THUMBSTICK_LEFT are controller
-    // states. A separately mapped keyboard key still counts as typing.
-    if (vk >= 0xc3 && vk <= 0xda) continue;
-    if (held(vk) < 0) yield vk;
-  }
+  for (const [first, last] of keyboardRanges)
+    for (let vk = first; vk <= last; vk++) if (held(vk) < 0) yield vk;
 }
-function windowsTyping(held) {
-  return !windowsKeys(held).next().done;
+function windowsTyping(held, waiting = false) {
+  for (const key of windowsKeys(held))
+    if (!waiting || !modifiers.has(key)) return true;
+  return false;
+}
+
+// A lone modifier may still be lifting. Never dispatch under it. A new
+// key, changed window, pointer input or cancellation ends the wait.
+function settleModifiers(held, options) {
+  if (![...modifiers].some((vk) => held(vk) < 0)) return;
+  return waitForRelease(held, modifiers, options);
 }
 
 // Notepad can repeat the last VK_PACKET character in a burst. Give the
@@ -113,6 +138,22 @@ async function typeWindowsText(text, driver, check, delay) {
       throw Error("Paused · The target changed while typing.");
     await driver.type(character);
     await delay(15);
+  }
+}
+
+// Only local takeover checks may interrupt a Live turn without failing the session.
+class InputPause extends Error {}
+
+// Invalidate the current turn before the provider sees the rejection. Each
+// adapter already discards late results after interrupt(). A superseded
+// request must never cancel the next one, even if its approval closes late.
+async function guardInput(signal, work, pause) {
+  signal.throwIfAborted();
+  try {
+    return await work();
+  } catch (error) {
+    if (error instanceof InputPause && !signal.aborted) pause(error.message);
+    throw error;
   }
 }
 
@@ -134,20 +175,27 @@ async function waitForRelease(
     signal.throwIfAborted();
     const down = [...windowsKeys(held)];
     if (now() >= deadline)
-      throw Error("Paused · Release the shortcut and try again.");
+      throw new InputPause("Paused · Release the shortcut and try again.");
     const reason = interrupted();
     if (reason)
-      throw Error(
+      throw new InputPause(
         typeof reason === "string"
           ? reason
           : "Paused · Focus changed during submission.",
       );
     if ([1, 2, 4, 5, 6].some((button) => held(button) < 0))
-      throw Error("Paused · Mouse button held");
+      throw new InputPause("Paused · Mouse button held");
     if (down.some((key) => !remaining.has(key)))
-      throw Error("Paused · Keyboard input detected");
+      throw new InputPause("Paused · Keyboard input detected");
     if (!down.length) return;
     remaining = new Set(down);
+    // Windows exposes the same physical key twice. Its aggregate VK may
+    // disappear for one poll while a side-specific VK is still held.
+    // Never re-admit a released side or Enter.
+    for (const vk of down) {
+      if (vk >= 0xa0 && vk <= 0xa5)
+        remaining.add(16 + Math.floor((vk - 0xa0) / 2));
+    }
     await delay(12);
   }
 }
@@ -190,15 +238,17 @@ function releaseReason(bar, driver, window, origin, current, mode, focused) {
   return false;
 }
 
-function pauseReason(moved, driver, bar) {
+function pauseReason(moved, driver, bar, waiting = false) {
   if (moved) return "Paused \u00b7 Pointer moved";
   if (driver.mouseDown?.()) return "Paused \u00b7 Mouse button held";
-  if (driver.typing()) return "Paused \u00b7 Keyboard input detected";
+  if (driver.typing(waiting)) return "Paused \u00b7 Keyboard input detected";
   if (bar.isFocused()) return "Paused \u00b7 OpenDive bar has focus";
   return null;
 }
 
 module.exports = {
+  InputPause,
+  guardInput,
   usesPointer,
   releaseWindowsBar,
   releaseReason,
@@ -209,6 +259,7 @@ module.exports = {
   alignWindowsPointer,
   settlePointer,
   windowsTyping,
+  settleModifiers,
   typeWindowsText,
   waitForApprovalRelease,
   waitForEnterRelease,
