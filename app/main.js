@@ -441,6 +441,35 @@ const updates = new Updates({
 });
 setupHandler("checkUpdates", () => updates.check());
 // Like update checks, pointer tolerance is available without a provider.
+setupHandler("windowsBar", (event, key, enabled) => {
+  if (
+    process.platform !== "win32" ||
+    !fromBar(event) ||
+    !["barInTaskbar", "captureBar"].includes(key) ||
+    typeof enabled !== "boolean"
+  )
+    throw Error("Invalid bar option.");
+  if (busy || voice || reviewing())
+    throw Error("Stop the current session before changing window visibility.");
+  const apply = (value) => {
+    if (key === "barInTaskbar") bar.setSkipTaskbar(!value);
+    else {
+      bar.setContentProtection(!value);
+      visibility.excluded = bar.isContentProtected();
+      if (visibility.excluded === value)
+        throw Error("Windows could not change capture protection.");
+    }
+  };
+  const next = { ...config, [key]: enabled };
+  try {
+    apply(enabled);
+    fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
+    config = next;
+  } catch (e) {
+    apply(config[key] === true);
+    throw e;
+  }
+});
 setupHandler("showCursor", async (_, enabled) => {
   if (typeof enabled !== "boolean") throw Error("Choose on or off.");
   const next = { ...config, showCursor: enabled };
@@ -526,6 +555,8 @@ function settings() {
     languages: languageCatalog(),
     preferences: config.preferences || "",
     slow: !!config.slow,
+    barInTaskbar: config.barInTaskbar === true,
+    captureBar: config.captureBar === true,
     showCursor: config.showCursor !== false,
     cuaTheme: config.cuaTheme || "sunset",
     speakReplies: config.speakReplies !== false,
@@ -2223,9 +2254,15 @@ else
     overlay.setIgnoreMouseEvents(true);
     bar = windowFor("bar", {
       ...compact,
+      skipTaskbar: process.platform !== "win32" || config.barInTaskbar !== true,
       ...(mac ? { type: "panel" } : type),
     });
-    visibility = new Visibility(bar, excludeFromCapture(bar));
+    visibility = new Visibility(
+      bar,
+      process.platform === "win32" && config.captureBar === true
+        ? false
+        : excludeFromCapture(bar),
+    );
     excludeFromCapture(overlay);
     if (waylandOnly)
       bar.on("blur", () => {

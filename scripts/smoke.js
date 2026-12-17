@@ -317,6 +317,31 @@ app
       ).pointerMode,
       "controller",
     );
+    assert.equal(
+      await run('$("windowsBar").hidden'),
+      process.platform !== "win32",
+    );
+    if (process.platform === "win32") {
+      const affinity = require("koffi")
+        .load("user32.dll")
+        .func("int GetWindowDisplayAffinity(void *, _Out_ uint32_t *)");
+      for (const enabled of [true, false]) {
+        for (const key of ["barInTaskbar", "captureBar"]) {
+          await run('$("' + key + '").click()');
+          await check('!$("' + key + '").disabled');
+          assert.equal(
+            await run('dive.invoke("settings").then(p=>p.' + key + ")"),
+            enabled,
+          );
+        }
+        const value = [0];
+        assert(affinity(bar.getNativeWindowHandle().readBigUInt64LE(), value));
+        assert.equal(value[0], enabled ? 0 : 0x11);
+      }
+      console.log(
+        "Windows taskbar and native capture protection toggles passed",
+      );
+    }
     assert.equal(await run('$("showCursor").checked'), true);
     assert(
       await run(`(() => {

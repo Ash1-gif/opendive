@@ -421,6 +421,23 @@
             OpenDive from a closed state.
           </p>
           <p id="loginError" role="alert" hidden></p>
+          <div id="windowsBar" hidden>
+            <label class="row" for="barInTaskbar"
+              >Show in taskbar and Alt + Tab<input
+                id="barInTaskbar"
+                type="checkbox"
+            /></label>
+            <label class="row" for="captureBar"
+              >Allow screenshots of the bar<input
+                id="captureBar"
+                type="checkbox"
+                aria-describedby="captureHint"
+            /></label>
+            <p id="captureHint">
+              Screen sharing and recordings can include your requests, replies
+              and settings. Approval windows stay protected.
+            </p>
+          </div>
           <div class="driverCard">
             <strong>Cua Driver</strong
             ><button type="button" id="studio">Apps &amp; tools ↗</button>

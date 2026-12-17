@@ -32,6 +32,7 @@ contextBridge.exposeInMainWorld("dive", {
         "checkUpdates",
         "automaticUpdates",
         "startAtLogin",
+        "windowsBar",
         "pointerMode",
         "showCursor",
         "driverSetting",
