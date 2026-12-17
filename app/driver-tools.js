@@ -19,9 +19,13 @@ const direct = {
     "app window pid window_id steps",
   ],
 };
-function definitions(tools) {
+function definitions(tools, live = false) {
   const result = [tool];
   for (const [name, [description, keys]] of Object.entries(direct)) {
+    // Live sessions already support postconditions on run_steps. Keep
+    // verify_state discoverable through desktop without its large nested
+    // schema on every turn. Preserve all validation on the driver side.
+    if (live && name === "verify_state") continue;
     const schema = tools?.get(name)?.inputSchema;
     if (!schema?.properties) continue;
     const fields = keys.split(" ");
@@ -29,7 +33,12 @@ function definitions(tools) {
     const properties = Object.fromEntries(
       fields
         .filter((k) => schema.properties[k])
-        .map((k) => [k, schema.properties[k]]),
+        .map((k) => {
+          const field = schema.properties[k];
+          if (!live) return [k, field];
+          const { description: _, ...compact } = field;
+          return [k, compact];
+        }),
     );
     if (name === "run_steps") {
       const item = properties.steps?.items?.properties;
@@ -79,7 +88,7 @@ function definitions(tools) {
           type: "object",
           required: ["tool", "args"],
           properties: {
-            tool: { ...item.tool, enum: names },
+            tool: { type: item.tool.type, enum: names },
             args: {
               type: "object",
               properties: { ...selector, nth: integer, ...args },
@@ -103,13 +112,13 @@ function definitions(tools) {
   }
   return result;
 }
-function catalog(cua) {
+function catalog(cua, live = false) {
   if (!cua.available) return;
   // A cold or unavailable driver shouldn't hold up the voice connection.
   // The desktop tool still connects on demand.
   const ready = cua
     .connect()
-    .then(definitions)
+    .then((tools) => definitions(tools, live))
     .catch(() => [tool]);
   let timer;
   const fallback = new Promise((resolve) => {

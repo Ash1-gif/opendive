@@ -1458,7 +1458,7 @@ function connect() {
     provider: mode,
     nativeCatalog: ["minicpm", "ollama", "studio"].includes(mode)
       ? undefined
-      : require("./driver-tools").catalog(cua),
+      : require("./driver-tools").catalog(cua, Client === Gemini),
     usage: (data) => journal.usage(data),
     needsScreen: () => guard.awaitingScreen,
     model: modelSettings(config, providerEnv)[mode],

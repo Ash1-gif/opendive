@@ -163,3 +163,31 @@ test("window-local Cua sequences cannot receive normalized desktop points", asyn
     );
   }
 });
+
+test("live catalogs skip the large verifier schema and preserve discovery and original fields", async () => {
+  const map = new Map([
+    ...tools,
+    entry("verify_state", { expect: { type: "array" } }),
+    entry("list_windows", {
+      app: { type: "string", description: "A long native explanation" },
+    }),
+  ]);
+  const driver = { available: true, connect: async () => map };
+  const live = await catalog(driver, true);
+  assert.deepEqual(
+    live.map((t) => t.name),
+    ["desktop", "list_windows", "get_window_state", "run_steps"],
+  );
+  assert.deepEqual(live[1].parameters.properties.app, { type: "string" });
+  assert.equal(
+    map.get("list_windows").inputSchema.properties.app.description,
+    "A long native explanation",
+  );
+  const result = await modelTool(
+    driver,
+    { text: JSON.stringify({ tool: "tools" }) },
+    new AbortController().signal,
+    assert.fail,
+  );
+  assert(JSON.parse(result).includes("verify_state"));
+});
