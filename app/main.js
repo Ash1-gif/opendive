@@ -76,7 +76,12 @@ const {
   defaults,
 } = require("./providers");
 const { Updates } = require("./updates");
-const { permissions, requestMicrophone } = require("./permissions");
+const {
+  permissions,
+  requestMicrophone,
+  installedBundleId,
+  repairAccess,
+} = require("./permissions");
 const { compact, BarBounds } = require("./bar-bounds");
 const { Visibility, watchActiveWindow } = require("./visibility");
 const { Guard, needsReview } = require("./controls/guard");
@@ -99,7 +104,8 @@ const {
   usesPointer,
   movedDuringAction,
   watchMovement,
-  releaseWindowsBar,
+  releaseBar,
+  releaseMacBar,
   releaseReason,
   InputPause,
   guardInput,
@@ -172,6 +178,9 @@ const relaunch =
   !process.argv.some((arg) => arg.startsWith("--ozone-platform="));
 const providerEnv = relaunch ? {} : takeProviderEnvironment(process.env);
 const mac = process.platform === "darwin";
+const repairBundle =
+  mac && app.isPackaged ? installedBundleId(process.execPath) : null;
+const repairedAccess = new Set();
 const mcpMode = process.argv[app.isPackaged ? 1 : 2] === "mcp";
 let mcpStopped;
 let bar,
@@ -213,9 +222,30 @@ let config = {},
   configPath,
   shortcut,
   barReady = false,
-  startedAtLogin = false;
-const ui = (name, data) =>
-  bar && !bar.isDestroyed() && bar.webContents.send("ui", name, data);
+  startedAtLogin = false,
+  trayBusy = false,
+  trayProgress = "";
+const progressLabels = {
+  __proto__: null,
+  "Connecting to ChatGPT…": "Connecting to ChatGPT…",
+  "Reconnecting to ChatGPT…": "Reconnecting to ChatGPT…",
+  "Looking…": "Reading the screen…",
+  "Thinking…": "Waiting for the model…",
+  "Thinking locally…": "Waiting for the model…",
+  "Checking…": "Checking the result…",
+};
+const ui = (name, data) => {
+  if (bar && !bar.isDestroyed()) bar.webContents.send("ui", name, data);
+  if (name === "busy") trayBusy = Boolean(data);
+  if (name === "status") trayProgress = progressLabels[data] || "";
+  if (name === "previewReply") trayProgress = "Responding…";
+  if (name === "reset" || (name === "busy" && !data)) {
+    trayProgress = "";
+    if (name === "reset") trayBusy = false;
+  }
+  if (["busy", "reset", "review", "status", "previewReply"].includes(name))
+    refreshTray();
+};
 const {
   beforeInput,
   Journal,
@@ -420,15 +450,19 @@ async function navigate(command) {
     if (numberedEpoch === token) numberedEpoch = undefined;
   }
 }
-const permissionState = () =>
-  permissions(
+const permissionState = () => ({
+  ...permissions(
     process.platform,
     systemPreferences,
     driver.hypr,
     undefined,
     undefined,
     driver.gnome,
-  );
+  ),
+  repairable: repairBundle
+    ? ["input", "screen", "mic"].filter((kind) => !repairedAccess.has(kind))
+    : [],
+});
 const login = new Login({ app });
 const updates = new Updates({
   tr,
@@ -614,7 +648,19 @@ const openMicrophone = () =>
   shell.openExternal(
     "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
   );
-setupHandler("permissions", async (_, action) => {
+setupHandler("permissions", async (event, action) => {
+  if (!fromBar(event)) throw Error("Invalid sender");
+  if (typeof action === "string" && action.startsWith("repair:")) {
+    action = action.slice(7);
+    if (
+      !repairBundle ||
+      repairedAccess.has(action) ||
+      !["allow", "settings"].includes(permissionState()[action])
+    )
+      throw Error("This permission does not need to be reset.");
+    await repairAccess(action, repairBundle);
+    repairedAccess.add(action);
+  }
   if (action === "input" && mac) {
     systemPreferences.isTrustedAccessibilityClient(true);
     if (!systemPreferences.isTrustedAccessibilityClient(false))
@@ -623,6 +669,18 @@ setupHandler("permissions", async (_, action) => {
       );
   }
   if (action === "input" && driver.gnome) await testSharing();
+  else if (action === "input" && !mac && permissionState().input === "test") {
+    const alreadyConnected = Boolean(cua.ready);
+    try {
+      const signal = AbortSignal.timeout(20000);
+      await cua.call("check_permissions", {}, signal);
+      const size = await cua.call("get_screen_size", {}, signal);
+      if (!(size.width > 0 && size.height > 0))
+        throw Error("OpenDive couldn’t verify the active display.");
+    } finally {
+      if (!alreadyConnected) await cua.close();
+    }
+  }
   if (action === "screen" && mac)
     shell.openExternal(
       "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
@@ -635,12 +693,30 @@ setupHandler("permissions", async (_, action) => {
     shell.openExternal(
       "https://github.com/elreco/opendive/blob/main/docs/linux.md",
     );
+  refreshTray();
   return permissionState();
 });
-setupHandler("testScreen", async () => {
+setupHandler("testScreen", async (event) => {
+  if (!fromBar(event)) throw Error("Invalid sender");
   if (driver.gnome) await testSharing();
   else if (driver.hypr) await capture();
-  else return false;
+  else {
+    const token = epoch;
+    try {
+      if (
+        mac &&
+        driver.captureScreen &&
+        permissionState().screen !== "ready" &&
+        !driver.requestScreenAccess()
+      )
+        throw Error("Screen capture permission is required.");
+      const sample = await readMedia("frame");
+      if (nativeImage.createFromDataURL(sample).isEmpty())
+        throw Error("OpenDive couldn’t see the screen.");
+    } finally {
+      if (token === epoch && !busy && !voice) ui("release");
+    }
+  }
   return true;
 });
 const layout = new BarBounds();
@@ -662,12 +738,63 @@ async function show() {
       const target = await wayland.target(signal).catch((error) => ({ error }));
       if (signal.aborted || bar.isDestroyed()) return;
       previous = target;
-    } else previous = driver.active?.();
+    } else {
+      const active = driver.active?.();
+      if (!mac || (active && active !== process.pid)) previous = active;
+    }
   }
   bar.show();
   bar.focus();
   ui("focus");
   if (waylandOnly && previous?.error) status(tr(previous.error.message));
+}
+let trayStatus, trayMenu;
+function refreshTray() {
+  if (!tray) return;
+  const access =
+    mac && !waylandOnly && !busy && !trayBusy && !voice && permissionState();
+  const label = reviewing()
+    ? tr("Waiting for approval")
+    : busy || trayBusy
+      ? tr(trayProgress || "Working")
+      : voice
+        ? tr("Listening")
+        : access && (access.input !== "ready" || access.screen !== "ready")
+          ? tr("Desktop access needed")
+          : tr("Ready");
+  if (label === trayStatus) return;
+  trayStatus = label;
+  tray.setToolTip("OpenDive · " + label);
+  if (trayMenu) {
+    trayMenu.items[0].label = label;
+    return;
+  }
+  trayMenu = Menu.buildFromTemplate([
+    { label, enabled: false },
+    { label: tr("Show OpenDive"), click: show },
+    { label: tr("Stop"), click: () => stop() },
+    {
+      label: tr("Permissions"),
+      visible: !waylandOnly,
+      click: async () => {
+        await show();
+        ui("openPermissions");
+      },
+    },
+    {
+      label: tr("Check for Updates…"),
+      visible: !waylandOnly,
+      click: () => updates.check(),
+    },
+    { type: "separator" },
+    {
+      label: "Privacy / Confidentialité · Report AI content",
+      click: () =>
+        shell.openExternal("https://elreco.github.io/opendive/privacy/"),
+    },
+    { label: tr("Quit OpenDive"), click: () => app.quit() },
+  ]);
+  tray.setContextMenu(trayMenu);
 }
 // The bar stays above other windows, so it would cover GNOME's dialog.
 async function share() {
@@ -700,7 +827,7 @@ async function testSharing() {
 async function release(forVoice = false, needsTarget = true, workflow = false) {
   await share();
   if (!bar || bar.isDestroyed()) return;
-  if (!bar.isFocused()) {
+  if (!bar.isFocused() && !driver.ownFocus?.()) {
     if (driver.gnome) await driver.release();
     return;
   }
@@ -717,7 +844,7 @@ async function release(forVoice = false, needsTarget = true, workflow = false) {
   if (process.platform === "win32") {
     const target = previous,
       token = epoch;
-    releaseWindowsBar(bar, driver, target);
+    releaseBar(bar, driver, target);
     await delay(70);
     if (token !== epoch || bar.isDestroyed()) return;
     // The workflow guard permits labels while focused and refuses mixed input.
@@ -733,8 +860,24 @@ async function release(forVoice = false, needsTarget = true, workflow = false) {
       );
     return;
   }
-  bar.blur();
-  if (previous) driver.focus?.(previous);
+  const target = previous;
+  const token = epoch;
+  // A macOS panel can keep key-window focus after blur. Activate the known
+  // application and verify the handoff before permitting any desktop input.
+  await releaseMacBar(bar, driver, target, guard.signal);
+  if (token !== epoch || bar.isDestroyed()) return;
+  if (target) await sameForeground(() => driver.active(), target, guard.signal);
+  if (token !== epoch || bar.isDestroyed()) return;
+  if (workflow && bar.isFocused()) return;
+  const active = driver.active?.();
+  if (
+    needsTarget &&
+    (bar.isFocused() ||
+      !active ||
+      active === process.pid ||
+      (target && active !== target))
+  )
+    throw Error("Paused · Focus the intended window and try again.");
 }
 function watchEscape() {
   if (!globalShortcut.isRegistered("Escape"))
@@ -969,9 +1112,32 @@ async function capture() {
   return img;
 }
 async function media(kind, arg) {
+  const token = epoch;
+  // Capture exclusion keeps the bar visible. On older desktops that cannot
+  // exclude it, park once for the current task rather than flashing per frame.
+  const parked =
+    kind !== "record" && !voice && !reviewing() && visibility?.park();
+  try {
+    if (parked) await delay(55);
+    if (token !== epoch) throw Error("Cancelled");
+    return await readMedia(kind, arg);
+  } catch (error) {
+    if (token === epoch && mac && permissionState().screen !== "ready")
+      throw Error(
+        "Allow screen capture in OpenDive Settings → Permissions, then quit and reopen OpenDive.",
+      );
+    throw error;
+  }
+}
+async function readMedia(kind, arg) {
   if (driver.gnome && kind === "record") shared();
-  if (compositor && kind !== "record") {
-    let img = await capture();
+  if ((compositor || driver.captureScreen) && kind !== "record") {
+    let img = compositor
+      ? await capture()
+      : nativeImage.createFromBuffer(
+          await driver.captureScreen(primary().id, kind === "frame" ? 1440 : 0),
+        );
+    if (img.isEmpty()) throw Error("No screen image from the desktop.");
     const { width, height } = img.getSize();
     if (kind === "crop") {
       const x = Math.floor((width * arg.x) / 1000),
@@ -1111,6 +1277,8 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
     });
   } finally {
     if (executing === token) executing = undefined;
+    if (token === epoch && !reviewing() && visibility?.excluded)
+      visibility.restore();
   }
 }
 async function execute(steps, localOnly, resolveStep, batch) {
@@ -1233,6 +1401,19 @@ async function execute(steps, localOnly, resolveStep, batch) {
       throw beforeInput("Waiting for a foreground window.");
     const changed = () => focus && driver.active() !== focus;
     const checkFocus = async (reviewed = false) => {
+      // A click in the approval panel can activate OpenDive on macOS. Only
+      // return to the exact application that owned focus before that review.
+      if (
+        reviewed &&
+        mac &&
+        focus &&
+        focus !== process.pid &&
+        (driver.active() === process.pid ||
+          (bar.isFocused() && driver.active() === focus))
+      ) {
+        await releaseMacBar(bar, driver, focus, signal);
+        await sameForeground(() => driver.active(), focus, signal);
+      }
       await check(reviewed);
       if (
         changed() &&
@@ -1515,15 +1696,7 @@ function connect() {
     deepseek: DeepSeek,
     custom: CustomGateway,
   }[mode];
-  let settled;
-  function prepare() {
-    if (!voice && !reviewing() && visibility.park()) {
-      tray.setToolTip(voice ? listeningTip() : tr("OpenDive · Working"));
-      settled = delay(55);
-    }
-  }
   return (live = new Client(key, {
-    prepare,
     tr,
     provider: mode,
     nativeCatalog: ["minicpm", "ollama", "studio"].includes(mode)
@@ -1604,9 +1777,6 @@ function connect() {
     },
     frame: async (background = false) => {
       const token = epoch;
-      // Keep the sharing indicator and Stop button visible between commands.
-      if (background !== true) prepare();
-      await settled;
       if (token !== epoch || reviewing()) return "";
       const count = reviewCount();
       const frame =
@@ -1811,7 +1981,10 @@ ipcMain.handle("voice", async (_, automatic = false) => {
   tray.setToolTip(listeningTip());
   watchEscape();
   status(tr("Listening…"));
-  return { capture: !compositor, rate: client.rate || 24000 };
+  return {
+    capture: !compositor && !driver.captureScreen,
+    rate: client.rate || 24000,
+  };
 });
 // Prepare the local CLI during typing. No microphone, frames or prompt are sent.
 ipcMain.on("warm", () => {
@@ -2273,7 +2446,7 @@ else
       bar,
       process.platform === "win32" && config.captureBar === true
         ? false
-        : excludeFromCapture(bar),
+        : Boolean(driver.captureScreen) || excludeFromCapture(bar),
     );
     excludeFromCapture(overlay);
     if (waylandOnly)
@@ -2291,15 +2464,18 @@ else
     };
     bar.on(process.platform === "linux" ? "move" : "moved", fitAfterDrag);
     bar.once("closed", () => clearTimeout(moved));
-    if (process.platform === "win32") {
-      const self = bar.getNativeWindowHandle().readBigUInt64LE();
+    if (mac || process.platform === "win32") {
+      const self = mac
+        ? process.pid
+        : bar.getNativeWindowHandle().readBigUInt64LE();
       const remember = () => {
         const active = driver.active();
-        if (active !== self) previous = active;
+        if (active !== self && (!mac || active)) previous = active;
       };
       // WM_MOUSEACTIVATE arrives before the bar takes focus. Sampling alone
       // can miss the app the user just selected between two timer ticks.
-      bar.hookWindowMessage(0x0021, remember);
+      if (!mac) bar.hookWindowMessage(0x0021, remember);
+      remember();
       stopActiveWatch = watchActiveWindow(bar, remember);
     }
     const toggle = () => {
@@ -2323,31 +2499,23 @@ else
         .createFromPath(path.join(__dirname, "../assets/tray.png"))
         .resize({ width: 18, height: 18 }),
     );
-    tray.setToolTip("OpenDive");
-    tray.setContextMenu(
-      Menu.buildFromTemplate([
-        { label: tr("Show OpenDive"), click: show },
-        { label: tr("Stop"), click: () => stop() },
-        {
-          label: tr("Check for Updates…"),
-          visible: !waylandOnly,
-          click: () => updates.check(),
-        },
-        { type: "separator" },
-        {
-          label: "Privacy / Confidentialité · Report AI content",
-          click: () =>
-            shell.openExternal("https://elreco.github.io/opendive/privacy/"),
-        },
-        { label: tr("Quit OpenDive"), click: () => app.quit() },
-      ]),
-    );
+    refreshTray();
     tray.on("click", show);
     if (!waylandOnly && !mcpMode) updates.schedule(config.automaticUpdates);
     // macOS activates the app on its first launch. That must not reveal a
     // login start; a later Dock click still opens the bar.
     app.on("activate", () => {
-      if (!startedAtLogin || barReady) show();
+      // Activation also occurs when an approval or our own panel becomes key.
+      // Don't re-activate the bar or undo a visibility change during a task.
+      if (
+        (!startedAtLogin || barReady) &&
+        !bar.isVisible() &&
+        !visibility.parked &&
+        !busy &&
+        !voice &&
+        !reviewing()
+      )
+        show();
     });
     app.on("second-instance", (_, argv, _cwd, data) => {
       if (argv.includes("--stop")) {

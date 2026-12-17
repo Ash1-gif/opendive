@@ -4,9 +4,9 @@ class Visibility {
     this.excluded = excluded;
     this.win = win;
   }
-  // Automatic listening can hand focus back before the first paint on Windows.
-  showOnReady(activate, listening, platform = process.platform) {
-    if (platform !== "win32" || !listening) return activate();
+  // Automatic listening can hand focus back before the first paint. Keep it.
+  showOnReady(activate, listening) {
+    if (!listening) return activate();
     if (!this.parked && !this.win.isDestroyed() && !this.win.isVisible())
       this.win.showInactive();
   }

@@ -60,6 +60,8 @@ When a standard model click changes the foreground window, OpenDive drops queued
 
 OpenDive starts the screen capture and local accessibility read together. If the foreground window changes during capture, OpenDive tries once more and pauses if it changes again. A cached image is only reused in the same foreground window.
 
+On macOS 14 and later, screen observations use ScreenCaptureKit in the OpenDive process and exclude its own windows. The bar can remain visible during repeated observations. On other desktops where window exclusion is unavailable, OpenDive parks the bar for the duration of a request and restores it afterwards. Stop remains available through the tray. Desktop input still requires a valid foreground target.
+
 For a reviewed `get_window_state` request without screenshots, OpenDive can compare against the previous complete snapshot for the same process, window, options and task. It uses an explicit snapshot ID when the driver supports `since`. Pre-click checks still read fresh controls. A smaller reply does not authorize an action.
 
 A temporary foreground change can occur while an approval closes. OpenDive waits briefly for the original window without bringing another app forward. If an animation changes pixels near a verified button, the Windows check compares the button itself, its border and identity again. A new button at the old coordinates is not enough.
@@ -101,7 +103,7 @@ See [Cua's batch reference](https://cua.ai/docs/cua-driver/reference/mcp-tools/b
 ## Platform notes
 
 - **Windows** runs with your normal desktop permissions. Elevated apps and some background interactions may be unavailable.
-- **macOS** uses Cua's embedded host. Allow Accessibility and Screen Recording for OpenDive under Privacy & Security. Restart after changing permissions. The overlay needs a graphical session.
+- **macOS** uses Cua's embedded host. Allow Accessibility and Screen Recording for OpenDive under Privacy & Security, and Microphone for voice. Use the Permissions screen to check each access or repair a stale registration. Restart after changing permissions when macOS asks. The overlay needs a graphical session.
 - **Linux** uses the direct driver on X11. Wayland behavior depends on the compositor and available helpers. Check the [Linux setup guide](linux.md) before relying on screen capture or input.
 
 See the [Cua reference](https://cua.ai/docs/cua-driver/reference), [platform matrix](https://cua.ai/docs/cua-driver/concepts/platform-support), [embedding guide](https://github.com/trycua/cua/blob/cua-driver-rs-v0.76.3/libs/cua-driver/rust/Skills/cua-driver/EMBEDDING.md) and [cursor theme format](https://github.com/trycua/cua/blob/cua-driver-rs-v0.76.3/libs/cua-driver/docs/cursor-themes.md).
@@ -116,6 +118,8 @@ npm start
 ```
 
 The staging script downloads the official archive for the target platform and verifies its pinned SHA-256 digest. The driver check starts a local session, inspects the catalog and permissions, and checks theme selection. It can install the bundled theme in Cua’s user theme store. No model key is required.
+
+On macOS, the staging script also compiles the ScreenCaptureKit bridge using the Xcode command line tools and a macOS 14 or newer SDK. The bridge is included in the packaged application and uses OpenDive's existing screen capture permission.
 
 The Windows packaging workflow also runs `node scripts/start.js scripts/check-windows-focus.js`. Run it on an isolated interactive Windows desktop. It sends real clicks to a test button in a separate process and checks that the destination takes focus and the button receives exactly one click per case. The test uses simulated approval and screen frames. It does not exercise a live model or an elevated application.
 

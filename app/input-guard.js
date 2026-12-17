@@ -210,20 +210,43 @@ function waitForEnterRelease(held, options) {
 }
 
 // Only during the initial handoff. Later focus changes must still pause work.
-function releaseWindowsBar(bar, driver, previous) {
-  // Windows may refuse SetForegroundWindow once the bar has already blurred.
+function releaseBar(bar, driver, previous) {
+  // The operating system may refuse activation once the bar has blurred.
   // Request the known window while we still own foreground activation.
   if (previous) driver.focus(previous);
   if (!bar.isFocused()) return;
   bar.blur();
   if (bar.isFocused() && bar.isVisible()) {
-    // Yield activation, never visibility. The window stays available for Stop.
+    // Windows can yield activation without changing visibility.
     bar.setFocusable(false);
     try {
       bar.blur();
     } finally {
       bar.setFocusable(true);
     }
+  }
+}
+async function releaseMacBar(
+  bar,
+  driver,
+  previous,
+  signal,
+  wait = require("node:timers/promises").setTimeout,
+) {
+  signal?.throwIfAborted();
+  if (previous) driver.focus(previous);
+  if (!bar.isFocused()) return;
+  bar.blur();
+  // AppKit activates the target asynchronously. Give it time to relinquish
+  // the key window before resorting to a single visibility transition.
+  for (const ms of [40, 60]) {
+    if (bar.isDestroyed() || !bar.isFocused()) return;
+    await wait(ms, undefined, { signal });
+  }
+  signal?.throwIfAborted();
+  if (!bar.isDestroyed() && bar.isFocused() && bar.isVisible()) {
+    bar.hide();
+    bar.showInactive();
   }
 }
 function releaseReason(bar, driver, window, origin, current, mode, focused) {
@@ -242,7 +265,8 @@ function pauseReason(moved, driver, bar, waiting = false) {
   if (moved) return "Paused \u00b7 Pointer moved";
   if (driver.mouseDown?.()) return "Paused \u00b7 Mouse button held";
   if (driver.typing(waiting)) return "Paused \u00b7 Keyboard input detected";
-  if (bar.isFocused()) return "Paused \u00b7 OpenDive bar has focus";
+  if (bar.isFocused() || driver.ownFocus?.())
+    return "Paused · Focus the intended window and try again.";
   return null;
 }
 
@@ -250,7 +274,8 @@ module.exports = {
   InputPause,
   guardInput,
   usesPointer,
-  releaseWindowsBar,
+  releaseBar,
+  releaseMacBar,
   releaseReason,
   pauseReason,
   pointerMode,

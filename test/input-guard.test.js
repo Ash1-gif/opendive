@@ -291,7 +291,11 @@ test("Windows retries transient stick drift once and requires an exact final cur
   }
 });
 
-const { releaseWindowsBar, pauseReason } = require("../app/input-guard");
+const {
+  releaseBar,
+  releaseMacBar,
+  pauseReason,
+} = require("../app/input-guard");
 
 test("release lingering Windows focus once and honor subsequent manual focus", () => {
   let focused = true;
@@ -313,17 +317,17 @@ test("release lingering Windows focus once and honor subsequent manual focus", (
     active: () => 42,
     typing: () => false,
   };
-  releaseWindowsBar(bar, driver, 42);
+  releaseBar(bar, driver, 42, "win32");
   assert.deepEqual(calls, [42, "blur", false, "blur", true]);
   assert.equal(pauseReason(false, driver, bar), null);
   focused = true;
-  assert.match(pauseReason(false, driver, bar), /focus/);
+  assert.match(pauseReason(false, driver, bar), /focus/i);
   assert.equal(focused, true);
 });
 
 test("successful blur or a hidden bar never forces a redisplay", () => {
   for (const focused of [true, false]) {
-    releaseWindowsBar(
+    releaseBar(
       {
         blur() {},
         isFocused: () => focused,
@@ -333,14 +337,66 @@ test("successful blur or a hidden bar never forces a redisplay", () => {
       },
       {},
       null,
+      "win32",
     );
   }
+});
+
+test("macOS releases a lingering key panel without leaving Stop hidden", async () => {
+  let focused = true;
+  let visible = true;
+  const bar = {
+    isDestroyed: () => false,
+    isFocused: () => focused,
+    isVisible: () => visible,
+    blur() {},
+    hide() {
+      focused = false;
+      visible = false;
+    },
+    showInactive() {
+      visible = true;
+    },
+  };
+  const requested = [];
+  await releaseMacBar(
+    bar,
+    { focus: (pid) => requested.push(pid) },
+    123,
+    undefined,
+    async () => {},
+  );
+  assert.deepEqual(requested, [123]);
+  assert.equal(visible, true);
+  assert.equal(focused, false);
+});
+
+test("macOS lets asynchronous activation settle without hiding the bar", async () => {
+  let focused = true;
+  let waits = 0;
+  const bar = {
+    isDestroyed: () => false,
+    isFocused: () => focused,
+    isVisible: () => true,
+    blur() {},
+    hide: assert.fail,
+    showInactive: assert.fail,
+  };
+  await releaseMacBar(bar, { focus: () => {} }, 123, undefined, async () => {
+    waits++;
+    focused = false;
+  });
+  assert.equal(waits, 1);
 });
 
 test("keyboard and pointer takeovers remain distinct from focus", () => {
   const bar = { isFocused: () => false };
   assert.match(pauseReason(false, { typing: () => true }, bar), /Keyboard/);
   assert.match(pauseReason(true, { typing: () => false }, bar), /Pointer/);
+  assert.match(
+    pauseReason(false, { typing: () => false, ownFocus: () => true }, bar),
+    /focus/i,
+  );
 });
 
 const { settlePointer } = require("../app/input-guard");

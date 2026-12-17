@@ -10,6 +10,8 @@ module.exports = async function testReplay({ bar, driver, send, check }) {
     move: driver.move,
     physicalCursor: driver.physicalCursor,
     focus: driver.focus,
+    active: driver.active,
+    ownFocus: driver.ownFocus,
     isFocused: bar.isFocused,
     map: Guard.prototype.map,
     send: bar.webContents.send,
@@ -47,11 +49,17 @@ module.exports = async function testReplay({ bar, driver, send, check }) {
     await send('save workflow mixed ["label Ready","scroll down"]');
     await check('$("answer").textContent==="Saved mixed"');
     await send("run workflow mixed");
-    await check('$("answer").textContent==="Paused · OpenDive bar has focus"');
+    await check(
+      '$("answer").textContent==="Paused · Focus the intended window and try again."',
+    );
     assert.equal(frame, 0);
     assert.deepEqual(scrolls, []);
     bar.isFocused = original.isFocused;
     console.log("Retained focus allows labels and blocks mixed workflows");
+    // The pointer replay uses a stable synthetic foreground just like its
+    // screen frames. Hiding the bar can deactivate the fixture on macOS.
+    if (driver.active) driver.active = () => "workflow-target";
+    if (driver.ownFocus) driver.ownFocus = () => false;
     await send('save workflow twice ["scroll down","scroll down"]');
     await check('$("answer").textContent==="Saved twice"');
     await send("run workflow twice");
@@ -65,6 +73,8 @@ module.exports = async function testReplay({ bar, driver, send, check }) {
     if (process.platform === "win32")
       driver.physicalCursor = original.physicalCursor;
     driver.focus = original.focus;
+    driver.active = original.active;
+    driver.ownFocus = original.ownFocus;
     bar.isFocused = original.isFocused;
     Guard.prototype.map = original.map;
     screen.getCursorScreenPoint = original.cursor;

@@ -1,4 +1,33 @@
 const korean = {
+  "Paused · Focus the intended window and try again.":
+    "일시 중지 · 대상 창을 선택한 후 다시 시도하세요.",
+  "Screen capture and desktop control let OpenDive work with your apps. The microphone is optional. Tests stay on this computer.":
+    "화면 캡처 및 데스크톱 제어 권한으로 OpenDive가 앱을 사용할 수 있습니다. 마이크는 선택 사항이며 테스트는 이 컴퓨터에서만 실행됩니다.",
+  "Repair access": "권한 복구",
+  "Reset only this macOS permission and request it again":
+    "이 macOS 권한만 재설정하고 다시 요청합니다",
+  "Retest ✓": "다시 테스트 ✓",
+  "Checking access…": "권한 확인 중…",
+  "Desktop access is ready.": "데스크톱 권한이 준비됐습니다.",
+  "Desktop access needed": "데스크톱 권한 필요",
+  "Screen capture still needs access.": "화면 캡처 권한을 허용하세요.",
+  "Desktop control still needs access.": "데스크톱 제어 권한을 허용하세요.",
+  "Check both desktop permissions.": "두 데스크톱 권한을 확인하세요.",
+  "Check access & start": "권한 확인 후 시작",
+  "ChatGPT stopped responding. Check your connection and try again.":
+    "ChatGPT가 응답하지 않습니다. 연결을 확인한 후 다시 시도하세요.",
+  "Reconnecting to ChatGPT…": "ChatGPT에 다시 연결하는 중…",
+  "Finish enabling access in System Settings, then return here. Screen capture may require quitting and reopening OpenDive.":
+    "시스템 설정에서 권한을 허용한 후 돌아오세요. 화면 캡처를 사용하려면 OpenDive를 다시 열어야 할 수 있습니다.",
+  "Turn on microphone access in Windows Settings, then return to OpenDive.":
+    "Windows 설정에서 마이크 권한을 허용한 후 OpenDive로 돌아오세요.",
+  "OpenDive needs an active desktop session.":
+    "활성 데스크톱 세션이 필요합니다.",
+  "Screen sharing is unavailable in this Wayland session.":
+    "이 Wayland 세션에서는 화면 공유를 사용할 수 없습니다.",
+  "Access is restricted by your operating system.":
+    "운영 체제에서 이 권한을 제한하고 있습니다.",
+  Ready: "준비됨",
   "Choose TrustedRouter for this key.":
     "이 키를 사용하려면 TrustedRouter를 선택하세요.",
   "TrustedRouter and the model provider receive prompts and screenshots on demand. Voice uses local Whisper.":
@@ -179,6 +208,8 @@ const korean = {
     "화면을 캡처하려면 grim을 설치하세요.",
   "Drag to move OpenDive": "드래그하여 OpenDive 이동",
   "Ask OpenDive…": "OpenDive에 요청하세요…",
+  "Enter to send · Shift+Enter for a new line":
+    "Enter로 전송 · Shift+Enter로 줄 바꿈",
   Command: "명령",
   Settings: "설정",
   Stop: "중지",
@@ -414,6 +445,33 @@ const korean = {
 };
 
 const simplifiedChinese = {
+  "Paused · Focus the intended window and try again.":
+    "已暂停 · 请选中目标窗口后重试。",
+  "Screen capture and desktop control let OpenDive work with your apps. The microphone is optional. Tests stay on this computer.":
+    "屏幕捕获和桌面控制允许 OpenDive 操作应用。麦克风为可选权限，测试数据仅保留在本机。",
+  "Repair access": "修复权限",
+  "Reset only this macOS permission and request it again":
+    "仅重置此 macOS 权限并重新申请",
+  "Retest ✓": "重新测试 ✓",
+  "Checking access…": "正在检查权限…",
+  "Desktop access is ready.": "桌面权限已就绪。",
+  "Desktop access needed": "需要桌面权限",
+  "Screen capture still needs access.": "仍需允许屏幕捕获。",
+  "Desktop control still needs access.": "仍需允许桌面控制。",
+  "Check both desktop permissions.": "请检查两项桌面权限。",
+  "Check access & start": "检查权限并启动",
+  "ChatGPT stopped responding. Check your connection and try again.":
+    "ChatGPT 未响应。请检查连接后重试。",
+  "Reconnecting to ChatGPT…": "正在重新连接 ChatGPT…",
+  "Finish enabling access in System Settings, then return here. Screen capture may require quitting and reopening OpenDive.":
+    "请在系统设置中完成授权后返回。启用屏幕捕获可能需要重新启动 OpenDive。",
+  "Turn on microphone access in Windows Settings, then return to OpenDive.":
+    "请在 Windows 设置中启用麦克风权限，然后返回 OpenDive。",
+  "OpenDive needs an active desktop session.": "OpenDive 需要活动的桌面会话。",
+  "Screen sharing is unavailable in this Wayland session.":
+    "此 Wayland 会话不支持屏幕共享。",
+  "Access is restricted by your operating system.": "操作系统限制了此权限。",
+  Ready: "已就绪",
   "Choose TrustedRouter for this key.": "要使用此密钥，请选择 TrustedRouter。",
   "TrustedRouter and the model provider receive prompts and screenshots on demand. Voice uses local Whisper.":
     "提示词和截图会按需发送给 TrustedRouter 和模型提供商。语音由本地 Whisper 处理。",
@@ -578,6 +636,7 @@ const simplifiedChinese = {
   "Install grim to capture your display.": "请安装 grim 以截取屏幕画面。",
   "Drag to move OpenDive": "拖动以移动 OpenDive",
   "Ask OpenDive…": "问问 OpenDive…",
+  "Enter to send · Shift+Enter for a new line": "Enter 发送 · Shift+Enter 换行",
   Command: "指令",
   Settings: "设置",
   Stop: "停止",
@@ -906,6 +965,34 @@ const simplifiedChinese = {
 };
 
 const traditionalChinese = {
+  "Paused · Focus the intended window and try again.":
+    "已暫停 · 請選取目標視窗後重試。",
+  "Screen capture and desktop control let OpenDive work with your apps. The microphone is optional. Tests stay on this computer.":
+    "螢幕擷取和桌面控制讓 OpenDive 能操作應用程式。麥克風為選用權限，測試資料僅保留在本機。",
+  "Repair access": "修復權限",
+  "Reset only this macOS permission and request it again":
+    "僅重設此 macOS 權限並再次要求授權",
+  "Retest ✓": "重新測試 ✓",
+  "Checking access…": "正在檢查權限…",
+  "Desktop access is ready.": "桌面權限已就緒。",
+  "Desktop access needed": "需要桌面權限",
+  "Screen capture still needs access.": "仍需允許螢幕擷取。",
+  "Desktop control still needs access.": "仍需允許桌面控制。",
+  "Check both desktop permissions.": "請檢查兩項桌面權限。",
+  "Check access & start": "檢查權限並啟動",
+  "ChatGPT stopped responding. Check your connection and try again.":
+    "ChatGPT 未回應。請檢查連線後重試。",
+  "Reconnecting to ChatGPT…": "正在重新連線 ChatGPT…",
+  "Finish enabling access in System Settings, then return here. Screen capture may require quitting and reopening OpenDive.":
+    "請在系統設定中完成授權後返回。啟用螢幕擷取可能需要重新開啟 OpenDive。",
+  "Turn on microphone access in Windows Settings, then return to OpenDive.":
+    "請在 Windows 設定中開啟麥克風權限，然後返回 OpenDive。",
+  "OpenDive needs an active desktop session.":
+    "OpenDive 需要使用中的桌面工作階段。",
+  "Screen sharing is unavailable in this Wayland session.":
+    "此 Wayland 工作階段不支援螢幕共享。",
+  "Access is restricted by your operating system.": "作業系統限制了此權限。",
+  Ready: "已就緒",
   "Choose TrustedRouter for this key.": "要使用此金鑰，請選擇 TrustedRouter。",
   "TrustedRouter and the model provider receive prompts and screenshots on demand. Voice uses local Whisper.":
     "提示詞和螢幕截圖會按需傳送給 TrustedRouter 和模型供應商。語音由本機 Whisper 處理。",
@@ -1070,6 +1157,7 @@ const traditionalChinese = {
   "Install grim to capture your display.": "請安裝 grim 以擷取螢幕畫面。",
   "Drag to move OpenDive": "拖曳以移動 OpenDive",
   "Ask OpenDive…": "問問 OpenDive…",
+  "Enter to send · Shift+Enter for a new line": "Enter 傳送 · Shift+Enter 換行",
   Command: "指令",
   Settings: "設定",
   Stop: "停止",

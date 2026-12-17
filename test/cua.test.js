@@ -2,11 +2,35 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { nativeStep, makeInput, modelTool } = require("../app/cua-actions");
 const { validate } = require("../app/commands");
-const { appArgs, appsFrom } = require("../app/cua");
+const { appArgs, appsFrom, embeddedEntry } = require("../app/cua");
+const path = require("node:path");
+const { fileURLToPath } = require("node:url");
 const ReplyAudio = require("../app/speaker");
 const { google, router } = require("../app/gemini-wire");
 const Live = require("../app/realtime");
 const { EventEmitter } = require("node:events");
+test("the packaged embedded SDK imports from physically unpacked dependencies", () => {
+  const resources = path.resolve("Resources with spaces");
+  assert.equal(
+    embeddedEntry(path.resolve("opendive")),
+    "@trycua/cua-driver/embedded",
+  );
+  assert.equal(
+    fileURLToPath(embeddedEntry(path.join(resources, "app.asar"))),
+    path.join(
+      resources,
+      "app.asar.unpacked",
+      "node_modules",
+      "@trycua",
+      "cua-driver",
+      "dist",
+      "embedded.js",
+    ),
+  );
+  const { mac } = require("../package.json").build;
+  assert.ok(mac.asarUnpack.includes("node_modules/@trycua/**"));
+  assert.ok(mac.asarUnpack.includes("node_modules/@ubjs/**"));
+});
 test("launch resolution uses only a driver-supplied native target across systems", () => {
   for (const key of [
     "path",

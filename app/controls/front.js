@@ -9,16 +9,42 @@ function mac() {
   const name = lib.func("void *sel_registerName(const char *)");
   const send = lib.func("objc_msgSend", "void *", ["void *", "void *"]);
   const text = lib.func("objc_msgSend", "const char *", ["void *", "void *"]);
+  const pid = lib.func("objc_msgSend", "int32_t", ["void *", "void *"]);
+  const running = lib.func("objc_msgSend", "void *", [
+    "void *",
+    "void *",
+    "int32_t",
+  ]);
+  const activate = lib.func("objc_msgSend", "bool", [
+    "void *",
+    "void *",
+    "unsigned long",
+  ]);
   const workspace = send(find("NSWorkspace"), name("sharedWorkspace"));
   const string = (object, key) => {
     const value = object && send(object, name(key));
     return (value && text(value, name("UTF8String"))) || "";
   };
-  return () => {
+  const read = () => {
     const app = send(workspace, name("frontmostApplication"));
     const id = string(app, "bundleIdentifier");
-    return id ? { id, name: string(app, "localizedName") } : null;
+    return app
+      ? {
+          id,
+          name: string(app, "localizedName"),
+          pid: pid(app, name("processIdentifier")),
+        }
+      : null;
   };
+  read.focus = (target) => {
+    const app = running(
+      find("NSRunningApplication"),
+      name("runningApplicationWithProcessIdentifier:"),
+      target,
+    );
+    return Boolean(app && activate(app, name("activateWithOptions:"), 0));
+  };
+  return read;
 }
 function windows() {
   const ffi = require("koffi");
@@ -54,7 +80,7 @@ function windows() {
   };
 }
 // Null means unknown. The caller asks first in that case.
-function frontApp(platform = process.platform) {
+function readFront(platform = process.platform) {
   try {
     read ??=
       platform === "darwin"
@@ -67,4 +93,21 @@ function frontApp(platform = process.platform) {
     return null;
   }
 }
-module.exports = { frontApp };
+function frontApp(platform = process.platform) {
+  const app = readFront(platform);
+  return app?.id ? { id: app.id, name: app.name } : null;
+}
+function frontProcess() {
+  return readFront("darwin")?.pid;
+}
+function focusApp(pid) {
+  if (process.platform !== "darwin" || !Number.isInteger(pid) || pid <= 0)
+    return false;
+  try {
+    read ??= mac();
+    return Boolean(read.focus?.(pid));
+  } catch {
+    return false;
+  }
+}
+module.exports = { frontApp, frontProcess, focusApp };

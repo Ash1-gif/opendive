@@ -75,6 +75,12 @@ function loadBar(options = {}) {
     createElement: (tag) =>
       element(tag, {
         muted: false,
+        ...(tag === "video"
+          ? {
+              videoWidth: options.videoWidth ?? 1920,
+              videoHeight: options.videoHeight ?? 1080,
+            }
+          : {}),
         play: options.play || (async () => {}),
         getContext: () => ({ drawImage() {} }),
         toDataURL: () => "data:",
@@ -358,6 +364,19 @@ test("a failed screen open is not reused by the next frame request", async () =>
   assert.equal(calls, 2);
   assert.equal(sent[0][3], "Could not start video source");
   assert.equal(sent[1][3], undefined);
+});
+
+test("an open screen stream without an image cannot pass an access check", async () => {
+  const { sent, ui } = loadBar({
+    videoWidth: 0,
+    videoHeight: 0,
+    getDisplayMedia: async () => ({
+      getTracks: () => [],
+      getVideoTracks: () => [{}],
+    }),
+  });
+  await ui("media", { id: 1, kind: "frame" });
+  assert.equal(sent[0][3], "No screen image from the desktop.");
 });
 
 test("a failed video start releases its own stream without stopping a later one", async () => {

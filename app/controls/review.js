@@ -205,8 +205,12 @@ function approve(
     };
     const reposition = () => {
       if (pending !== panel || panel.isDestroyed()) return;
-      panel.setBounds(placement());
-      if (panel.isVisible()) raise();
+      const bounds = panel.getBounds();
+      const next = placement();
+      if (Object.keys(next).some((key) => bounds[key] !== next[key])) {
+        panel.setBounds(next);
+        if (panel.isVisible()) raise();
+      }
     };
     const visible = () =>
       !panel.isDestroyed() && panel.isVisible() && !panel.isMinimized();

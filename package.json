@@ -52,6 +52,10 @@
       ]
     },
     "mac": {
+      "asarUnpack": [
+        "node_modules/@trycua/**",
+        "node_modules/@ubjs/**"
+      ],
       "target": [
         "zip",
         "dmg"

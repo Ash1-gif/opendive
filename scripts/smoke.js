@@ -58,6 +58,9 @@ const driver =
     ? require("../app/linux").linux()
     : require("../app/native");
 if (process.platform === "linux") require("../app/linux").linux = () => driver;
+// Every screen in this smoke test is a synthetic renderer frame. The native
+// capture bridge is exercised separately against the packaged macOS app.
+if (process.platform === "darwin") driver.captureScreen = undefined;
 // Keep physical input on the host out of the simulated takeover scenarios.
 if (process.platform === "win32") driver.mouseDown = () => false;
 require("../app/codex").Server = class {
@@ -138,6 +141,36 @@ ipcMain.handle("localModels", (_, id) => ({
 app
   .whenReady()
   .then(async () => {
+    if (process.platform === "darwin") {
+      // Exercise the real native image transfer in Electron without requesting
+      // screen access on CI. The bridge hands ownership of C memory to JS.
+      const ffi = require("koffi");
+      const { bindScreenCapture } = require("../app/screen-capture");
+      const expected = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+      const pointer = ffi.alloc("uint8_t", expected.length);
+      ffi.encode(pointer, "uint8_t", expected, expected.length);
+      let freed = false;
+      const captureScreen = bindScreenCapture({
+        func(signature) {
+          if (signature.startsWith("int opendive_capture_display"))
+            return {
+              async(_display, _edge, bytes, length, _message, _size, done) {
+                bytes[0] = pointer;
+                length[0] = expected.length;
+                setImmediate(() => done(null, 0));
+              },
+            };
+          return (value) => {
+            assert.equal(value, pointer);
+            ffi.free(value);
+            freed = true;
+          };
+        },
+      });
+      assert.deepEqual(await captureScreen(1, 1440), expected);
+      assert(freed);
+      console.log("Native screenshot bytes copied and released in Electron");
+    }
     let bar;
     for (let i = 0; i < 200; i++) {
       bar = BrowserWindow.getAllWindows().find(
@@ -647,7 +680,7 @@ app
     // Hand the bar a known, local foreground target instead of a window
     // left behind by the approval test (or by the user's desktop).
     let fixture;
-    if (process.platform === "win32") {
+    if (process.platform === "win32" || process.platform === "darwin") {
       fixture = new BrowserWindow({
         width: 200,
         height: 100,
@@ -656,12 +689,29 @@ app
       });
       await fixture.loadURL("data:text/html,<title>Test</title>");
       fixture.show();
+      if (process.platform === "darwin") {
+        bar.blur();
+        app.focus();
+      }
       fixture.focus();
+      if (process.platform === "darwin") {
+        for (let i = 0; i < 20 && !fixture.isFocused(); i++) await wait(25);
+      }
       assert(fixture.isFocused());
       const orig = driver.active,
-        ofocus = driver.focus;
-      const handle = fixture.getNativeWindowHandle().readBigUInt64LE();
-      driver.active = () => (fixture.isFocused() ? handle : null);
+        ofocus = driver.focus,
+        ownFocus = driver.ownFocus;
+      const mac = process.platform === "darwin";
+      const handle = mac
+        ? process.pid + 1
+        : fixture.getNativeWindowHandle().readBigUInt64LE();
+      driver.active = () =>
+        fixture.isFocused()
+          ? handle
+          : mac && bar.isFocused()
+            ? process.pid
+            : null;
+      if (mac) driver.ownFocus = () => bar.isFocused();
       driver.focus = (id) => {
         assert.equal(id, handle);
         fixture.focus();
@@ -669,10 +719,14 @@ app
       fixture.once("closed", () => {
         driver.active = orig;
         driver.focus = ofocus;
+        driver.ownFocus = ownFocus;
       });
       secondLaunch([], false);
+      if (mac) {
+        for (let i = 0; i < 20 && !bar.isFocused(); i++) await wait(25);
+      }
       assert(bar.isFocused());
-      if (Number(require("node:os").release().split(".")[2]) >= 19041)
+      if (!mac && Number(require("node:os").release().split(".")[2]) >= 19041)
         assert(bar.isContentProtected());
       await wait(180);
       await run('if(!$("settings").hidden)$("back").click()');
@@ -893,6 +947,56 @@ app
       '["#sun","#prompt","#identity","#go"].every(selector=>{ const r=document.querySelector(selector).getBoundingClientRect();return r.left>=8 && r.right<=innerWidth-8 && r.bottom<=innerHeight-8 && r.top>=8 })',
     );
     await check('!$("identity").hidden && $("activeModel").clientWidth > 0');
+    // The full editing surface is a real, bounded multiline field. Voice
+    // previews stay compact, and IME confirmation and Shift+Enter never submit.
+    const promptHeight = await run("input.getBoundingClientRect().height");
+    assert(promptHeight >= 28);
+    if (process.env.OPENDIVE_TEST_IMAGES)
+      fs.writeFileSync(
+        "/tmp/opendive-prompt-empty.png",
+        (await bar.webContents.capturePage()).toPNG(),
+      );
+    await run('preview("A long spoken preview ".repeat(12))');
+    assert.equal(
+      await run("input.getBoundingClientRect().height"),
+      promptHeight,
+    );
+    await run(
+      'preview("");input.value="First line\\nSecond line\\nThird line";input.oninput()',
+    );
+    await check(
+      "input.getBoundingClientRect().height > 28 && innerHeight > 86",
+    );
+    assert(
+      await run(
+        'input.value.includes("\\n") && input.scrollHeight <= input.clientHeight + 1',
+      ),
+    );
+    if (process.env.OPENDIVE_TEST_IMAGES)
+      fs.writeFileSync(
+        "/tmp/opendive-prompt-draft.png",
+        (await bar.webContents.capturePage()).toPNG(),
+      );
+    await run('input.value="Long request ".repeat(300);input.oninput()');
+    assert(
+      await run(
+        "input.getBoundingClientRect().height <= 88 && input.scrollHeight > input.clientHeight",
+      ),
+    );
+    assert(
+      await run(
+        'input.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter",shiftKey:true,cancelable:true})) && input.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter",isComposing:true,cancelable:true}))',
+      ),
+    );
+    await run('input.value="";input.oninput()');
+    await check("innerHeight <= 86");
+    await run(
+      'input.value="label PromptReady";input.oninput();input.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter",cancelable:true}))',
+    );
+    await check('input.value==="" && $("answer").textContent===wording.done');
+    await waitForLabel("PromptReady");
+    await run('$("dismiss").click()');
+    await check("innerHeight <= 86");
     await run(
       'displayModel("ollama", "very-long-id-".repeat(30)); status("مرحبا ".repeat(200))',
     );
@@ -966,7 +1070,7 @@ app
     );
     console.log("Language selection and RTL labels passed");
     console.log("Settings, overlay and offline error passed");
-    fixture?.destroy();
+    if (process.platform !== "darwin") fixture?.destroy();
     // macOS asks for microphone permission before checking the voice service.
     if (process.platform !== "darwin") {
       const originalFetch = global.fetch;
@@ -1110,7 +1214,7 @@ app
             secondLaunch([], false);
             assert(bar.isFocused());
             await check(
-              '$("answer").textContent==="Paused · OpenDive bar has focus"',
+              '$("answer").textContent==="Paused · Focus the intended window and try again."',
             );
           } finally {
             bar.blur = blur;
@@ -1481,14 +1585,22 @@ app
     }
     console.log("Gemini Live indicators, PCM rates and Stop passed");
     ipcMain.removeHandler("permissions");
+    let inputAccess = "allow";
     let mic = "allow";
     let prompts = 0;
+    let inputPrompts = 0;
     ipcMain.handle("permissions", (_, action) => {
+      if (action === "input") inputPrompts++;
       if (action === "mic") {
         prompts++;
         mic = "ready";
       }
-      return { input: "ready", screen: "ready", mic, detail: "Test device" };
+      return {
+        input: inputAccess,
+        screen: "ready",
+        mic,
+        detail: "Test device",
+      };
     });
     await run(
       'prefs.platform="darwin"; $("settings").hidden=false; tabs("Permissions")',
@@ -1496,6 +1608,17 @@ app
     await check(
       '!$("micRow").hidden && $("micPerm").textContent.includes("Allow")',
     );
+    await run('$("checkAll").click()');
+    await check('!checking && !$("setupError").hidden');
+    assert.equal(inputPrompts, 1);
+    assert.equal(
+      prompts,
+      0,
+      "Wait for the first system permission before asking for the next one",
+    );
+    inputAccess = "ready";
+    await run('window.dispatchEvent(new Event("focus"))');
+    await check('$("inputPerm").textContent.includes("Ready")');
     await run('$("checkAll").click()');
     await check('$("micPerm").textContent.includes("Ready")');
     assert.equal(prompts, 1);

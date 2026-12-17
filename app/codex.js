@@ -16,6 +16,7 @@ const { ready, transcribe } = require("./local-services");
 const { instructions } = require("./realtime");
 const { Speech, noTranscript, beginUtterance } = require("./speech");
 const { takeProviderEnvironment } = require("./providers");
+const turnTimeout = 90000;
 
 function command() {
   const win = process.platform === "win32";
@@ -331,12 +332,22 @@ class Subscription {
         ? { type: "audio", url: audio }
         : { type: "text", text, text_elements: [] },
     ];
-    const { turn } = await this.server.request("turn/start", {
-      threadId: this.threadId,
-      input,
-      effort: "low",
-      ...(this.tier ? { serviceTierForTurn: this.tier } : {}),
-    });
+    // The app server can emit turn notifications before its RPC response.
+    // Keep them until we know which turn they belong to.
+    const starting = (this.starting = { events: [] });
+    let turn;
+    try {
+      ({ turn } = await this.server.request("turn/start", {
+        threadId: this.threadId,
+        input,
+        effort: "low",
+        ...(this.tier ? { serviceTierForTurn: this.tier } : {}),
+      }));
+    } finally {
+      if (this.starting === starting) this.starting = null;
+    }
+    if (!turn?.id)
+      throw Error("ChatGPT could not start the request. Try again.");
     if (g !== this.generation || this.closed) {
       this.abort(turn.id);
       return;
@@ -348,8 +359,32 @@ class Subscription {
       lastFrame: frameHash(url),
       frameChanged: false,
     };
+    this.deadline(this.current);
+    for (const event of starting.events) await this.receive(event);
   }
-  async receive({ id, method, params: p }) {
+  deadline(active) {
+    clearTimeout(this.timer);
+    if (!active || active.pending) return;
+    this.timer = setTimeout(() => {
+      if (this.current === active)
+        this.fail(
+          "ChatGPT stopped responding. Check your connection and try again.",
+        );
+    }, turnTimeout);
+    this.timer.unref?.();
+  }
+  async receive(event) {
+    const { id, method, params: p } = event;
+    if (
+      this.starting &&
+      p?.threadId === this.threadId &&
+      (p.turnId || p.turn?.id)
+    ) {
+      if (this.starting.events.length >= 256)
+        throw Error("ChatGPT sent too many events before starting. Try again.");
+      this.starting.events.push(event);
+      return;
+    }
     const active = this.current;
     if (
       !active ||
@@ -359,6 +394,14 @@ class Subscription {
       if (id != null)
         this.server.send({ id, result: { success: false, contentItems: [] } });
       return;
+    }
+    this.deadline(active);
+    if (method === "error") {
+      if (p.willRetry) {
+        this.status("Reconnecting to ChatGPT…");
+        return;
+      }
+      throw Error(p.error?.message || "ChatGPT request failed. Try again.");
     }
     if (method === "thread/tokenUsage/updated") {
       const { last, total } = p.tokenUsage ?? {};
@@ -398,6 +441,8 @@ class Subscription {
         return;
       }
       active.pending = true;
+      // A person may take as long as needed to review a proposed action.
+      this.deadline(active);
       let result;
       try {
         result = await this.act(modelSteps(steps));
@@ -439,6 +484,7 @@ class Subscription {
       if (!unchanged || repeatForWait)
         contentItems.push({ type: "inputImage", imageUrl });
       active.pending = false;
+      this.deadline(active);
       this.server.send({ id, result: { success: true, contentItems } });
       active.frameChanged = Boolean(hash && active.lastFrame && !unchanged);
       active.lastFrame = hash;
@@ -464,6 +510,7 @@ class Subscription {
       if (active.pending)
         throw Error("ChatGPT ended the turn during an action.");
       this.current = null;
+      this.deadline(null);
       if (p.turn?.status !== "completed")
         throw Error(p.turn?.error?.message || "ChatGPT request interrupted.");
       this.done(active.reply || "Done", Boolean(active.reply));
@@ -476,6 +523,8 @@ class Subscription {
   }
   interrupt() {
     this.generation++;
+    this.starting = null;
+    this.deadline(null);
     this.voiceTurn?.abort();
     this.voiceTurn = null;
     this.speech.reset();
@@ -486,6 +535,8 @@ class Subscription {
   close() {
     this.closed = true;
     this.generation++;
+    this.starting = null;
+    this.deadline(null);
     this.voiceTurn?.abort();
     this.voiceTurn = null;
     this.speech.reset();

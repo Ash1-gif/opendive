@@ -40,6 +40,7 @@ let voice = false,
 const video = document.createElement("video");
 video.muted = true;
 const panel = document.querySelector("main");
+let workingHeight = 0;
 function resizeBar() {
   const style = getComputedStyle(panel);
   const settings = $("settings");
@@ -52,6 +53,13 @@ function resizeBar() {
     const limit = parseFloat(getComputedStyle(settings).maxHeight);
     height += limit - settings.offsetHeight;
   }
+  // Progress messages often alternate between one and two lines. Keep the
+  // working window stable and only grow it when more content needs space.
+  if (busy && settings.hidden && !folded) {
+    workingHeight = Math.max(workingHeight, height);
+    height = workingHeight;
+  } else workingHeight = 0;
+  height = Math.ceil(height);
   dive.send("resize", height, !settings.hidden, folded);
 }
 const barObserver = new ResizeObserver(resizeBar);
@@ -155,7 +163,8 @@ function refresh() {
         : "";
   $("compactText").textContent = voice
     ? $("sharingMode").textContent
-    : $("state").textContent || (text ? "Resume typing" : "OpenDive");
+    : $("state").textContent ||
+      (text ? "Resume typing" : previousReply ? "Answer ready" : "OpenDive");
   $("expandBar").title = voice
     ? $("sharing").title + " · Expand bar"
     : "Expand bar";
@@ -183,6 +192,9 @@ function status(text, whisperHelp = false, streaming = false) {
   if (text) clearTimeout(startErrorTimer);
   if (
     folded &&
+    !busy &&
+    !voice &&
+    !streaming &&
     text &&
     ![tr("Listening…"), "Listening…", "Thinking…"].includes(text)
   )
@@ -224,6 +236,17 @@ input.oninput = () => {
   refresh();
   if (!prefs?.wayland && input.value.length === 1 && $("settings").hidden)
     dive.send("warm");
+};
+input.onkeydown = (event) => {
+  if (
+    event.key !== "Enter" ||
+    event.shiftKey ||
+    event.isComposing ||
+    event.keyCode === 229
+  )
+    return;
+  event.preventDefault();
+  if (!event.repeat) $("command").requestSubmit();
 };
 $("dismiss").onclick = () => status("");
 $("whisperGuide").onclick = async () => {
@@ -495,6 +518,7 @@ async function media(kind, arg, fresh = false) {
     return blob.arrayBuffer();
   }
   const { videoWidth: w, videoHeight: h } = video;
+  if (!w || !h) throw Error("No screen image from the desktop.");
   const c = kind === "crop" ? document.createElement("canvas") : frameCanvas;
   const r = kind === "crop" ? arg : { x: 0, y: 0, w: 1000, h: 1000 };
   const scale = kind === "crop" ? 1 : Math.min(1, 1440 / Math.max(w, h));
@@ -529,6 +553,10 @@ dive.on("ui", async (name, data) => {
       break;
     case "reconnect":
       if ($("settings").hidden) openSettings(null, true);
+      break;
+    case "openPermissions":
+      if ($("settings").hidden) await openSettings(null, false, "Permissions");
+      else tabs("Permissions");
       break;
     case "model":
       displayModel(prefs.provider, data);
@@ -589,6 +617,7 @@ dive.on("ui", async (name, data) => {
       busy = data;
       refresh();
       taskStrip();
+      if (!data && workingHeight) resizeBar();
       break;
     case "reset":
       reset();

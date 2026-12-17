@@ -15,7 +15,34 @@ function quartz() {
   const idle = lib.func(
     "double CGEventSourceSecondsSinceLastEventType(int, uint32_t)",
   );
-  return { typing: () => idle(1, 10) < 0.032 };
+  const { frontProcess, focusApp } = require("./controls/front");
+  const path = require("node:path");
+  const root = path.dirname(__dirname);
+  const packaged = path.basename(root) === "app.asar";
+  const screenLibrary = path.join(
+    packaged
+      ? path.dirname(root)
+      : path.join(root, "vendor", "darwin-" + process.arch),
+    ...(packaged ? ["cua"] : []),
+    "opendive-screen.dylib",
+  );
+  let captureScreen;
+  if (
+    Number(require("node:os").release().split(".")[0]) >= 23 &&
+    require("node:fs").existsSync(screenLibrary)
+  ) {
+    captureScreen = require("./screen-capture").bindScreenCapture(
+      ffi.load(screenLibrary),
+    );
+  }
+  return {
+    typing: () => idle(1, 10) < 0.032,
+    active: frontProcess,
+    focus: focusApp,
+    ownFocus: () => frontProcess() === process.pid,
+    captureScreen,
+    requestScreenAccess: lib.func("bool CGRequestScreenCaptureAccess(void)"),
+  };
 }
 function windows() {
   const lib = ffi.load("user32.dll");
