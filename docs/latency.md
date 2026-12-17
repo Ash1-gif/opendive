@@ -1,5 +1,25 @@
 # How fast is OpenDive?
 
+## OpenDive 1.3.0 measurements
+
+These small Windows x64 samples separate model response time, screen observation and input delivery. They do not measure an entire voice session or compare OpenDive with Skydive.
+
+| Test | 1.2.1 median | 1.3.0 median |
+| --- | ---: | ---: |
+| Typed request to first proposed action, connected Gemini Live | 635.5 ms | 719 ms |
+| Typed request to completed reply, connected Gemini Live | 4,144.5 ms | 4,166 ms |
+
+The compact catalog candidate was measured before the final clarification about conflicting selectors. Ten fresh connections per version alternated the order of the two versions in successive pairs. They used Gemini Live with the same French request to open Excalidraw and report the new background color. Timing started after connection. The harness supplied a blue JPEG, simulated the website request and returned a red JPEG. All twenty trials proposed a website visit and answered red. Two 1.2.1 trials also proposed an extra open action. No browser was opened. Both medians were slower for 1.3.0 on this single-action model test. The harness excludes approvals, browser loading, the settling delay and time saved by batching. Two earlier five-trial samples gave first-action medians of 713 ms on 1.2.1 and 631 ms on an intermediate candidate. A subsequent comparison with the full native catalog gave 631.5 ms and 704 ms respectively. The release halves the Gemini tool declaration payload on Windows (8,201 to 4,071 characters). Provider variability and sample size limit these results.
+
+- **First action in ms** · 1.2.1 (650, 776, 487, 504, 508, 621, 652, 927, 742, 608) · 1.3.0 (613, 624, 757, 767, 564, 734, 850, 892, 704, 446)
+- **Complete reply in ms** · 1.2.1 (4475, 4461, 4078, 3775, 3806, 3810, 4187, 4281, 4102, 4448) · 1.3.0 (4349, 3998, 4004, 3967, 5086, 4564, 4230, 3915, 4102, 4352)
+
+**Observation.** With a synthetic frame source that changed after 40 ms, the new settling wait returned after a median of 154 ms over five trials. A change after 160 ms took 386 ms. An unchanged frame took 559 ms, including timer overhead. The old website wait used a fixed 550 ms delay. Two matching frames cannot prove the page finished loading.
+
+**Input.** On two buttons in an isolated Windows Electron window, five warm trials per route gave 344 ms for separate Cua clicks with 65 ms pauses and 500 ms for a native sequence with an intermediate check and a final observation. Both delivered exactly one click per button. The sequence did additional work. Its advantage is the possibility of avoiding another model turn, depending on the task. [Run the native check](cua-driver.md#native-sequences).
+
+## Prior experiments
+
 > **Historical results.** These recordings and timings predate OpenDive 1.0. In standard mode, [Cua Driver](cua-driver.md) now handles app launches and mouse and keyboard input. The offscreen scroll test sends events directly to an Electron test window and does not measure Cua Driver latency.
 
 **A local voice shortcut.** I measured **266 ms** from the last voiced audio block to a page moving in an offscreen window with Whisper and ChatGPT connected. All ten warm scrolls ran locally. Whisper alone measured **267 ms**. [Choose a setup, inspect the architecture and rerun the scroll test](fast-voice.md).

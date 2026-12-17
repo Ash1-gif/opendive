@@ -47,7 +47,6 @@ function macAdapter() {
     close,
     snapshot: (options) => invoke("snapshot", options),
     matches: (options) => invoke("matches", options),
-    press: (options) => invoke("press", options),
   };
 }
 

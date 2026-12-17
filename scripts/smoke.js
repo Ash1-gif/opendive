@@ -260,8 +260,8 @@ app
     assert(
       await run(`(() => {
         const select = $("reviewMode");
-        const hint = document.getElementById(select.getAttribute("aria-describedby"));
-        return select.offsetWidth > 0 && hint.offsetHeight > 0 &&
+        const [risk, hint] = select.getAttribute("aria-describedby").split(" ").map(id => document.getElementById(id));
+        return risk.offsetHeight > 0 && select.querySelector('option[value="matters"]') && !$("voiceApproval").checked && select.offsetWidth > 0 && hint.offsetHeight > 0 &&
           select.closest("label").getBoundingClientRect().right <= innerWidth &&
           hint.textContent.includes("clipboard");
       })()`),
@@ -997,7 +997,14 @@ app
           const keys = [];
           const speak = () => {
             for (let i = 0; i < 17; i++)
-              ipcMain.emit("audio", {}, Buffer.alloc(640, i < 4 ? 8 : 0));
+              ipcMain.emit(
+                "audio",
+                {
+                  sender: bar.webContents,
+                  senderFrame: bar.webContents.mainFrame,
+                },
+                Buffer.alloc(640, i < 4 ? 8 : 0),
+              );
           };
           try {
             driver.press = (key) => keys.push(key);

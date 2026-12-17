@@ -80,36 +80,20 @@ test("Windows returns only visible control metadata and filters sensitive labels
   assert.deepEqual(await result, snapshot);
 });
 
-test("Windows compares the entire control before acknowledging a press", async () => {
-  for (const method of ["matches", "press"]) {
-    const child = bridge();
-    const result = child.adapter[method]({
-      ...target,
-      check: async () => true,
-    });
-    assert.deepEqual(child.lines.map(JSON.parse), [
-      {
-        self: process.pid,
-        window,
-        x: -229,
-        y: 68,
-        press: method === "press",
-      },
-    ]);
-    assert.ok(!child.command.args.join(" ").includes(control.name));
-    child.send(snapshot);
-    if (method === "press") {
-      assert.equal(child.lines.length, 1);
-      await new Promise(setImmediate);
-      assert.deepEqual(child.lines.slice(1), ["invoke"]);
-      child.send(true);
-    } else assert.equal(child.lines.length, 1);
-    child.close();
-    assert.equal(await result, true);
-  }
+test("Windows verifies control identity through a read-only probe", async () => {
+  const child = bridge();
+  assert.equal(child.adapter.press, undefined);
+  const result = child.adapter.matches(target);
+  assert.deepEqual(child.lines.map(JSON.parse), [
+    { self: process.pid, window, x: -229, y: 68 },
+  ]);
+  assert.ok(!child.command.args.join(" ").includes(control.name));
+  child.send(snapshot);
+  child.close();
+  assert.equal(await result, true);
+  assert.equal(child.lines.length, 1);
 });
-
-test("Windows rejects stale, missing and ambiguous hits before invoking", async () => {
+test("Windows rejects stale, missing and ambiguous hits at inspection", async () => {
   for (const response of [
     { ...snapshot, window: "f".repeat(64) },
     { window, controls: [] },
@@ -125,44 +109,11 @@ test("Windows rejects stale, missing and ambiguous hits before invoking", async 
     ].map((change) => ({ window, controls: [{ ...control, ...change }] })),
   ]) {
     const child = bridge();
-    const result = child.adapter.press(target);
+    const result = child.adapter.matches(target);
     child.send(response);
     child.close();
     assert.equal(await result, false);
     assert.equal(child.lines.length, 1);
-  }
-});
-
-test("Windows never presses non-buttons or retries an uncertain invocation", async () => {
-  for (const role of [
-    "link",
-    "tab",
-    "menuitem",
-    "radio",
-    "switch",
-    "checkbox",
-    "edit",
-  ]) {
-    const child = bridge();
-    assert.equal(
-      await child.adapter.press({ window, control: { ...control, role } }),
-      false,
-    );
-    assert.equal(child.command, undefined);
-  }
-  for (const [reply, code] of [
-    [false, 0],
-    ["true", 0],
-    [true, 1],
-    [undefined, 0],
-  ]) {
-    const child = bridge();
-    const result = child.adapter.press(target);
-    child.send(snapshot);
-    if (reply !== undefined) child.send(reply);
-    child.close(code);
-    assert.equal(await result, false);
-    assert.deepEqual(child.lines.slice(1), ["invoke"]);
   }
 });
 
@@ -184,7 +135,10 @@ test("Windows suppresses malformed, oversized and duplicate snapshots", async ()
 test("Windows kills a cancelled probe and ignores late data", async () => {
   const child = bridge();
   const controller = new AbortController();
-  const result = child.adapter.press({ ...target, signal: controller.signal });
+  const result = child.adapter.matches({
+    ...target,
+    signal: controller.signal,
+  });
   controller.abort();
   child.send(snapshot);
   assert.equal(await result, false);
@@ -266,36 +220,16 @@ exit 0`,
   },
 );
 
-test("Windows checks for takeover after startup and before invocation", async () => {
-  const child = bridge();
-  let checks = 0;
-  const result = child.adapter.press({
-    ...target,
-    async check() {
-      checks++;
-      throw Error("User moved the pointer");
-    },
-  });
-  assert.equal(checks, 0);
-  child.send(snapshot);
-  assert.equal(await result, false);
-  assert.equal(checks, 1);
-  assert.equal(child.lines.length, 1);
-});
-
-test("Windows cannot proceed after cancellation during an async check", async () => {
-  const child = bridge();
-  const controller = new AbortController();
-  const { promise, resolve } = Promise.withResolvers();
-  const result = child.adapter.press({
+test("A cancellation after matching but before exit suppresses the result", async () => {
+  const child = bridge(),
+    controller = new AbortController();
+  const result = child.adapter.matches({
     ...target,
     signal: controller.signal,
-    check: () => promise,
   });
   child.send(snapshot);
-  assert.equal(child.lines.length, 1);
   controller.abort();
-  resolve(true);
+  child.close();
   assert.equal(await result, false);
   assert.equal(child.lines.length, 1);
 });

@@ -4,8 +4,7 @@ const { cleanName } = require("./map");
 
 // Windows PowerShell ships with the .NET Framework UI Automation client. Keep
 // it out of Electron's UI thread: a single provider call can block indefinitely.
-// This entire command is constant. Only a PID, window token, point and (after
-// verifying the response) a fixed acknowledgement ever travel over stdin.
+// This helper only reads controls. All input delivery goes through Cua.
 const script = String.raw`
 $ErrorActionPreference = 'Stop'
 $writer = [IO.StreamWriter]::new([Console]::OpenStandardOutput(), [Text.UTF8Encoding]::new($false))
@@ -33,10 +32,6 @@ public sealed class ControlInfo {
   public string id, role, name;
   public double x, y, width, height;
 
-  public bool Same(ControlInfo other) {
-    return other != null && id == other.id && role == other.role && name == other.name &&
-      x == other.x && y == other.y && width == other.width && height == other.height;
-  }
 }
 
 public sealed class KeyboardTarget {
@@ -67,7 +62,6 @@ public sealed class ActiveWindow {
   readonly TreeWalker walker = TreeWalker.ControlViewWalker;
   readonly Stopwatch timer = Stopwatch.StartNew();
   int remaining = 512;
-  AutomationElement target;
 
   static string Identity(AutomationElement element, string prefix) {
     int[] id = element.GetRuntimeId();
@@ -227,7 +221,6 @@ public sealed class ActiveWindow {
         object pattern;
         if (row != null && (row.role != "button" ||
             node.TryGetCurrentPattern(InvokePattern.Pattern, out pattern))) {
-          target = node;
           controls.Add(row);
         }
         return;
@@ -235,16 +228,6 @@ public sealed class ActiveWindow {
     }
   }
 
-  public bool Press() {
-    object pattern;
-    if (target == null || controls.Count != 1 || controls[0].role != "button" ||
-        !target.TryGetCurrentPattern(InvokePattern.Pattern, out pattern)) return false;
-    var current = target.GetUpdatedCache(cache);
-    if (!Allowed(current) || !controls[0].Same(Read(current)) ||
-        !current.Current.IsEnabled || !Active()) return false;
-    ((InvokePattern)pattern).Invoke();
-    return true;
-  }
 }
 '@
 $line = [Console]::ReadLine()
@@ -260,9 +243,6 @@ if ($request.window) {
 }
 if (!$view.Active()) { exit 1 }
 $writer.WriteLine((ConvertTo-Json -InputObject $view -Depth 4 -Compress))
-if ($request.press -and [Console]::ReadLine() -ceq 'invoke') {
-  $writer.WriteLine($view.Press().ToString().ToLowerInvariant())
-}
 `;
 
 const roles = new Set([
@@ -373,9 +353,8 @@ function openHelper(start) {
 
 function createAdapter(start = process.platform === "win32" && spawn) {
   function run(method, options) {
-    const { window, control, signal, check } = options ?? {};
-    const reading = method === "snapshot" || method === "keyboard",
-      press = method === "press";
+    const { window, control, signal } = options ?? {};
+    const reading = method === "snapshot" || method === "keyboard";
     const failure = reading ? null : false;
     if (!start || signal?.aborted) return Promise.resolve(failure);
     const request = { self: process.pid };
@@ -383,19 +362,15 @@ function createAdapter(start = process.platform === "win32" && spawn) {
     let expected;
     if (!reading) {
       expected = item(control);
-      if (!token(window) || !expected || (press && expected.role !== "button"))
-        return Promise.resolve(false);
+      if (!token(window) || !expected) return Promise.resolve(false);
       request.window = window;
       request.x = Math.floor(expected.x + expected.width / 2);
       request.y = Math.floor(expected.y + expected.height / 2);
-      request.press = press;
     }
 
     return new Promise((resolve) => {
       let child,
         buffer = "",
-        checking = false,
-        confirmed = false,
         result,
         done = false;
       const finish = (value) => {
@@ -407,8 +382,7 @@ function createAdapter(start = process.platform === "win32" && spawn) {
         resolve(value);
       };
       const cancel = () => finish(failure);
-      const timeout = reading ? 3000 : 1850,
-        deadline = performance.now() + timeout;
+      const timeout = reading ? 3000 : 1850;
       const timer = setTimeout(cancel, timeout);
       try {
         child = openHelper(start);
@@ -423,38 +397,23 @@ function createAdapter(start = process.platform === "win32" && spawn) {
               : failure,
           ),
         );
-        child.stdout.setEncoding("utf8").on("data", async (chunk) => {
+        child.stdout.setEncoding("utf8").on("data", (chunk) => {
           if (done) return;
           buffer += chunk;
-          if (checking || buffer.length > 96 * 1024 || result !== undefined)
+          if (buffer.length > 96 * 1024 || result !== undefined)
             return cancel();
           if (!buffer.includes("\n")) return;
           try {
             const reply = JSON.parse(buffer);
             buffer = "";
             if (reading) return (result = snapshotData(reply));
-            if (confirmed) return (result = reply === true);
-            if (signal?.aborted || !sameTarget(reply, window, expected))
-              return cancel();
-            if (!press) return (result = true);
-
-            // A user may take over while PowerShell or a provider starts.
-            if (check) {
-              checking = true;
-              if ((await check()) === false) return cancel();
-              checking = false;
-            }
-            if (done || signal?.aborted || performance.now() >= deadline)
-              return cancel();
-            confirmed = true;
-            child.stdin.end("invoke\n");
+            result = !signal?.aborted && sameTarget(reply, window, expected);
           } catch {
             cancel();
           }
         });
         const line = JSON.stringify(request) + "\n";
-        if (press) child.stdin.write(line);
-        else child.stdin.end(line);
+        child.stdin.end(line);
       } catch {
         cancel();
       }
@@ -464,7 +423,6 @@ function createAdapter(start = process.platform === "win32" && spawn) {
     snapshot: (options) => run("snapshot", options),
     keyboard: (options) => run("keyboard", options),
     matches: (options) => run("matches", options),
-    press: (options) => run("press", options),
   };
 }
 

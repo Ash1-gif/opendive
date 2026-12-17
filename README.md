@@ -77,6 +77,10 @@ In **Settings → Connection**, start with the suggested models. **All compatibl
 
 **Live screen** can keep sending images when the microphone is muted. **Snapshots** sends images with requests and actions. Use **Stop** to end a session. Simulation can still send data to a provider. Set **Speak replies** and the voice in **Connection**. Speech recognition and spoken replies are separate choices.
 
+## What's new in 1.3
+
+Ask for a task in one window and review the proposed steps together. Supported models can use [native Cua sequences](docs/cua-driver.md#native-sequences), check results, and inspect what ran if a check fails. For routine prompts, you can optionally answer by voice with local Whisper. [Review settings and limits](SECURITY.md) · [Measured timings](docs/latency.md)
+
 ## Local commands
 
 Try `open Firefox`, `scroll down` or `press space`. [Built-in commands](docs/commands.md) can act immediately without calling a model. Both command and model paths use [Cua Driver](docs/cua-driver.md) for standard app launches and desktop input. [Experimental niri and Sway support](docs/linux.md#niri-and-sway) handles scrolling separately.

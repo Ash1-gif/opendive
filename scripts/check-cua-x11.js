@@ -68,13 +68,14 @@ async function exercise() {
     });
     const check = () => assert(win.isVisible() && !win.isDestroyed());
     await guard.observe(initial);
-    const proposal = await guard.before(step, check, { nativeInput: true });
+    const proposal = await guard.before(step, check, { checkAtDispatch: true });
     await nativeStep(cua, step, null, bounds, guard.signal, () =>
       guard.recheck(proposal, step, { check }),
     );
     await wait(450);
     assert.equal(await win.webContents.executeJavaScript("window.clicks"), 1);
-    assert.equal(reads, 3);
+    // One obstructed frame and one retry. A third read would be redundant.
+    assert.equal(reads, 2);
     console.log("One guarded Cua click received on X11.");
     await nativeStep(
       cua,

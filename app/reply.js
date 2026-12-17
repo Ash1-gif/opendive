@@ -95,20 +95,20 @@ function renderReply(root, value, growing = false) {
         // Re-evaluate the whole document for late Markdown definitions.
         if (growing) {
           let old = root.firstChild;
-          while (
-            old &&
-            fragment.firstChild &&
-            old.isEqualNode(fragment.firstChild)
-          ) {
-            old = old.nextSibling;
-            fragment.firstChild.remove();
+          for (const next of [...fragment.childNodes]) {
+            if (!old) {
+              root.append(next);
+              continue;
+            }
+            const rest = old.nextSibling;
+            if (!old.isEqualNode(next)) old.replaceWith(next);
+            old = rest;
           }
           while (old) {
-            const next = old.nextSibling;
+            const rest = old.nextSibling;
             old.remove();
-            old = next;
+            old = rest;
           }
-          root.append(fragment);
         } else root.replaceChildren(fragment);
         return;
       }

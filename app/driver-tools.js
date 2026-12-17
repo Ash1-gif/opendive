@@ -1,0 +1,144 @@
+// Adapt the installed MCP catalog to providers' function declarations.
+// Cua owns the action schemas, selectors, preconditions and execution.
+const { tool, modelSteps } = require("./commands");
+const direct = {
+  list_windows: [
+    "Find a window ID and PID for an application. Prefer a known ID.",
+    "app pid on_screen_only",
+  ],
+  get_window_state: [
+    "Inspect one window's accessibility tree and fresh element tokens. Narrow with query.",
+    "pid window_id query max_elements max_depth",
+  ],
+  verify_state: [
+    "Check the result in a specific window using accessibility predicates.",
+    "pid window_id expect timeout_ms stable_samples",
+  ],
+  run_steps: [
+    "Execute a reviewed sequence of native Cua actions in order. For clicks set only args.name and args.role OR only args.element_token. Never combine them. Use desktop for coordinates and drags. Use pid and window_id alone if known. Otherwise use app or window. Use wait_for for preconditions. Only set expect when the new result is known. Omit expect when a button may change or disappear. Stops on failure. Never retry a sent step.",
+    "app window pid window_id steps",
+  ],
+};
+function definitions(tools, live = false) {
+  const result = [tool];
+  for (const [name, [description, keys]] of Object.entries(direct)) {
+    // Live sessions already support postconditions on run_steps. Keep
+    // verify_state discoverable through desktop without its large nested
+    // schema on every turn. Preserve all validation on the driver side.
+    if (live && name === "verify_state") continue;
+    const schema = tools?.get(name)?.inputSchema;
+    if (!schema?.properties) continue;
+    const fields = keys.split(" ");
+    if (schema.required?.some((k) => !fields.includes(k))) continue;
+    const properties = Object.fromEntries(
+      fields
+        .filter((k) => schema.properties[k])
+        .map((k) => {
+          const field = schema.properties[k];
+          if (!live) return [k, field];
+          const { description: _, ...compact } = field;
+          return [k, compact];
+        }),
+    );
+    if (name === "run_steps") {
+      const item = properties.steps?.items?.properties;
+      if (!item?.tool?.enum || !item.args) continue;
+      // Expand otherwise opaque objects for models that require concrete fields.
+      const names = item.tool.enum.filter(
+        (n) => tools.has(n) && !["drag", "move_cursor"].includes(n),
+      );
+      if (!names.length) continue;
+      const args = {};
+      for (const n of names) {
+        const props = tools.get(n)?.inputSchema?.properties || {};
+        for (const k of [
+          "key",
+          "keys",
+          "text",
+          "value",
+          "element_token",
+          "ui_tree_revision",
+          "direction",
+          "amount",
+        ]) {
+          if (props[k]) {
+            const { description: _, ...field } = props[k];
+            args[k] = field;
+          }
+        }
+      }
+      const string = { type: "string" },
+        integer = { type: "integer" };
+      const selector = { role: string, name: string };
+      const check = {
+        type: "object",
+        properties: {
+          ...selector,
+          text: string,
+          gone: { type: "boolean" },
+          value_contains: string,
+          timeout_ms: integer,
+        },
+      };
+      properties.steps = {
+        type: "array",
+        minItems: 1,
+        maxItems: 64,
+        items: {
+          type: "object",
+          required: ["tool", "args"],
+          properties: {
+            tool: { type: item.tool.type, enum: names },
+            args: {
+              type: "object",
+              properties: { ...selector, nth: integer, ...args },
+            },
+            wait_for: check,
+            expect: { type: "array", items: check, maxItems: 4 },
+          },
+        },
+      };
+    }
+    result.push({
+      type: "function",
+      name,
+      description,
+      parameters: {
+        type: "object",
+        properties,
+        required: schema.required || [],
+      },
+    });
+  }
+  return result;
+}
+function catalog(cua, live = false) {
+  if (!cua.available) return;
+  // A cold or unavailable driver shouldn't hold up the voice connection.
+  // The desktop tool still connects on demand.
+  const ready = cua
+    .connect()
+    .then((tools) => definitions(tools, live))
+    .catch(() => [tool]);
+  let timer;
+  const fallback = new Promise((resolve) => {
+    timer = setTimeout(() => resolve([tool]), 1500);
+    timer.unref();
+  });
+  return Promise.race([ready, fallback]).finally(() => clearTimeout(timer));
+}
+const supports = (tools, name) =>
+  name === tool.name || !!tools?.some((t) => t.name === name);
+function requested(tools, name, args) {
+  if (!supports(tools, name)) throw Error("Unknown tool");
+  if (name === tool.name) return args?.steps;
+  if (!args || typeof args !== "object" || Array.isArray(args))
+    throw Error("Invalid Cua arguments");
+  return [
+    { action: "cua", text: JSON.stringify({ tool: name, arguments: args }) },
+  ];
+}
+function actions(tools, name, args) {
+  return modelSteps(requested(tools, name, args));
+}
+module.exports = { catalog, definitions, supports, requested, actions };

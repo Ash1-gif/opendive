@@ -23,7 +23,6 @@ function setup({
   snapshot = () => view(button),
   screen = [],
   allow = true,
-  press = () => true,
   matches = () => true,
   reviewMode,
 } = {}) {
@@ -33,10 +32,6 @@ function setup({
     access: new Access(
       {
         snapshot,
-        press: (arg) => {
-          events.push("press");
-          return press(arg);
-        },
         matches: (arg) => {
           events.push("matches");
           return matches(arg);
@@ -208,8 +203,9 @@ test("Chinese pointing leaves ambiguous, stale and compound requests alone", asy
 test("centered navigation buttons require approval before native activation", async () => {
   const { guard, events } = setup({ screen: ["before", "after"] });
   await guard.observe("before");
-  assert.deepEqual(await guard.before(click, noop), { pressed: true });
-  assert.deepEqual(events, ["ask", "press"]);
+  const proposal = await guard.before(click, noop);
+  assert.equal(proposal.item.name, "Search");
+  assert.deepEqual(events, ["ask"]);
   assert.match(await guard.after(click, false), /screen changed/);
   assert.equal(guard.takeFrame(), "after");
   assert.equal(guard.takeFrame(), null);
@@ -363,23 +359,30 @@ test("reducing model prompts never waives sensitive workflow approvals", async (
   }
 });
 
-test("if an approved target changes, or a native press fails, never retry with the pointer", async () => {
-  for (const options of [
-    { screen: ["changed"] },
-    { press: () => false },
-    {
-      press: () => {
-        throw Error("unavailable");
-      },
-    },
-  ]) {
-    const { guard, events } = setup({
-      ...options,
-      snapshot: () => view({ ...button, name: "Delete" }),
-    });
+test("a stale approval or failed Cua dispatch never falls back to another click", async () => {
+  for (const stale of [true, false]) {
+    const { guard, events } = setup({ screen: [stale ? "changed" : "before"] });
     await guard.observe("before");
-    await assert.rejects(guard.before(click, noop), /Paused/);
-    assert.deepEqual(events, options.screen ? ["ask"] : ["ask", "press"]);
+    const proposal = await guard.before(click, noop, { checkAtDispatch: true });
+    let sent = 0;
+    const driver = {
+      connect: async () => new Map(),
+      cursor: noop,
+      call: async (name) => {
+        if (name === "get_screen_size") return bounds;
+        assert.equal(name, "click");
+        sent++;
+        throw Error("Cua unavailable");
+      },
+    };
+    await assert.rejects(
+      nativeStep(driver, click, null, bounds, guard.signal, () =>
+        guard.recheck(proposal, click),
+      ),
+      stale ? /changed/ : /Cua unavailable/,
+    );
+    assert.equal(sent, stale ? 0 : 1);
+    assert.deepEqual(events, ["ask", "matches"]);
   }
 });
 test("a fresh patch is checked at the raw click even if the app lacks controls", async () => {
@@ -392,7 +395,7 @@ test("a fresh patch is checked at the raw click even if the app lacks controls",
   await assert.rejects(guard.recheck(result, click), /changed/);
   assert.deepEqual(events, ["ask"]);
 });
-test("no progress stops a dependent batch and blocks even a slightly shifted repeat of a native press", async () => {
+test("no progress stops a dependent batch and blocks even a slightly shifted repeat of a named click", async () => {
   const { guard, events } = setup();
   await guard.observe("before");
   await guard.before(click, noop);
@@ -410,7 +413,7 @@ test("no progress stops a dependent batch and blocks even a slightly shifted rep
     guard.before({ ...click, x: 501 }, noop),
     /no visible effect/,
   );
-  assert.deepEqual(events, ["ask", "press"]);
+  assert.deepEqual(events, ["ask"]);
   guard.reset();
   assert.equal(guard.unverified, false);
 });
@@ -456,7 +459,7 @@ test("a late screen update is sampled once without sending more input", async ()
   assert.match(await guard.after(click, false), /screen changed/);
   await guard.before(click, noop);
   assert.match(await guard.after(click, false), /screen changed/);
-  assert.deepEqual(events, ["ask", "press", "ask", "press"]);
+  assert.deepEqual(events, ["ask", "ask"]);
 });
 test("unrelated motion cannot confirm a click or unlock dependent input", async () => {
   const { guard } = setup({ screen: ["before", "clock1", "clock2"] });
@@ -581,7 +584,7 @@ test("Cua checks the approved image after dismissal and again at dispatch", asyn
     };
     await guard.observe("before");
     const run = async () => {
-      const before = await guard.before(click, noop, { nativeInput: true });
+      const before = await guard.before(click, noop, { preflight: true });
       await nativeStep(cua, click, null, bounds, signal, () =>
         guard.recheck(before, click, { check: noop }),
       );
@@ -647,7 +650,7 @@ test("a foreground transition invalidates cached frames and queued actions until
   const type = { action: "type", text: "do not type" };
   await assert.rejects(guard.before(type, noop), /Focus changed/);
   focus = 1n;
-  await guard.before(click, noop, { nativeInput: true });
+  await guard.before(click, noop, { preflight: true });
   guard.cached = { frame: "old", at: performance.now() };
   focus = 2n;
   assert.match(guard.focusChanged(click), /Remaining actions were skipped/);
@@ -703,7 +706,7 @@ test("typing and Enter bind to the observed field and reject another control in 
       let inputs = 0;
       const c = { connect: noop, cursor: noop, call: async () => inputs++ };
       const send = async () => {
-        const before = await guard.before(step, noop, { nativeInput: true });
+        const before = await guard.before(step, noop, { preflight: true });
         return nativeStep(c, step, null, bounds, guard.signal, async () =>
           guard.checkKeyboard(
             before,
@@ -741,7 +744,7 @@ test("Windows keyboard repaint recovery never replays input or changes destinati
     guard.access.adapter.keyboard = () => ({ keyboard });
     const step = { action: "type", text: "hello" };
     await guard.observe("old");
-    const before = await guard.before(step, noop, { nativeInput: true });
+    const before = await guard.before(step, noop, { preflight: true });
     let sent = 0;
     const send = () =>
       nativeStep(
@@ -826,17 +829,56 @@ test("a drag needs approval and an observed effect before announcing success", a
   for (const mode of ["clicks", "all", "never"]) {
     const { guard, events } = setup({ reviewMode: () => mode });
     await guard.observe("before");
-    const proposal = await guard.before(drag, noop, { nativeInput: true });
+    const proposal = await guard.before(drag, noop, { preflight: true });
     assert.equal(events.includes("ask"), mode !== "never");
     await guard.recheck(proposal, drag, { check: noop });
     assert.match(await guard.after(drag, false), /No visible change/);
     assert.equal(guard.resultPending, true);
     await guard.observe("before");
     await assert.rejects(
-      guard.before(drag, noop, { nativeInput: true }),
+      guard.before(drag, noop, { preflight: true }),
       /no visible effect/,
     );
     guard.reset();
     assert.equal(guard.resultPending, false);
+  }
+});
+
+test("adaptive settling waits for two identical changed frames and honours Stop", async () => {
+  const { guard } = setup({ screen: ["first", "second", "second"] });
+  const waits = [];
+  guard.delay = async (ms) => waits.push(ms);
+  await guard.observe("before");
+  await guard.settle(550);
+  assert.deepEqual(waits, [24, 42, 64]);
+  guard.delay = async () => guard.reset();
+  await assert.rejects(guard.settle(550), { name: "AbortError" });
+});
+test("native sequences invalidate cached observations until the next frame", async () => {
+  const { guard } = setup();
+  await guard.observe("before");
+  guard.invalidate();
+  assert.equal(guard.resultPending, true);
+  await assert.rejects(guard.before(click, noop), /Waiting/);
+  await guard.observe("new");
+  assert.equal(guard.resultPending, false);
+});
+test("consequential mode retains review for risky, unnamed and numbered controls", async () => {
+  for (const [name, ask] of [
+    ["Search", false],
+    ["Payer", true],
+    ["Delete", true],
+    [null, true],
+  ]) {
+    const { guard, events } = setup({
+      reviewMode: () => "matters",
+      snapshot: () => (name ? view({ ...button, name }) : view()),
+    });
+    await guard.observe("before");
+    await guard.before({ ...click, effect: "none" }, noop, {
+      checkAtDispatch: true,
+    });
+    assert.equal(events.includes("ask"), ask);
+    assert.equal(guard.asks(click, { number: 1 }, null), true);
   }
 });

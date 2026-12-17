@@ -1166,3 +1166,46 @@ test("invalid destination receives one correction opportunity and never drops th
   });
   assert.equal(answers.at(-1), "Blue.");
 });
+
+test("Gemini routes an advertised native call and returns its name and updated image", async (t) => {
+  const nativeCatalog = Promise.resolve(
+    require("../app/driver-tools").definitions(
+      new Map([
+        [
+          "list_windows",
+          { inputSchema: { properties: { app: { type: "string" } } } },
+        ],
+      ]),
+    ),
+  );
+  const { bot, actions, errors } = setup(t, "gemini", { nativeCatalog });
+  const ready = bot.voiceReady(),
+    ws = bot.ws;
+  ws.open();
+  await flush();
+  assert.equal(
+    ws.sent[0].setup.tools[0].functionDeclarations[1].name,
+    "list_windows",
+  );
+  ws.message({ setupComplete: {} });
+  await ready;
+  await bot.ask("Find a window");
+  ws.message({
+    toolCall: {
+      functionCalls: [
+        { id: "find", name: "list_windows", args: { app: "Fixture" } },
+      ],
+    },
+  });
+  await flush();
+  assert.deepEqual(errors, []);
+  assert.equal(actions[0][0].action, "cua");
+  assert.deepEqual(JSON.parse(actions[0][0].text), {
+    tool: "list_windows",
+    arguments: { app: "Fixture" },
+  });
+  const response = ws.sent.at(-1).toolResponse.functionResponses[0];
+  assert.equal(response.name, "list_windows");
+  assert.equal(response.id, "find");
+  assert(response.parts[0].inlineData);
+});

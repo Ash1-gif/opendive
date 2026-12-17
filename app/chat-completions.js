@@ -1,8 +1,9 @@
+const native = require("./driver-tools");
 const { conversation } = require("./conversation");
 const { Speech, noTranscript, beginUtterance } = require("./speech");
 const { readMessage, IncompleteResponseError } = require("./chat-stream");
 const { instructions } = require("./realtime");
-const { tool, validate, modelSteps, LocalCommands } = require("./commands");
+const { tool, validate, LocalCommands } = require("./commands");
 
 // This check only adds a hint to the displayed answer. Some gateways leave
 // a closing tool tag and an extra brace after the JSON. Never dispatch it.
@@ -73,7 +74,7 @@ class ChatCompletions {
     );
   }
   audio(data) {
-    this.speech.push(data);
+    if (!this.closed) this.speech.push(data);
   }
   async ask(text, audio, pending, revision) {
     if (this.closed) return;
@@ -131,6 +132,8 @@ class ChatCompletions {
             input_audio: { format: "wav", data: audio.split(",")[1] },
           }
         : { type: "text", text };
+      const tools = dialogue ? [] : (await this.nativeCatalog) || [tool];
+      if (turn.signal.aborted) return;
       const seen = new Set();
       for (let i = 0; i < 20; i++) {
         this.arm();
@@ -169,16 +172,7 @@ class ChatCompletions {
             messages,
             tools: dialogue
               ? undefined
-              : [
-                  {
-                    type: "function",
-                    function: {
-                      name: tool.name,
-                      description: tool.description,
-                      parameters: tool.parameters,
-                    },
-                  },
-                ],
+              : tools.map(({ type, ...fn }) => ({ type, function: fn })),
             ...this.options?.(),
           }),
         }).catch((e) => {
@@ -225,7 +219,7 @@ class ChatCompletions {
           dialogue ||
           message.tool_calls.length !== 1 ||
           !message.tool_calls[0]?.id ||
-          message.tool_calls[0].function?.name !== tool.name
+          !native.supports(tools, message.tool_calls[0].function?.name)
         )
           throw Error("Unsupported tool request.");
         const call = message.tool_calls[0];
@@ -238,7 +232,9 @@ class ChatCompletions {
         } catch {
           throw Error("Invalid tool arguments from " + label + ".");
         }
-        const result = await this.act(modelSteps(parsed?.steps));
+        const result = await this.act(
+          native.actions(tools, call.function.name, parsed),
+        );
         if (turn.signal.aborted) return;
         messages.at(-1).content.splice(1);
         messages.push(message, {

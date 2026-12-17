@@ -61,3 +61,6 @@ jobs:
       - name: Verify native focus, typing and clicks on hosted Windows
         if: runner.os == 'Windows'
         run: node scripts/start.js scripts/check-windows-focus.js
+      - name: Verify native sequences and partial failure on hosted Windows
+        if: runner.os == 'Windows'
+        run: node scripts/start.js scripts/check-native-batch.js --force-renderer-accessibility --disable-gpu

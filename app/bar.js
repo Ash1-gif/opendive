@@ -203,14 +203,16 @@ function status(text, whisperHelp = false, streaming = false) {
       : wording && text === "Done"
         ? wording.done
         : text;
+  const continuing = previousReply !== "" && reply.startsWith(previousReply);
+  const focused = continuing && answer.contains(document.activeElement);
   if (reply !== previousReply || !answer.textContent)
-    renderReply(answer, reply, reply.startsWith(previousReply));
+    renderReply(answer, reply, continuing);
+  if (focused && !answer.contains(document.activeElement))
+    answer.focus({ preventScroll: true });
   syncResponse();
   // Keep the reader's place only while the same reply is growing or finishing.
   answer.scrollTop =
-    !atBottom && reply.startsWith(previousReply)
-      ? scrollTop
-      : answer.scrollHeight;
+    continuing && (focused || !atBottom) ? scrollTop : answer.scrollHeight;
   previousReply = reply;
 }
 function fail(e) {
@@ -463,6 +465,20 @@ async function media(kind, arg, fresh = false) {
     }
   }
   await capture();
+  // Wait for the compositor instead of sleeping after every input. An idle
+  // screen may never deliver another video frame, so always bound the wait.
+  if (kind === "frame" && arg === "next" && video.requestVideoFrameCallback) {
+    await new Promise((resolve) => {
+      const id = video.requestVideoFrameCallback(() => {
+        clearTimeout(timer);
+        resolve();
+      });
+      const timer = setTimeout(() => {
+        video.cancelVideoFrameCallback(id);
+        resolve();
+      }, 65);
+    });
+  }
   if (kind === "record") {
     const parts = [];
     const blob = await new Promise((resolve, reject) => {

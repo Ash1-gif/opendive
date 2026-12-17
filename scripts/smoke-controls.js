@@ -33,7 +33,7 @@ async function checkClick(step) {
   assert(!patchMatches(initial, jpeg(0, 410), step));
   assert(!patchMatches(initial, covered, step));
   assert(patchMatches(initial, nearby, step));
-  const frames = [covered, nearby, nearby, covered, covered];
+  const frames = [covered, nearby, covered, covered];
   const guard = new Guard({
     bounds: () => null,
     access: { close() {} },
@@ -55,7 +55,7 @@ async function checkClick(step) {
   };
   const run = async () => {
     await guard.observe(initial);
-    const proposal = await guard.before(step, check, { nativeInput: true });
+    const proposal = await guard.before(step, check, { checkAtDispatch: true });
     await nativeStep(driver, step, null, bounds, guard.signal, () =>
       guard.recheck(proposal, step, { check }),
     );

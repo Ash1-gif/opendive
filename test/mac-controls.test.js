@@ -151,12 +151,10 @@ test("macOS returns stable opaque IDs and absolute logical coordinates", (t) => 
   assert.deepEqual(ax.hits[0], [-710, 90.5]);
   assert.equal(ax.matches(first), true);
   assert.deepEqual(ax.performed, []);
-  assert.equal(ax.press(first), true);
-  assert.deepEqual(ax.performed, [[ax.button, "AXPress"]]);
-  assert.equal(ax.press(first), false);
+  assert.equal(ax.press, undefined);
   assert.deepEqual(target(ax), first);
   ax.dispose();
-  assert.equal(ax.press(first), false);
+  assert.equal(ax.matches(first), false);
 });
 
 test("macOS omits sensitive labels, fields, hidden and off-window controls", (t) => {
@@ -187,7 +185,7 @@ test("macOS rejects stale data, other windows, overlays and unsupported actions"
   const request = target(ax);
   for (const key of Object.keys(request.control)) {
     const control = { ...request.control, [key]: "changed" };
-    assert.equal(ax.press({ ...request, control }), false);
+    assert.equal(ax.matches({ ...request, control }), false);
   }
   for (const [obj, key, value] of [
     [ax, "trusted", false],
@@ -208,7 +206,7 @@ test("macOS rejects stale data, other windows, overlays and unsupported actions"
     const old = obj[key];
     obj[key] = value;
     assert.equal(ax.matches(request), false, key);
-    assert.equal(ax.press(request), false, key);
+    assert.equal(ax.matches(request), false, key);
     obj[key] = old;
   }
   assert.deepEqual(ax.performed, []);
@@ -221,12 +219,12 @@ test("macOS distinguishes replacement controls and invalidates failed observatio
   const next = target(ax);
   assert.equal(next.window, first.window);
   assert.notEqual(next.control.id, first.control.id);
-  assert.equal(ax.press(first), false);
+  assert.equal(ax.matches(first), false);
   assert.equal(ax.matches(next), true);
   ax.trusted = false;
   assert.equal(ax.snapshot(), null);
   ax.trusted = true;
-  assert.equal(ax.press(next), false);
+  assert.equal(ax.matches(next), false);
   assert.deepEqual(ax.performed, []);
 });
 
@@ -243,7 +241,7 @@ test("macOS accepts a caption only as a direct child of its control", (t) => {
   assert.deepEqual(ax.performed, []);
 });
 
-test("macOS stops after cancellation or lost focus at the last check, never retries a timeout", (t) => {
+test("macOS stops after cancellation or lost focus at the last check", (t) => {
   const ax = fixture(t);
   const request = target(ax);
   const signal = { aborted: false };
@@ -251,18 +249,14 @@ test("macOS stops after cancellation or lost focus at the last check, never retr
   ax.onFocus = () => {
     if (++n === 2) signal.aborted = true;
   };
-  assert.equal(ax.press({ ...request, signal }), false);
+  assert.equal(ax.matches({ ...request, signal }), false);
   n = 0;
   ax.onFocus = () => {
     if (++n === 2) ax.app.AXFrontmost = false;
   };
-  assert.equal(ax.press(request), false);
+  assert.equal(ax.matches(request), false);
   assert.deepEqual(ax.performed, []);
-  ax.app.AXFrontmost = true;
-  ax.result = -25204;
-  assert.equal(ax.press(request), false);
-  assert.equal(ax.press(request), false);
-  assert.equal(ax.performed.length, 1);
+  assert.equal(ax.press, undefined);
 });
 
 test("macOS limits traversal and never presses non-buttons", (t) => {
@@ -276,6 +270,6 @@ test("macOS limits traversal and never presses non-buttons", (t) => {
     256,
   );
   assert.equal(ax.matches(request), true);
-  assert.equal(ax.press(request), false);
+  assert.equal(ax.press, undefined);
   assert.deepEqual(ax.performed, []);
 });

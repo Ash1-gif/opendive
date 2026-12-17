@@ -1,0 +1,102 @@
+// The only allowed destination is this process's own fixture HWND.
+// Use background delivery and fail closed if the target or route changes.
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const { setTimeout: wait } = require("node:timers/promises");
+const { app, BrowserWindow } = require("electron");
+const { Cua } = require("../app/cua");
+const { actions, definitions } = require("../app/driver-tools");
+const { modelTool } = require("../app/cua-actions");
+async function run() {
+  assert.equal(process.platform, "win32");
+  app.setAccessibilitySupportEnabled(true);
+  const driver = new Cua(
+    path.join(__dirname, "../vendor/win32-" + process.arch),
+    path.join(__dirname, "../packaging/cua/sunset.cua-theme"),
+    () => ({ showCursor: false }),
+  );
+  const win = new BrowserWindow({
+    width: 540,
+    height: 320,
+    frame: false,
+    show: false,
+    webPreferences: { backgroundThrottling: false, sandbox: true },
+  });
+  try {
+    const target = {
+      pid: process.pid,
+      window_id: Number(win.getNativeWindowHandle().readBigUInt64LE()),
+    };
+    const tools = definitions(await driver.connect());
+    const fixture = `<title>OpenDive sequence test</title>
+<button onclick="window.first++;this.textContent='Ready'">Prepare</button>
+<button onclick="window.second++;this.textContent='Complete'">Review</button>
+<script>window.first=window.second=0</script>`;
+    for (const partial of [true, false]) {
+      await win.loadURL("data:text/html," + encodeURIComponent(fixture));
+      win.showInactive();
+      await wait(320);
+      const [step] = actions(tools, "run_steps", {
+        ...target,
+        steps: [
+          {
+            tool: "click",
+            args: { role: "button", name: "Prepare" },
+            expect: [
+              {
+                name: partial ? "Missing fixture control" : "Ready",
+                timeout_ms: 1200,
+              },
+            ],
+          },
+          {
+            tool: "click",
+            args: { role: "button", name: "Review" },
+            expect: [{ name: "Complete", timeout_ms: 1200 }],
+          },
+        ],
+      });
+      let reviews = 0,
+        ok;
+      const out = await modelTool(
+        driver,
+        step,
+        AbortSignal.timeout(15000),
+        async (text) => {
+          const request = JSON.parse(text.slice(text.indexOf("\n") + 1));
+          assert.equal(request.pid, process.pid);
+          assert.equal(request.window_id, target.window_id);
+          assert.equal(request.delivery_mode, "background");
+          assert(!win.isDestroyed());
+          reviews++;
+        },
+        (complete) => {
+          ok = complete;
+        },
+      );
+      assert.equal(ok, !partial);
+      assert.equal(reviews, 1);
+      assert.equal(out.includes("Never replay"), partial);
+      const counts = await win.webContents.executeJavaScript(
+        "[window.first,window.second]",
+      );
+      assert.deepEqual(counts, partial ? [1, 0] : [1, 1]);
+      console.log(
+        "Native sequence",
+        partial ? "stopped at failed check" : "finished",
+        counts,
+      );
+    }
+  } finally {
+    await driver.close();
+    win.destroy();
+  }
+}
+app
+  .whenReady()
+  .then(run)
+  .then(() => app.exit(0))
+  .catch((e) => {
+    console.error(e);
+    app.exit(1);
+  });

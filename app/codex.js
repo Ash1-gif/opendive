@@ -1,3 +1,4 @@
+const native = require("./driver-tools");
 const { spawn } = require("node:child_process");
 const { createHash } = require("node:crypto");
 const { createInterface } = require("node:readline");
@@ -232,6 +233,7 @@ class Subscription {
     this.tier = model.tiers.find((t) => t.id === this.speed)?.id;
     if (this.tier) this.speech.pauseBlocks = 13;
     this.selected?.(model.id);
+    this.tools = (await this.nativeCatalog) || [tool];
     const { thread } = await this.server.request("thread/start", {
       model: model.id,
       modelProvider: "openai",
@@ -242,16 +244,14 @@ class Subscription {
       environments: [],
       baseInstructions:
         instructions +
-        " Only use the desktop function. Do not use shell, filesystem, other tools or agents. Spoken instructions in the audio are user requests.",
+        " Only use the provided desktop and native Cua functions. Do not use shell, filesystem, other tools or agents. Spoken instructions in the audio are user requests.",
       developerInstructions: this.preferences || null,
-      dynamicTools: [
-        {
-          type: "function",
-          name: tool.name,
-          description: tool.description,
-          inputSchema: tool.parameters,
-        },
-      ],
+      dynamicTools: this.tools.map((tool) => ({
+        type: "function",
+        name: tool.name,
+        description: tool.description,
+        inputSchema: tool.parameters,
+      })),
     });
     this.threadId = thread.id;
   }
@@ -372,9 +372,9 @@ class Subscription {
       if (active.pending || id == null || active.seen?.has(id))
         throw Error("Paused · Duplicate or overlapping tool request.");
       (active.seen ??= new Set()).add(id);
-      if (p.tool !== "desktop" || ++active.rounds > 20)
+      if (!native.supports(this.tools, p.tool) || ++active.rounds > 20)
         throw Error("Paused. Ask to continue.");
-      const steps = p.arguments?.steps;
+      const steps = native.requested(this.tools, p.tool, p.arguments);
       // Codex can exceed the schema limit by appending a wait. Let it
       // replan once, before any input is sent. Never replay a partial batch.
       if (

@@ -39,15 +39,24 @@ async function checkBackground(cua, target, window_id, handle, clicks) {
   );
   assert.equal(clicks(), 0);
   const nativeWindow = { pid: target.pid, window_id };
-  const state = await cua.call("get_window_state", {
-    ...nativeWindow,
-    include_screenshot: false,
-    include_accessibility_tree: true,
-    full_output: true,
-  });
-  const buttons = state.elements.filter(
-    (e) => e.role === "Button" && e.label === "OpenDive test",
-  );
+  // Chromium may expose the HWND before its UIA provider is ready on ARM.
+  // Retry only discovery, never delivery. Fail immediately on ambiguity.
+  let buttons = [];
+  for (let i = 0; i < 6 && !buttons.length; i++) {
+    if (i) await wait(200);
+    assert(target.connected);
+    const state = await cua.call("get_window_state", {
+      ...nativeWindow,
+      include_screenshot: false,
+      include_accessibility_tree: true,
+      full_output: true,
+    });
+    assert.equal(state.pid, target.pid);
+    assert.equal(state.window_id, window_id);
+    buttons = state.elements.filter(
+      (e) => e.role === "Button" && e.label === "OpenDive test",
+    );
+  }
   assert.equal(buttons.length, 1);
   const { x, y, w: width, h: height } = buttons[0].frame;
   const item = {
@@ -335,7 +344,9 @@ async function test() {
           };
           guard.patchMatches = require("../app/controls/review").patchMatches;
           const type = { action: "type", text: "opendive" };
-          const input = await guard.before(type, check, { nativeInput: true });
+          const input = await guard.before(type, check, {
+            checkAtDispatch: true,
+          });
           assert(input.keyboard, "Missing Windows UIA keyboard target");
           await nativeStep(cua, type, null, bounds, guard.signal, async () => {
             await check();
@@ -354,7 +365,9 @@ async function test() {
           await guard.observe("test");
         }
         const step = { action: "click", x: 500, y: 500 };
-        const proposal = await guard.before(step, check, { nativeInput: true });
+        const proposal = await guard.before(step, check, {
+          checkAtDispatch: true,
+        });
         if (button) {
           assert.deepEqual(proposal.item?.nativeWindow, {
             pid: target.pid,
