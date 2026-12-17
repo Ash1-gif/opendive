@@ -833,6 +833,9 @@ async function openSettings(saved, reconnect = false) {
   $("loginUnavailable").hidden = !!prefs.startAtLoginAvailable;
   $("loginError").hidden = !prefs.startAtLoginError;
   $("loginError").textContent = prefs.startAtLoginError || "";
+  $("windowsBar").hidden = prefs.platform !== "win32";
+  for (const key of ["barInTaskbar", "captureBar"])
+    $(key).checked = prefs[key] === true;
   $("showCursor").checked = prefs.showCursor;
   $("cursorOptions").hidden = !prefs.showCursor;
   $("speakReplies").checked = prefs.speakReplies;
@@ -979,6 +982,21 @@ $("checkUpdates").onclick = async () => {
     warning(message(e));
   }
 };
+for (const key of ["barInTaskbar", "captureBar"]) {
+  const toggle = $(key);
+  toggle.onchange = async () => {
+    toggle.disabled = true;
+    try {
+      await dive.invoke("windowsBar", key, toggle.checked);
+      prefs[key] = toggle.checked;
+    } catch (e) {
+      toggle.checked = prefs[key] === true;
+      warning(message(e));
+    } finally {
+      toggle.disabled = false;
+    }
+  };
+}
 $("showCursor").onchange = async () => {
   const toggle = $("showCursor");
   toggle.disabled = true;
