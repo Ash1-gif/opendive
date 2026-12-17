@@ -6,6 +6,18 @@ Choose **Gemini Live** for a changing screen, **ChatGPT via Codex** to use an el
 
 Changing voice providers changes how speech is processed. In standard mode [Cua Driver](../desktop-control/) still performs the clicks, scrolling and typing.
 
+## How do I choose a model?
+
+Open **Settings → Connection**. Long catalogs start with six suggestions, including your saved model when available. Choose **All compatible** for the rest. OpenDive checks declared capabilities such as vision, tools and audio where the provider supplies them. A custom endpoint still needs a compatible model. Try “Point to the search box” in a test window before enabling input.
+
+If you use ChatGPT and Whisper is unavailable, **Help me choose** can suggest an audio-capable model on your account. Review where audio will go before you turn on the microphone.
+
+## Can I change a request while it runs?
+
+On Gemini Live, OpenRouter Live and OpenAI Realtime, sustained microphone input can interrupt pending work locally while the provider processes the next phrase. A click that already reached an app can still take effect. For a reliable stop, use **Stop**.
+
+With local Whisper, try “Actually, use the other window” or “Non, plutôt la deuxième fenêtre” during an active task. OpenDive can attach the previous goal and action names to that correction once, for up to 30 seconds. Only the final transcript is used.
+
 ## What does each provider receive?
 
 | Connection | Data path | Spoken replies |

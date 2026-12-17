@@ -48,6 +48,10 @@ When a standard model click changes the foreground window, OpenDive drops queued
 
 ## If a target changes before input
 
+OpenDive starts the screen capture and local accessibility read together. If the foreground window changes during capture, OpenDive tries once more and pauses if it changes again. A cached image is only reused in the same foreground window.
+
+For a reviewed `get_window_state` request without screenshots, OpenDive can compare against the previous complete snapshot for the same process, window, options and task. It uses an explicit snapshot ID when the driver supports `since`. Pre-click checks still read fresh controls. A smaller reply does not authorize an action.
+
 A temporary foreground change can occur while an approval closes. OpenDive waits briefly for the original window without bringing another app forward. If an animation changes pixels near a verified button, the Windows check compares the button itself, its border and identity again. A new button at the old coordinates is not enough.
 
 For a stale model action detected **before dispatch**, OpenDive discards the rest of the batch and can ask the model to observe again, up to twice. The new proposal goes through the normal approval checks. If the driver may have sent a click, OpenDive does not automatically retry it. Check the destination before repeating a request. Cancellation or a real takeover stops recovery.
@@ -59,6 +63,10 @@ For a stale model action detected **before dispatch**, OpenDive discards the res
 For standard Windows typing and sensitive shortcuts, OpenDive can compare a focused edit field, button or combo box before and after review. It checks a local identifier, position and nearby pixels. This check reads no field value. The shared screen image can still contain text. A different target stops input. A brief repaint can settle during two more checks after 130 and 380 ms. If the same field still looks different, OpenDive can show one fresh preview for approval before dispatch. It never resends input to resolve a repaint. If Windows cannot identify a supported field at the start, the broader screen comparison still applies.
 
 ## Cursor and voice
+
+While a Live model is working, four consecutive loud 20 ms microphone blocks can cancel pending work locally before the server reports new speech. This is a sound level threshold. Background noise can trigger it. Use Stop for a deliberate cancellation. A dispatched action may still finish.
+
+With local Whisper, interrupt an active request with “Actually, use the second one” or “Non, plutôt le deuxième”. An explicit correction can reuse the current goal and action names once, for up to 30 seconds. Only the final transcript can revise a task. Review the new proposal before sending it. This shortcut is available when OpenDive knows the original instruction and is listening outside an approval.
 
 **Adaptive** is the default pointer tolerance. Motion alone during model inference or a verified background button click does not interrupt the request. Input that depends on the original cursor position can still pause. Other modes keep their movement limits. Cua controls the visual glide separately. Keep using Stop to interrupt a task.
 

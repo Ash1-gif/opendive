@@ -117,11 +117,35 @@ async function ready(name, request = fetch, signal) {
     );
   }
 }
-// Only probe metadata when someone asks for a local recommendation. Listing
-// tags alone cannot tell us whether a model is installed and vision-capable.
+// Only query the loopback server. Tags alone don't establish vision support.
+// Bound both concurrency and the total time spent scanning a large library.
+async function visionModels(request = fetch, checkSpeech = true) {
+  const found = await discover("ollama", request, checkSpeech);
+  if (!found.models.length) return found;
+  const ids = [...new Set(found.models)];
+  const supported = new Set();
+  const budget = AbortSignal.timeout(4500);
+  let index = 0;
+  async function worker() {
+    while (!budget.aborted && index < ids.length) {
+      const id = ids[index++];
+      try {
+        await verifyOllama(id, request, budget);
+        supported.add(id);
+      } catch {
+        // A missing model must not hide the rest of the catalog.
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(3, ids.length) }, worker));
+  found.models = ids.filter((id) => supported.has(id));
+  if (!found.models.length)
+    found.error = "Install a local vision model in Ollama.";
+  return found;
+}
 async function localSetup(request = fetch) {
   const [ollama, studio, speech] = await Promise.all([
-    discover("ollama", request, false),
+    visionModels(request, false),
     discover("studio", request, false),
     whisperReady(request),
   ]);
@@ -132,12 +156,9 @@ async function localSetup(request = fetch) {
       ...ollama.models,
     ]),
   ].slice(0, 4);
-  const checked = await Promise.allSettled(
-    tags.map((id) => verifyOllama(id, request)),
-  );
   return {
     speech,
-    ollama: tags.find((_, i) => checked[i].status === "fulfilled") || "",
+    ollama: tags[0] || "",
     studio: studio.models[0] || "",
   };
 }
@@ -268,6 +289,7 @@ module.exports = {
   localModel,
   ready,
   discover,
+  visionModels,
   localSetup,
   studioModel,
   verifyOllama,

@@ -232,6 +232,21 @@ $("baseUrl").oninput = () => {
 function refreshVoice() {
   updateLanguage();
   const live = prefs.liveModels[selected()] || selected() === "minicpm";
+  $("modelPath").textContent = !modelId()
+    ? ""
+    : selected() === "minicpm"
+      ? tr("Live screen · Read-only answers")
+      : live
+        ? tr("Live microphone and screen")
+        : selected() === "api"
+          ? tr("Live microphone · Screen snapshots")
+          : usesWhisper()
+            ? tr("Local Whisper · Screen snapshots")
+            : canSpeak()
+              ? tr("Voice clips · Screen snapshots")
+              : selected() === "chatgpt"
+                ? tr("Choose Voice input or enable local Whisper.")
+                : tr("Text + screen");
   $("capability").textContent = live
     ? tr("Live audio + video")
     : canSpeak()
@@ -275,19 +290,49 @@ function refreshVoice() {
               );
   buttons();
 }
+let expandedModels = false;
+let allowCustom = false;
+// Curate only IDs returned by the connected provider. Never replace a
+// compatible saved model or infer a model's audio support from its name.
+function shortlist(list, saved) {
+  if (list.length <= 6) return list;
+  const index = new Map(list.map((m) => [m.id, m]));
+  const ids = new Set([
+    saved,
+    prefs.defaults[selected()],
+    list.find((m) => m.preferred)?.id,
+    list.find((m) => m.audio)?.id,
+    "google/gemini-3.5-flash",
+    "openai/gpt-5.4-mini",
+    "anthropic/claude-haiku-5.5",
+    "qwen/qwen3-vl-8b-instruct",
+    "qwen3-vl:2b-instruct",
+    "qwen3-vl:4b-instruct",
+    ...index.keys(),
+  ]);
+  return [...ids]
+    .filter((id) => index.has(id))
+    .slice(0, 6)
+    .map((id) => index.get(id));
+}
 function populate(list, custom = false, saved = prefs.models[selected()]) {
   choices = list;
+  allowCustom = custom;
+  const more = $("moreModels");
+  more.hidden = list.length <= 6;
+  more.textContent = expandedModels
+    ? tr("Suggested models")
+    : tr("All compatible ({count})", { count: list.length });
+  more.setAttribute("aria-expanded", String(expandedModels));
+  const visible = expandedModels ? list : shortlist(list, saved);
   const menu = $("modelList");
   const manual = selected() === "custom";
   $("modelLabel").htmlFor = manual ? "model" : "modelList";
   menu.replaceChildren(
-    ...list.map(
+    ...visible.map(
       (m) =>
         new Option(
-          m.id +
-            (m.audio && (!usesWhisper() || chatWhisper())
-              ? tr(" · Voice input")
-              : ""),
+          m.id + (m.audio && !usesWhisper() ? tr(" · Voice input") : ""),
           m.id,
         ),
     ),
@@ -301,10 +346,21 @@ function populate(list, custom = false, saved = prefs.models[selected()]) {
     (selected() !== "ollama" || !list.length || saved !== prefs.models.ollama)
   )
     menu.value = "custom";
+  if (saved && list.length && menu.value !== saved && menu.value !== "custom")
+    $("autoListen").checked = false;
   $("model").value = saved || "";
   $("model").hidden = !manual && menu.value !== "custom";
   capabilities();
 }
+$("moreModels").onclick = () => {
+  const picked = modelId(),
+    speed = $("speed").value;
+  expandedModels = !expandedModels;
+  populate(choices, allowCustom, picked);
+  if ([...$("speed").options].some((o) => o.value === speed))
+    $("speed").value = speed;
+  $("modelList").focus();
+};
 $("modelList").onchange = () => {
   $("model").hidden = $("modelList").value !== "custom";
   if (!$("model").hidden) $("model").focus();
@@ -411,6 +467,7 @@ globalThis.speechSynthesis?.addEventListener?.("voiceschanged", () => {
   if (prefs && !$("settings").hidden) updateReplyVoices();
 });
 async function loadProvider(login = false, detect = false, refresh = false) {
+  if (!refresh) expandedModels = false;
   const ticket = ++generation;
   $("chooseSetup").disabled = login;
   const id = selected();

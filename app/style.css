@@ -765,6 +765,31 @@ nav [aria-pressed="true"] {
 #model {
   margin-top: 6px;
 }
+.modelInfo {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+#modelPath {
+  flex: 1 1 180px;
+  overflow-wrap: anywhere;
+}
+#settings #moreModels {
+  color: var(--accent);
+  background: transparent;
+  border: none;
+  padding: 3px 0;
+  font-size: inherit;
+  font-weight: 650;
+  margin-inline-start: auto;
+}
+#settings #moreModels:hover {
+  text-decoration: underline;
+}
 #capability {
   font-size: 12px;
   color: var(--accent);

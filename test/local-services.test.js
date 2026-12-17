@@ -121,3 +121,30 @@ test("transcribe keeps the original error when the caller cancelled", async () =
     (error) => error === timedOut,
   );
 });
+
+test("verified discovery goes beyond the first four tags, limits concurrency and excludes remote models", async () => {
+  const { visionModels } = require("../app/local-services");
+  const names = ["one", "two", "broken", "hosted", "vision", "vision", "last"];
+  let concurrent = 0,
+    max = 0,
+    calls = 0;
+  const result = await visionModels(async (url, options) => {
+    if (url.endsWith("/api/tags"))
+      return ok({ models: names.map((name) => ({ name })) });
+    const { model } = JSON.parse(options.body);
+    max = Math.max(max, ++concurrent);
+    calls++;
+    await new Promise((r) => setImmediate(r));
+    concurrent--;
+    if (model === "broken") throw Error("missing");
+    return ok({
+      capabilities: ["one", "two"].includes(model)
+        ? ["completion"]
+        : ["vision"],
+      remote_host: model === "hosted" ? "remote" : undefined,
+    });
+  }, false);
+  assert.deepEqual(result.models, ["vision", "last"]);
+  assert.equal(calls, 6);
+  assert.equal(max, 3);
+});

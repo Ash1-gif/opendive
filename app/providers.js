@@ -279,15 +279,26 @@ function saveConfig(config, prefs, storage, env = process.env) {
   }
   return next;
 }
+function usableModel(id) {
+  return validModel("chatgpt", id) && !/(?:-|:|\/)batch$/i.test(id);
+}
+function supports(values, kind) {
+  return Array.isArray(values) && values.includes(kind);
+}
 function codexModels(data) {
-  return data
-    .filter((m) => m.inputModalities?.includes("image") && !m.hidden)
+  return (Array.isArray(data) ? data : [])
+    .filter(
+      (m) =>
+        usableModel(m?.model) &&
+        supports(m.inputModalities, "image") &&
+        !m.hidden,
+    )
     .map((m) => ({
       id: m.model,
       audio: m.inputModalities.includes("audio"),
       preferred: !!m.isDefault,
-      tiers: (m.serviceTiers || [])
-        .filter((t) => ["priority", "ultrafast"].includes(t.id))
+      tiers: (Array.isArray(m.serviceTiers) ? m.serviceTiers : [])
+        .filter((t) => ["priority", "ultrafast"].includes(t?.id))
         .map((t) => ({ id: t.id, name: t.name })),
     }))
     .sort(
@@ -297,12 +308,14 @@ function codexModels(data) {
     );
 }
 function routerModels(data) {
-  return data
+  return (Array.isArray(data) ? data : [])
     .filter(
       (m) =>
-        m.architecture?.input_modalities?.includes("image") &&
-        m.supported_parameters?.includes("tools") &&
-        !m.id.endsWith(":batch"),
+        usableModel(m?.id) &&
+        supports(m.architecture?.input_modalities, "image") &&
+        (m.architecture.output_modalities === undefined ||
+          supports(m.architecture.output_modalities, "text")) &&
+        supports(m.supported_parameters, "tools"),
     )
     .map((m) => ({
       id: m.id,
@@ -313,6 +326,8 @@ function routerModels(data) {
     );
 }
 module.exports = {
+  usableModel,
+  supports,
   replyVoices,
   replyVoice,
   takeProviderEnvironment,

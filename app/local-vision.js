@@ -3,7 +3,7 @@ const { LocalCommands, validate, tool } = require("./commands");
 const { pointTarget } = require("./controls/map");
 const { instructions } = require("./realtime");
 
-const { Speech, noTranscript } = require("./speech");
+const { Speech, noTranscript, beginUtterance } = require("./speech");
 const {
   endpoint,
   ready,
@@ -51,11 +51,8 @@ class LocalVision {
     this.history = [];
     this.rate = 16000;
     this.speech = new Speech(
-      () => {
-        this.interrupt();
-        this.status("Listening…");
-      },
-      (audio, pending) => this.ask(null, audio, pending),
+      () => beginUtterance(this),
+      (audio, pending, revision) => this.ask(null, audio, pending, revision),
       this.prepare,
       this.rate,
     );
@@ -143,7 +140,7 @@ class LocalVision {
       throw Error("The local model stopped before finishing its reply.");
     return message.content;
   }
-  async ask(text, audio, pending) {
+  async ask(text, audio, pending, revision) {
     if (this.closed) return;
     this.round?.abort();
     const round = (this.round = pending?.controller ?? new AbortController());
@@ -156,6 +153,7 @@ class LocalVision {
         if (signal.aborted) return;
         if (!text) return noTranscript(this);
         this.partial?.(text);
+        if (revision) text = revision(text);
         this.goalKnown?.(text);
         const workflow = this.workflow?.(text);
         if (workflow) {

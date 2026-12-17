@@ -57,7 +57,9 @@ function refused(status) {
   );
 }
 
+const { SpeechOnset } = require("./speech");
 class Live {
+  onset = new SpeechOnset();
   constructor(key, callbacks, Socket = WebSocket) {
     Object.assign(this, callbacks);
     this.generation = 0;
@@ -157,12 +159,24 @@ class Live {
     else this.fail("Connection timed out.");
   }
   audio(bytes) {
+    if (this.closed) return;
+    const data = Buffer.from(bytes);
     this.send("input_audio_buffer.append", {
-      audio: Buffer.from(bytes).toString("base64"),
+      audio: data.toString("base64"),
     });
+    // The server can finish the response while its desktop call is
+    // still waiting for a window. Invalidate both on local speech.
+    if (
+      this.onset.push(data, 24000) &&
+      (this.pending || this.executingTurn === this.generation)
+    ) {
+      this.interrupt();
+      this.status("Listening…");
+    }
   }
   interrupt() {
     this.generation++;
+    this.executingTurn = undefined;
     this.stopPreview();
     if (this.pending) {
       if (this.ws.readyState === 1) this.send("response.cancel");
@@ -198,6 +212,7 @@ class Live {
     this.requestResponse(g);
   }
   requestResponse(g) {
+    this.executingTurn = undefined;
     this.id = null;
     this.started = null;
     if (!this.rounds) this.seen = new Set();
@@ -417,6 +432,7 @@ class Live {
         }
         if (++this.rounds > 20)
           throw Error("Paused after 20 steps. Ask to continue.");
+        this.executingTurn = g;
         for (const call of calls) {
           if (call.call_id === this.started?.id && this.started)
             await this.started.work;

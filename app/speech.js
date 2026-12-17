@@ -20,6 +20,22 @@ function isLoud(data) {
   for (let i = 0; i < data.length; i += 2) power += data.readInt16LE(i) ** 2;
   return power > (data.length / 2) * 380 ** 2;
 }
+// Keep sending audio to the live service. Only the local action queue is
+// time-critical. Wait for the service's own speech event to start a new turn.
+class SpeechOnset {
+  blocks = 0;
+  push(data, rate) {
+    this.blocks =
+      data.length === rate / 25 && isLoud(data) ? this.blocks + 1 : 0;
+    return this.blocks === 4;
+  }
+}
+function beginUtterance(client) {
+  const revision = client.speech.recognize && client.voiceRevision?.();
+  client.interrupt();
+  client.speech.revision = revision;
+  client.status("Listening…");
+}
 function noTranscript(client) {
   // Clear any provisional words so they don't look like an accepted command.
   client.partial?.("");
@@ -77,6 +93,7 @@ class Speech {
     return this.recognize(audio, signal);
   }
   reset() {
+    this.revision = null;
     this.discardTranscript();
     this.discardPartial();
     this.partialBlocks = 0;
@@ -136,14 +153,22 @@ class Speech {
         }
       }
       if (this.quiet >= this.pauseBlocks || this.parts.length >= 1500) {
+        const revision = this.revision;
         // The submitted turn now owns cancellation of the local request.
         const pending = this.pending;
         this.pending = null;
         const audio = wave(Buffer.concat(this.parts), this.rate);
         this.reset();
-        this.submit(audio, pending);
+        this.submit(audio, pending, revision);
       }
     }
   }
 }
-module.exports = { Speech, wave, isLoud, noTranscript };
+module.exports = {
+  Speech,
+  wave,
+  isLoud,
+  noTranscript,
+  SpeechOnset,
+  beginUtterance,
+};

@@ -77,7 +77,9 @@
       </div>
     </div>
 <main id="main"><div class="wrap guide-body"><aside><nav aria-label="On this page">
-<a class="eyebrow" href="../">← All guides</a><a href="#what-does-each-provider-receive">What does each provider receive?</a>
+<a class="eyebrow" href="../">← All guides</a><a href="#how-do-i-choose-a-model">How do I choose a model?</a>
+<a href="#can-i-change-a-request-while-it-runs">Can I change a request while it runs?</a>
+<a href="#what-does-each-provider-receive">What does each provider receive?</a>
 <a href="#does-astra-stream-my-screen">Does Astra stream my screen?</a>
 <a href="#what-do-the-voice-settings-change">What do the voice settings change?</a>
 <a href="#why-can-opendive-hear-me-but-not-speak">Why can OpenDive hear me but not speak?</a>
@@ -85,6 +87,12 @@
 </nav></aside>
 <article><div class="eyebrow"><a href="../">OpenDive guides</a> &nbsp; / &nbsp; voice</div><h1>Which voice connection should I use?</h1><p>Choose <strong>Gemini Live</strong> for a changing screen, <strong>ChatGPT via Codex</strong> to use an eligible existing account, or <strong>Ollama with Whisper</strong> to work offline after setup. OpenDive is free. External providers can charge for model, audio and image usage.</p>
 <p>Changing voice providers changes how speech is processed. In standard mode <a href="../desktop-control/">Cua Driver</a> still performs the clicks, scrolling and typing.</p>
+<h2 id="how-do-i-choose-a-model">How do I choose a model?</h2>
+<p>Open <strong>Settings → Connection</strong>. Long catalogs start with six suggestions, including your saved model when available. Choose <strong>All compatible</strong> for the rest. OpenDive checks declared capabilities such as vision, tools and audio where the provider supplies them. A custom endpoint still needs a compatible model. Try “Point to the search box” in a test window before enabling input.</p>
+<p>If you use ChatGPT and Whisper is unavailable, <strong>Help me choose</strong> can suggest an audio-capable model on your account. Review where audio will go before you turn on the microphone.</p>
+<h2 id="can-i-change-a-request-while-it-runs">Can I change a request while it runs?</h2>
+<p>On Gemini Live, OpenRouter Live and OpenAI Realtime, sustained microphone input can interrupt pending work locally while the provider processes the next phrase. A click that already reached an app can still take effect. For a reliable stop, use <strong>Stop</strong>.</p>
+<p>With local Whisper, try “Actually, use the other window” or “Non, plutôt la deuxième fenêtre” during an active task. OpenDive can attach the previous goal and action names to that correction once, for up to 30 seconds. Only the final transcript is used.</p>
 <h2 id="what-does-each-provider-receive">What does each provider receive?</h2>
 <div class="table-frame" tabindex="0" role="region" aria-label="Which voice connection should I use?"><table>
 <thead>

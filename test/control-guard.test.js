@@ -761,3 +761,49 @@ test("Windows keyboard repaint recovery never replays input or changes destinati
     if (reviews > 1) assert.equal(proposals[1].frame, "new");
   }
 });
+
+test("parallel observation retries across a focus transition and consumes just the matching map", async () => {
+  const { guard } = setup();
+  let active = 1,
+    maps = 0,
+    reads = 0;
+  guard.active = () => active;
+  guard.map = async () => {
+    maps++;
+    return [];
+  };
+  const frame = await guard.capture(async () => {
+    reads++;
+    assert.equal(maps, reads);
+    if (reads === 1) active++;
+    return "screen" + reads;
+  });
+  assert.equal(frame, "screen2");
+  await guard.observe(frame, true);
+  assert.equal(maps, 2);
+  assert.equal(guard.observedFocus, 2);
+  guard.cached = { frame, at: performance.now(), focus: active };
+  active++;
+  assert.equal(guard.takeFrame(), null);
+  await assert.rejects(
+    guard.capture(async () => {
+      guard.reset();
+      return "obsolete";
+    }),
+    { name: "AbortError" },
+  );
+  assert.equal(guard.preparing, null);
+});
+test("a second focus switch stops observation", async () => {
+  const { guard } = setup();
+  let focus = 1;
+  guard.active = () => focus;
+  await assert.rejects(
+    guard.capture(async () => {
+      focus++;
+      return "changed";
+    }),
+    /Focus changed/,
+  );
+  assert.equal(focus, 3);
+});

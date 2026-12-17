@@ -67,6 +67,8 @@ OpenDive is a free, open-source desktop agent for **Windows, macOS and Linux**. 
 
 ## Choose a connection
 
+In **Settings → Connection**, start with the suggested models. **All compatible** expands a long list and keeps your selection when you collapse it. Suggestions use provider capabilities and your saved choice. They are not speed benchmarks. **Voice input** means the model can receive speech. It does not imply continuous video or spoken replies.
+
 | Goal | Start here |
 | --- | --- |
 | Talk while the screen changes | [Gemini Live, OpenRouter Live or OpenAI Realtime](https://elreco.github.io/opendive/guides/voice/) for native audio. Check the screen indicator for the active sharing mode. |

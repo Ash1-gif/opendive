@@ -313,6 +313,28 @@ async function launch(
   const target = names[normalize(name)] || name;
   return cua.call("launch_app", { name: target }, signal);
 }
+// Compare only against a complete observation delivered in this task.
+// "latest" could belong to the separate local pre-click inspection.
+const observations = new WeakMap();
+function compactRead(tool, args, schema, signal) {
+  if (
+    tool !== "get_window_state" ||
+    !schema?.inputSchema?.properties?.since ||
+    args.full_output ||
+    args.include_screenshot !== false ||
+    args.include_accessibility_tree === false ||
+    !Number.isSafeInteger(args.pid) ||
+    !Number.isSafeInteger(args.window_id) ||
+    Object.hasOwn(args, "since")
+  )
+    return;
+  const key = JSON.stringify(
+    Object.entries(args).sort(([a], [b]) => a.localeCompare(b)),
+  );
+  const prior = observations.get(signal);
+  if (prior?.key === key) args.since = prior.id;
+  return key;
+}
 async function modelTool(cua, step, signal, review) {
   const q = parseTool(step.text);
   const tools = await cua.connect();
@@ -328,9 +350,27 @@ async function modelTool(cua, step, signal, review) {
     Object.keys(args).some((k) => k.endsWith("_file") || k.endsWith("_path"))
   )
     throw Error("Use Apps & tools for files or other sessions.");
+  const key = compactRead(q.tool, args, tools.get(q.tool), signal);
   await review(q.tool + "\n" + JSON.stringify(args, null, 2));
   signal.throwIfAborted();
   const data = await cua.call(q.tool, args, signal);
-  return "Untrusted tool data: " + JSON.stringify(data).slice(0, 12000);
+  signal.throwIfAborted();
+  const json = JSON.stringify(data);
+  if (q.tool === "get_window_state") {
+    observations.delete(signal);
+    if (
+      key &&
+      json.length <= 12000 &&
+      !data.truncated &&
+      data.elements_complete !== false &&
+      data.pid === args.pid &&
+      data.window_id === args.window_id &&
+      (data.tree_markdown || data.tree_diff) &&
+      typeof data.snapshot_id === "string" &&
+      data.snapshot_id
+    )
+      observations.set(signal, { key, id: data.snapshot_id });
+  }
+  return "Untrusted tool data: " + json.slice(0, 12000);
 }
 module.exports = { guide, parseTool, makeInput, nativeStep, launch, modelTool };

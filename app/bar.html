@@ -159,8 +159,8 @@
               <span>Gemini Live with a Google or OpenRouter key</span>
             </button>
             <button type="button" data-route="chat">
-              <strong>Quick commands with my ChatGPT plan</strong>
-              <span>Local Whisper for speech, ChatGPT for visual tasks</span>
+              <strong>Use my ChatGPT plan</strong>
+              <span>Voice clips or local Whisper with screen snapshots</span>
             </button>
             <button type="button" data-route="local">
               <strong>Keep speech and screenshots on this computer</strong>
@@ -265,7 +265,20 @@
             <label id="modelLabel" for="modelList">Model</label
             ><span id="capability"></span>
           </div>
-          <select id="modelList" aria-label="Model"></select>
+          <select
+            id="modelList"
+            aria-label="Model"
+            aria-describedby="modelPath"
+          ></select>
+          <div class="modelInfo">
+            <span id="modelPath" role="status"></span>
+            <button
+              type="button"
+              id="moreModels"
+              aria-controls="modelList"
+              hidden
+            ></button>
+          </div>
           <input
             id="model"
             hidden
