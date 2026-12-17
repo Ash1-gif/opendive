@@ -40,13 +40,15 @@
               <path d="m6 9 6 6 6-6" />
             </svg>
           </button>
-          <input
+          <textarea
             id="prompt"
+            rows="1"
             dir="auto"
             placeholder="Ask OpenDive…"
             autocomplete="off"
             aria-label="Command"
-          />
+            title="Enter to send · Shift+Enter for a new line"
+          ></textarea>
           <div id="identity" hidden>
             <span id="dot"></span><span id="activeModel"></span>
             <span id="sharing" hidden

@@ -67,7 +67,7 @@ main:has(#settings[hidden]) {
     0 1px 2px #5020361c;
 }
 #command {
-  padding: 9px 11px 9px 15px;
+  padding: 7px 11px 7px 15px;
   min-height: 60px;
   gap: 5px;
   -webkit-app-region: drag;
@@ -184,20 +184,34 @@ textarea:focus {
 #entry {
   flex: 1;
   min-width: 0;
+  -webkit-app-region: no-drag;
 }
 #prompt {
   display: block;
-  border: none;
-  padding: 0;
+  field-sizing: content;
+  min-height: 28px;
+  max-height: 88px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  padding: 3px 8px;
   font-size: 15px;
-  line-height: 22px;
-  font-weight: 550;
-  letter-spacing: -0.25px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.15px;
   caret-color: var(--accent);
-  text-overflow: ellipsis;
+  user-select: text;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
 }
-#entry:focus-within #prompt::placeholder {
-  color: var(--ink);
+#prompt:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--tint);
+}
+#prompt:placeholder-shown {
+  /* A changing voice preview must not grow the window. */
+  height: 28px;
+  overflow: hidden;
 }
 ::placeholder {
   color: var(--muted);
@@ -983,7 +997,8 @@ footer button {
   display: none;
 }
 #prompt::placeholder {
-  color: light-dark(#775c62, #e2cfd7);
+  color: var(--muted);
+  opacity: 1;
 }
 #gear {
   color: var(--muted);

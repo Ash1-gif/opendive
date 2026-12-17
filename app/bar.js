@@ -237,6 +237,17 @@ input.oninput = () => {
   if (!prefs?.wayland && input.value.length === 1 && $("settings").hidden)
     dive.send("warm");
 };
+input.onkeydown = (event) => {
+  if (
+    event.key !== "Enter" ||
+    event.shiftKey ||
+    event.isComposing ||
+    event.keyCode === 229
+  )
+    return;
+  event.preventDefault();
+  if (!event.repeat) $("command").requestSubmit();
+};
 $("dismiss").onclick = () => status("");
 $("whisperGuide").onclick = async () => {
   const attempt = whisperAttempt;

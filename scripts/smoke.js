@@ -947,6 +947,56 @@ app
       '["#sun","#prompt","#identity","#go"].every(selector=>{ const r=document.querySelector(selector).getBoundingClientRect();return r.left>=8 && r.right<=innerWidth-8 && r.bottom<=innerHeight-8 && r.top>=8 })',
     );
     await check('!$("identity").hidden && $("activeModel").clientWidth > 0');
+    // The full editing surface is a real, bounded multiline field. Voice
+    // previews stay compact, and IME confirmation and Shift+Enter never submit.
+    const promptHeight = await run("input.getBoundingClientRect().height");
+    assert(promptHeight >= 28);
+    if (process.env.OPENDIVE_TEST_IMAGES)
+      fs.writeFileSync(
+        "/tmp/opendive-prompt-empty.png",
+        (await bar.webContents.capturePage()).toPNG(),
+      );
+    await run('preview("A long spoken preview ".repeat(12))');
+    assert.equal(
+      await run("input.getBoundingClientRect().height"),
+      promptHeight,
+    );
+    await run(
+      'preview("");input.value="First line\\nSecond line\\nThird line";input.oninput()',
+    );
+    await check(
+      "input.getBoundingClientRect().height > 28 && innerHeight > 86",
+    );
+    assert(
+      await run(
+        'input.value.includes("\\n") && input.scrollHeight <= input.clientHeight + 1',
+      ),
+    );
+    if (process.env.OPENDIVE_TEST_IMAGES)
+      fs.writeFileSync(
+        "/tmp/opendive-prompt-draft.png",
+        (await bar.webContents.capturePage()).toPNG(),
+      );
+    await run('input.value="Long request ".repeat(300);input.oninput()');
+    assert(
+      await run(
+        "input.getBoundingClientRect().height <= 88 && input.scrollHeight > input.clientHeight",
+      ),
+    );
+    assert(
+      await run(
+        'input.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter",shiftKey:true,cancelable:true})) && input.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter",isComposing:true,cancelable:true}))',
+      ),
+    );
+    await run('input.value="";input.oninput()');
+    await check("innerHeight <= 86");
+    await run(
+      'input.value="label PromptReady";input.oninput();input.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter",cancelable:true}))',
+    );
+    await check('input.value==="" && $("answer").textContent===wording.done');
+    await waitForLabel("PromptReady");
+    await run('$("dismiss").click()');
+    await check("innerHeight <= 86");
     await run(
       'displayModel("ollama", "very-long-id-".repeat(30)); status("مرحبا ".repeat(200))',
     );
