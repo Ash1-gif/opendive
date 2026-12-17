@@ -6,13 +6,13 @@ These small Windows x64 samples separate model response time, screen observation
 
 | Test | 1.2.1 median | 1.3.0 median |
 | --- | ---: | ---: |
-| Typed request to first proposed action, connected Gemini Live | 631.5 ms | 704 ms |
-| Typed request to completed reply, connected Gemini Live | 3,758 ms | 4,516.5 ms |
+| Typed request to first proposed action, connected Gemini Live | 635.5 ms | 719 ms |
+| Typed request to completed reply, connected Gemini Live | 4,144.5 ms | 4,166 ms |
 
-Ten fresh connections per version alternated the order of the two versions in successive pairs. They used Gemini Live with the same French request to open Excalidraw and report the new background color. Timing started after connection. The harness supplied a blue JPEG, simulated the website request and returned a red JPEG. All twenty trials proposed a website visit and answered red. One 1.2.1 trial also proposed an extra open action. No browser was opened. Both medians were slower for 1.3.0 on this single-action model test. The harness excludes approvals, browser loading, the settling delay and time saved by batching. Two earlier five-trial samples gave first-action medians of 713 ms on 1.2.1 and 631 ms on an intermediate candidate. A repeat on the final candidate gave 832 ms. Provider variability and sample size limit these results.
+The compact catalog candidate was measured before the final clarification about conflicting selectors. Ten fresh connections per version alternated the order of the two versions in successive pairs. They used Gemini Live with the same French request to open Excalidraw and report the new background color. Timing started after connection. The harness supplied a blue JPEG, simulated the website request and returned a red JPEG. All twenty trials proposed a website visit and answered red. Two 1.2.1 trials also proposed an extra open action. No browser was opened. Both medians were slower for 1.3.0 on this single-action model test. The harness excludes approvals, browser loading, the settling delay and time saved by batching. Two earlier five-trial samples gave first-action medians of 713 ms on 1.2.1 and 631 ms on an intermediate candidate. A subsequent comparison with the full native catalog gave 631.5 ms and 704 ms respectively. The release halves the Gemini tool declaration payload on Windows (8,201 to 4,071 characters). Provider variability and sample size limit these results.
 
-- **First action in ms** · 1.2.1 (508, 742, 445, 513, 923, 503, 740, 684, 695, 579) · 1.3.0 (541, 564, 688, 1330, 752, 720, 922, 654, 1087, 660)
-- **Complete reply in ms** · 1.2.1 (3627, 3740, 3776, 3480, 4356, 3509, 3790, 4029, 3826, 3688) · 1.3.0 (3948, 3982, 4456, 4925, 4605, 4207, 4577, 3882, 4709, 4690)
+- **First action in ms** · 1.2.1 (650, 776, 487, 504, 508, 621, 652, 927, 742, 608) · 1.3.0 (613, 624, 757, 767, 564, 734, 850, 892, 704, 446)
+- **Complete reply in ms** · 1.2.1 (4475, 4461, 4078, 3775, 3806, 3810, 4187, 4281, 4102, 4448) · 1.3.0 (4349, 3998, 4004, 3967, 5086, 4564, 4230, 3915, 4102, 4352)
 
 **Observation.** With a synthetic frame source that changed after 40 ms, the new settling wait returned after a median of 154 ms over five trials. A change after 160 ms took 386 ms. An unchanged frame took 559 ms, including timer overhead. The old website wait used a fixed 550 ms delay. Two matching frames cannot prove the page finished loading.
 

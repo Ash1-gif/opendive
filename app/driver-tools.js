@@ -15,7 +15,7 @@ const direct = {
     "pid window_id expect timeout_ms stable_samples",
   ],
   run_steps: [
-    "Execute a reviewed sequence of native Cua actions in order. Click by name and role in args or by element_token. Never pass coordinates. Use desktop for coordinates and drags. Target one app or an exact pid and window_id. Use wait_for for preconditions. Only set expect when the new result is known. Omit expect when a button may change or disappear. Stops on failure. Never retry a sent step.",
+    "Execute a reviewed sequence of native Cua actions in order. For clicks set only args.name and args.role OR only args.element_token. Never combine them. Use desktop for coordinates and drags. Use pid and window_id alone if known. Otherwise use app or window. Use wait_for for preconditions. Only set expect when the new result is known. Omit expect when a button may change or disappear. Stops on failure. Never retry a sent step.",
     "app window pid window_id steps",
   ],
 };

@@ -146,6 +146,7 @@ test("window-local Cua sequences cannot receive normalized desktop points", asyn
   const props = schema.properties.steps.items.properties;
   assert(!("x" in props.args.properties));
   for (const args of [
+    { ...click.args, element_token: "s00000001:4" },
     { x: 190, y: 368 },
     { ...click.args, x: 190, y: 368 },
     { role: "button" },
@@ -190,4 +191,24 @@ test("live catalogs skip the large verifier schema and preserve discovery and or
     assert.fail,
   );
   assert(JSON.parse(result).includes("verify_state"));
+});
+
+test("contradictory window selectors require a corrected proposal before review", async () => {
+  for (const selector of [{ app: "Wrong title" }, { window: "Wrong title" }]) {
+    const step = request({
+      pid: 42,
+      window_id: 6,
+      ...selector,
+      steps: [click],
+    });
+    await assert.rejects(
+      modelTool(
+        { connect: async () => tools, call: assert.fail },
+        step,
+        new AbortController().signal,
+        assert.fail,
+      ),
+      { code: "INVALID_BATCH_TARGET" },
+    );
+  }
 });

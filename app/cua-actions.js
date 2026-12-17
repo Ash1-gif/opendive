@@ -445,9 +445,14 @@ function batchOptions(args, tools) {
     throw Error(
       "Use one named window and supported background actions for run_steps.",
     );
+  // A title supplied as an app can redirect a PID-bound search. Cua also
+  // disallows combining a named selector with a snapshot token. Never
+  // silently discard one of the model's constraints to make a click work.
   if (
+    (args.pid && (args.app || args.window)) ||
     args.steps.some(
       ({ tool, args }) =>
+        (args.element_token && (args.name || args.role || args.nth != null)) ||
         ["drag", "move_cursor"].includes(tool) ||
         ["x", "y", "from_x", "from_y", "to_x", "to_y"].some((k) =>
           Object.hasOwn(args, k),
@@ -460,7 +465,7 @@ function batchOptions(args, tools) {
   )
     throw Object.assign(
       Error(
-        "Nothing ran. For run_steps use args.name with args.role, or an element_token. For coordinates and drags use desktop with normalized screen coordinates.",
+        "Nothing ran. Use pid and window_id alone when available, omitting app and window. For each click use only args.name and args.role OR only args.element_token. For coordinates and drags use desktop with normalized screen coordinates.",
       ),
       { code: "INVALID_BATCH_TARGET" },
     );

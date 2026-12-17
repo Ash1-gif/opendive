@@ -39,15 +39,24 @@ async function checkBackground(cua, target, window_id, handle, clicks) {
   );
   assert.equal(clicks(), 0);
   const nativeWindow = { pid: target.pid, window_id };
-  const state = await cua.call("get_window_state", {
-    ...nativeWindow,
-    include_screenshot: false,
-    include_accessibility_tree: true,
-    full_output: true,
-  });
-  const buttons = state.elements.filter(
-    (e) => e.role === "Button" && e.label === "OpenDive test",
-  );
+  // Chromium may expose the HWND before its UIA provider is ready on ARM.
+  // Retry only discovery, never delivery. Fail immediately on ambiguity.
+  let buttons = [];
+  for (let i = 0; i < 6 && !buttons.length; i++) {
+    if (i) await wait(200);
+    assert(target.connected);
+    const state = await cua.call("get_window_state", {
+      ...nativeWindow,
+      include_screenshot: false,
+      include_accessibility_tree: true,
+      full_output: true,
+    });
+    assert.equal(state.pid, target.pid);
+    assert.equal(state.window_id, window_id);
+    buttons = state.elements.filter(
+      (e) => e.role === "Button" && e.label === "OpenDive test",
+    );
+  }
   assert.equal(buttons.length, 1);
   const { x, y, w: width, h: height } = buttons[0].frame;
   const item = {
