@@ -335,7 +335,9 @@ async function test() {
           };
           guard.patchMatches = require("../app/controls/review").patchMatches;
           const type = { action: "type", text: "opendive" };
-          const input = await guard.before(type, check, { nativeInput: true });
+          const input = await guard.before(type, check, {
+            checkAtDispatch: true,
+          });
           assert(input.keyboard, "Missing Windows UIA keyboard target");
           await nativeStep(cua, type, null, bounds, guard.signal, async () => {
             await check();
@@ -354,7 +356,9 @@ async function test() {
           await guard.observe("test");
         }
         const step = { action: "click", x: 500, y: 500 };
-        const proposal = await guard.before(step, check, { nativeInput: true });
+        const proposal = await guard.before(step, check, {
+          checkAtDispatch: true,
+        });
         if (button) {
           assert.deepEqual(proposal.item?.nativeWindow, {
             pid: target.pid,

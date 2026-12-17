@@ -54,7 +54,6 @@ function createAdapter(lib) {
     "int AXUIElementCopyElementAtPosition(void *, float, float, _Out_ void **)",
   );
   const actions = bind("int AXUIElementCopyActionNames(void *, _Out_ void **)");
-  const perform = bind("int AXUIElementPerformAction(void *, void *)");
   const unbox = bind("bool AXValueGetValue(void *, uint32_t, void *)");
   const retain = bind("void *CFRetain(void *)");
   const release = bind("void CFRelease(void *)");
@@ -122,7 +121,7 @@ function createAdapter(lib) {
     saved = undefined;
   }
 
-  function run(target, press, signal) {
+  function run(target, signal) {
     const reading = target === null;
     const fail = reading ? null : false;
     const previousSnapshot = saved;
@@ -281,11 +280,11 @@ function createAdapter(lib) {
       }
 
       if (!reading) {
-        if (!current || saved.used || target?.window !== saved.id) return false;
+        if (!current || target?.window !== saved.id) return false;
         const item = saved.items.find(({ control }) =>
           same(control, target.control),
         );
-        if (!item || (press && item.control.role !== "button")) return false;
+        if (!item) return false;
         const { el, control } = item;
         const action = key("AXPress");
         if (control.role === "button") {
@@ -304,11 +303,8 @@ function createAdapter(lib) {
           !stillFocused()
         )
           return false;
-        // Preserve identity across a fresh snapshot, but never replay an
-        // activation, including when the application fails to acknowledge it.
-        if (press) saved.used = true;
         check();
-        return !press || perform(el, action) === 0;
+        return true;
       }
 
       const queue = [],
@@ -353,9 +349,8 @@ function createAdapter(lib) {
     }
   }
   return {
-    snapshot: ({ signal } = {}) => run(null, false, signal),
-    matches: (target) => run(target ?? {}, false, target?.signal),
-    press: (target) => run(target ?? {}, true, target?.signal),
+    snapshot: ({ signal } = {}) => run(null, signal),
+    matches: (target) => run(target ?? {}, target?.signal),
     dispose,
   };
 }

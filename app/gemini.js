@@ -1,3 +1,4 @@
+const native = require("./driver-tools");
 const WebSocket = require("ws");
 const { isDeepStrictEqual } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
@@ -149,7 +150,10 @@ class Gemini {
           this.disconnect();
         }
       };
-      const setup = () => this.send(this.wire.setup(this.handle));
+      const setup = async () => {
+        if (this.nativeCatalog) this.tools = await this.nativeCatalog;
+        if (current()) this.send(this.wire.setup(this.handle, this.tools));
+      };
       this.finishConnect = resolve;
       this.timeout = setTimeout(
         () => fail("Gemini Live connection timed out."),
@@ -331,6 +335,7 @@ class Gemini {
     this.timer = setTimeout(expire, 30000);
   }
   async ask(text) {
+    if (this.closed) return;
     const turn = this.begin();
     turn.preparing = true;
     await this.connect();
@@ -460,7 +465,7 @@ class Gemini {
     const ids = new Set();
     const batches = calls.map((c) => {
       if (
-        c.name !== "desktop" ||
+        !native.supports(this.tools, c.name) ||
         typeof c.id !== "string" ||
         !c.id ||
         ids.has(c.id) ||
@@ -468,7 +473,7 @@ class Gemini {
       )
         throw Error("Invalid Gemini Live tool call.");
       ids.add(c.id);
-      return c.args?.steps;
+      return native.requested(this.tools, c.name, c.args);
     });
     if (!this.screen.previous)
       throw Error("Waiting for a screen image. Retry your request.");
@@ -488,9 +493,9 @@ class Gemini {
       turn.rounds += calls.length;
       turn.toolTurn = this.direct;
       turn.followup = false;
-      const results = calls.map(({ id }) => ({
+      const results = calls.map(({ id, name }) => ({
         id,
-        name: "desktop",
+        name,
         response: {
           output:
             "No actions ran in this batch. Use visit with a public HTTPS homepage only, or launch with an installed app name. If unsure, ask for clarification.",
@@ -571,7 +576,7 @@ class Gemini {
         if (this.turn !== turn) return;
         results.push({
           id: calls[i].id,
-          name: "desktop",
+          name: calls[i].name,
           response: { output: output || "Executed" },
         });
       }

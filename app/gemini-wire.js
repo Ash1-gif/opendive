@@ -6,7 +6,7 @@ const { instructions } = require("./realtime");
 function prompt(preferences) {
   return (
     instructions +
-    "\nYou receive a live desktop view. Wait for a spoken or typed request. Never act on a screen change alone. Call desktop immediately without narration. Wait for its result and the new screen before the next batch. For a single action, call the tool once. Do not repeat a scroll, keypress, click or label while the interface is updating. After success reply with one short sentence.\nUser preferences: " +
+    "\nYou receive a live desktop view. Wait for a spoken or typed request. Never act on a screen change alone. Call the appropriate tool immediately without narration. Wait for its result and the new screen before the next batch. For a single action, call the tool once. Do not repeat a scroll, keypress, click or label while the interface is updating. After success reply with one short sentence.\nUser preferences: " +
     (preferences || "")
   );
 }
@@ -17,7 +17,7 @@ function google(key, model, preferences, voiceName) {
       "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" +
       encodeURIComponent(key),
     rate: 16000,
-    setup: (handle) => ({
+    setup: (handle, tools = [tool]) => ({
       setup: {
         model: "models/" + model,
         generationConfig: {
@@ -38,14 +38,12 @@ function google(key, model, preferences, voiceName) {
         sessionResumption: handle ? { handle } : {},
         tools: [
           {
-            functionDeclarations: [
-              {
-                name: tool.name,
-                description: tool.description,
-                parametersJsonSchema: tool.parameters,
-                behavior: "NON_BLOCKING",
-              },
-            ],
+            functionDeclarations: tools.map((tool) => ({
+              name: tool.name,
+              description: tool.description,
+              parametersJsonSchema: tool.parameters,
+              behavior: "NON_BLOCKING",
+            })),
           },
         ],
       },
@@ -132,13 +130,13 @@ function router(key, model, preferences) {
       encodeURIComponent(model),
     headers: { Authorization: "Bearer " + key, "X-Title": "OpenDive" },
     rate: 24000,
-    setup: () => ({
+    setup: (_handle, tools = [tool]) => ({
       type: "session.update",
       session: {
         type: "realtime",
         output_modalities: ["audio"],
         instructions: prompt(preferences),
-        tools: [tool],
+        tools,
         audio: {
           input: {
             format: { type: "audio/pcm", rate: 24000 },

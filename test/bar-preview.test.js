@@ -29,6 +29,9 @@ function loadBar(options = {}) {
         },
         contains: (name) => classes.has(name),
       },
+      contains(node) {
+        return node === this;
+      },
       setAttribute() {},
       addEventListener() {},
       focus() {},

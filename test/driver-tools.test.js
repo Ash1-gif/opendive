@@ -1,0 +1,140 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { actions, definitions, catalog } = require("../app/driver-tools");
+const { modelTool } = require("../app/cua-actions");
+const { Cua } = require("../app/cua");
+const entry = (name, properties = {}) => [
+  name,
+  { name, inputSchema: { properties } },
+];
+const tools = new Map([
+  entry("click"),
+  entry("run_script"),
+  entry("get_window_state", {
+    pid: { type: "integer" },
+    session: { type: "string" },
+  }),
+  entry("run_steps", {
+    app: { type: "string" },
+    steps: {
+      items: {
+        properties: {
+          args: { type: "object" },
+          tool: { type: "string", enum: ["click"] },
+        },
+      },
+    },
+  }),
+]);
+const click = { tool: "click", args: { name: "Continue", role: "button" } };
+const request = (args) => actions(definitions(tools), "run_steps", args)[0];
+const valid = { app: "Fixture", steps: [click, click] };
+test("only installed and supported native schemas reach models", async () => {
+  const advertised = await catalog({
+    available: true,
+    connect: async () => tools,
+  });
+  assert.deepEqual(
+    advertised.map((t) => t.name),
+    ["desktop", "get_window_state", "run_steps"],
+  );
+  assert.deepEqual(Object.keys(advertised[1].parameters.properties), ["pid"]);
+  assert.throws(() => actions(advertised, "run_script", {}), /Unknown/);
+  assert.throws(() => actions(advertised, "verify_state", {}), /Unknown/);
+  assert.deepEqual(
+    (
+      await catalog({
+        available: true,
+        connect: async () => {
+          throw Error("offline");
+        },
+      })
+    ).map((t) => t.name),
+    ["desktop"],
+  );
+});
+test("reject nested session, file, foreground and scope overrides before approval", async () => {
+  for (const extra of [
+    { steps: [] },
+    { steps: Array(65).fill(click) },
+    { app: " " },
+    { app: undefined, pid: 1 },
+    { steps: [{ tool: "run_script", args: {} }] },
+    { delivery_mode: "foreground" },
+    { steps: [{ ...click, expect: [{ window: "elsewhere" }] }] },
+    ...[
+      { session: "other" },
+      { input_file: "test" },
+      { delivery_mode: "foreground" },
+      { foreground_fallback: true },
+      { pid: 7 },
+      { scope: "desktop" },
+    ].map((args) => ({ steps: [{ ...click, args }] })),
+  ]) {
+    await assert.rejects(
+      modelTool(
+        { connect: async () => tools, call: assert.fail },
+        request({ ...valid, ...extra }),
+        new AbortController().signal,
+        assert.fail,
+      ),
+      /background actions|other sessions/,
+    );
+  }
+});
+test("Stop during approval prevents native dispatch", async () => {
+  const c = new AbortController();
+  await assert.rejects(
+    modelTool(
+      { connect: async () => tools, call: assert.fail },
+      request(valid),
+      c.signal,
+      () => c.abort(),
+    ),
+    { name: "AbortError" },
+  );
+});
+test("a failed postcondition preserves the MCP report and never replays input", async () => {
+  for (const failed of [false, true]) {
+    const driver = Object.create(Cua.prototype);
+    driver.tools = tools;
+    driver.connect = async () => tools;
+    let reviews = 0,
+      calls = 0,
+      ok;
+    driver.client = {
+      callTool: async ({ name, arguments: args }) => {
+        assert.equal(name, "run_steps");
+        assert.equal(args.delivery_mode, "background");
+        assert.equal(args.observe.include_screenshot, false);
+        assert.equal(args.steps.length, 2);
+        calls++;
+        return {
+          isError: failed,
+          structuredContent: {
+            executed: failed ? 1 : 2,
+            failed_step: failed ? 0 : null,
+            steps: [{ phase: "expect" }],
+            observation: { tree: "A".repeat(14000) },
+          },
+        };
+      },
+    };
+    const output = await modelTool(
+      driver,
+      request(valid),
+      new AbortController().signal,
+      async (text) => {
+        assert.match(text, /Continue/);
+        reviews++;
+      },
+      (value) => (ok = value),
+    );
+    assert.equal(ok, !failed);
+    assert.equal(reviews, 1);
+    assert.equal(calls, 1);
+    assert.equal(output.includes("Never replay"), failed);
+    assert.match(output, /"phase":"expect"/);
+    assert(output.length < 12200);
+  }
+});

@@ -283,6 +283,11 @@ const tool = {
           required: ["action"],
           properties: {
             action: { type: "string", enum: actions },
+            effect: {
+              type: "string",
+              enum: require("./controls/cost").effects,
+              description: "Effect of this action if known.",
+            },
             x: number,
             y: number,
             toX: number,
@@ -317,7 +322,9 @@ function validate(steps) {
     const { action: a, x, y, w, h } = s;
     if (
       ["open", "type", "press", "label", "launch", "cua"].includes(a) &&
-      (typeof s.text !== "string" || !s.text || s.text.length > 5000)
+      (typeof s.text !== "string" ||
+        !s.text ||
+        s.text.length > (a === "cua" ? 32000 : 5000))
     )
       throw Error("Invalid text");
     if (a === "visit") {

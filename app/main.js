@@ -54,6 +54,7 @@ const { DeepSeek, deepseekModels } = require("./deepseek");
 const {
   ready,
   discover,
+  transcribe,
   localSetup,
   endpoint,
   WhisperUnavailable,
@@ -313,11 +314,19 @@ const guard = new Guard({
       : screen.dipToScreenRect(null, display.bounds);
   },
   showLabel: mark,
-  read: () => media("frame"),
+  read: (fresh = false) => media("frame", fresh ? "next" : undefined),
   approve: async (proposal) => {
     let keyboard = false;
     const allowed = await approve(proposal, tr, {
       locale,
+      listen:
+        voice &&
+        config.voiceApproval &&
+        approvalReady.has(live) &&
+        proposal.allowSpoken &&
+        whisperLanguage(config.language)
+          ? listenForApproval
+          : undefined,
       display: shared(),
       anchor: bar,
       globalKeys: !driver.gnome,
@@ -354,6 +363,30 @@ const guard = new Guard({
   reviewMode: () => config.reviewMode || "all",
   patchMatches,
 });
+const approvalReady = new WeakSet();
+let spokenApproval;
+function listenForApproval(answer) {
+  const { Answer } = require("./controls/answer");
+  const words =
+    languageCode(config.language) === "fr" || locale.startsWith("fr")
+      ? { yes: "Autoriser", no: "Annuler" }
+      : { yes: "Allow", no: "Cancel" };
+  const listener = new Answer({
+    rate: live?.rate || 24000,
+    words,
+    answer,
+    transcribe: (audio, signal) =>
+      transcribe(audio, fetch, signal, languageCode(config.language), tr),
+  });
+  spokenApproval = listener;
+  return {
+    words,
+    close() {
+      listener.close();
+      if (listener === spokenApproval) spokenApproval = null;
+    },
+  };
+}
 const numbers = new Numbers({
   guard,
   size: () => primary().bounds,
@@ -500,6 +533,7 @@ function settings() {
     driverAvailable: cua.available,
     reviewMode: config.reviewMode || "all",
     shareControls: config.shareControls === true,
+    voiceApproval: !!config.voiceApproval,
     pointerMode: pointerMode(config.pointerMode),
     speed: config.speed || "",
     shortcut,
@@ -1023,7 +1057,7 @@ async function runBatch(steps, localOnly, resolveStep) {
 }
 async function execute(steps, localOnly, resolveStep, batch) {
   if (guard.awaitingScreen)
-    return "Skipped. The foreground window changed. Inspect the next screen before continuing.";
+    return "Skipped. Inspect the next screen before continuing.";
 
   const origin = pointerAtWait;
   disarm();
@@ -1159,7 +1193,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
       if (localOnly) return "Website requested · " + new URL(s.text).hostname;
       // The same window can now contain a completely different tab.
       // No action from this frame may spill into it, even with the same HWND.
-      await delay(550, undefined, { signal });
+      await guard.settle(550);
       return guard.websiteRequested();
     }
     if (a === "cua" || a === "launch") {
@@ -1170,13 +1204,27 @@ async function execute(steps, localOnly, resolveStep, batch) {
         await checkFocus(true);
       };
       if (a === "cua") {
-        const output = await modelTool(cua, s, signal, async (text) => {
-          await review(text);
-          dispatch();
-        });
-        entry.state = "Sent";
+        let complete;
+        const output = await modelTool(
+          cua,
+          s,
+          signal,
+          async (text) => {
+            await review(text);
+            dispatch();
+          },
+          (ok) => {
+            complete = ok;
+          },
+        );
         signal.throwIfAborted();
-        return changed() ? guard.focusChanged(s) : output;
+        entry.state = complete === false ? "Unconfirmed" : "Sent";
+        const change = changed() ? guard.focusChanged(s) : "";
+        if (complete !== undefined) {
+          guard.invalidate();
+          guard.unverified = !complete;
+        }
+        return change ? change + "\n" + output : output;
       }
 
       await launch(
@@ -1194,7 +1242,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
           dispatch();
         },
       );
-      await delay(220);
+      if (!localOnly) await guard.settle(220);
       signal.throwIfAborted();
       if (!localOnly && changed()) return guard.focusChanged(s);
       continue;
@@ -1203,13 +1251,17 @@ async function execute(steps, localOnly, resolveStep, batch) {
       ? {}
       : await guard.before(s, checkFocus, {
           requireReview: !!resolveStep || recovery.attempts > 0,
-          nativeInput: true,
+          checkAtDispatch: true,
         });
     if (token !== epoch) throw Error("Cancelled");
     const verify = async () => {
       if (localOnly) return;
       if (token !== epoch) throw Error("Cancelled");
-      const feedback = await guard.after(s, index < steps.length - 1);
+      const feedback = await guard.after(
+        s,
+        index < steps.length - 1,
+        a !== "open",
+      );
       if (feedback) result = [result, feedback].filter(Boolean).join(" ");
     };
     if (["label", "box", "line"].includes(a)) {
@@ -1250,7 +1302,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
     if (a === "open") {
       dispatch();
       await openProgram(s.text, checkFocus);
-      if (!localOnly) await delay(220);
+      if (!localOnly) await guard.settle(220);
       await verify();
       signal.throwIfAborted();
       if (!localOnly && changed()) return guard.focusChanged(s);
@@ -1258,47 +1310,25 @@ async function execute(steps, localOnly, resolveStep, batch) {
       continue;
     }
     if (a === "wait") {
-      await delay(400);
+      if (localOnly || resolveStep) await delay(400, undefined, { signal });
+      else await guard.settle(400);
       entry.state = "Waited";
       continue;
     }
     if (mac && !systemPreferences.isTrustedAccessibilityClient(false))
       throw Error("Allow Accessibility in Settings to control apps.");
     if (pointerInput) {
-      const target =
-        s.x == null
-          ? last
-          : {
-              x:
-                bounds.x +
-                Math.min(
-                  bounds.width - 1,
-                  Math.round((bounds.width * s.x) / 1000),
-                ),
-              y:
-                bounds.y +
-                Math.min(
-                  bounds.height - 1,
-                  Math.round((bounds.height * s.y) / 1000),
-                ),
-            };
+      const position = (x, y) => ({
+        x:
+          bounds.x +
+          Math.min(bounds.width - 1, Math.round((bounds.width * x) / 1000)),
+        y:
+          bounds.y +
+          Math.min(bounds.height - 1, Math.round((bounds.height * y) / 1000)),
+      });
       if (
-        visibility.park(target) ||
-        (a === "drag" &&
-          visibility.park({
-            x:
-              bounds.x +
-              Math.min(
-                bounds.width - 1,
-                Math.round((bounds.width * s.toX) / 1000),
-              ),
-            y:
-              bounds.y +
-              Math.min(
-                bounds.height - 1,
-                Math.round((bounds.height * s.toY) / 1000),
-              ),
-          }))
+        visibility.park(s.x == null ? last : position(s.x, s.y)) ||
+        (a === "drag" && visibility.park(position(s.toX, s.toY)))
       ) {
         await delay(35);
         await check();
@@ -1346,7 +1376,6 @@ async function execute(steps, localOnly, resolveStep, batch) {
     }
     signal.throwIfAborted();
     if (pointerInput || a === "move") last = await cursor();
-    if (!localOnly) await delay(65);
     signal.throwIfAborted();
     if (
       localOnly &&
@@ -1416,6 +1445,9 @@ function connect() {
     prepare,
     tr,
     provider: mode,
+    nativeCatalog: ["minicpm", "ollama", "studio"].includes(mode)
+      ? undefined
+      : require("./driver-tools").catalog(cua),
     usage: (data) => journal.usage(data),
     needsScreen: () => guard.awaitingScreen,
     model: modelSettings(config, providerEnv)[mode],
@@ -1611,8 +1643,10 @@ ipcMain.on("hide", () => {
   stop();
   if (!bar.isDestroyed()) bar.hide();
 });
-ipcMain.on("audio", (_, bytes) => {
-  if (voice && !reviewing()) live?.audio(bytes);
+ipcMain.on("audio", (event, bytes) => {
+  if (!voice || !fromBar(event)) return;
+  if (reviewing()) spokenApproval?.audio(bytes);
+  else live?.audio(bytes);
 });
 ipcMain.handle("voice", async (_, automatic = false) => {
   if (studio.running()) throw Error("Apps & tools is busy.");
@@ -1685,6 +1719,11 @@ ipcMain.handle("voice", async (_, automatic = false) => {
   }
   if (requested !== epoch) return;
   voice = true;
+  if (config.voiceApproval && whisperLanguage(config.language))
+    ready("whisper", fetch, AbortSignal.timeout(2000)).then(
+      () => approvalReady.add(client),
+      () => {},
+    );
   ui("busy", false);
   tray.setToolTip(listeningTip());
   watchEscape();

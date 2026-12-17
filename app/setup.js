@@ -851,6 +851,7 @@ async function openSettings(saved, reconnect = false) {
   loadLanguages();
   $("preferences").value = prefs.preferences;
   $("slow").checked = prefs.slow;
+  $("voiceApproval").checked = !!prefs.voiceApproval;
   $("reviewMode").value = prefs.reviewMode;
   $("autoListen").checked = prefs.autoListen;
   tabs("Connection");
@@ -922,6 +923,7 @@ async function save(listen) {
       preferences: $("preferences").value,
       slow: $("slow").checked,
       reviewMode: requestedReview,
+      voiceApproval: $("voiceApproval").checked,
       shareControls: !$("controlOptions").hidden && $("shareControls").checked,
       autoListen: canSpeak() && $("autoListen").checked && (!first || start),
     });

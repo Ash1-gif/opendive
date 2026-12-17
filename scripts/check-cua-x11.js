@@ -68,7 +68,7 @@ async function exercise() {
     });
     const check = () => assert(win.isVisible() && !win.isDestroyed());
     await guard.observe(initial);
-    const proposal = await guard.before(step, check, { nativeInput: true });
+    const proposal = await guard.before(step, check, { checkAtDispatch: true });
     await nativeStep(cua, step, null, bounds, guard.signal, () =>
       guard.recheck(proposal, step, { check }),
     );

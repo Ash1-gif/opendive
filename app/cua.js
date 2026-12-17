@@ -116,6 +116,14 @@ function appArgs(app, properties) {
   throw Error("No native launch target for this app.");
 }
 function unpack(result, name) {
+  // A failed postcondition can follow a delivered click. Keep the driver's
+  // per-step record so the agent can inspect the result without retrying.
+  if (
+    name === "run_steps" &&
+    result.isError &&
+    Array.isArray(result.structuredContent?.steps)
+  )
+    return { ...result.structuredContent, ok: false };
   if (result.isError) {
     const text =
       result.content.find((b) => b.type === "text")?.text || "Request refused";

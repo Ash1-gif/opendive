@@ -1,4 +1,8 @@
 const { ipcRenderer } = require("electron");
+ipcRenderer.once("voiceHint", (_, words) => {
+  document.getElementById("note").textContent =
+    "Local Whisper · “" + words.yes + "” / “" + words.no + "”";
+});
 ipcRenderer.once(
   "binding",
   (_, key) => (document.getElementById("shortcut").textContent = key),

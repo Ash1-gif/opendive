@@ -1,3 +1,5 @@
+const { cost } = require("./cost");
+const { frontApp } = require("./front");
 const { setTimeout: wait } = require("node:timers/promises");
 const { controlMap, hints, hit, pointTarget, findLabel } = require("./map");
 
@@ -85,11 +87,12 @@ class Guard {
   get resultPending() {
     return this.awaitingScreen || this.unverifiedClick || this.unverified;
   }
-  asks(step, item) {
+  asks(step, item, kind) {
     // A numbered selection is chosen locally from a badge, so it always gets
     // the preview and one-time approval promised in SECURITY.md.
     if (item?.number != null) return true;
     const mode = this.reviewMode();
+    if (mode === "matters") return !!kind;
     if (mode === "never") return false;
     if (mode === "clicks")
       return step.action.includes("click") || step.action === "drag";
@@ -201,18 +204,20 @@ class Guard {
       ? cached.frame
       : null;
   }
-  websiteRequested() {
+  invalidate() {
     this.observation = this.cached = this.preparing = null;
     this.awaitingScreen = true;
     this.focusClick = this.retry = null;
     this.unverified = this.unverifiedClick = false;
+  }
+  websiteRequested() {
+    this.invalidate();
     return "Website requested in the default browser. Remaining steps were skipped. Check the new screen before continuing the original task. If still loading, wait. Never open it twice.";
   }
   // A new foreground window invalidates every pending action, including
   // later tool calls already queued in the same model response.
   focusChanged(step) {
-    this.observation = this.cached = null;
-    this.awaitingScreen = true;
+    this.invalidate();
     const click = step.action.includes("click");
     this.focusClick = click ? { x: step.x, y: step.y } : null;
     this.unverified = this.unverifiedClick = false;
@@ -313,7 +318,7 @@ class Guard {
   async before(
     step,
     check,
-    { requireReview = false, nativeInput = false } = {},
+    { requireReview = false, preflight = false, checkAtDispatch = false } = {},
   ) {
     const { signal, observation } = this;
     this.cached = null;
@@ -344,19 +349,21 @@ class Guard {
       if (repeats(this.attempt, this.retry))
         throw Error("Paused · That action had no visible effect.");
     }
-    const review = needsReview(step, item);
+    const review =
+      needsReview(step) ||
+      (this.reviewMode() === "matters" &&
+        step.action === "press" &&
+        step.effect &&
+        step.effect !== "none");
     if (!click && !review) return {};
     await check();
     let frame = observation?.frame ?? (await this.read());
-    if (!observation) this.observation = { frame, map: null };
     signal.throwIfAborted();
     if (!frame) stale("Paused · No screen image. Check screen sharing.");
+    if (!observation && !this.observation)
+      this.observation = { frame, map: null };
     let keyboard;
-    if (
-      nativeInput &&
-      this.observedFocus &&
-      ["type", "press"].includes(step.action)
-    ) {
+    if (this.observedFocus && ["type", "press"].includes(step.action)) {
       // Reuse the local fingerprint taken alongside the model image. Within
       // a batch, read the field following the previous step before review.
       if (observation?.map) {
@@ -369,7 +376,18 @@ class Guard {
     // A saved sequence can outlive the connection for which someone
     // reduced model prompts. Always review its sensitive steps.
     let area;
-    if (review && (requireReview || this.asks(step, item))) {
+    const kind =
+      review && (requireReview || this.reviewMode() !== "never")
+        ? cost(step, {
+            item,
+            app: ["press", "type"].includes(step.action) ? frontApp() : null,
+          }) ||
+          ((click && (!item?.name || step.action === "right_click")) ||
+          ["drag", "copy_region"].includes(step.action)
+            ? "unknown"
+            : null)
+        : null;
+    if (review && (requireReview || this.asks(step, item, kind))) {
       if (keyboard) {
         // A previous click or shortcut can leave an older screen in the
         // batch. Show the actual destination before asking for consent.
@@ -380,7 +398,22 @@ class Guard {
         if (!frame) stale("Paused · No screen image. Check screen sharing.");
         await check();
       }
-      if (!(await this.approve({ step, item, frame, signal, area })))
+      if (
+        !(await this.approve({
+          step,
+          item,
+          frame,
+          signal,
+          area,
+          kind,
+          allowSpoken:
+            !requireReview &&
+            !kind &&
+            item?.number == null &&
+            ((step.action === "click" && !!item?.name) ||
+              (step.action === "type" && !/[\r\n]/.test(step.text))),
+        }))
+      )
         throw Error("Action cancelled");
       signal.throwIfAborted();
       await this.delay(85);
@@ -390,10 +423,11 @@ class Guard {
     // Validate the focused control immediately before dispatch, after the
     // driver has connected. A blinking video outside this field is irrelevant.
     if (keyboard) return { keyboard, frame, area };
-    // Cua does not move the pointer before dispatch. Apply the same bounded
-    // repaint recovery here and at dispatch, sharing one approval budget.
-    if (nativeInput && (click || step.action === "drag")) {
+    // Cua does not move the pointer before dispatch. Production checks the
+    // approved target once, immediately before sending input.
+    if ((preflight || checkAtDispatch) && (click || step.action === "drag")) {
       const proposal = { frame, target: item?.target, item };
+      if (checkAtDispatch) return proposal;
       await this.recheck(proposal, step, { check }, true);
       await check();
       return proposal;
@@ -411,38 +445,7 @@ class Guard {
         );
     }
     await check();
-    if (!item) return { frame };
-    if (!nativeInput && centerButton(step, item)) {
-      // Native activation can await a slow app. Preserve takeover while it runs.
-      let paused;
-      const poll = setInterval(
-        () =>
-          Promise.resolve()
-            .then(() => check())
-            .catch((error) => {
-              if (!signal.aborted && !paused) {
-                paused = error;
-                this.access.close();
-              }
-            }),
-        35,
-      );
-      let ok;
-      try {
-        ok = await this.access.run("press", { ...item.target, check });
-      } finally {
-        clearInterval(poll);
-      }
-      if (paused) throw paused;
-      signal.throwIfAborted();
-      // A timed-out activation may have succeeded. Never send a second click.
-      if (!ok)
-        throw Error(
-          "Paused · Couldn’t confirm this button. No second click was sent.",
-        );
-      return { pressed: true };
-    }
-    return { frame, target: item.target, item };
+    return item ? { frame, target: item.target, item } : { frame };
   }
   async recheck(proposal, step, context, afterReview = false) {
     const { target, frame, item } = proposal;
@@ -533,13 +536,34 @@ class Guard {
     // Feedback must be measured from the confirmed hover state.
     this.observation = { frame: preview, map: null };
   }
-  async after(step, more) {
+  // Wait for a changed, settled desktop. The timeout bounds observation, never retries input.
+  async settle(limit) {
+    const { signal, observation } = this;
+    if (!observation?.frame) {
+      await this.delay(limit, undefined, { signal });
+      return;
+    }
+    let last;
+    const deadline = performance.now() + limit;
+    for (const ms of [24, 42, 64, 92, 125, 155, 190]) {
+      const remaining = deadline - performance.now();
+      if (remaining <= 0) break;
+      await this.delay(Math.min(ms, remaining), undefined, { signal });
+      signal.throwIfAborted();
+      const now = await this.read();
+      signal.throwIfAborted();
+      if (!now) continue;
+      if (now !== observation.frame && last === now) return;
+      last = now;
+    }
+  }
+  async after(step, more, fresh = false) {
     if (!mutates(step)) return "";
     const { signal, observation } = this;
     if (!observation) return "";
     const next = async () => {
       signal.throwIfAborted();
-      const frame = await this.read();
+      const frame = await this.read(fresh);
       signal.throwIfAborted();
       if (!frame) throw Error("No current screen. Paused.");
       return frame;

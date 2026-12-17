@@ -49,7 +49,8 @@ function setup(t, controls = [other, save], reviewMode) {
     hide: () => events.push("hide"),
     click: async (step) => {
       const before = await guard.before(step, async () => {});
-      if (!before.pressed) await guard.recheck(before, step);
+      await guard.recheck(before, step);
+      events.push(["cua", before.item.target.control.id]);
     },
   });
   events.length = 0;
@@ -137,11 +138,12 @@ test("numbering keeps duplicate names distinct, hides private data and consumes 
     "hide",
     ["matches", "b"],
     ["review", "b", 2],
-    ["press", "b"],
+    ["matches", "b"],
+    ["cua", "b"],
   ]);
   assert(!numbers.active);
   await numbers.run(2);
-  assert.equal(events.filter((e) => e[0] === "press").length, 1);
+  assert.equal(events.filter((e) => e[0] === "cua").length, 1);
 });
 
 test("skip ambiguous hits, private labels and colliding badges; keep edge badges on screen", async (t) => {
@@ -191,11 +193,11 @@ test("changed or declined targets never activate or fall back to coordinates", a
   state.allow = false;
   await numbers.run("show");
   await assert.rejects(numbers.run(1), /cancelled/);
-  assert(!events.some((e) => e[0] === "press"));
+  assert(!events.some((e) => e[0] === "cua"));
 });
 
 test("numbered selections always show review, and declining prevents activation", async (t) => {
-  for (const mode of ["all", "clicks", "never"]) {
+  for (const mode of ["all", "matters", "clicks", "never"]) {
     const declined = setup(t, undefined, mode);
     await declined.numbers.run("show");
     declined.state.allow = false;
@@ -204,7 +206,7 @@ test("numbered selections always show review, and declining prevents activation"
       declined.events.some((e) => e[0] === "review" && e[2] === 2),
       mode,
     );
-    assert(!declined.events.some((e) => e[0] === "press"), mode);
+    assert(!declined.events.some((e) => e[0] === "cua"), mode);
 
     const allowed = setup(t, undefined, mode);
     await allowed.numbers.run("show");
@@ -214,7 +216,7 @@ test("numbered selections always show review, and declining prevents activation"
       mode,
     );
     assert(
-      allowed.events.some((e) => e[0] === "press"),
+      allowed.events.some((e) => e[0] === "cua"),
       mode,
     );
   }
@@ -295,7 +297,8 @@ for (const Client of [Vercel, LocalVision]) {
         "hide",
         ["matches", "b"],
         ["review", "b", 2],
-        ["press", "b"],
+        ["matches", "b"],
+        ["cua", "b"],
       ]);
     },
   );

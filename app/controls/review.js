@@ -99,7 +99,7 @@ let pending,
   counter = 0;
 const shortcut = "CommandOrControl+Shift+Enter";
 function approve(
-  { step, item, frame, signal, area, changed = false },
+  { step, item, frame, signal, area, kind, changed = false },
   tr,
   {
     locale = "en",
@@ -107,6 +107,7 @@ function approve(
     anchor,
     globalKeys = true,
     onShortcut,
+    listen,
     onVisible,
   } = {},
 ) {
@@ -210,7 +211,7 @@ function approve(
       !panel.isDestroyed() && panel.isVisible() && !panel.isMinimized();
     const exposed = () =>
       visible() && (!windows || windows.reviewExposed(handle));
-    let watch;
+    let watch, listener;
     const trusted = (event) =>
       !panel.isDestroyed() &&
       event.sender === panel.webContents &&
@@ -242,6 +243,14 @@ function approve(
         }, 350);
       }
       ready = true;
+      if (listen) {
+        listener = listen((allow) => {
+          if (pending !== panel || signal.aborted || !ready) return;
+          if (allow && !exposed()) return raise();
+          finish(allow);
+        });
+        panel.webContents.send("voiceHint", listener.words);
+      }
       registered =
         globalKeys &&
         globalShortcut.register(shortcut, () => {
@@ -267,6 +276,7 @@ function approve(
       anchor?.off("resize", reposition);
       screen.off("display-removed", reposition);
       screen.off("display-metrics-changed", reposition);
+      listener?.close();
       clearInterval(watch);
       clearTimeout(timer);
       signal.removeEventListener("abort", cancel);
@@ -304,7 +314,7 @@ function approve(
         if (pending !== panel) return;
         panel.webContents.send("proposal", {
           locale,
-          action,
+          action: kind ? action + " · " + kind : action,
           details,
           picture,
           marker,

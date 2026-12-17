@@ -24,6 +24,12 @@ function loadCommand(t, Client, driver = {}, cursor) {
   });
   stub("../app/updates", { Updates: class {} });
   stub("../app/native", driver);
+  stub("../app/cua", {
+    Cua: class {
+      available = false;
+      close() {}
+    },
+  });
   stub("../app/linux", { linux: () => driver });
   stub("../app/controls/platform", { platformAccess: () => ({ close() {} }) });
   stub("../app/providers", {

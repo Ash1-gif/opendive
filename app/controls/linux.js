@@ -152,7 +152,7 @@ def snapshot(win, frame, wid):
                     pending.append((child, depth + 1))
     return controls
 
-def verify(win, frame, owner, target, press):
+def verify(win, frame, owner, target):
     obj = hit(win, target)
     if not obj:
         return False
@@ -162,13 +162,11 @@ def verify(win, frame, owner, target, press):
             return False
         if call(obj, 'GetName', 'i', 0, interface=ACTION).casefold() not in ('click', 'press', 'activate'):
             return False
-    elif press:
-        return False
     if describe(obj, role, state(obj), frame, owner[0]) != target:
         return False
     if not state(win) & ACTIVE or focused() != owner:
         return False
-    return not press or bool(call(obj, 'DoAction', 'i', 0, interface=ACTION))
+    return True
 
 def main(request):
     global x, root, screen, bus
@@ -192,7 +190,7 @@ def main(request):
         return None
     if token != request['window']:
         return False
-    return verify(win, frame, owner, request['control'], request['op'] == 'press')
+    return verify(win, frame, owner, request['control'])
 
 print(json.dumps(main(json.load(sys.stdin))))
 `;
@@ -259,7 +257,7 @@ function createAdapter({
     }
   }
 
-  async function check(op, target) {
+  async function check(target) {
     const { window, control, signal } = target ?? {};
     if (!control || !token(window)) return false;
     const { id, role, name, x, y, width, height } = control;
@@ -270,18 +268,18 @@ function createAdapter({
       name.length > 96 ||
       ![x, y, width, height].every(Number.isSafeInteger) ||
       width <= 0 ||
-      height <= 0 ||
-      (op === "press" && role !== "button")
+      height <= 0
     )
       return false;
     const expected = { id, role, name, x, y, width, height };
-    return (await run({ op, window, control: expected }, signal)) === true;
+    return (
+      (await run({ op: "matches", window, control: expected }, signal)) === true
+    );
   }
 
   return {
     snapshot: ({ signal } = {}) => run({ op: "snapshot" }, signal),
-    matches: (target) => check("matches", target),
-    press: (target) => check("press", target),
+    matches: check,
   };
 }
 

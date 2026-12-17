@@ -55,7 +55,7 @@ async function checkClick(step) {
   };
   const run = async () => {
     await guard.observe(initial);
-    const proposal = await guard.before(step, check, { nativeInput: true });
+    const proposal = await guard.before(step, check, { preflight: true });
     await nativeStep(driver, step, null, bounds, guard.signal, () =>
       guard.recheck(proposal, step, { check }),
     );

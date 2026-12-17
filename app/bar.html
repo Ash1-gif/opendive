@@ -127,7 +127,7 @@
       </div>
       <div id="approval" role="status" hidden>Waiting for approval</div>
       <section id="response" hidden>
-        <div role="status" id="answer" dir="auto"></div>
+        <div role="status" id="answer" tabindex="-1" dir="auto"></div>
         <div id="voiceNotice" role="status" hidden></div>
         <button id="dismiss" title="Dismiss">×</button>
         <div id="whisperHelp" hidden>
@@ -488,17 +488,32 @@
           </div>
           <label class="row" for="reviewMode"
             >Action approval
-            <select id="reviewMode" aria-describedby="reviewHint">
+            <select id="reviewMode" aria-describedby="riskHint reviewHint">
               <option value="all">Ask for sensitive actions</option>
+              <option value="matters">Ask for consequential actions</option>
               <option value="clicks">Ask for clicks only</option>
               <option value="never">Never ask</option>
             </select>
           </label>
+          <p id="riskHint">
+            Consequential mode checks for payments, sending, deletion and
+            uncertain targets. Native tool requests always need review.
+          </p>
           <p id="reviewHint">
             “Ask for clicks only” and “Never ask” let the model type, use
             keyboard shortcuts, record your screen and replace your clipboard
             without asking. “Never ask” also allows clicks. Numbered selections
             always require approval.
+          </p>
+          <label class="row" for="voiceApproval"
+            >Voice approval<input
+              type="checkbox"
+              id="voiceApproval"
+              aria-describedby="voiceApprovalHint"
+          /></label>
+          <p id="voiceApprovalHint">
+            Use local Whisper during voice sessions to confirm routine actions.
+            Sensitive requests still need a button or shortcut.
           </p>
           <label for="preferences">Custom instructions</label>
           <textarea

@@ -65,7 +65,7 @@ test("Linux isolates the helper, passes labels through stdin and bounds the proc
   const driver = createAdapter({ platform, env, exec });
   const window = "b".repeat(32);
   assert.equal(
-    await driver.press({ window, control, signal: controller.signal }),
+    await driver.matches({ window, control, signal: controller.signal }),
     false,
   );
   assert.equal(call.file, "/usr/bin/python3");
@@ -75,7 +75,7 @@ test("Linux isolates the helper, passes labels through stdin and bounds the proc
   assert.equal(call.options.signal, controller.signal);
   assert.equal(call.options.killSignal, "SIGKILL");
   assert.ok(call.options.timeout <= 1000);
-  assert.deepEqual(call.input, { op: "press", window, control });
+  assert.deepEqual(call.input, { op: "matches", window, control });
 });
 
 // Run the actual helper against in-memory modules. No real X11 or D-Bus
@@ -161,7 +161,7 @@ const probe = spawnSync(
 const python = probe.status === 0 ? JSON.parse(probe.stdout) : null;
 
 test(
-  "Linux filters the focused tree, rechecks the live hit and invokes a button once",
+  "Linux filters the focused tree, rechecks the live hit without invoking buttons",
   { skip: !python && "Python 3 unavailable" },
   async () => {
     let scene = "normal";
@@ -209,13 +209,13 @@ test(
     const target = { window, control: controls[0] };
     assert.equal(await driver.matches(target), true);
     assert.equal(await driver.matches({ window, control: controls[1] }), true);
-    assert.equal(await driver.press({ window, control: controls[1] }), false);
+    assert.equal(driver.press, undefined);
     assert.equal(
-      await driver.press({ ...target, window: "f".repeat(32) }),
+      await driver.matches({ ...target, window: "f".repeat(32) }),
       false,
     );
     assert.equal(
-      await driver.press({
+      await driver.matches({
         window,
         control: { ...target.control, id: controls[1].id },
       }),
@@ -234,15 +234,12 @@ test(
       "multiple",
       "unsafe",
     ]) {
-      assert.equal(await driver.press(target), false, scene);
+      assert.equal(await driver.matches(target), false, scene);
     }
     assert.deepEqual(calls, []);
-    scene = "failed";
-    assert.equal(await driver.press(target), false);
-    assert.deepEqual(calls, ["invoke"]);
     scene = "normal";
-    assert.equal(await driver.press(target), true);
-    assert.deepEqual(calls, ["invoke", "invoke"]);
+    assert.equal(await driver.matches(target), true);
+    assert.deepEqual(calls, []);
     assert.deepEqual(errors, []);
   },
 );

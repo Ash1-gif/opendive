@@ -64,7 +64,7 @@ test("focus changes without mouse movement: discard old click and dispatch only 
   };
   const check = async () => {};
   const send = async (step) => {
-    const proposal = await guard.before(step, check, { nativeInput: true });
+    const proposal = await guard.before(step, check, { preflight: true });
     await nativeStep(
       cua,
       step,
