@@ -4,7 +4,13 @@ const { createInterface } = require("node:readline");
 const { homedir, tmpdir } = require("node:os");
 const { join, dirname, delimiter } = require("node:path");
 const { existsSync, realpathSync } = require("node:fs");
-const { tool, validate, maxSteps, LocalCommands } = require("./commands");
+const {
+  tool,
+  validate,
+  modelSteps,
+  maxSteps,
+  LocalCommands,
+} = require("./commands");
 const { ready, transcribe } = require("./local-services");
 const { instructions } = require("./realtime");
 const { Speech, noTranscript, beginUtterance } = require("./speech");
@@ -155,6 +161,7 @@ function navigation(step) {
   return (
     step?.action === "scroll" ||
     step?.action === "open" ||
+    step?.action === "visit" ||
     (step?.action === "press" &&
       /^(?:primary\+[0-9tfl=-]|ctrl\+(?:shift\+)?tab|pageup|pagedown|left|right|up|down)$/.test(
         step.text,
@@ -393,7 +400,7 @@ class Subscription {
       active.pending = true;
       let result;
       try {
-        result = await this.act(validate(steps));
+        result = await this.act(modelSteps(steps));
       } catch (e) {
         if (this.current !== active) return;
         throw e;

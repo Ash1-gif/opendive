@@ -24,12 +24,13 @@ function needsReview(step) {
   // A control's name comes from the active app and cannot establish intent.
   if (step.action.includes("click")) return true;
   if (step.action === "press") return !safeKey.test(step.text);
-  return ["record", "copy_region", "type"].includes(step.action);
+  return ["drag", "record", "copy_region", "type"].includes(step.action);
 }
 const mutates = (s) =>
   s.action.includes("click") ||
-  ["type", "press", "scroll", "open"].includes(s.action);
-function signature({ action, x, y, dy, text }, item) {
+  ["drag", "type", "press", "scroll", "open"].includes(s.action);
+function signature({ action, x, y, toX, toY, dy, text }, item) {
+  if (action === "drag") return JSON.stringify([action, x, y, toX, toY]);
   if (action.includes("click")) {
     if (!item) return { action, x, y };
     return JSON.stringify([action, item.target.window, item.target.control.id]);
@@ -81,13 +82,17 @@ class Guard {
     });
     this.reset();
   }
+  get resultPending() {
+    return this.awaitingScreen || this.unverifiedClick || this.unverified;
+  }
   asks(step, item) {
     // A numbered selection is chosen locally from a badge, so it always gets
     // the preview and one-time approval promised in SECURITY.md.
     if (item?.number != null) return true;
     const mode = this.reviewMode();
     if (mode === "never") return false;
-    if (mode === "clicks") return step.action.includes("click");
+    if (mode === "clicks")
+      return step.action.includes("click") || step.action === "drag";
     return true;
   }
   reset(keepAccess = false) {
@@ -195,6 +200,13 @@ class Guard {
       performance.now() - cached.at < 180
       ? cached.frame
       : null;
+  }
+  websiteRequested() {
+    this.observation = this.cached = this.preparing = null;
+    this.awaitingScreen = true;
+    this.focusClick = this.retry = null;
+    this.unverified = this.unverifiedClick = false;
+    return "Website requested in the default browser. Remaining steps were skipped. Check the new screen before continuing the original task. If still loading, wait. Never open it twice.";
   }
   // A new foreground window invalidates every pending action, including
   // later tool calls already queued in the same model response.
@@ -380,7 +392,7 @@ class Guard {
     if (keyboard) return { keyboard, frame, area };
     // Cua does not move the pointer before dispatch. Apply the same bounded
     // repaint recovery here and at dispatch, sharing one approval budget.
-    if (nativeInput && click) {
+    if (nativeInput && (click || step.action === "drag")) {
       const proposal = { frame, target: item?.target, item };
       await this.recheck(proposal, step, { check }, true);
       await check();
@@ -448,7 +460,10 @@ class Guard {
       if (!image) stale();
       return image;
     };
-    const changed = "Paused · The target changed near the click.";
+    const changed =
+      step.action === "drag"
+        ? "Paused · The drag target changed."
+        : "Paused · The target changed near the click.";
     // Dispatch always verifies the native identity. The earlier post-dialog
     // check only needs to query accessibility if the preview changed.
     const now = await read(!afterReview);
@@ -530,7 +545,7 @@ class Guard {
       return frame;
     };
     const local =
-      step.action.includes("click") &&
+      (step.action.includes("click") || step.action === "drag") &&
       Number.isFinite(step.x) &&
       Number.isFinite(step.y);
     const unchanged = (frame) =>
@@ -544,7 +559,7 @@ class Guard {
       same = unchanged(frame);
     }
     this.unverified = same;
-    this.unverifiedClick = same && local;
+    this.unverifiedClick = same && local && step.action.includes("click");
     this.retry = this.unverified ? this.attempt : null;
     this.focusClick = null;
     this.cached = { frame, at: performance.now(), focus: this.active() };
@@ -552,7 +567,7 @@ class Guard {
     // Keep its baseline, but never reuse the previous control identities.
     this.observation = { frame, map: null };
     return this.unverified
-      ? (local ? uncertainClick : uncertain) +
+      ? (this.unverifiedClick ? uncertainClick : uncertain) +
           (more ? " Remaining actions were skipped." : "")
       : changed;
   }

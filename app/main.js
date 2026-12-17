@@ -41,7 +41,8 @@ const {
   languageInstructions,
   whisperLanguage,
 } = require("./languages");
-const { LocalCommands, folders, validate } = require("./commands");
+const { LocalCommands, folders, validate, spoken } = require("./commands");
+const { openWebsite, webCommand } = require("./websites");
 
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
@@ -213,6 +214,7 @@ const ui = (name, data) =>
 const {
   beforeInput,
   Journal,
+  stopReason,
   Recovery,
   preview,
   revise,
@@ -767,7 +769,7 @@ function cancel() {
   if (!numbers.active) clearOverlay();
 }
 function stop(message = "") {
-  endTask(message ? "Stopped" : "Cancelled");
+  endTask(stopReason(message));
   studio.cancel();
   numbers.clear();
   shortcuts.reset();
@@ -793,8 +795,7 @@ function listeningTip() {
     : tr("OpenDive · Listening");
 }
 function finish(message, replyProvider) {
-  const verified =
-    !guard.awaitingScreen && !guard.unverifiedClick && !guard.unverified;
+  const verified = !guard.resultPending;
   if (guard.awaitingScreen)
     message = tr(
       guard.focusClick
@@ -984,6 +985,18 @@ async function runBatch(steps, localOnly, resolveStep) {
       throw error;
     const dispatched = batch.entry?.state === "Dispatching";
     if (batch.entry) batch.entry.state = dispatched ? "Unconfirmed" : "Skipped";
+    if (
+      !localOnly &&
+      !resolveStep &&
+      !dispatched &&
+      error.code === "APP_NOT_FOUND" &&
+      !batch.inputs.length &&
+      !recovery.missingApp
+    ) {
+      recovery.missingApp = true;
+      if (batch.entry) batch.entry.state = "App not found";
+      return "No matching installed application. Nothing ran in this batch. If the user requested a website, use visit with its public HTTPS homepage. Otherwise ask which app they meant. Do not retry the same launch.";
+    }
     if (localOnly || resolveStep || !error.beforeInput || dispatched)
       throw error;
     disarm();
@@ -1071,11 +1084,20 @@ async function execute(steps, localOnly, resolveStep, batch) {
     if (
       adaptive &&
       !usesPointer(s) &&
-      ["click", "type", "press", "open", "launch", "wait"].includes(a)
+      [
+        "click",
+        "drag",
+        "type",
+        "press",
+        "open",
+        "launch",
+        "visit",
+        "wait",
+      ].includes(a)
     )
       trackPointer = false;
     if (token !== epoch) throw Error("Cancelled");
-    const pointerInput = a.includes("click") || a === "scroll";
+    const pointerInput = a.includes("click") || a === "scroll" || a === "drag";
     // Bind input to the window present BEFORE the approval panel opens.
     if (
       !localOnly &&
@@ -1109,7 +1131,9 @@ async function execute(steps, localOnly, resolveStep, batch) {
         throw beforeInput("The target window changed before input.");
     };
 
-    if (!["label", "line", "box", "open", "launch", "record"].includes(a))
+    if (
+      !["label", "line", "box", "open", "launch", "visit", "record"].includes(a)
+    )
       await check();
     status(tr(a.replaceAll("_", " ") + "…"));
     // Approval may move the pointer. Preserve the original destination for
@@ -1121,6 +1145,22 @@ async function execute(steps, localOnly, resolveStep, batch) {
       if (!(x >= 0 && y >= 0 && x < 1000 && y < 1000))
         throw Error("Pointer outside the primary display.");
       s = { ...s, x, y };
+    }
+    if (a === "visit") {
+      const explicit = localOnly || webCommand(spoken(goal))?.text === s.text;
+      if (resolveStep || !explicit) {
+        if (!(await guard.approve({ step: s, signal })))
+          throw Error("Action cancelled");
+        await delay(85);
+        await checkFocus(true);
+      }
+      dispatch();
+      await openWebsite(cua, s.text, signal, (url) => shell.openExternal(url));
+      if (localOnly) return "Website requested · " + new URL(s.text).hostname;
+      // The same window can now contain a completely different tab.
+      // No action from this frame may spill into it, even with the same HWND.
+      await delay(550, undefined, { signal });
+      return guard.websiteRequested();
     }
     if (a === "cua" || a === "launch") {
       const review = async (text) => {
@@ -1242,7 +1282,24 @@ async function execute(steps, localOnly, resolveStep, batch) {
                   Math.round((bounds.height * s.y) / 1000),
                 ),
             };
-      if (visibility.park(target)) {
+      if (
+        visibility.park(target) ||
+        (a === "drag" &&
+          visibility.park({
+            x:
+              bounds.x +
+              Math.min(
+                bounds.width - 1,
+                Math.round((bounds.width * s.toX) / 1000),
+              ),
+            y:
+              bounds.y +
+              Math.min(
+                bounds.height - 1,
+                Math.round((bounds.height * s.toY) / 1000),
+              ),
+          }))
+      ) {
         await delay(35);
         await check();
       }
@@ -1251,7 +1308,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
       if (pointerInput && !background) trackPointer = true;
       await checkFocus();
       if (before.keyboard) await guard.checkKeyboard(before, s, checkFocus);
-      if (!localOnly && a.includes("click")) {
+      if (!localOnly && (a.includes("click") || a === "drag")) {
         await guard.recheck(before, s, { check: checkFocus });
         await checkFocus();
       }
@@ -1373,7 +1430,10 @@ function connect() {
     speaker:
       config.speakReplies !== false &&
       ["api", "gemini", "routerlive"].includes(mode)
-        ? (data) => ui("speaker", data)
+        ? (data) => {
+            // Live audio can arrive before finish() corrects an unverified claim.
+            if (!data || !guard.resultPending) ui("speaker", data);
+          }
         : undefined,
     preferences: [
       guide,
@@ -1425,8 +1485,9 @@ function connect() {
         ui("busy", true);
         watchEscape();
       }
-      if (streaming) replies.preview(text);
-      else status(text);
+      if (streaming) {
+        if (!guard.resultPending) replies.preview(text);
+      } else status(text);
     },
     frame: async (background = false) => {
       const token = epoch;
@@ -1756,7 +1817,7 @@ async function submit(event, input) {
     command === undefined
       ? shortcuts.match(input, config.language)
       : { action: "numbers", command };
-  if (!step) {
+  if (!step && !configured()) {
     const match =
       /^(?:ouvre|lance|open|launch|start)\s+([\p{L}\p{N}][\p{L}\p{N} .()+&_-]{0,95})$/iu.exec(
         input.trim(),
@@ -1795,7 +1856,7 @@ async function submit(event, input) {
     if (command === undefined || !compositor)
       await release(
         false,
-        !["open", "launch", "label"].includes(step?.action),
+        !["open", "launch", "visit", "label"].includes(step?.action),
         saved,
       );
     if (token !== epoch) return;
@@ -1807,7 +1868,7 @@ async function submit(event, input) {
       const result = await runWorkflow(input, false);
       if (token === epoch && !signal.aborted) finish(result);
     } else if (step) {
-      if (!["label", "open", "launch", "record"].includes(step.action))
+      if (!["label", "open", "launch", "visit", "record"].includes(step.action))
         await delay(35);
       if (token !== epoch) return;
       const result =

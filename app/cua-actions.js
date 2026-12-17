@@ -78,6 +78,27 @@ function makeInput(step, position, size, platform = process.platform) {
     throw Error("Pointer outside the primary display.");
   args.x = Math.min(size.width - 1, Math.round(position.x * size.width));
   args.y = Math.min(size.height - 1, Math.round(position.y * size.height));
+  if (a === "drag") {
+    const to_x = Math.min(
+        size.width - 1,
+        Math.round((step.toX * size.width) / 1000),
+      ),
+      to_y = Math.min(
+        size.height - 1,
+        Math.round((step.toY * size.height) / 1000),
+      );
+    if (
+      ![step.toX, step.toY].every(
+        (n) => Number.isFinite(n) && n >= 0 && n <= 1000,
+      ) ||
+      (args.x === to_x && args.y === to_y)
+    )
+      throw Error("Invalid drag destination");
+    return [
+      "drag",
+      { scope: "desktop", from_x: args.x, from_y: args.y, to_x, to_y },
+    ];
+  }
   if (a === "scroll")
     return [
       "scroll",
@@ -150,7 +171,14 @@ async function buttonInput(cua, step, item, signal) {
   ];
 }
 async function nativeStep(cua, step, last, bounds, signal, check, item) {
-  await cua.connect();
+  const tools = await cua.connect();
+  if (
+    step.action === "drag" &&
+    !["scope", "from_x", "from_y", "to_x", "to_y"].every(
+      (key) => tools.get("drag")?.inputSchema?.properties?.[key],
+    )
+  )
+    throw Error("Desktop drag unavailable on this driver.");
   await cua.cursor();
   const button = await buttonInput(cua, step, item, signal);
   const size =
@@ -285,7 +313,10 @@ async function launch(
     }
   }
   if (!aliases)
-    throw Error("No exact app match. Browse apps to choose an installed app.");
+    throw Object.assign(
+      Error("No exact app match. Use the full app name or a website address."),
+      { code: "APP_NOT_FOUND" },
+    );
   // Only built-in aliases may use the driver's name lookup. Never pass a
   // model-supplied path, URL, shell fragment or argument list to launch_app.
   const win = process.platform === "win32";

@@ -100,10 +100,14 @@ async function test() {
     await w.loadURL(
       "data:text/html," +
         encodeURIComponent(
-          '<style>body{margin:0;display:grid;place-items:center;height:100vh;background:#f8e5d6}button{width:280px;height:120px;background:#30202e;border-radius:20px;color:white;font:18px system-ui}input{position:absolute;top:24px}</style><input autofocus aria-label="Test input"><button onclick="document.title=String(++clicks)">OpenDive test</button><script>window.clicks=0</script>',
+          '<style>body{margin:0;display:grid;place-items:center;height:100vh;background:#f8e5d6}button{width:280px;height:120px;background:#30202e;border-radius:20px;color:white;font:18px system-ui}input{position:absolute;top:24px}</style><input autofocus aria-label="Test input"><button onclick="document.title=String(++clicks)">OpenDive test</button><script>window.clicks=0;let start;onmousedown=e=>start=e.clientX;onmouseup=e=>{if(e.clientX-start>65)document.title="dragged"}</script>',
         ),
     );
     w.on("page-title-updated", (_, title) => {
+      if (title === "dragged") {
+        process.send({ dragged: true });
+        return;
+      }
       if (!Number(title)) return;
       w.setAlwaysOnTop(false);
       win.focus(destination);
@@ -228,6 +232,29 @@ async function test() {
             "Test window unavailable",
           );
         await check();
+        if (!button && process.env.GITHUB_ACTIONS === "true") {
+          const gesture = {
+            action: "drag",
+            x: 500 - (50 * 1000) / bounds.width,
+            y: 500 + (100 * 1000) / bounds.height,
+            toX: 500 + (50 * 1000) / bounds.width,
+            toY: 500 + (100 * 1000) / bounds.height,
+          };
+          const delivered = once(target, "message", {
+            signal: AbortSignal.timeout(6000),
+          });
+          await nativeStep(
+            cua,
+            gesture,
+            null,
+            bounds,
+            AbortSignal.timeout(5000),
+            check,
+          );
+          assert.equal((await delivered)[0].dragged, true);
+          await check();
+          console.log("Native desktop drag reached the child window.");
+        }
         const access = platformAccess();
         if (button && process.env.GITHUB_ACTIONS === "true") {
           // Keep diagnostics scoped to the hosted fixture. Never print a

@@ -9,6 +9,16 @@ OpenDive includes [Cua Driver 0.76.3](https://github.com/trycua/cua/releases/tag
 3. If an app name is ambiguous, **Settings → Preferences → Apps & tools → Applications** lets you find it manually. The overview checks the driver connection and loads no installed app list.
 4. Type `scroll down` with the pointer over a long page. Use **Stop** in the bar or tray to interrupt an action. Completed actions stay in effect.
 
+## Websites and installed apps
+
+A connected model decides whether a name refers to a website or an installed app. When no exact installed application is found and no input was sent, OpenDive can return that observation to the model so it can reconsider. On Windows, Cua Driver 0.76.3 accepts a URL-only `launch_app` call through its `urls` field. On macOS and Linux the system HTTPS handler opens web links. Native launches and input stay with Cua Driver.
+
+A browser may reuse its current window. OpenDive treats a website request as a screen change even if the window ID stays the same. Remaining actions based on the previous tab are skipped. The model receives a fresh image and should wait if loading is incomplete. An accepted launch alone does not establish that a website loaded.
+
+## Editing in an application
+
+The model can use a native `drag` for direct manipulation. OpenDive checks the start and end against the observed screen and maps both to display pixels. The driver performs the gesture. The model still needs to check whether the visible change matches the request. Labels, lines and boxes drawn by OpenDive are temporary overlays.
+
 ## How requests reach the desktop
 
 ```mermaid

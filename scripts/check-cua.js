@@ -37,6 +37,7 @@ async function test() {
     "list_windows",
     "launch_app",
     "click",
+    "drag",
     "press_key",
     "type_text",
     "get_screen_size",
@@ -48,6 +49,11 @@ async function test() {
     "check_permissions",
   ])
     assert(tools.has(name), "Missing " + name);
+  for (const key of ["scope", "from_x", "from_y", "to_x", "to_y"])
+    assert(
+      tools.get("drag").inputSchema.properties[key],
+      "Missing drag parameter " + key,
+    );
   console.log("Checking permissions");
   await client.call("check_permissions");
   console.log("Checking cursor");

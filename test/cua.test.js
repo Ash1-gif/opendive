@@ -401,3 +401,54 @@ test("a mismatched desktop aspect ratio blocks pointer input", async () => {
     /display changed/,
   );
 });
+
+test("native drag works in either direction and validates both endpoints before dispatch", async () => {
+  const step = { action: "drag", x: 900, y: 25, toX: 0, toY: 1000 };
+  assert.deepEqual(validate([step]), [step]);
+  const props = Object.fromEntries(
+    ["scope", "from_x", "from_y", "to_x", "to_y"].map((k) => [k, {}]),
+  );
+  const calls = [];
+  const cua = {
+    connect: async () =>
+      new Map([["drag", { inputSchema: { properties: props } }]]),
+    cursor: async () => {},
+    call: async (name, args) => {
+      if (name === "get_screen_size") return { width: 3840, height: 2160 };
+      calls.push([name, args]);
+    },
+  };
+  const send = () =>
+    nativeStep(
+      cua,
+      step,
+      null,
+      { width: 1920, height: 1080 },
+      new AbortController().signal,
+      async () => calls.push("checked"),
+    );
+  await send();
+  assert.deepEqual(calls, [
+    "checked",
+    [
+      "drag",
+      { scope: "desktop", from_x: 3456, from_y: 54, to_x: 0, to_y: 2159 },
+    ],
+  ]);
+  delete props.scope;
+  await assert.rejects(send, /unavailable/);
+  assert.equal(calls.length, 2);
+  for (const wrong of [
+    { toX: NaN },
+    { y: null },
+    { toY: 1001 },
+    { x: -1 },
+    { toX: 900, toY: 25 },
+    { toX: "15" },
+  ])
+    assert.throws(() => validate([{ ...step, ...wrong }]));
+  const { Recovery } = require("../app/tasks");
+  const r = new Recovery();
+  r.protect([step]);
+  assert.throws(() => r.assertFresh({ ...step, toX: 40 }), /already sent/);
+});

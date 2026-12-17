@@ -807,3 +807,36 @@ test("a second focus switch stops observation", async () => {
   );
   assert.equal(focus, 3);
 });
+
+test("opening a new tab in the same window invalidates every pending target until observed", async () => {
+  const { guard } = setup();
+  guard.active = () => 42;
+  await guard.observe("old");
+  guard.cached = { at: performance.now(), frame: "old", focus: 42 };
+  assert.match(guard.websiteRequested(), /Check the new screen/);
+  assert.equal(guard.takeFrame(), null);
+  assert.equal(guard.observation, null);
+  await assert.rejects(guard.before(click, noop), /Waiting for a new screen/);
+  await guard.observe("updated");
+  assert.equal(guard.awaitingScreen, false);
+});
+
+test("a drag needs approval and an observed effect before announcing success", async () => {
+  const drag = { action: "drag", x: 250, y: 200, toX: 750, toY: 700 };
+  for (const mode of ["clicks", "all", "never"]) {
+    const { guard, events } = setup({ reviewMode: () => mode });
+    await guard.observe("before");
+    const proposal = await guard.before(drag, noop, { nativeInput: true });
+    assert.equal(events.includes("ask"), mode !== "never");
+    await guard.recheck(proposal, drag, { check: noop });
+    assert.match(await guard.after(drag, false), /No visible change/);
+    assert.equal(guard.resultPending, true);
+    await guard.observe("before");
+    await assert.rejects(
+      guard.before(drag, noop, { nativeInput: true }),
+      /no visible effect/,
+    );
+    guard.reset();
+    assert.equal(guard.resultPending, false);
+  }
+});

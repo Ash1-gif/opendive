@@ -109,6 +109,10 @@ function google(key, model, preferences, voiceName) {
             }
           : {}),
         calls: e.toolCall?.functionCalls,
+        intermediate:
+          content?.turnComplete && content.interactionStatus === "IN_PROGRESS",
+        completed:
+          content?.turnComplete && content.interactionStatus === "COMPLETED",
         done:
           content?.turnComplete && content.interactionStatus !== "IN_PROGRESS",
         error: !!e.error,

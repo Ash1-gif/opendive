@@ -15,18 +15,21 @@ function preview(steps) {
             "% down"
           : "";
       const detail =
-        s.action === "type"
-          ? " · " + [...s.text].length + " characters"
-          : s.action === "scroll"
-            ? s.dy < 0
-              ? " up"
-              : " down"
-            : ["open", "launch", "press"].includes(s.action)
-              ? " · " + s.text.replace(/[^\p{L}\p{N} .+-]/gu, " ").slice(0, 70)
-              : s.action === "cua"
-                ? " · " + toolName(s)
-                : "";
-      return i + 1 + ". " + s.action.replaceAll("_", " ") + detail + at;
+        s.action === "drag"
+          ? " to " + s.toX / 10 + "%, " + s.toY / 10 + "%"
+          : s.action === "type"
+            ? " · " + [...s.text].length + " characters"
+            : s.action === "scroll"
+              ? s.dy < 0
+                ? " up"
+                : " down"
+              : ["open", "launch", "visit", "press"].includes(s.action)
+                ? " · " +
+                  s.text.replace(/[^\p{L}\p{N} .+-]/gu, " ").slice(0, 70)
+                : s.action === "cua"
+                  ? " · " + toolName(s)
+                  : "";
+      return i + 1 + ". " + s.action.replaceAll("_", " ") + at + detail;
     }),
   ].join("\n");
 }
@@ -37,6 +40,31 @@ function toolName(step) {
   } catch {
     return "native tool";
   }
+}
+// Never persist the raw provider or driver message. It can contain a
+// transcript, a local path or the subject of a request.
+function stopReason(message) {
+  if (!message) return "Cancelled";
+  if (
+    /^(?:Unsupported app|No exact app match|Use an installed app name|Use a website homepage|Multiple matches)/i.test(
+      message,
+    )
+  )
+    return "Stopped · Destination";
+  if (/^Cua Driver/i.test(message)) return "Stopped · Driver";
+  if (
+    /^(?:Paused|The active window|The target|Waiting for a foreground|Focus the intended)/i.test(
+      message,
+    )
+  )
+    return "Stopped · Input check";
+  if (
+    /^(?:Google |Gemini Live|OpenRouter|ChatGPT|OpenAI|Connection)/i.test(
+      message,
+    )
+  )
+    return "Stopped · Provider";
+  return "Stopped";
 }
 class Journal {
   entries = [];
@@ -146,11 +174,13 @@ class Recovery {
       ...steps.filter(
         (s) =>
           s.action.includes("click") ||
+          s.action === "drag" ||
           [
             "type",
             "press",
             "cua",
             "launch",
+            "visit",
             "open",
             "record",
             "copy_region",
@@ -163,7 +193,7 @@ class Recovery {
       this.protectedSteps.some(
         (s) =>
           s.action === step.action &&
-          (s.action.includes("click")
+          (s.action.includes("click") || s.action === "drag"
             ? step.x == null ||
               s.x == null ||
               Math.hypot(step.x - s.x, step.y - s.y) < 5
@@ -212,6 +242,7 @@ async function sameForeground(active, expected, signal, sleep = delay) {
 module.exports = {
   beforeInput,
   Journal,
+  stopReason,
   Recovery,
   preview,
   revise,

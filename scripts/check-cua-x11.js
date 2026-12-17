@@ -27,7 +27,7 @@ async function exercise() {
     await win.loadURL(
       "data:text/html," +
         encodeURIComponent(
-          '<body style="margin:0;display:grid;place-items:center;height:100vh"><button style="width:240px;height:80px" onclick="this.textContent=String(++clicks)">Test</button><script>window.clicks=0</script>',
+          '<body style="margin:0;display:grid;place-items:center;height:100vh"><button style="width:240px;height:80px" onclick="this.textContent=String(++clicks)">Test</button><script>window.clicks=0;window.drags=0;let start;onmousedown=e=>start=e.clientX;onmouseup=e=>{if(e.clientX-start>65)window.drags++}</script>',
         ),
     );
     await painted;
@@ -76,6 +76,17 @@ async function exercise() {
     assert.equal(await win.webContents.executeJavaScript("window.clicks"), 1);
     assert.equal(reads, 3);
     console.log("One guarded Cua click received on X11.");
+    await nativeStep(
+      cua,
+      { action: "drag", x: 300, y: 700, toX: 700, toY: 700 },
+      null,
+      bounds,
+      guard.signal,
+      check,
+    );
+    await wait(300);
+    assert.equal(await win.webContents.executeJavaScript("window.drags"), 1);
+    console.log("Native desktop drag received on X11.");
   } finally {
     await cua.close();
   }

@@ -1044,3 +1044,125 @@ for (const provider of ["gemini", "routerlive"])
       assert.equal(cancelled(), 1);
     },
   );
+
+test("French Excalidraw voice request opens one website and completes after an intermediate tool turn", async (t) => {
+  const { bot, actions, answers, errors } = setup(t, "gemini", {
+    speaker() {},
+  });
+  const ws = await start(bot);
+  bot.audio(Buffer.alloc(640));
+  await flush();
+  ws.message({
+    serverContent: { inputTranscription: { text: "Ouvre Excalidraw." } },
+  });
+  const open = {
+    id: "visit1",
+    name: "desktop",
+    args: {
+      steps: [{ action: "visit", text: "https://excalidraw.com/" }],
+    },
+  };
+  ws.message({
+    toolCall: { functionCalls: [open, { ...open, id: "visit2" }] },
+  });
+  ws.message({
+    serverContent: { turnComplete: true, interactionStatus: "IN_PROGRESS" },
+  });
+  await flush();
+  assert.deepEqual(actions, [
+    [{ action: "visit", text: "https://excalidraw.com/" }],
+  ]);
+  const results = ws.sent.at(-1).toolResponse.functionResponses;
+  assert.equal(results.length, 2);
+  assert.match(results[1].response.output, /Skipped/);
+  assert.equal(answers.length, 0);
+  ws.message({
+    serverContent: {
+      outputTranscription: { text: "C’est ouvert." },
+      turnComplete: true,
+      interactionStatus: "COMPLETED",
+    },
+  });
+  assert.deepEqual(answers, ["C’est ouvert."]);
+  assert.equal(bot.turn, null);
+  assert.equal(ws.readyState, 1);
+  assert.deepEqual(errors, []);
+});
+test("a website visit cannot carry an old click into a fresh tab, and Gemini gets a new image before the next request", async (t) => {
+  let current = blue;
+  const { bot, actions, answers } = setup(t, "gemini", {
+    frame: async () => current,
+    speaker() {},
+  });
+  const ws = await start(bot);
+  await bot.ask("Ouvre Excalidraw puis indique la couleur");
+  current = red;
+  ws.message({
+    toolCall: {
+      functionCalls: [
+        {
+          ...call,
+          args: { steps: [{ action: "launch", text: "excalidraw.com" }] },
+        },
+        {
+          ...call,
+          id: "two",
+          args: { steps: [{ action: "click", x: 300, y: 250 }] },
+        },
+      ],
+    },
+  });
+  await flush();
+  assert.deepEqual(actions, [
+    [{ action: "visit", text: "https://excalidraw.com/" }],
+  ]);
+  assert.equal(
+    ws.sent.at(-1).toolResponse.functionResponses.at(-1).parts[0].inlineData
+      .data,
+    "cmVk",
+  );
+  ws.message({
+    serverContent: {
+      outputTranscription: { text: "Rouge." },
+      turnComplete: true,
+    },
+  });
+  assert.deepEqual(answers, ["Rouge."]);
+  assert.equal(bot.turn, null);
+});
+test("invalid destination receives one correction opportunity and never drops the live socket or runs an earlier action", async (t) => {
+  const { bot, actions, answers, errors } = setup(t);
+  const ws = await start(bot);
+  await bot.ask("open that site");
+  for (let i = 0; i < 2; i++) {
+    ws.message({
+      toolCall: {
+        functionCalls: [
+          { ...call, id: "click" + i },
+          {
+            ...call,
+            id: "web" + i,
+            args: { steps: [{ action: "visit", text: "file:///private" }] },
+          },
+        ],
+      },
+    });
+    await flush();
+    const output = JSON.stringify(ws.sent.at(-1).toolResponse);
+    assert.match(output, /No actions ran/);
+    assert.doesNotMatch(output, /private/);
+  }
+  assert.equal(bot.turn, null);
+  assert.match(answers[0], /destination/);
+  assert.equal(ws.readyState, 1);
+  assert.deepEqual(actions, []);
+  assert.deepEqual(errors, []);
+  await bot.ask("What color?");
+  ws.message({
+    serverContent: {
+      outputTranscription: { text: "Blue." },
+      turnComplete: true,
+    },
+  });
+  assert.equal(answers.at(-1), "Blue.");
+});

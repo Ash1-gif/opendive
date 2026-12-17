@@ -15,6 +15,12 @@ open downloads
 
 In standard mode, [Cua Driver](cua-driver.md) handles every app launch, keystroke, click and scroll, including actions proposed by a model. OpenDive handles labels, screenshots and folder shortcuts. See [niri and Sway](linux.md#niri-and-sway) for the separate, limited command mode.
 
+## Open a website
+
+Use `visit https://example.org/` to request a specific HTTPS homepage in your default browser. Opening the page requires network access. With a model connected, ambiguous names go to the model. There is no directory of website names.
+
+A model may request another public HTTPS homepage. Check the hostname in the approval prompt. The website action rejects credentials, ports, addresses with paths or query strings, and local file links. To work on a private shared drawing, open it yourself first and ask OpenDive to work in that tab.
+
 ## What runs locally?
 
 - **Typed commands.** OpenDive checks the whole phrase before asking a model. Matching commands run directly. For a strict offline test, use **Skip for now** with no provider configured. With a provider connected, a phrase that doesn't match can go to the model. Use **Stop** to end any live sharing session first.

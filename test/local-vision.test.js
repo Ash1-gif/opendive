@@ -170,7 +170,7 @@ test("closed LocalVision client ignores ask, audio, and repeated fail calls", as
 
 test("LocalVision gives the model one retry when OpenDive rejects its steps", async () => {
   const replies = [
-    { answer: "", steps: [{ action: "open", text: "YouTube" }] },
+    { answer: "", steps: [{ action: "open", text: "file:///tmp/fixture" }] },
     { answer: "", steps: [{ action: "open", text: "Safari" }] },
     { answer: "Opened", steps: [] },
   ];
@@ -195,7 +195,7 @@ test("LocalVision gives the model one retry when OpenDive rejects its steps", as
   assert.deepEqual(acted, [[{ action: "open", text: "browser" }]]);
   assert.match(
     prompts[1],
-    /rejected those steps before running them: Unsupported app/,
+    /rejected those steps before running them: Use an installed app name/,
   );
 });
 
@@ -213,7 +213,7 @@ test("LocalVision stops after a second rejected batch without acting", async () 
         message: {
           content: JSON.stringify({
             answer: "",
-            steps: [{ action: "open", text: "YouTube" }],
+            steps: [{ action: "open", text: "file:///tmp/fixture" }],
           }),
         },
       });
@@ -221,7 +221,7 @@ test("LocalVision stops after a second rejected batch without acting", async () 
   );
   await client.ask("open youtube");
   assert.deepEqual(acted, []);
-  assert.deepEqual(errors, ["Unsupported app"]);
+  assert.deepEqual(errors, ["Use an installed app name"]);
 });
 
 test("LocalVision keeps a cancelled turn silent and translates timeouts", async () => {
