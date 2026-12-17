@@ -144,6 +144,19 @@ async function typeWindowsText(text, driver, check, delay) {
 // Only local takeover checks may interrupt a Live turn without failing the session.
 class InputPause extends Error {}
 
+// Invalidate the current turn before the provider sees the rejection. Each
+// adapter already discards late results after interrupt(). A superseded
+// request must never cancel the next one, even if its approval closes late.
+async function guardInput(signal, work, pause) {
+  signal.throwIfAborted();
+  try {
+    return await work();
+  } catch (error) {
+    if (error instanceof InputPause && !signal.aborted) pause(error.message);
+    throw error;
+  }
+}
+
 // Windows fires on key down. Only keys held at the first sample may
 // remain down, and each loses its exception as soon as it's released.
 async function waitForRelease(
@@ -176,6 +189,13 @@ async function waitForRelease(
       throw new InputPause("Paused · Keyboard input detected");
     if (!down.length) return;
     remaining = new Set(down);
+    // Windows exposes the same physical key twice. Its aggregate VK may
+    // disappear for one poll while a side-specific VK is still held.
+    // Never re-admit a released side or Enter.
+    for (const vk of down) {
+      if (vk >= 0xa0 && vk <= 0xa5)
+        remaining.add(16 + Math.floor((vk - 0xa0) / 2));
+    }
     await delay(12);
   }
 }
@@ -228,6 +248,7 @@ function pauseReason(moved, driver, bar, waiting = false) {
 
 module.exports = {
   InputPause,
+  guardInput,
   usesPointer,
   releaseWindowsBar,
   releaseReason,

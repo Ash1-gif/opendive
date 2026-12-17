@@ -484,3 +484,73 @@ test("lone Windows modifiers may lift during thought but never pass through disp
   });
   await assert.rejects(sample([ctrl]).run(), /Release/);
 });
+
+test("Ctrl+Shift+Enter accepts every release order, including aggregate VK jitter, once", async () => {
+  for (const ctrl of [0xa2, 0xa3])
+    for (const shift of [0xa0, 0xa1]) {
+      const groups = [[13], [17, ctrl], [16, shift]];
+      for (const first of groups)
+        for (const second of groups) {
+          if (first === second) continue;
+          const third = groups.find((g) => g !== first && g !== second);
+          const samples = [
+            groups.flat(),
+            [13, ctrl, shift],
+            groups.flat(),
+            [...second, ...third],
+            third,
+            [],
+          ];
+          const keys = approvalKeys(samples);
+          await keys.run();
+          assert.equal(keys.elapsed(), 60);
+        }
+      await assert.rejects(
+        approvalKeys([groups.flat(), [ctrl, shift], [13, ctrl, shift]]).run(),
+        /Keyboard/,
+      );
+      await assert.rejects(
+        approvalKeys([
+          groups.flat(),
+          [ctrl, shift],
+          [ctrl, shift, shift ^ 1],
+        ]).run(),
+        /Keyboard/,
+      );
+    }
+});
+test("an obsolete input pause and unrelated failures cannot interrupt another request", async () => {
+  const { InputPause, guardInput } = require("../app/input-guard");
+  const controller = new AbortController();
+  let pauses = 0;
+  const pause = () => pauses++;
+  const fail = () => {
+    throw new InputPause("Paused · Keyboard input detected");
+  };
+  await assert.rejects(guardInput(controller.signal, fail, pause), InputPause);
+  await assert.rejects(
+    guardInput(
+      controller.signal,
+      () => {
+        throw Error("transport");
+      },
+      pause,
+    ),
+    /transport/,
+  );
+  await assert.rejects(
+    guardInput(
+      controller.signal,
+      () => {
+        controller.abort();
+        fail();
+      },
+      pause,
+    ),
+    InputPause,
+  );
+  await assert.rejects(guardInput(controller.signal, fail, pause), {
+    name: "AbortError",
+  });
+  assert.equal(pauses, 1);
+});

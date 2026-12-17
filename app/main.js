@@ -102,6 +102,7 @@ const {
   releaseWindowsBar,
   releaseReason,
   InputPause,
+  guardInput,
   pauseReason,
 } = require("./input-guard");
 const { language, translate } = require("./i18n");
@@ -871,6 +872,12 @@ function disarm() {
   monitor = null;
   pointerAtWait = null;
 }
+function pauseTask(reason) {
+  endTask(stopReason(reason));
+  if (live) live.interrupt();
+  else cancel();
+  finish(tr(reason));
+}
 function arm() {
   disarm();
   const moved = watchMovement(config.pointerMode);
@@ -902,11 +909,7 @@ function arm() {
         // No desktop action can pass check() while the bar owns focus.
         return;
       }
-      if (reason) {
-        endTask(stopReason(reason));
-        live?.interrupt();
-        finish(tr(reason));
-      }
+      if (reason) pauseTask(reason);
     },
     driver.hypr ? 140 : 45,
   ));
@@ -993,7 +996,14 @@ async function act(steps, localOnly = false) {
 }
 // A workflow resolves names as the desktop changes. Keep ownership of the
 // desktop and the expected pointer for the entire sequence, including waits.
-async function runBatch(steps, localOnly, resolveStep) {
+function runBatch(steps, localOnly, resolveStep) {
+  return guardInput(
+    guard.signal,
+    () => dispatchBatch(steps, localOnly, resolveStep),
+    pauseTask,
+  );
+}
+async function dispatchBatch(steps, localOnly, resolveStep) {
   if (executing === epoch || reviewing())
     throw Error("Paused · Another action is pending.");
   ensureTask(localOnly ? "local" : provider());
@@ -1503,13 +1513,8 @@ function connect() {
     ]
       .filter(Boolean)
       .join("\n"),
-    cancel: (reason) => {
-      if (voice && journal.active)
-        endTask(
-          reason instanceof InputPause
-            ? stopReason(reason.message)
-            : "Interrupted",
-        );
+    cancel: () => {
+      if (voice && journal.active) endTask("Interrupted");
       cancel();
     },
     shortcuts,

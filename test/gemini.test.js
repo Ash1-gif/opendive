@@ -1211,15 +1211,23 @@ test("Gemini routes an advertised native call and returns its name and updated i
 });
 
 test("a local keyboard pause discards queued Live tools and accepts only a new spoken turn", async (t) => {
-  const { InputPause } = require("../app/input-guard");
+  const { InputPause, guardInput } = require("../app/input-guard");
   for (const provider of ["gemini", "routerlive"]) {
     const received = [];
     const { bot, errors, answers, cancelled } = setup(t, provider, {
-      act: ([step]) => {
-        received.push(step.action);
-        if (step.action === "type")
-          throw new InputPause("Paused · Keyboard input detected");
-      },
+      act: ([step]) =>
+        guardInput(
+          bot.turn.controller.signal,
+          () => {
+            received.push(step.action);
+            if (step.action === "type")
+              throw new InputPause("Paused · Keyboard input detected");
+          },
+          (reason) => {
+            bot.interrupt();
+            bot.done(reason);
+          },
+        ),
     });
     const first = await start(bot);
     bot.audio(Buffer.alloc(bot.rate / 25));
