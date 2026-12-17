@@ -13,6 +13,12 @@ OpenDive handles voice, screen capture, labels, folder shortcuts and approvals. 
 
 If the driver cannot perform an action, OpenDive reports the problem. It does not retry through a second input engine. The [experimental niri and Sway mode](../linux/) is a separate, local-only mode that uses `wlrctl` for scrolling.
 
+## How do I open a web app?
+
+Describe your goal to your connected model, or use `visit https://example.org/` for a specific homepage. Review the address if the model selects it. On Windows, Cua Driver sends the URL to the browser. On macOS and Linux, OpenDive opens the HTTPS link through the system handler.
+
+For a longer request, OpenDive discards any clicks or typing queued after a website change and gets a new screen before continuing. If the page needs a login, sign in yourself. Use **Settings → Preferences → Session activity** to check which action ran. A website request by itself cannot confirm that a page finished loading.
+
 ## What access does OpenDive need?
 
 | Desktop | What to check first |

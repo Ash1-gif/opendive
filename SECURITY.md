@@ -55,7 +55,9 @@ In standard mode, [Cua Driver](docs/cua-driver.md) is the only engine for app la
 
 **Speak replies** is on by default. Gemini Live, OpenRouter Live and OpenAI Realtime provide native audio. Other connections use an installed local voice by default. Selecting an optional cloud reader sends up to 3,000 characters of each final reply to Google or OpenAI for speech synthesis, even with a local model. This may include private screen content quoted in the reply. The reader receives no separate screenshot or microphone recording. Muting the microphone keeps the session open. Live screen updates and provider charges can continue until Stop. An explicit off setting is preserved. Anyone nearby can hear responses, including answers to typed requests. Disable playback in **Settings → Connection** before working with private information. Check your provider’s audio rates. The microphone meter uses the existing local audio stream.
 
-OpenDive stores only the latest keyboard check event in `keyboard-check.json` in the application data directory. It contains a timestamp and reason code. It excludes field values, screenshots, app names and typed text.
+The website action accepts HTTPS homepages. It rejects credentials, explicit ports, paths, query strings and fragments. Model-inferred destinations require approval even in Never ask mode. Check the destination before allowing it. The browser can still follow redirects and use existing signed-in sessions. Cua Driver handles the Windows URL request. The system HTTPS handler opens links on macOS and Linux.
+
+Session activity keeps short stop categories in memory. Raw provider messages, website addresses and transcripts are excluded from this history. OpenDive stores only the latest keyboard check event in `keyboard-check.json` in the application data directory. It contains a timestamp and reason code. It excludes field values, screenshots, app names and typed text.
 
 Replies support Markdown. Raw HTML is displayed as text, remote images are never loaded, and HTTP or HTTPS links require confirmation before they open in the default browser. Check the destination in the dialog.
 

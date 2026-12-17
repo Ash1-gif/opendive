@@ -78,6 +78,7 @@
     </div>
 <main id="main"><div class="wrap guide-body"><aside><nav aria-label="On this page">
 <a class="eyebrow" href="../">← All guides</a><a href="#how-does-a-command-reach-an-app">How does a command reach an app?</a>
+<a href="#how-do-i-open-a-web-app">How do I open a web app?</a>
 <a href="#what-access-does-opendive-need">What access does OpenDive need?</a>
 <a href="#how-can-i-see-the-ai-cursor">How can I see the AI cursor?</a>
 <a href="#can-i-preview-or-change-a-request">Can I preview or change a request?</a>
@@ -92,6 +93,9 @@
 </ul>
 <p>OpenDive handles voice, screen capture, labels, folder shortcuts and approvals. For example, <code>label Hello</code> tests the overlay. To test Cua Driver, use <code>open Firefox</code> if Firefox is installed. <strong>Settings → Preferences → Apps &amp; tools</strong> shows the driver connection. The app list and tool console are optional.</p>
 <p>If the driver cannot perform an action, OpenDive reports the problem. It does not retry through a second input engine. The <a href="../linux/">experimental niri and Sway mode</a> is a separate, local-only mode that uses <code>wlrctl</code> for scrolling.</p>
+<h2 id="how-do-i-open-a-web-app">How do I open a web app?</h2>
+<p>Describe your goal to your connected model, or use <code>visit https://example.org/</code> for a specific homepage. Review the address if the model selects it. On Windows, Cua Driver sends the URL to the browser. On macOS and Linux, OpenDive opens the HTTPS link through the system handler.</p>
+<p>For a longer request, OpenDive discards any clicks or typing queued after a website change and gets a new screen before continuing. If the page needs a login, sign in yourself. Use <strong>Settings → Preferences → Session activity</strong> to check which action ran. A website request by itself cannot confirm that a page finished loading.</p>
 <h2 id="what-access-does-opendive-need">What access does OpenDive need?</h2>
 <div class="table-frame" tabindex="0" role="region" aria-label="Desktop control and permissions"><table>
 <thead>

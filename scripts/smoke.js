@@ -224,7 +224,7 @@ app
         assert.equal(activity.entries[0].steps[0].state, "Sent");
         assert.doesNotMatch(JSON.stringify(activity), /excalidraw/i);
         console.log(
-          "French website command, simulation and redacted activity passed",
+          "Explicit website command, simulation and redacted activity passed",
         );
       } finally {
         shell.openExternal = open;
@@ -1273,6 +1273,11 @@ app
         .createFromBitmap(pixels, { width, height })
         .toDataURL();
     };
+    const drag = { action: "drag", x: 150, y: 500, toX: 850, toY: 500 };
+    assert(patchMatches(image(270), image(320), drag));
+    assert(!patchMatches(image(270), image(80), drag));
+    assert(!patchMatches(image(270), image(540), drag));
+    console.log("Both drag endpoints are checked independently");
     const field = { x: 0.4, y: 0.4, width: 0.2, height: 0.2 };
     const typing = { action: "type", text: "hello" };
     assert(patchMatches(image(0), image(80), typing, field));
