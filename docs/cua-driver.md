@@ -88,7 +88,15 @@ Under **Settings → Preferences**, use **Show agent cursor**, **Cursor theme** 
 
 In **Apps & tools → Advanced tools**, the list comes from the running driver's MCP catalog. Select a tool to inspect its schema. Try `check_permissions` with `{}` and review the request before running it. Results in this window stay separate from the model conversation. Tools can change files and applications. Avoid commands you do not understand.
 
-The model can discover tools and request an individual call. OpenDive asks for approval before execution and can return text from the result to the provider. Scripts, batched steps, raw executable launches, configuration changes and some other operations are reserved for manual use. A model can request an installed app by display name. OS permission checks still apply to every route.
+The model can discover tools and request an individual call. OpenDive asks for approval before execution and can return text from the result to the provider. Scripts, raw executable launches, configuration changes and some other operations are reserved for manual use. A model can request an installed app by display name. OS permission checks still apply to every route.
+
+## Native sequences
+
+When the installed driver advertises them, supported model connections can call `list_windows`, `get_window_state`, `verify_state` and `run_steps` directly. Other tools remain discoverable through the desktop function. The desktop function also handles normalized coordinates and local shortcuts.
+
+For predictable work in one window, the model can request up to 64 background steps. Sequence clicks require a control name or element token. Use the desktop action for normalized coordinates and drags. Inspect the target, input and checks before approving the whole list. Cua can wait for a named control and check the result after each change. OpenDive requests a final accessibility observation, preserves partial failures and waits for a new screen before further actions. A postcondition can fail after a click. Check the actual result before asking for another attempt.
+
+See [Cua's batch reference](https://cua.ai/docs/cua-driver/reference/mcp-tools/batch-recording-and-settings) and the [timing notes](latency.md). To exercise a successful sequence and a failed check on Windows, run `npm run driver` and then `node scripts/start.js scripts/check-native-batch.js --force-renderer-accessibility --disable-gpu`. The test targets only its own window.
 
 ## Platform notes
 

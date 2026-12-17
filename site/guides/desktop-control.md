@@ -13,6 +13,12 @@ OpenDive handles voice, screen capture, labels, folder shortcuts and approvals. 
 
 If the driver cannot perform an action, OpenDive reports the problem. It does not retry through a second input engine. The [experimental niri and Sway mode](../linux/) is a separate, local-only mode that uses `wlrctl` for scrolling.
 
+## Can OpenDive complete several actions at once?
+
+For predictable steps in one window, a model can request a native Cua sequence. Review the full list before allowing it. A failed check stops the sequence. Earlier clicks may already have taken effect. OpenDive asks for an updated screen before continuing.
+
+In **Settings → Preferences**, keep the default review mode for sensitive work. **Ask for consequential actions** reduces prompts using control names and the kind of input. It can miss risks. With **Voice approval** enabled, local Whisper can recognize a short answer to some prompts during a voice session. Native sequences still require a button or shortcut.
+
 ## How do I open a web app?
 
 Describe your goal to your connected model, or use `visit https://example.org/` for a specific homepage. Review the address if the model selects it. On Windows, Cua Driver sends the URL to the browser. On macOS and Linux, OpenDive opens the HTTPS link through the system handler.
