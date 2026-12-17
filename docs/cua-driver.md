@@ -62,6 +62,8 @@ OpenDive starts the screen capture and local accessibility read together. If the
 
 On macOS 14 and later, screen observations use ScreenCaptureKit in the OpenDive process and exclude its own windows. The bar can remain visible during repeated observations. On other desktops where window exclusion is unavailable, OpenDive parks the bar for the duration of a request and restores it afterwards. Stop remains available through the tray. Desktop input still requires a valid foreground target.
 
+On macOS, the floating command window gives keyboard focus back to the previously active application while remaining visible. If the intended application cannot regain focus, OpenDive pauses desktop input and keeps the bar available.
+
 For a reviewed `get_window_state` request without screenshots, OpenDive can compare against the previous complete snapshot for the same process, window, options and task. It uses an explicit snapshot ID when the driver supports `since`. Pre-click checks still read fresh controls. A smaller reply does not authorize an action.
 
 A temporary foreground change can occur while an approval closes. OpenDive waits briefly for the original window without bringing another app forward. If an animation changes pixels near a verified button, the Windows check compares the button itself, its border and identity again. A new button at the old coordinates is not enough.
@@ -122,6 +124,8 @@ The staging script downloads the official archive for the target platform and ve
 On macOS, the staging script also compiles the ScreenCaptureKit bridge using the Xcode command line tools and a macOS 14 or newer SDK. The bridge is included in the packaged application and uses OpenDive's existing screen capture permission.
 
 The Windows packaging workflow also runs `node scripts/start.js scripts/check-windows-focus.js`. Run it on an isolated interactive Windows desktop. It sends real clicks to a test button in a separate process and checks that the destination takes focus and the button receives exactly one click per case. The test uses simulated approval and screen frames. It does not exercise a live model or an elevated application.
+
+On macOS, `node scripts/start.js scripts/check-macos-focus.js` uses an isolated foreground window in a separate process and the real command bar. It checks that two local requests return focus to the same destination without hiding the bar.
 
 If GitHub's hosted Windows ARM64 session cannot bring the test window forward, the workflow reports a warning. In that case it checks refusal before desktop dispatch and requires exactly one background click on the test process. A successful background check leaves foreground transfer unverified on that runner.
 

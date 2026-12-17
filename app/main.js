@@ -744,6 +744,9 @@ async function show() {
     }
   }
   bar.show();
+  // The command bar is an activating floating window on macOS. A tray or
+  // shortcut invocation explicitly requests keyboard focus.
+  if (mac) app.focus({ steal: true });
   bar.focus();
   ui("focus");
   if (waylandOnly && previous?.error) status(tr(previous.error.message));
@@ -862,8 +865,8 @@ async function release(forVoice = false, needsTarget = true, workflow = false) {
   }
   const target = previous;
   const token = epoch;
-  // A macOS panel can keep key-window focus after blur. Activate the known
-  // application and verify the handoff before permitting any desktop input.
+  // Activate the known application and verify the handoff before permitting
+  // any desktop input. The floating command window stays on screen.
   await releaseMacBar(bar, driver, target, guard.signal);
   if (token !== epoch || bar.isDestroyed()) return;
   if (target) await sameForeground(() => driver.active(), target, guard.signal);
@@ -2440,7 +2443,7 @@ else
     bar = windowFor("bar", {
       ...compact,
       skipTaskbar: process.platform !== "win32" || config.barInTaskbar !== true,
-      ...(mac ? { type: "panel" } : type),
+      ...type,
     });
     visibility = new Visibility(
       bar,
