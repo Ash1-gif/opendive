@@ -300,7 +300,7 @@ ${nav}
 <a href="${rel}guides/">Guides</a>
 <a href="${rel}privacy/${fr ? "#fr" : ""}">${fr ? "Confidentialité" : "Privacy"}</a>
 ${fr ? '<a lang="en" href="../">English</a>' : '<a lang="fr" href="' + rel + 'fr/">Français</a>'}
-<a href="${repo}">GitHub ↗</a></footer>
+<a href="${repo}">${fr ? "Donner une étoile sur GitHub" : "Star on GitHub"} ↗</a></footer>
 </body>
 </html>
 `;
