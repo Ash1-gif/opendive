@@ -36,6 +36,7 @@
 <link rel="stylesheet" href="../navigation.css">
 <link rel="stylesheet" href="../guides.css">
 <link rel="stylesheet" href="../stage.css?v=2">
+<link rel="stylesheet" href="../performance.css">
 <link rel="stylesheet" href="../players.css">
 <script defer src="../navigation.js"></script>
 <script defer src="../site.js?v=6"></script>
@@ -74,7 +75,7 @@
         <nav aria-label="Navigation principale">
           <a data-section="demo" href="#demo">Démos</a
           ><a data-section="setup" href="../download/">Télécharger</a
-          ><a data-section="latency" href="#latency">Usage</a
+          ><a data-section="latency" href="#latency">Vitesse</a
           ><a data-section="questions" href="#questions">FAQ</a
           ><a data-section="blog" href="../inside-opendive/">Blog</a>
         </nav>
@@ -208,10 +209,33 @@
     </div>
   </div>
 </section>
-<section class="wrap split" id="latency">
+<section class="wrap split">
   <div><div class="eyebrow">Fonctionnement</div><h2>Du texte <em>à l’action.</em></h2></div>
   <div><p>En mode standard, seul Cua Driver lance les applications et pilote la souris et le clavier. Tapez « ouvre Firefox » et OpenDive peut exécuter la commande sans modèle. Pour prévisualiser les premières actions, activez <strong>Simulate actions</strong> dans les préférences. Demandez à l’IA de trouver un bouton et OpenDive vérifie la cible avant de transmettre le clic à Cua Driver.</p>
   <a href="../guides/desktop-control/">Autorisations et exceptions sous Linux (en anglais) →</a></div>
+</section>
+<section class="wrap performance" id="latency">
+<div class="perf-intro"><div><div class="eyebrow">Performances · OpenDive 1.6.0</div>
+<h2>Vitesse et <em>précision.</em></h2></div>
+<p>Les deux modèles ont effectué les dix mêmes tâches sous Windows. Pour réussir, il fallait sélectionner le bon élément, cliquer sur l’action demandée et lire un nouveau code de confirmation.</p></div>
+<div class="perf-card"><div class="perf-controls"><div class="perf-platform"><img width="30" height="30" src="../sun.svg" alt="">Windows x64</div>
+<div class="perf-switch" role="group" aria-label="Durée médiane"><label><input type="radio" name="timing" value="first" checked><span>Premier clic</span></label><label><input type="radio" name="timing" value="elapsed"><span>Durée totale</span></label></div></div>
+<div class="perf-labels"><span>Modèle</span><span>Durée médiane</span><span>Tâches réussies</span></div>
+<div class="perf-result"><b>Gemini 4 Live</b><div class="perf-times"><span class="perf-time perf-first"><strong>1,91 s</strong><span class="perf-track" aria-hidden="true"><i style="width:11.906%"></i></span></span><span class="perf-time perf-elapsed"><strong>6,10 s</strong><span class="perf-track" aria-hidden="true"><i style="width:38.106%"></i></span></span></div><div class="perf-score"><strong>10<small> / 10</small></strong><span aria-hidden="true"><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i></span></div></div>
+<div class="perf-result"><b>GPT-6.3 Astra</b><div class="perf-times"><span class="perf-time perf-first"><strong>7,17 s</strong><span class="perf-track" aria-hidden="true"><i style="width:44.781%"></i></span></span><span class="perf-time perf-elapsed"><strong>15,91 s</strong><span class="perf-track" aria-hidden="true"><i style="width:99.447%"></i></span></span></div><div class="perf-score"><strong>6<small> / 10</small></strong><span aria-hidden="true"><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="miss"></i><i class="miss"></i><i class="hit"></i><i class="miss"></i><i class="hit"></i><i class="miss"></i><i class="hit"></i></span></div></div>
+<div class="perf-caption">Les médianes incluent le démarrage du modèle et les échecs. Chaque trait plein représente une réussite.</div></div>
+<details class="perf-detail"><summary>Résultats par tâche</summary><table><thead><tr><th scope="col">Durée totale</th><th scope="col">Gemini 4 Live</th><th scope="col">GPT-6.3 Astra</th></tr></thead><tbody><tr><th scope="row">Archiver un message</th><td><b>4,67 s</b><span class="ok">Réussi</span></td><td><b>17,22 s</b><span class="ok">Réussi</span></td></tr>
+<tr><th scope="row">Rejoindre une réunion plus tard</th><td><b>5,33 s</b><span class="ok">Réussi</span></td><td><b>15,72 s</b><span class="ok">Réussi</span></td></tr>
+<tr><th scope="row">Compresser un dossier</th><td><b>7,77 s</b><span class="ok">Réussi</span></td><td><b>12,66 s</b><span class="ok">Réussi</span></td></tr>
+<tr><th scope="row">Ajouter un album à la file</th><td><b>6,36 s</b><span class="ok">Réussi</span></td><td><b>18,56 s</b><span class="failed">Résultat incorrect</span></td></tr>
+<tr><th scope="row">Démarrer un ticket</th><td><b>5,62 s</b><span class="ok">Réussi</span></td><td><b>13,09 s</b><span class="failed">Résultat incorrect</span></td></tr>
+<tr><th scope="row">Ajouter une dépense</th><td><b>5,49 s</b><span class="ok">Réussi</span></td><td><b>17,37 s</b><span class="ok">Réussi</span></td></tr>
+<tr><th scope="row">Prévisualiser un document</th><td><b>6,22 s</b><span class="ok">Réussi</span></td><td><b>10,24 s</b><span class="failed">Mauvaise cible</span></td></tr>
+<tr><th scope="row">Couper les notifications</th><td><b>7,15 s</b><span class="ok">Réussi</span></td><td><b>16,11 s</b><span class="ok">Réussi</span></td></tr>
+<tr><th scope="row">Ajouter des photos</th><td><b>6,25 s</b><span class="ok">Réussi</span></td><td><b>15,40 s</b><span class="failed">Résultat incorrect</span></td></tr>
+<tr><th scope="row">Enregistrer un favori</th><td><b>5,98 s</b><span class="ok">Réussi</span></td><td><b>24,54 s</b><span class="ok">Réussi</span></td></tr></tbody></table></details>
+<p class="perf-note">Sur la série complète, Gemini 4 Live a réussi <strong>48 tâches sur 50</strong>, dont ces dix. Les tests utilisent des applications simulées, sans micro, contrôle natif du bureau ni délai de validation.</p>
+<div class="perf-links"><a href="https://github.com/elreco/opendive/blob/main/docs/latency.md#isolated-tasks">Méthode et limites ↗</a><a href="../benchmarks/desktop-1.6.0-win-x64.json">Données brutes ↗</a><a href="../inside-opendive/">Mesures vocales →</a></div>
 </section>
 <section id="questions" class="wrap split">
   <div><div class="eyebrow">FAQ</div><h2>Vos <em>questions.</em></h2></div>

@@ -83,6 +83,14 @@ In **Settings → Connection**, start with the suggested models. You can save a 
 
 **Live screen** can keep sending images when the microphone is muted. **Snapshots** sends images with requests and actions. Use **Stop** to end a session. Simulation can still send data to a provider. Set **Speak replies** and the voice in **Connection**. Speech recognition and spoken replies are separate choices.
 
+## Speed and accuracy
+
+Both models ran the same ten tasks in simulated Windows apps. Each task required two correct clicks and a fresh confirmation code.
+
+[![Median first click, total time and success rates for ten shared OpenDive tasks](docs/benchmarks/performance.svg)](https://elreco.github.io/opendive/#latency)
+
+[Explore each result](https://elreco.github.io/opendive/#latency) · [Method and 50-task benchmark](docs/latency.md#isolated-tasks) · [Test a model on a changing screen](docs/latency.md#testing-a-provider-against-a-changing-screen)
+
 ## Local commands
 
 Try `open Firefox`, `scroll down` or `press space`. [Built-in commands](docs/commands.md) can act immediately without calling a model. Both command and model paths use [Cua Driver](docs/cua-driver.md) for standard app launches and desktop input. [Experimental niri and Sway support](docs/linux.md#niri-and-sway) handles scrolling separately.
@@ -127,8 +135,6 @@ npm start
 ```
 
 Run `npm run check` for the project checks and `npm run smoke` for the Electron smoke test.
-
-[Measured timings](docs/latency.md) · [Run 50 isolated tasks](docs/latency.md#isolated-tasks) · [Test a model on a changing screen](docs/latency.md#testing-a-provider-against-a-changing-screen)
 
 [Contribute](CONTRIBUTING.md) · [Report a bug](https://github.com/elreco/opendive/issues/new?template=bug.yml)
 

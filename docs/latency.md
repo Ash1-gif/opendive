@@ -200,6 +200,8 @@ Run `npm run results` to recheck the recorded timings and score the saved points
 
 ## Isolated tasks
 
+![Comparison of median click time, total time and correct results for the same ten tasks](benchmarks/performance.svg)
+
 Windows x64, December 18, 2026. Each run used a new agent per task. The first click and total duration include model startup. Medians include unsuccessful runs. [Per-task results](benchmarks/desktop-1.6.0-win-x64.json)
 
 | Connection | Tasks | Correct | Median first click | Median total |
