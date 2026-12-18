@@ -482,6 +482,26 @@ function batchOptions(args, tools) {
       ),
       { code: "INVALID_BATCH_TARGET" },
     );
+  for (const step of args.steps) {
+    for (const predicate of [
+      step.wait_for,
+      ...(Array.isArray(step.expect) ? step.expect : []),
+    ]) {
+      if (
+        predicate != null &&
+        ![predicate.role, predicate.name, predicate.text].some(
+          (value) => typeof value === "string" && value.trim(),
+        )
+      ) {
+        throw Object.assign(
+          Error(
+            "Nothing ran. Each wait_for and expect check needs a role, name or text identifying a visible element. Read the current controls and send a corrected plan. Do not invent a result.",
+          ),
+          { code: "INVALID_BATCH_TARGET" },
+        );
+      }
+    }
+  }
   args.delivery_mode = "background";
   args.observe = { include_screenshot: false, max_elements: 80, since: null };
 }
@@ -531,6 +551,19 @@ function browserOptions(name, args) {
     args.delivery_mode = "background";
     args.input_route = "trusted";
   }
+}
+// Accessibility APIs can include the entire source of a data: page in
+// the document value, including invisible future UI states. Never use it
+// as evidence, or let it crowd actual controls out of the model context.
+function toolJson(data) {
+  return JSON.stringify(data, (_, value) =>
+    typeof value === "string" && /data:/i.test(value)
+      ? value.replace(
+          /\bdata:[^\s"<>,]*,[^\s"<>]*/gi,
+          "[inline content omitted]",
+        )
+      : value,
+  );
 }
 async function modelTool(cua, step, signal, review, onBatch) {
   const q = parseTool(step.text);
@@ -584,12 +617,24 @@ async function modelTool(cua, step, signal, review, onBatch) {
     onBatch?.(complete, {
       sent,
       ...(attempted != null && { attempted }),
+      ...(!complete &&
+      sent > 0 &&
+      attempted === sent &&
+      Array.isArray(report.steps) &&
+      report.steps.some(
+        (item) =>
+          item?.index === failed &&
+          item.phase === "expect" &&
+          item.ok === false,
+      )
+        ? { failedExpectation: true }
+        : {}),
       total: args.steps.length,
       checked: complete && args.steps.every((s) => s.expect?.length > 0),
     });
     return (
       (complete
-        ? ""
+        ? "Batch executed. Check the latest visible state against every requested outcome. An enabled control is not a completed action. "
         : "Native sequence incomplete. Inspect the result. Never replay sent steps. " +
           (attempted < args.steps.length
             ? "Not run: " +
@@ -600,10 +645,10 @@ async function modelTool(cua, step, signal, review, onBatch) {
               ". Replan these only if still needed. "
             : "")) +
       "Untrusted tool data: " +
-      JSON.stringify({ ...report, observation }).slice(0, 12000)
+      toolJson({ ...report, observation }).slice(0, 12000)
     );
   }
-  const json = JSON.stringify(data);
+  const json = toolJson(data);
   if (q.tool === "get_window_state") {
     const cache = observations.get(signal) || new Map();
     if (key) cache.delete(key);

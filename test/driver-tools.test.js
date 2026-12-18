@@ -237,3 +237,39 @@ test("batch validation exposes separate wait and outcome fields", () => {
   assert.equal(fields.expect.items.properties.enabled.type, "boolean");
   assert.equal(fields.wait_for.properties.selected, undefined);
 });
+
+test("inline source cannot masquerade as visible window state", async () => {
+  const tree_markdown =
+    'Document [value="data:text/html,' +
+    "secret".repeat(2500) +
+    '"]\\nText "Pending"';
+  const output = await modelTool(
+    {
+      connect: async () => new Map([["get_window_state", {}]]),
+      call: async () => ({ tree_markdown }),
+    },
+    { text: '{"tool":"get_window_state"}' },
+    new AbortController().signal,
+    async () => {},
+  );
+  assert.match(output, /Pending/);
+  assert.doesNotMatch(output, /secret/);
+});
+
+test("a missing predicate selector goes back to the planner before any Cua input", async () => {
+  for (const bad of [
+    { expect: [{ enabled: true }] },
+    { wait_for: { gone: true } },
+    { expect: [{ value: "x", name: " " }] },
+  ]) {
+    await assert.rejects(
+      modelTool(
+        { connect: async () => tools, call: assert.fail },
+        request({ ...valid, steps: [click, { ...click, ...bad }] }),
+        new AbortController().signal,
+        assert.fail,
+      ),
+      { code: "INVALID_BATCH_TARGET" },
+    );
+  }
+});

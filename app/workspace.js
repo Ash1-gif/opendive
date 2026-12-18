@@ -96,7 +96,7 @@ function instructions(target) {
     target.pid +
     " and window_id " +
     target.window_id +
-    ". Inspect controls first. Use names or fresh tokens. Never use global input or shortcuts. Verify using returned observations. If unsupported, explain and stop."
+    ". Inspect controls first. Use names or fresh tokens. Never use global input or shortcuts. Compare every part of the original request with visible controls after each batch. Continue unfinished steps now. Each expect and wait_for needs a name, role or text. Omit expect when unsure. Never guess a future label or enabled state. Only report an outcome present in the latest visible state. If evidence is missing, read the window again. Return the final observed status in your answer. Do not narrate future actions instead of executing them. If unsupported, explain and stop."
   );
 }
 function nextStep(steps, remaining) {
@@ -133,7 +133,7 @@ function nextStep(steps, remaining) {
     (caution
       ? "Inspect uncertain effects before continuing. Never replay dispatched steps."
       : last.state === "Verified"
-        ? "Plan only remaining work. Skip checks already satisfied."
+        ? "Only the specified step checks passed. Continue any remaining work. Never infer overall success from a step check."
         : "Check the outcome before continuing. A sent action is not proof of success.")
   );
 }

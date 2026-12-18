@@ -107,6 +107,7 @@ const {
   InputPause,
   guardInput,
   pauseReason,
+  waitForObservation,
 } = require("./input-guard");
 const { language, translate } = require("./i18n");
 let locale = "en";
@@ -1165,10 +1166,11 @@ function finish(message, replyProvider, outcome) {
 // Only monitor physical input while a model is deciding what to do.
 const cursor = () =>
   compositor ? driver.cursor() : screen.getCursorScreenPoint();
-let monitor, pointerAtWait;
+let monitor, pointerAtWait, interruptedOwner;
 function disarm() {
   clearInterval(monitor);
   monitor = null;
+  interruptedOwner = null;
   pointerAtWait = null;
 }
 function pauseTask(reason) {
@@ -1182,6 +1184,10 @@ function arm() {
   disarm();
   if (targetWindow) return;
   const moved = watchMovement(config.pointerMode);
+  const owner =
+    guard.automatic() &&
+    pointerMode(config.pointerMode) === "adaptive" &&
+    driver.active?.();
   let reading = false;
   const id = (monitor = setInterval(
     async () => {
@@ -1208,6 +1214,17 @@ function arm() {
       if (reason && goal && bar.isFocused() && !reviewing()) {
         // The user can explicitly revise a request from the command bar.
         // No desktop action can pass check() while the bar owns focus.
+        return;
+      }
+      if (
+        reason &&
+        owner &&
+        owner === driver.active() &&
+        !driver.ownFocus?.() &&
+        !bar.isFocused() &&
+        (driver.mouseDown?.() || driver.typing(true))
+      ) {
+        interruptedOwner = owner;
         return;
       }
       if (reason) pauseTask(reason);
@@ -1448,10 +1465,41 @@ async function executeBound(steps, batch, signal, target) {
     },
   );
   signal.throwIfAborted();
-  if (entry.state === "Unconfirmed")
-    throw Error(
-      "Background window · Sequence incomplete. Check the last change before continuing.",
+  if (entry.state === "Unconfirmed") {
+    // A failed postcondition can mean the UI changed differently than
+    // predicted. Only read the same bound window. Never resend its input.
+    if (
+      !guard.automatic() ||
+      !entry.sequence.failedExpectation ||
+      recovery.attempts >= 2
+    )
+      throw Error(
+        "Background window · Sequence incomplete. Check the last change before continuing.",
+      );
+    recovery.attempts++;
+    await workspace.confirmTarget(cua, target, signal);
+    signal.throwIfAborted();
+    const read = workspace.restricted(
+      {
+        action: "cua",
+        text: JSON.stringify({
+          tool: "get_window_state",
+          arguments: { max_elements: 80 },
+        }),
+      },
+      target,
     );
+    const fresh = await modelTool(cua, read, signal, async () =>
+      signal.throwIfAborted(),
+    );
+    signal.throwIfAborted();
+    showStep(entry);
+    return (
+      result +
+      "\nThe expected outcome did not match. The input was sent. Never repeat it. Use this newer read of the same window to check the goal, then perform only missing actions or report uncertainty.\n" +
+      fresh
+    );
+  }
   if (entry.state === "Dispatching") entry.state = "Sent";
   showStep(entry);
   return result;
@@ -1461,7 +1509,18 @@ async function execute(steps, localOnly, resolveStep, batch) {
     return "Skipped. Inspect the next screen before continuing.";
 
   const origin = pointerAtWait;
+  const interrupted = interruptedOwner;
   disarm();
+  if (interrupted && (localOnly || resolveStep || !guard.automatic()))
+    throw new InputPause("Paused · Keyboard or mouse input detected");
+  if (interrupted) {
+    const signal = guard.signal;
+    guard.requireObservation();
+    status("Waiting for input to finish…");
+    await waitForObservation(driver, bar, interrupted, signal);
+    signal.throwIfAborted();
+    return "User activity changed the screen. No action from this plan ran. Inspect the fresh screen. Continue unfinished work only if still needed. Do not repeat previous input.";
+  }
   if (!localOnly) shortcuts.reset();
   const token = epoch;
   const { signal } = guard;

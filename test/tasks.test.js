@@ -613,3 +613,22 @@ test("native recovery counts the failed step once and leaves unsent actions avai
   assert.throws(() => r.assertFresh(batch([sent])), { code: "ALREADY_SENT" });
   r.assertFresh(batch([next]));
 });
+
+test("a fresh token for a previously attempted button cannot replay the same slot", () => {
+  const r = new Recovery();
+  const batch = (args) => ({
+    action: "cua",
+    text: JSON.stringify({
+      tool: "run_steps",
+      arguments: { pid: 7, window_id: 20, steps: [{ tool: "click", args }] },
+    }),
+  });
+  r.partial(batch({ element_token: "s000001:3" }), { sent: 1, attempted: 1 });
+  assert.throws(() => r.assertFresh(batch({ element_token: "s000004:3" })), {
+    code: "ALREADY_SENT",
+  });
+  assert.throws(() => r.assertFresh(batch({ name: "Same" })), {
+    code: "ALREADY_SENT",
+  });
+  r.assertFresh(batch({ element_token: "s000004:4" }));
+});
