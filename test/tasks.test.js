@@ -499,3 +499,117 @@ test("spoken corrections are single-use, explicit and never revive a cancelled g
   for (const instruction of ["Non, annule", "No, stop", "Open a browser"])
     assert.equal(next()(instruction), instruction);
 });
+
+test("interrupted plan keeps only operation names through waits and expires on progress", () => {
+  const { nextStep } = require("../app/workspace");
+  const journal = new Journal();
+  const task = journal.start("custom");
+  const plan = [
+    { action: "click" },
+    { action: "type", text: "private" },
+    { action: "press", text: "enter" },
+  ];
+  journal.step(plan[0]).state = "Unconfirmed";
+  journal.checkpoint(task, 0, plan);
+  assert.deepEqual(task.remaining, ["type", "press"]);
+  journal.step({ action: "wait" }).state = "Waited";
+  journal.checkpoint(task, 1, [{ action: "wait" }]);
+  assert.match(
+    nextStep(task.steps, task.remaining),
+    /Not executed.*type, press/,
+  );
+  assert.doesNotMatch(JSON.stringify(task), /private|enter/);
+  journal.step(plan[1]).state = "Replanning";
+  journal.checkpoint(task, 2, plan.slice(1));
+  assert.deepEqual(task.remaining, ["type", "press"]);
+  journal.step(plan[1]).state = "Verified";
+  journal.checkpoint(task, 3, [plan[1]]);
+  assert.equal(task.remaining, undefined);
+  const fresh = journal.start("gemini");
+  journal.checkpoint(task, 0, plan);
+  assert.equal(fresh.remaining, undefined);
+});
+test("local onset adapts to a steady quiet floor and still reacts in four voice blocks", () => {
+  const { SpeechOnset, Speech } = require("../app/speech");
+  for (const rate of [16000, 24000]) {
+    const onset = new SpeechOnset();
+    let interrupts = 0;
+    const speech = new Speech(
+      () => interrupts++,
+      () => {},
+      () => {},
+      rate,
+    );
+    function push(value) {
+      const block = Buffer.alloc(rate / 25);
+      for (let i = 0; i < block.length; i += 2)
+        block.writeInt16LE(i % 4 ? value : -value, i);
+      speech.push(block);
+      return onset.push(block, rate);
+    }
+    for (let i = 0; i < 55; i++) assert(!push(310));
+    for (let i = 0; i < 12; i++) assert(!push(410));
+    assert.equal(interrupts, 0);
+    for (let i = 0; i < 3; i++) assert(!push(980));
+    assert(push(980));
+    assert.equal(interrupts, 1);
+  }
+});
+
+test("model transport retries only pre-connection errors and respects cancellation", async () => {
+  const { requestModel } = require("../app/live-recovery");
+  for (const code of [
+    "EAI_AGAIN",
+    "ECONNREFUSED",
+    "UND_ERR_CONNECT_TIMEOUT",
+    "ECONNRESET",
+    "ETIMEDOUT",
+    "CERT_HAS_EXPIRED",
+  ]) {
+    const controller = new AbortController();
+    let calls = 0;
+    const request = async () => {
+      if (++calls === 1)
+        throw Object.assign(Error("network"), { cause: { code } });
+      return "ok";
+    };
+    const result = requestModel(request, "fixture", {
+      signal: controller.signal,
+    });
+    if (
+      ["EAI_AGAIN", "ECONNREFUSED", "UND_ERR_CONNECT_TIMEOUT"].includes(code)
+    ) {
+      assert.equal(await result, "ok");
+      assert.equal(calls, 2);
+    } else {
+      await assert.rejects(result, /network/);
+      assert.equal(calls, 1);
+    }
+  }
+  const controller = new AbortController();
+  const result = requestModel(
+    async () => {
+      controller.abort();
+      throw Object.assign(Error(), { cause: { code: "EAI_AGAIN" } });
+    },
+    "fixture",
+    { signal: controller.signal },
+  );
+  await assert.rejects(result, { name: "AbortError" });
+});
+
+test("native recovery counts the failed step once and leaves unsent actions available", () => {
+  const r = new Recovery();
+  const batch = (steps) => ({
+    action: "cua",
+    text: JSON.stringify({
+      tool: "run_steps",
+      arguments: { pid: 1, window_id: 12, steps },
+    }),
+  });
+  const sent = { tool: "click", args: { name: "Prepare" } };
+  const next = { tool: "click", args: { name: "Review" } };
+  r.partial(batch([sent, next]), { sent: 1, attempted: 1 });
+  assert.throws(() => r.assertFresh(batch([sent])), { code: "ALREADY_SENT" });
+  r.assertFresh(batch([next]));
+});

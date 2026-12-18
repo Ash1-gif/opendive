@@ -123,6 +123,42 @@ class Journal {
     task.steps.push(entry);
     return entry;
   }
+  // A change of window or an uncertain result can cut a batch short.
+  // Keep the abandoned suffix as evidence, never as an executable queue.
+  checkpoint(task, start, plan) {
+    if (!task || task !== this.active) return;
+    const entries = task.steps.slice(start);
+    const completed = entries.some(
+      (s) =>
+        s.state === "Verified" ||
+        (s.state === "Sent" &&
+          ![
+            "tools",
+            "describe",
+            "get_window_state",
+            "get_browser_state",
+            "list_windows",
+            "verify_state",
+          ].includes(s.action)),
+    );
+    const refused = [
+      "Skipped",
+      "App not found",
+      "Replanning",
+      "Duplicate skipped",
+    ].includes(entries.at(-1)?.state);
+    const tail = plan.slice(entries.length - Number(refused));
+    if (tail.length) {
+      task.discarded = (task.discarded || 0) + tail.length;
+      task.remaining = tail.map((s) =>
+        s.action === "cua" ? toolName(s) : s.action,
+      );
+    } else if (completed) {
+      // The next plan can have a different shape. Never try to match it by
+      // coordinates or arguments. The goal stays available on every round.
+      delete task.remaining;
+    }
+  }
   usage(value) {
     const task = this.active;
     if (!task || !value) return;
@@ -220,7 +256,7 @@ const beforeInput = (message) =>
   Object.assign(Error(message), { beforeInput: true });
 // Keep partial input descriptions for the lifetime of this request only. A model may
 // change checks, reorder keys or send a smaller batch after partial delivery.
-function nativeInputs(step) {
+function nativeInputs(step, limit) {
   if (step.action !== "cua") return [];
   let request;
   try {
@@ -234,6 +270,7 @@ function nativeInputs(step) {
       ? args.steps
       : [{ tool, args }];
   return actions
+    .slice(0, limit)
     .filter(
       (s) =>
         s &&
@@ -264,10 +301,9 @@ class Recovery {
   uncertain = [];
   partial(step, report) {
     // The failed step itself might have delivered input before a check failed.
-    const all = nativeInputs(step);
-    this.uncertain.push(
-      ...all.slice(0, report.sent == null ? all.length : report.sent + 1),
-    );
+    const limit =
+      report.attempted ?? (report.sent == null ? undefined : report.sent + 1);
+    this.uncertain.push(...nativeInputs(step, limit));
   }
   protect(steps) {
     this.protectedSteps.push(

@@ -532,3 +532,48 @@ test("Realtime skips sibling inputs when the target needs a fresh image and flag
   assert.match(done.at(-1), /No final confirmation/);
   client.close();
 });
+
+test("idle live connection can recover once without replaying audio or old callbacks", async () => {
+  const events = [];
+  const { client, ws, errors, acted } = setup({
+    connectionStatus: (text) => events.push(text),
+  });
+  ws.open();
+  const ready = (socket) =>
+    socket.emit("message", JSON.stringify({ type: "session.updated" }));
+  ready(ws);
+  client.audio(Buffer.alloc(960));
+  ws.emit("error", { code: "ECONNRESET" });
+  const replacement = client.ws;
+  assert.notEqual(ws, replacement);
+  ws.emit("close", 1006);
+  ws.emit("message", "bad");
+  client.audio(Buffer.alloc(960));
+  replacement.open();
+  ready(replacement);
+  assert.deepEqual(
+    replacement.sent.map((x) => x.type),
+    ["session.update"],
+  );
+  assert.equal(events.length, 2);
+  assert.deepEqual(acted, []);
+  assert.deepEqual(errors, []);
+  replacement.emit("close", 1006);
+  assert.equal(errors.length, 1);
+  assert(client.closed);
+});
+test("no Live reconnection in a pending response, during speech or on a denied session", async () => {
+  for (const reason of ["pending", "speech", "denied", "review"]) {
+    const { client, ws, errors } = setup({
+      canReconnect: () => reason !== "review",
+    });
+    ws.open();
+    ws.emit("message", JSON.stringify({ type: "session.updated" }));
+    client.audio(Buffer.alloc(960));
+    if (reason === "pending") await client.ask("test");
+    if (reason === "speech") client.speaking = 0;
+    ws.emit("close", reason === "denied" ? 1008 : 1006);
+    assert.equal(client.ws, ws);
+    assert.equal(errors.length, 1);
+  }
+});

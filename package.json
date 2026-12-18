@@ -1,7 +1,7 @@
 {
   "name": "opendive",
   "productName": "OpenDive",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "private": true,
   "description": "Control your desktop by voice or text",
   "author": "elreco and OpenDive contributors",
@@ -11,6 +11,7 @@
   },
   "scripts": {
     "test:mcp": "node scripts/check-mcp.js",
+    "bench:stress": "node scripts/start.js scripts/bench.js --stress",
     "bench": "node scripts/start.js scripts/bench.js",
     "test:agent": "node scripts/check-agent.js",
     "test:driver": "node scripts/check-cua.js",

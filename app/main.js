@@ -1110,7 +1110,8 @@ function listeningTip() {
     : tr("OpenDive · Listening");
 }
 function finish(message, replyProvider, outcome) {
-  const verified = !guard.resultPending;
+  const skipped = journal.active?.remaining?.length;
+  const verified = !guard.resultPending && !skipped;
   if (guard.awaitingScreen)
     message = tr(
       guard.focusClick
@@ -1123,6 +1124,10 @@ function finish(message, replyProvider, outcome) {
     );
   else if (guard.unverified)
     message = tr("No visible change. Check the result before continuing.");
+  else if (skipped && outcome !== "Check result")
+    message = [message, "Part of the plan was skipped. Check the result."]
+      .filter(Boolean)
+      .join("\n");
   // Only an explicit correction in the same live Whisper session may
   // consume this context. Never retain audio, target IDs or approvals.
   if (
@@ -1332,7 +1337,8 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
   const token = (executing = epoch);
   const batch = { entry: null, sent: [], inputs: [] };
   const signal = guard.signal,
-    task = journal.active;
+    task = journal.active,
+    start = task.steps.length;
   try {
     const result = targetWindow
       ? await executeBound(steps, batch, signal, targetWindow)
@@ -1392,7 +1398,10 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
       },
     });
   } finally {
-    if (journal.active === task) journal.finishStep(batch.entry);
+    if (journal.active === task) {
+      journal.finishStep(batch.entry);
+      if (!localOnly && !resolveStep) journal.checkpoint(task, start, steps);
+    }
     if (executing === token) executing = undefined;
     if (token === epoch && !reviewing() && visibility?.excluded)
       visibility.restore();
@@ -1871,6 +1880,9 @@ function connect() {
     tr,
     provider: mode,
     bound: !!bound,
+    canReconnect: () =>
+      voice && !busy && !reviewing() && !journal.active && !guard.resultPending,
+    connectionStatus: (text) => status(tr(text)),
     usage: (data) => journal.usage(data),
     needsScreen: () => guard.resultPending,
     model: modelSettings(config, providerEnv)[mode],
@@ -1887,7 +1899,8 @@ function connect() {
       ["api", "gemini", "routerlive"].includes(mode)
         ? (data) => {
             // Live audio can arrive before finish() corrects an unverified claim.
-            if (!data || !guard.resultPending) ui("speaker", data);
+            if (!data || (!guard.resultPending && !journal.active?.remaining))
+              ui("speaker", data);
           }
         : undefined,
     preferences: [
@@ -1905,7 +1918,10 @@ function connect() {
         if (!simulation && journal.active.steps.length) {
           interruption = {
             at: Date.now(),
-            record: workspace.nextStep(journal.active.steps),
+            record: workspace.nextStep(
+              journal.active.steps,
+              journal.active.remaining,
+            ),
           };
         }
         endTask("Interrupted");
@@ -1931,7 +1947,12 @@ function connect() {
         steps?.length &&
         !liveModels[mode] &&
         require("./turn-result").reminder(goal);
-      return [hint, recent, workspace.nextStep(steps), current]
+      return [
+        hint,
+        recent,
+        workspace.nextStep(steps, journal.active?.remaining),
+        current,
+      ]
         .filter(Boolean)
         .join("\n");
     },
@@ -1976,7 +1997,8 @@ function connect() {
         watchEscape();
       }
       if (streaming) {
-        if (!guard.resultPending) replies.preview(text);
+        if (!guard.resultPending && !journal.active?.remaining)
+          replies.preview(text);
       } else status(text);
     },
     frame: async (background = false) => {

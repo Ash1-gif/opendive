@@ -101,8 +101,13 @@ function instructions(target) {
     ". Inspect controls first. Use names or fresh tokens. Never use global input or shortcuts. Verify using returned observations. If unsupported, explain and stop."
   );
 }
-function nextStep(steps) {
-  if (!steps?.length) return "";
+function nextStep(steps, remaining) {
+  const discarded = remaining?.length
+    ? "Not executed in the previous plan: " +
+      remaining.join(", ") +
+      ". Check the original goal against the new screen. Replan unfinished work from current targets only. Never replay a batch or claim a skipped action succeeded. "
+    : "";
+  if (!steps?.length) return discarded;
   const last = steps.at(-1);
   const caution = steps.some((s) =>
     ["Dispatching", "Unconfirmed"].includes(s.state),
@@ -120,6 +125,10 @@ function nextStep(steps) {
     )
     .join(", ");
   return (
+    discarded +
+    (last.state === "Waited"
+      ? "Waiting does not finish a task. If the next control is ready, continue now. "
+      : "") +
     "Recent execution record: " +
     evidence +
     ". " +
@@ -131,6 +140,8 @@ function nextStep(steps) {
   );
 }
 function diagnostic(task) {
+  if (task.remaining?.length && task.status === "Check result")
+    return "Part of the previous plan was skipped. Check the current screen before continuing.";
   const last = task.steps.at(-1);
   if (
     last?.state === "Unconfirmed" ||

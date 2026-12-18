@@ -15,18 +15,37 @@ function wave(data, rate = 24000) {
   h.writeUInt32LE(data.length, 40);
   return "data:audio/wav;base64," + Buffer.concat([h, data]).toString("base64");
 }
-function isLoud(data) {
-  let power = 0;
-  for (let i = 0; i < data.length; i += 2) power += data.readInt16LE(i) ** 2;
-  return power > (data.length / 2) * 380 ** 2;
+// Learn the quiet end of the last second, including fan noise just below
+// the old cutoff. Never learn from a loud block or raise the threshold
+// indefinitely. Server VAD and explicit stops remain independent.
+class NoiseFloor {
+  samples = new Uint16Array(50);
+  index = 0;
+  threshold = 380;
+  loud(data) {
+    let power = 0;
+    for (let i = 0; i < data.length; i += 2) power += data.readInt16LE(i) ** 2;
+    const rms = Math.sqrt(power / (data.length / 2));
+    const loud = rms > this.threshold;
+    if (!loud) {
+      this.samples[this.index++ % this.samples.length] = rms;
+      if (this.index % 10 === 0)
+        this.threshold = Math.min(
+          650,
+          Math.max(380, this.samples.slice().sort()[9] * 1.65),
+        );
+    }
+    return loud;
+  }
 }
 // Keep sending audio to the live service. Only the local action queue is
 // time-critical. Wait for the service's own speech event to start a new turn.
 class SpeechOnset {
+  floor = new NoiseFloor();
   blocks = 0;
   push(data, rate) {
     this.blocks =
-      data.length === rate / 25 && isLoud(data) ? this.blocks + 1 : 0;
+      data.length === rate / 25 && this.floor.loud(data) ? this.blocks + 1 : 0;
     return this.blocks === 4;
   }
 }
@@ -43,6 +62,7 @@ function noTranscript(client) {
   client.done(client.tr?.(message) ?? message);
 }
 class Speech {
+  floor = new NoiseFloor();
   constructor(start, submit, prepare, rate = 24000) {
     this.rate = rate;
     this.pauseBlocks = 18;
@@ -106,7 +126,7 @@ class Speech {
   push(bytes) {
     const data = Buffer.from(bytes);
     if (data.length !== this.rate / 25) return;
-    const loud = isLoud(data);
+    const loud = this.floor.loud(data);
     this.parts.push(data);
     if (!this.active) {
       if (this.parts.length > 14) this.parts.shift();
@@ -167,7 +187,6 @@ class Speech {
 module.exports = {
   Speech,
   wave,
-  isLoud,
   noTranscript,
   SpeechOnset,
   beginUtterance,
