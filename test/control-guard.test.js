@@ -1084,3 +1084,31 @@ test("a model wait hands off to a fresh screen before any queued input", async (
     else assert.match(result, /Remaining actions were skipped/);
   }
 });
+
+test("Never ask discards changed targets for observation without renewing a dialog", async () => {
+  const { guideFor } = require("../app/cua-actions");
+  assert.match(guideFor("never"), /prefer standard desktop steps/);
+  assert.match(guideFor("all"), /Prefer one run_steps/);
+  const keyboard = { id: "local", x: 120, y: 80, width: 480, height: 40 };
+  for (const step of [
+    { ...click, x: 510 },
+    { action: "type", text: "hello" },
+  ]) {
+    const { guard, events } = setup({
+      screen: ["new", "new", "new"],
+      snapshot: () => ({ ...view(button), keyboard }),
+      reviewMode: () => "never",
+    });
+    guard.active = () => 1n;
+    guard.access.adapter.keyboard = () => ({ keyboard });
+    await guard.observe("old");
+    const proposal = await guard.before(step, noop, { checkAtDispatch: true });
+    await assert.rejects(
+      step.action === "type"
+        ? guard.checkKeyboard(proposal, step, noop)
+        : guard.recheck(proposal, step, { check: noop }),
+      (error) => error.beforeInput === true,
+    );
+    assert(!events.includes("ask"));
+  }
+});

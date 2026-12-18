@@ -255,8 +255,8 @@ const korean = {
   "Ask for sensitive actions": "민감한 작업 전에 확인",
   "Ask for consequential actions": "중요한 작업만 확인",
   "Voice approval": "음성 승인",
-  "Consequential mode checks for payments, sending, deletion and uncertain targets. Native tool requests always need review.":
-    "중요 작업 모드는 결제, 전송, 삭제 및 불확실한 대상을 확인합니다. 네이티브 도구 요청은 항상 확인합니다.",
+  "Consequential mode checks for payments, sending, deletion and uncertain targets. Native tools, model-selected app launches and inferred websites still need approval, even with “Never ask”.":
+    "중요 작업 모드는 결제, 전송, 삭제 및 불확실한 대상을 확인합니다. “묻지 않음”에서도 네이티브 도구, 모델이 선택한 앱 실행 및 추론한 웹사이트는 확인합니다.",
   "Use local Whisper during voice sessions to confirm routine actions. Sensitive requests still need a button or shortcut.":
     "음성 세션에서 로컬 Whisper로 일반 작업을 승인합니다. 민감한 작업은 버튼이나 단축키가 필요합니다.",
   "Ask for clicks only": "클릭만 확인",
@@ -681,8 +681,8 @@ const simplifiedChinese = {
   "Ask for sensitive actions": "敏感操作前询问",
   "Ask for consequential actions": "仅重要操作前询问",
   "Voice approval": "语音确认",
-  "Consequential mode checks for payments, sending, deletion and uncertain targets. Native tool requests always need review.":
-    "此模式检查付款、发送、删除和不确定的目标。调用原生工具始终需要确认。",
+  "Consequential mode checks for payments, sending, deletion and uncertain targets. Native tools, model-selected app launches and inferred websites still need approval, even with “Never ask”.":
+    "此模式检查付款、发送、删除和不确定的目标。即使选择“从不询问”，调用原生工具、启动模型选择的应用和打开推断的网站仍需确认。",
   "Use local Whisper during voice sessions to confirm routine actions. Sensitive requests still need a button or shortcut.":
     "在语音会话中用本地 Whisper 确认常规操作。敏感操作仍需按按钮或快捷键。",
   "Ask for clicks only": "仅点击前询问",
@@ -1203,8 +1203,8 @@ const traditionalChinese = {
   "Ask for sensitive actions": "敏感操作前詢問",
   "Ask for consequential actions": "僅重要操作前詢問",
   "Voice approval": "語音確認",
-  "Consequential mode checks for payments, sending, deletion and uncertain targets. Native tool requests always need review.":
-    "此模式檢查付款、傳送、刪除和不確定的目標。呼叫原生工具一律需要確認。",
+  "Consequential mode checks for payments, sending, deletion and uncertain targets. Native tools, model-selected app launches and inferred websites still need approval, even with “Never ask”.":
+    "此模式檢查付款、傳送、刪除和不確定的目標。即使選擇「從不詢問」，呼叫原生工具、啟動模型選擇的應用程式和開啟推斷的網站仍需確認。",
   "Use local Whisper during voice sessions to confirm routine actions. Sensitive requests still need a button or shortcut.":
     "在語音工作階段中用本機 Whisper 確認一般操作。敏感操作仍需按按鈕或快速鍵。",
   "Ask for clicks only": "僅點擊前詢問",

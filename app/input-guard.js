@@ -170,12 +170,12 @@ async function waitForRelease(
   },
 ) {
   let remaining = new Set(allowed);
-  const deadline = now() + 600;
+  // Ctrl+Shift+Enter can stay down while the approval panel closes.
+  // This is a ceiling only. The first clear sample resumes immediately.
+  const deadline = now() + 3000;
   for (;;) {
     signal.throwIfAborted();
     const down = [...windowsKeys(held)];
-    if (now() >= deadline)
-      throw new InputPause("Paused · Release the shortcut and try again.");
     const reason = interrupted();
     if (reason)
       throw new InputPause(
@@ -188,6 +188,8 @@ async function waitForRelease(
     if (down.some((key) => !remaining.has(key)))
       throw new InputPause("Paused · Keyboard input detected");
     if (!down.length) return;
+    if (now() >= deadline)
+      throw new InputPause("Paused · Release the shortcut and try again.");
     remaining = new Set(down);
     // Windows exposes the same physical key twice. Its aggregate VK may
     // disappear for one poll while a side-specific VK is still held.
