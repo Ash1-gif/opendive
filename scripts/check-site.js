@@ -38,6 +38,20 @@ for (const file of fs.readdirSync(dir, { recursive: true })) {
   const visible = pageText(parse(html));
   assert(visible.includes("Cua Driver"), file + " missing driver information");
   assert(!/\bxdotool\b/i.test(visible), file + " outdated input instructions");
+  if (url === base || url === base + "fr/") {
+    const intro = html.slice(
+      html.indexOf('<div class="intro">'),
+      html.indexOf('<div class="studio">'),
+    );
+    assert.match(intro, /href="#chatgpt">[^<]*ChatGPT/);
+    assert.equal(html.split('id="chatgpt"').length, 2);
+    for (const label of [
+      "Codex CLI",
+      "ChatGPT subscription · Codex",
+      "Sign in",
+    ])
+      assert(visible.includes(label), file + " missing " + label);
+  }
   const one = (regex) => {
     const hits = [...html.matchAll(regex)];
     assert.equal(hits.length, 1, file + " " + regex);

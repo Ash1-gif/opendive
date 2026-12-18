@@ -29,6 +29,8 @@ OpenDive is a free, open-source desktop agent for **Windows, macOS and Linux**. 
 
 ## Quick start
 
+**Already use ChatGPT?** [Connect your account](https://elreco.github.io/opendive/#chatgpt) in **Settings → Connection → ChatGPT subscription · Codex**. You need [Codex CLI](https://developers.openai.com/codex/cli/) and a plan with Codex access. No API key is required. Your plan’s Codex usage limits apply.
+
 1. **Try the bar.** Choose **Skip for now**, enter `label Hello` and press Enter. Try `open downloads`. Both work without an account.
 2. **Choose a connection** for a request like “Where is the export button?” Open **Settings → Connection**, select a model and check **Permissions** before speaking.
 3. **Preview an action.** Turn on **Settings → Preferences → Simulate actions** and ask for a change. OpenDive shows the first group of proposed actions without executing them. Turn simulation off to run a task.
@@ -78,7 +80,8 @@ In **Settings → Connection**, start with the suggested models. You can save a 
 | Goal | Start here |
 | --- | --- |
 | Talk while the screen changes | [Gemini Live, OpenRouter Live or OpenAI Realtime](https://elreco.github.io/opendive/guides/voice/) for native audio. Check the screen indicator for the active sharing mode. |
-| Ask about a screenshot | [ChatGPT via Codex](https://elreco.github.io/opendive/guides/) or a vision model through OpenRouter API, OpenAI API, Vercel AI Gateway or a compatible endpoint. |
+| Use Claude | [Choose a compatible Claude model](https://elreco.github.io/opendive/guides/voice/#can-i-use-claude) with an OpenRouter, Vercel AI Gateway or TrustedRouter key. Gateway charges apply. |
+| Ask about a screenshot | [ChatGPT via Codex](https://elreco.github.io/opendive/#chatgpt) or a vision model through OpenRouter API, OpenAI API, Vercel AI Gateway or a compatible endpoint. |
 | Keep processing on this computer | [Local setup](docs/local.md) with a local vision model and Whisper for speech recognition. |
 
 **Live screen** can keep sending images when the microphone is muted. **Snapshots** sends images with requests and actions. Use **Stop** to end a session. Simulation can still send data to a provider. Set **Speak replies** and the voice in **Connection**. Speech recognition and spoken replies are separate choices.

@@ -271,7 +271,7 @@ function render(slug, title, description, body, options = {}) {
       )
       .replace(/href="#(demo|latency|questions)"/g, 'href="' + rel + '#$1"');
   const styles = ["site.css?v=5", "navigation.css", "guides.css"];
-  if (fr) styles.push("stage.css?v=2", "performance.css");
+  if (fr) styles.push("stage.css?v=3", "performance.css");
   if (fr || options.video) styles.push("players.css");
   const scripts = [
     "navigation.js",
@@ -310,7 +310,7 @@ ${fr ? '<a lang="en" href="../">English</a>' : '<a lang="fr" href="' + rel + 'fr
 let studio = home
   .slice(
     home.indexOf('<div class="studio">'),
-    home.indexOf('<section class="wrap demos"'),
+    home.indexOf('<section id="chatgpt"'),
   )
   .trim()
   .replace(/<\/div>\s*<\/div>$/, "")
@@ -348,7 +348,7 @@ for (const key of Object.keys(movies)) {
 render(
   "fr/",
   "OpenDive | Assistant vocal gratuit pour Windows, Mac et Linux",
-  "Contrôlez votre ordinateur à la voix ou au clavier. OpenDive est une alternative open source à OpenAI Skydive avec ChatGPT, Gemini Live ou des modèles locaux.",
+  "Pilotez Windows, macOS et Linux avec votre compte ChatGPT via Codex, sans clé API. OpenDive est une alternative open source à OpenAI Skydive.",
   french,
   { lang: "fr" },
 );
