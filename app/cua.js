@@ -8,7 +8,7 @@ const {
   StdioClientTransport,
 } = require("@modelcontextprotocol/sdk/client/stdio.js");
 const label = "OpenDive";
-const sunset = "app.opendive.dusk";
+const sunset = "app.opendive.halo";
 const env = { DO_NOT_TRACK: "1" };
 for (const k of [
   "DISPLAY",
@@ -193,7 +193,9 @@ function unpack(result, name) {
         "Paused · Windows could not confirm focus. Check the result before continuing.",
       );
     }
-    throw Error("Cua Driver · " + text.slice(0, 600));
+    throw Object.assign(Error("Cua Driver · " + text.slice(0, 600)), {
+      code: "CUA_TOOL_ERROR",
+    });
   }
   if (result.structuredContent) return result.structuredContent;
   const text = result.content

@@ -350,7 +350,12 @@ class Guard {
   async before(
     step,
     check,
-    { requireReview = false, preflight = false, checkAtDispatch = false } = {},
+    {
+      requireReview = false,
+      preflight = false,
+      checkAtDispatch = false,
+      model = false,
+    } = {},
   ) {
     const { signal, observation } = this;
     if (this.automatic()) requireReview = false;
@@ -367,6 +372,7 @@ class Guard {
       throw Error("Paused · Waiting for a new screen.");
     const click = step.action.includes("click");
     if (
+      !model &&
       click &&
       this.focusClick &&
       repeats({ x: step.x, y: step.y }, this.focusClick)
@@ -379,7 +385,7 @@ class Guard {
     signal.throwIfAborted();
     if (mutates(step)) {
       this.attempt = signature(step, item);
-      if (repeats(this.attempt, this.retry))
+      if (!model && repeats(this.attempt, this.retry))
         throw Error("Paused · That action had no visible effect.");
     }
     const review =

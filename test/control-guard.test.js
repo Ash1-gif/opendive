@@ -1090,7 +1090,7 @@ test("Never ask discards changed targets for observation without renewing a dial
   assert.match(guideFor("never"), /prefer standard desktop steps/);
   assert.match(
     guideFor("all"),
-    /Prefer standard desktop steps in the visible foreground/,
+    /Prefer native Cua tools in the visible foreground/,
   );
   const keyboard = { id: "local", x: 120, y: 80, width: 480, height: 40 };
   for (const step of [

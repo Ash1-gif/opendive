@@ -190,7 +190,21 @@ test("the command handler skips a duplicate website and blocks queued input unti
   const next = await model.observe("updated");
   assert.match(next, /Current request .*example\.com/);
   assert.doesNotMatch(next, /example\.org/);
-  assert.deepEqual(opened, ["https://example.org/", "https://example.com/"]);
+  // A second duplicate in the same request used to terminate the task.
+  assert.match(
+    await model.act([{ action: "visit", text: "https://example.com/" }]),
+    /already sent/,
+  );
+  await model.observe("checked again");
+  assert.match(await model.act(first), /already sent/);
+  await model.observe("new evidence");
+  model.goalKnown("visit https://example.net/");
+  await model.act([{ action: "visit", text: "https://example.net/" }]);
+  assert.deepEqual(opened, [
+    "https://example.org/",
+    "https://example.com/",
+    "https://example.net/",
+  ]);
 });
 
 test("window changes during a model wait invalidate queued actions until a fresh screen", async (t) => {
@@ -258,6 +272,7 @@ test("Never ask executes inferred websites, launches and native calls without cr
   }
   const sent = [];
   let active = 1,
+    barFocused = false,
     held = false;
   const command = loadCommand(
     t,
@@ -267,7 +282,8 @@ test("Never ask executes inferred websites, launches and native calls without cr
     (stub) => {
       stub("../app/input-guard", {
         ...require("../app/input-guard"),
-        pauseReason: () => null,
+        pauseReason: () =>
+          barFocused ? require("../app/input-guard").focusBusy : null,
       });
       const guards = require("../app/controls/guard");
       stub("../app/controls/guard", {
@@ -293,11 +309,29 @@ test("Never ask executes inferred websites, launches and native calls without cr
           async connect() {
             return new Map([
               ["list_windows", {}],
+              ["click", {}],
+              [
+                "run_steps",
+                {
+                  inputSchema: {
+                    properties: {
+                      delivery_mode: { enum: ["foreground"] },
+                      steps: {
+                        items: { properties: { tool: { enum: ["click"] } } },
+                      },
+                    },
+                  },
+                },
+              ],
               ["get_window_state", { inputSchema: { properties: {} } }],
             ]);
           }
-          async call(tool) {
+          async call(tool, args) {
             sent.push(tool);
+            if (tool === "run_steps") {
+              assert.equal(args.delivery_mode, "foreground");
+              return { executed: 1 };
+            }
             if (tool === "get_window_state" && sent.length === 4)
               throw Object.assign(Error("No input was sent."), {
                 code: "MCP_NO_INPUT",
@@ -347,6 +381,28 @@ test("Never ask executes inferred websites, launches and native calls without cr
     "get_window_state",
     "get_window_state",
   ]);
+  held = false;
+  barFocused = true;
+  await model.observe("screen");
+  const batch = {
+    action: "cua",
+    text: JSON.stringify({
+      tool: "run_steps",
+      arguments: {
+        pid: 10,
+        window_id: 12,
+        steps: [{ tool: "click", args: { name: "Continue" } }],
+      },
+    }),
+  };
+  assert.match(await model.act([batch]), /Batch executed/);
+  assert.equal(sent.at(-1), "run_steps");
+  await model.observe("next");
+  assert.match(
+    await model.act([{ action: "click", x: 100, y: 100 }]),
+    /No input sent/,
+  );
+  assert.equal(sent.length, 6);
 });
 
 test("model ignores the Windows pointer as a target and yields a foreground call to a held button", async (t) => {

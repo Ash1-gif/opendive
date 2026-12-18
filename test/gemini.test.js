@@ -847,33 +847,27 @@ test("Gemini streams an answer to the bar before waiting for the audio turn to e
   assert.deepEqual(previews, ["500"]);
 });
 
-test("a fresh tool ID cannot repeat a desktop input within a turn, but the next request can", async (t) => {
-  const { bot, actions, answers } = setup(t);
+test("Gemini can scroll again after observing, while retransmitting the same id never dispatches twice", async (t) => {
+  const { bot, actions, errors } = setup(t);
   const ws = await start(bot);
   await bot.ask("Show the next paragraph");
-  const scroll = async (id, step) => {
+  for (const id of ["a", "b", "c", "c"]) {
     ws.message({
       toolCall: {
-        functionCalls: [{ id, name: "desktop", args: { steps: [step] } }],
+        functionCalls: [
+          {
+            id,
+            name: "desktop",
+            args: { steps: [{ action: "scroll", x: 300, y: 400, dy: 600 }] },
+          },
+        ],
       },
     });
     await flush();
     ws.message({ serverContent: { turnComplete: true } });
-  };
-  const step = { action: "scroll", dy: 600 };
-  await scroll("a", step);
-  await scroll("b", { dy: 600, action: "scroll" });
-  assert.equal(actions.length, 1);
-  assert.match(
-    ws.sent.at(-1).toolResponse.functionResponses[0].response.output,
-    /duplicate was skipped/,
-  );
-  await scroll("c", step);
-  assert.equal(actions.length, 1);
-  assert.match(answers.at(-1), /Paused/);
-  await bot.ask("Scroll down again");
-  await scroll("d", step);
-  assert.equal(actions.length, 2);
+  }
+  assert.deepEqual(errors, []);
+  assert.equal(actions.length, 3);
 });
 
 test("a final scroll transcript corrects direction, then closes the turn without a second input", async (t) => {
@@ -1559,12 +1553,11 @@ test("invalid model shortcuts return feedback before any input and the same turn
   assert.deepEqual(errors, []);
 });
 
-test("an unsent action can be planned again after handoff but sent input remains protected", async (t) => {
+test("an unsent action can be planned again after handoff", async (t) => {
   let calls = 0;
   const { bot, errors } = setup(t, "gemini", {
     act: async () => {
       if (++calls === 1) {
-        bot.discardUnsentPlan();
         return "No input sent. Inspect the new screen.";
       }
       return "Done";
@@ -1572,7 +1565,7 @@ test("an unsent action can be planned again after handoff but sent input remains
   });
   const ws = await start(bot);
   await bot.ask("Show the next paragraph");
-  for (const id of ["a", "b", "c"]) {
+  for (const id of ["a", "b", "b"]) {
     ws.message({
       toolCall: {
         functionCalls: [

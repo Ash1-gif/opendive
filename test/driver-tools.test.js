@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { actions, definitions, catalog } = require("../app/driver-tools");
-const { modelTool } = require("../app/cua-actions");
+const { modelTool, windowTool } = require("../app/cua-actions");
 const { Cua } = require("../app/cua");
 const entry = (name, properties = {}) => [
   name,
@@ -281,4 +281,60 @@ test("a missing predicate selector goes back to the planner before any Cua input
       { code: "INVALID_BATCH_TARGET" },
     );
   }
+});
+
+test("installed Cua input tools keep native tokens, explicit delivery and window boundaries", async () => {
+  const schema = new Map([
+    entry("click", {
+      element_token: { type: "string" },
+      delivery_mode: { enum: ["background", "foreground"] },
+      session: { type: "string" },
+    }),
+    entry("bring_to_front", { pid: { type: "integer" } }),
+  ]);
+  for (const live of [true, false]) {
+    const list = definitions(schema, live);
+    const click = list.find((t) => t.name === "click");
+    assert.deepEqual(click.parameters.required, ["element_token"]);
+    assert(!click.parameters.properties.session);
+    assert(list.some((t) => t.name === "bring_to_front"));
+    assert(!definitions(schema, live, true).some((t) => t.name === "click"));
+    const [step] = actions(list, "click", { element_token: "s000001:2" });
+    let calls = 0;
+    const result = await modelTool(
+      {
+        connect: async () => schema,
+        call: async (name, args) => {
+          assert.equal(name, "click");
+          assert.deepEqual(args, {
+            element_token: "s000001:2",
+            delivery_mode: "foreground",
+          });
+          calls++;
+          return { sent: true };
+        },
+      },
+      step,
+      new AbortController().signal,
+      async () => {},
+      undefined,
+      true,
+    );
+    assert.match(result, /sent/);
+    assert.equal(calls, 1);
+  }
+});
+
+test("only exact window batches can follow an inactive window", () => {
+  const target = { pid: 123, window_id: 456, steps: [click] };
+  assert(windowTool(request(target)));
+  assert(windowTool(request({ ...target, app: "Fixture" })));
+  for (const args of [
+    valid,
+    { ...target, window_id: undefined },
+    { app: "Other", pid: 123, steps: [click] },
+    { ...target, scope: "desktop" },
+  ])
+    assert(!windowTool(request(args)));
+  assert(!windowTool({ action: "click", x: 123, y: 456 }));
 });

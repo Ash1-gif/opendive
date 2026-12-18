@@ -84,10 +84,10 @@ async function test() {
   let cursor;
   for (let i = 0; i < 20; i++) {
     cursor = await state();
-    if (cursor.theme?.id === "app.opendive.dusk") break;
+    if (cursor.theme?.id === "app.opendive.halo") break;
     await wait(100);
   }
-  assert.equal(cursor.theme?.id, "app.opendive.dusk");
+  assert.equal(cursor.theme?.id, "app.opendive.halo");
   console.log("Native theme, permissions and command catalog passed.");
   const apps = await client.apps();
   console.log("Launchable apps", apps.length);

@@ -18,7 +18,7 @@ function guideFor(mode) {
   const routing =
     mode === "never"
       ? "For ordinary foreground actions prefer standard desktop steps (click, type, press, scroll) on clearly observed targets. Raw Cua calls including run_steps require separate approval. Use them when native targeting or verification is needed. Never bypass a denied request."
-      : "Prefer standard desktop steps in the visible foreground. Use run_steps only for predictable actions in a known window.";
+      : "Prefer native Cua tools in the visible foreground. Use run_steps for predictable actions in a known window. Use desktop for normalized screen coordinates or if no dedicated tool is available.";
   return (
     "Cua Driver is available. Perform only requested changes. After each change compare the current state with every part of the original request. Keep working on unfinished parts from fresh evidence. When the entire request is satisfied, answer immediately without extra pointer movement, clicks or annotations. For the default browser use open with text browser. For other installed apps use launch with the exact display name. After opening or switching apps, inspect the next image before typing or clicking. " +
     routing +
@@ -56,6 +56,8 @@ function readOnlyTool(step) {
       "tools",
       "describe",
       "list_windows",
+      "list_apps",
+      "get_screen_size",
       "get_browser_state",
       "get_window_state",
       "verify_state",
@@ -67,14 +69,31 @@ function readOnlyTool(step) {
 function windowTool(step) {
   if (step?.action !== "cua") return false;
   const { tool, arguments: args = {} } = parseTool(step.text);
-  if (["tools", "describe", "list_windows", "get_browser_state"].includes(tool))
+  if (
+    [
+      "tools",
+      "describe",
+      "list_windows",
+      "list_apps",
+      "get_screen_size",
+      "get_browser_state",
+    ].includes(tool)
+  )
     return true;
   return (
-    ["get_window_state", "verify_state"].includes(tool) &&
+    [
+      "get_window_state",
+      "verify_state",
+      "run_steps",
+      "bring_to_front",
+      "invoke_menu",
+      "set_window_frame",
+    ].includes(tool) &&
     [args.pid, args.window_id].every(
       (id) => Number.isSafeInteger(id) && id > 0,
     ) &&
-    !("app" in args || "window" in args || "scope" in args || "target" in args)
+    !("scope" in args || "target" in args) &&
+    (tool === "run_steps" || !("app" in args || "window" in args))
   );
 }
 function makeInput(step, position, size, platform = process.platform) {
@@ -647,6 +666,15 @@ async function modelTool(
   if (q.tool === "move_cursor" && process.platform === "win32")
     args.scope = "window";
   if (q.tool === "run_steps") batchOptions(args, tools, foreground);
+  if (
+    foreground &&
+    (args.element_token || q.tool === "invoke_menu") &&
+    tools
+      .get(q.tool)
+      ?.inputSchema?.properties?.delivery_mode?.enum?.includes("foreground")
+  ) {
+    args.delivery_mode = "foreground";
+  }
   browserOptions(q.tool, args);
   if (["verify_state", "get_window_state"].includes(q.tool))
     args.include_screenshot = false;

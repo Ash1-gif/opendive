@@ -1,8 +1,8 @@
 const { unconfirmed, skipped } = require("./turn-result");
-const { readOnlyTool } = require("./cua-actions");
+
 const native = require("./driver-tools");
 const WebSocket = require("ws");
-const { isDeepStrictEqual } = require("node:util");
+
 const { setTimeout: delay } = require("node:timers/promises");
 const {
   validate,
@@ -348,11 +348,6 @@ class Gemini {
   }
   // A review has its own bounded timeout. It must not also exhaust
   // the provider watchdog while the user is deciding.
-  discardUnsentPlan() {
-    if (!this.turn?.pending) return;
-    this.turn.previous = undefined;
-    this.turn.skipped = false;
-  }
   reviewVisible(visible) {
     const turn = this.turn;
     if (!turn?.pending || turn.controller.signal.aborted) return;
@@ -628,25 +623,8 @@ class Gemini {
         throw Error("A pointing request can only draw a marker.");
       } else batches[0] = [first];
     }
-    // Live providers can retry an action with a new call ID before the
-    // updated screen arrives. Don't apply an identical input twice.
-    const repeat =
-      batches.flat().some((s) => s.action !== "wait" && !readOnlyTool(s)) &&
-      isDeepStrictEqual(turn.previous, batches);
-    if (repeat && turn.skipped) {
-      this.turn = null;
-      clearTimeout(this.timer);
-      turn.controller.abort();
-      this.done(
-        "Paused a repeated action. Ask to continue.",
-        false,
-        "Check result",
-      );
-      this.renewIfIdle();
-      return;
-    }
-    turn.previous = batches;
-    turn.skipped = repeat;
+    // Transport IDs above deduplicate actual retransmissions. New calls
+    // after a fresh observation can legitimately use identical arguments.
     turn.pending = ids;
     turn.toolTurn = this.direct;
     turn.followup = false;
@@ -662,7 +640,7 @@ class Gemini {
         turn.observed = true;
       }
       for (const [i, steps] of batches.entries()) {
-        const skip = repeat || needsObservation || (i > 0 && single);
+        const skip = needsObservation || (i > 0 && single);
         let input = steps;
         if (!skip && turn.target && turn.reading) {
           const point = await turn.reading;
@@ -672,11 +650,9 @@ class Gemini {
               { action: "label", text: turn.target, ...point },
             ]);
         }
-        const output = needsObservation
+        const output = skip
           ? "Skipped. Inspect the updated screen and plan the remaining steps."
-          : skip
-            ? "This action already ran. The duplicate was skipped. Stop and wait for a new request."
-            : await this.act(input);
+          : await this.act(input);
         if (this.turn !== turn) return;
         // Separate tool calls in a single event were planned on one frame.
         // Never let one spill into a new window or an unverified result.
