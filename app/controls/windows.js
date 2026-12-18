@@ -36,6 +36,7 @@ public sealed class ControlInfo {
 }
 
 public sealed class KeyboardTarget {
+  public bool editable;
   public string id;
   public double x,y,width,height;
 }
@@ -120,6 +121,8 @@ public sealed class ActiveWindow {
       for (int i=0; node != null && i<40; i++) {
         if (Automation.Compare(node,root)) {
           keyboard = new KeyboardTarget {
+            editable = type == ControlType.Edit && Object.Equals(
+              field.GetCurrentPropertyValue(ValuePattern.IsReadOnlyProperty, true), false),
             id = Identity(field,window + ":" + info.ProcessId + ":" + type.Id),
             x=b.X, y=b.Y, width=b.Width, height=b.Height
           };
@@ -311,7 +314,14 @@ function snapshotData(value) {
     k.width >= 4 &&
     k.height >= 4
   )
-    keyboard = { id: k.id, x: k.x, y: k.y, width: k.width, height: k.height };
+    keyboard = {
+      ...(k.editable === true && { editable: true }),
+      id: k.id,
+      x: k.x,
+      y: k.y,
+      width: k.width,
+      height: k.height,
+    };
   const nativeWindow = [pid, window_id].every(
     (v) => Number.isSafeInteger(v) && v > 0,
   )

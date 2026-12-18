@@ -17,7 +17,17 @@ $("guideBack").onclick = () => {
   tabs("Connection");
   $("chooseSetup").focus();
 };
-$("guideDocs").onclick = () => $("localGuide").click();
+$("guideDocs").onclick = () =>
+  dive
+    .invoke(
+      "localGuide",
+      guideRoute === "chat"
+        ? recommendation?.model
+          ? "whisper"
+          : "codex"
+        : "",
+    )
+    .catch((e) => warning(message(e)));
 function keyAvailable(id) {
   const cred = prefs.credentials[id];
   if (selected() === id && !cred.env)
@@ -45,6 +55,7 @@ async function suggest(route, choice) {
   list.value = choice || providers[0];
   list.disabled = $("useSetup").disabled = true;
   $("guideDocs").hidden = $("guideRefresh").hidden = live;
+  $("guideDocs").textContent = tr("Local setup guide ↗");
   $("guideModel").textContent = tr("Checking your setup…");
   $("guideInstall").hidden = true;
   $("guideStatus").textContent =
@@ -142,6 +153,8 @@ async function suggest(route, choice) {
     if (ticket !== guideTicket || page !== "Guide" || $("settings").hidden)
       return;
     recommendation = { id, model, nativeAudio };
+    if (chat && !model) $("guideDocs").textContent = tr("Get Codex CLI ↗");
+    if (nativeAudio) $("guideDocs").hidden = true;
     list.value = id;
     $("guideModel").textContent = model || names[id];
     $("guideStatus").textContent = notes.join(" ");

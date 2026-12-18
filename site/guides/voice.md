@@ -16,7 +16,7 @@ If you use ChatGPT and Whisper is unavailable, **Help me choose** can suggest an
 
 Choose **OpenRouter API**, **Vercel AI Gateway** or **TrustedRouter API** in **Settings → Connection**. Add the gateway’s API key, then select an available Claude model that supports images and tools. Look under **All compatible** if the model is missing from the suggestions. The gateway bills usage separately. OpenDive does not use a Claude Pro or Max login.
 
-Start with a typed request. For voice input with Claude, use Vercel or TrustedRouter with [local Whisper](../offline/). The gateway and model provider still receive the transcript and any shared screenshots. OpenRouter requires a model that accepts audio directly for microphone input.
+Start with a typed request. For voice input with Claude, start [local Whisper](../offline/) and refresh the connection. Look for **Whisper ready**. OpenDive 1.7 and later supports this on all three gateways. Your recording stays on your computer. The gateway and model provider receive the transcript and any shared screenshots. OpenRouter models marked **Voice input** receive audio directly instead.
 
 ## Can I change a request while it runs?
 

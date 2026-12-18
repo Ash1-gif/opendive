@@ -16,6 +16,13 @@ const base = "https://elreco.github.io/opendive/";
 const read = (f) => fs.readFileSync(path.join(dir, f), "utf8");
 const releases = "https://github.com/elreco/opendive/releases";
 const readme = read("../README.md");
+const landscape = read("banner.svg").match(
+  /<image href="skyline\.svg"[^>]+>/,
+)?.[0];
+assert(
+  landscape && !landscape.includes('preserveAspectRatio="none"'),
+  "Keep the sunset round in the README banner",
+);
 assert(
   readme.includes("](" + releases + ")"),
   "Link to the full release history in the README",

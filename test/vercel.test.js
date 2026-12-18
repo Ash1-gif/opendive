@@ -275,3 +275,50 @@ test("a custom provider uses its own base URL and optional API key", async () =>
     assert.deepEqual(answers, ["Custom model response"]);
   }
 });
+
+test("OpenRouter routes Claude through local Whisper and keeps native voice separate", async () => {
+  const { createAgent } = require("../app/agent");
+  for (const audioEnabled of [false, undefined, true]) {
+    const model = audioEnabled
+      ? defaults.openrouter
+      : "anthropic/claude-haiku-5.5";
+    const calls = [];
+    const agent = createAgent(
+      "router-only",
+      {},
+      {
+        provider: "openrouter",
+        model,
+        audioEnabled,
+        preferences: "",
+        arm() {},
+        cancel() {},
+        status() {},
+        frame: async () => "screen",
+        act: assert.fail,
+        error: assert.fail,
+        done: (t) => calls.push(t),
+      },
+    );
+    agent.request = async (url, options) => {
+      if (url === speech + "/health") return json({ status: "ok" });
+      if (url === speech + "/inference") {
+        assert.equal(options.headers, undefined);
+        assert.equal(await options.body.get("file").text(), "audio");
+        calls.push("local");
+        return json({ text: "Describe the window." });
+      }
+      assert.equal(url, "https://openrouter.ai/api/v1/chat/completions");
+      assert.equal(options.headers.Authorization, "Bearer router-only");
+      assert.equal(JSON.parse(options.body).model, model);
+      assert.equal(options.body.includes("input_audio"), !!audioEnabled);
+      assert.equal(options.body.includes("YXVkaW8="), !!audioEnabled);
+      if (!audioEnabled) assert.match(options.body, /Describe the window/);
+      return reply({ content: "Done" });
+    };
+    assert.equal(agent.rate, audioEnabled ? 24000 : 16000);
+    await agent.voiceReady();
+    await agent.ask(null, clip);
+    assert.deepEqual(calls, audioEnabled ? ["Done"] : ["local", "Done"]);
+  }
+});

@@ -10,22 +10,28 @@ async function catalog(request = fetch) {
   return routerModels((await response.json()).data);
 }
 
-class OpenRouter extends ChatCompletions {
-  static stream = true;
-  static label = "OpenRouter";
-  static endpoint = "https://openrouter.ai/api/v1/chat/completions";
-  static headers = { "X-Title": "OpenDive" };
+function withRouter(Base) {
+  return class extends Base {
+    static stream = true;
+    static label = "OpenRouter";
+    static endpoint = "https://openrouter.ai/api/v1/chat/completions";
+    static headers = { "X-Title": "OpenDive" };
+    options() {
+      return ["google/gemini-3.5-flash", "google/gemini-4-neon"].includes(
+        this.model,
+      )
+        ? { reasoning: { effort: "low" } }
+        : {};
+    }
+  };
+}
+const { WhisperGateway } = require("./vercel");
+class OpenRouter extends withRouter(ChatCompletions) {
   static rate = 24000;
-  options() {
-    return ["google/gemini-3.5-flash", "google/gemini-4-neon"].includes(
-      this.model,
-    )
-      ? { reasoning: { effort: "low" } }
-      : {};
-  }
   async voiceReady() {
     if (!this.audioEnabled)
-      throw Error("Choose an OpenRouter model with audio input in Settings.");
+      throw Error("This model needs local Whisper for voice.");
   }
 }
-module.exports = { OpenRouter, catalog };
+class RouterText extends withRouter(WhisperGateway) {}
+module.exports = { OpenRouter, RouterText, catalog };
