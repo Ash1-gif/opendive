@@ -1,14 +1,28 @@
 const path = require("node:path");
 const assert = require("node:assert/strict");
-const { Cua } = require("../app/cua");
 const { execFileSync } = require("node:child_process");
 const { setTimeout: wait } = require("node:timers/promises");
-const root =
-  process.argv[2] ||
-  path.join(__dirname, "../vendor", process.platform + "-" + process.arch);
+// Launch with the packaged Electron executable in Node mode. The production
+// module must run from app.asar so its SDK resolution matches the installed app.
+const packaged = process.argv[2] === "--packaged-mac";
+const resources = path.resolve(path.dirname(process.execPath), "../Resources");
+if (packaged) {
+  assert.equal(process.platform, "darwin");
+  assert.equal(process.arch, process.argv[3]);
+  assert.ok(process.versions.electron);
+}
+const { Cua } = require(
+  packaged ? path.join(resources, "app.asar/app/cua.js") : "../app/cua",
+);
+const root = packaged
+  ? path.join(resources, "cua")
+  : process.argv[2] ||
+    path.join(__dirname, "../vendor", process.platform + "-" + process.arch);
 const client = new Cua(
   root,
-  path.join(__dirname, "../packaging/cua/sunset.cua-theme"),
+  packaged
+    ? path.join(root, "notices/sunset.cua-theme")
+    : path.join(__dirname, "../packaging/cua/sunset.cua-theme"),
 );
 async function test() {
   assert(client.available, "Run npm run driver before checking Cua.");

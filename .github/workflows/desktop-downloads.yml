@@ -129,6 +129,11 @@ jobs:
           module="$app/Contents/Resources/app.asar.unpacked/node_modules/@koromix/koffi-darwin-$ARCH/darwin_${ARCH}/koffi.node"
           lipo "$module" -verify_arch "$([ "$ARCH" = arm64 ] && echo arm64 || echo x86_64)"
           codesign --verify --deep --strict "$app"
+          if [[ "$(node -p 'process.arch')" == "$ARCH" ]]; then
+            ELECTRON_RUN_AS_NODE=1 "$app/Contents/MacOS/OpenDive" scripts/check-cua.js --packaged-mac "$ARCH"
+          else
+            echo "::warning::Cross-built package needs a native Mac driver check before release"
+          fi
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = app.opendive.desktop
           hdiutil verify dist/*.dmg
       - name: Build and test the Windows installer and portable ZIP
