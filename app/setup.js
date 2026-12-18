@@ -54,7 +54,11 @@ const modelId = () =>
   $("model").hidden ? $("modelList").value : $("model").value.trim();
 const chatWhisper = () => selected() === "chatgpt" && $("localVoice").checked;
 const gatewayProviders = ["trustedrouter", "vercel", "deepseek", "custom"];
+const routerWhisper = () =>
+  selected() === "openrouter" &&
+  choices.some((m) => m.id === modelId() && !m.audio);
 const usesWhisper = () =>
+  routerWhisper() ||
   chatWhisper() ||
   ["studio", "ollama", ...gatewayProviders].includes(selected());
 const languageEntry = () =>
@@ -62,7 +66,7 @@ const languageEntry = () =>
 const speechBlocked = () => usesWhisper() && languageEntry()?.whisper === false;
 const canSpeak = () =>
   !speechBlocked() &&
-  (chatWhisper()
+  (chatWhisper() || routerWhisper()
     ? localSpeech && choices.some((m) => m.id === modelId())
     : choices.some((m) => m.id === modelId() && m.audio) ||
       selected() === "api" ||
@@ -346,7 +350,10 @@ function populate(list, custom = false, saved = prefs.models[selected()]) {
     ...visible.map(
       (m) =>
         new Option(
-          m.id + (m.audio && !usesWhisper() ? tr(" · Voice input") : ""),
+          m.id +
+            (m.audio && (selected() === "openrouter" || !usesWhisper())
+              ? tr(" · Voice input")
+              : ""),
           m.id,
         ),
     ),
@@ -379,25 +386,33 @@ $("modelList").onchange = () => {
   $("model").hidden = $("modelList").value !== "custom";
   if (!$("model").hidden) $("model").focus();
   capabilities();
+  if (selected() === "openrouter") {
+    $("autoListen").checked = false;
+    return checkModelSpeech();
+  }
 };
 $("model").oninput = capabilities;
 $("language").onchange = refreshVoice;
 let speechCheck = 0;
-async function checkChatSpeech() {
+async function checkModelSpeech() {
   const ticket = ++speechCheck;
   const providerTicket = generation;
   localSpeech = false;
-  $("localPanel").hidden = !chatWhisper();
+  $("localPanel").hidden = !usesWhisper();
   $("notice").textContent = chatWhisper()
     ? tr(
         "Audio stays on this computer. If Whisper stops, you can still type. ChatGPT plan limits apply to model requests.",
       )
-    : tr(descriptions.chatgpt);
+    : routerWhisper()
+      ? tr(
+          "OpenRouter and the model provider receive text and screenshots on demand. Voice uses local Whisper.",
+        )
+      : tr(descriptions[selected()]);
   refreshVoice();
-  if (!chatWhisper()) return;
+  if (!usesWhisper()) return;
   $("localState").textContent = tr("Checking local Whisper…");
   const result = await dive
-    .invoke("gatewayModels", "chatgpt")
+    .invoke("gatewayModels", selected())
     .catch(() => ({ speech: false }));
   if (ticket !== speechCheck || providerTicket !== generation) return;
   localSpeech = result.speech;
@@ -408,7 +423,7 @@ async function checkChatSpeech() {
 }
 $("localVoice").onchange = () => {
   $("autoListen").checked = false;
-  return checkChatSpeech();
+  return checkModelSpeech();
 };
 function updateReplyVoices() {
   const id = selected();
@@ -527,6 +542,7 @@ async function loadProvider(login = false, detect = false, refresh = false) {
   localSpeech = false;
   $("notice").textContent = tr(descriptions[id]);
   $("fallback").hidden = true;
+  $("codexGuide").hidden = true;
   $("login").hidden = true;
   $("account").textContent = login
     ? tr("Finish signing in in your browser…")
@@ -645,7 +661,7 @@ async function loadProvider(login = false, detect = false, refresh = false) {
   }
   populate([]);
   $("modelList").add(new Option(tr("Checking available models…"), ""));
-  if (id === "chatgpt") checkChatSpeech();
+  if (id === "chatgpt") checkModelSpeech();
   let list = [],
     reason = "";
   try {
@@ -673,6 +689,7 @@ async function loadProvider(login = false, detect = false, refresh = false) {
       ? tr("Connected to ChatGPT")
       : reason || tr("Sign in to load your models.");
     $("login").hidden = !!list.length;
+    $("codexGuide").hidden = !!list.length || !reason;
     if (!list.length) {
       $("modelList").replaceChildren(new Option(tr("No available models"), ""));
       return;
@@ -685,11 +702,21 @@ async function loadProvider(login = false, detect = false, refresh = false) {
     );
   }
   populate(list);
+  if (id === "openrouter") await checkModelSpeech();
 }
 $("rescan").onclick = () =>
-  chatWhisper() ? checkChatSpeech() : loadProvider(false, false, true);
+  chatWhisper() || routerWhisper()
+    ? checkModelSpeech()
+    : loadProvider(false, false, true);
 $("localGuide").onclick = () =>
-  dive.invoke("localGuide").catch((e) => warning(message(e)));
+  dive
+    .invoke(
+      "localGuide",
+      usesWhisper() && !localProviders.includes(selected()) ? "whisper" : "",
+    )
+    .catch((e) => warning(message(e)));
+$("codexGuide").onclick = () =>
+  dive.invoke("localGuide", "codex").catch((e) => warning(message(e)));
 $("login").onclick = () => loadProvider(true);
 $("getKey").onclick = () =>
   dive.invoke("getKey", selected()).catch((e) => warning(message(e)));

@@ -3,6 +3,16 @@ const { frontApp } = require("./front");
 const { setTimeout: wait } = require("node:timers/promises");
 const { controlMap, hints, hit, pointTarget, findLabel } = require("./map");
 
+function sameField(expected, field) {
+  return (
+    !!field &&
+    (!expected.editable || field.editable === true) &&
+    ["id", "x", "y", "width", "height"].every(
+      (key) => field[key] === expected[key],
+    )
+  );
+}
+
 const uncertain =
   "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
 const uncertainClick =
@@ -236,12 +246,7 @@ class Guard {
     const snapshot = await this.access.run("keyboard");
     signal.throwIfAborted();
     const field = snapshot?.keyboard;
-    if (
-      !field ||
-      !["id", "x", "y", "width", "height"].every(
-        (key) => field[key] === keyboard[key],
-      )
-    ) {
+    if (!sameField(keyboard, field)) {
       this.diagnostic(
         !field
           ? "focus-missing"
@@ -370,7 +375,8 @@ class Guard {
     if (this.observedFocus && ["type", "press"].includes(step.action)) {
       // Reuse the local fingerprint taken alongside the model image. Within
       // a batch, read the field following the previous step before review.
-      if (observation?.map) {
+      if (observation?.pinnedField) keyboard = observation.pinnedField;
+      else if (observation?.map) {
         await observation.map;
         keyboard = observation.keyboard;
       } else keyboard = (await this.access.run("keyboard"))?.keyboard;
@@ -561,7 +567,35 @@ class Guard {
       last = now;
     }
   }
-  async after(step, more, fresh = false, target) {
+  // Only continue a click → type pair when the original writable field
+  // already held focus. Never infer a successful toggle or submit from focus.
+  async retainedField(step, field, signal) {
+    const display = this.bounds();
+    if (
+      !field?.editable ||
+      !display ||
+      !this.observedFocus ||
+      this.active() !== this.observedFocus
+    )
+      return;
+    const x = display.x + (display.width * step.x) / 1000;
+    const y = display.y + (display.height * step.y) / 1000;
+    if (!(
+      x > field.x &&
+      x < field.x + field.width &&
+      y > field.y &&
+      y < field.y + field.height
+    ))
+      return;
+    const current = await this.access.run("keyboard");
+    signal.throwIfAborted();
+    if (
+      this.active() === this.observedFocus &&
+      sameField(field, current?.keyboard)
+    )
+      return field;
+  }
+  async after(step, more, fresh = false, target, following) {
     this.confirmedChange = false;
     if (!mutates(step)) return "";
     const { signal, observation } = this;
@@ -611,17 +645,30 @@ class Guard {
       frame = await next();
       same = unchanged(frame);
     }
-    this.unverified = same;
-    this.unverifiedClick = same && local && step.action.includes("click");
-    this.retry = this.unverified ? this.attempt : null;
+    const pinnedField =
+      same &&
+      more &&
+      !target &&
+      step.action === "click" &&
+      following?.action === "type"
+        ? await this.retainedField(step, observation.keyboard, signal)
+        : undefined;
+    signal.throwIfAborted();
+    this.unverified = same && !pinnedField;
+    this.unverifiedClick =
+      this.unverified && local && step.action.includes("click");
+    this.retry = same ? this.attempt : null;
     this.focusClick = null;
-    this.cached = binary
-      ? null
-      : { frame, at: performance.now(), focus: this.active() };
+    this.cached =
+      binary || pinnedField
+        ? null
+        : { frame, at: performance.now(), focus: this.active() };
     // Another complete call can arrive in this same model response.
     // Keep its baseline, but never reuse the previous control identities.
-    this.observation = { frame, map: null };
+    this.observation = { frame, map: null, pinnedField };
     this.confirmedChange = confirmed;
+    if (pinnedField)
+      return "The same writable field still has focus. Do not repeat the click.";
     if (confirmed)
       return (
         "Accessibility confirmed the same control is now " +

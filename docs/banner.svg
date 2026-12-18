@@ -2,7 +2,7 @@
 <title id="name">OpenDive — Your desktop, by voice or text.</title>
 <defs><clipPath id="frame"><rect width="1440" height="450" rx="22"/></clipPath></defs>
 <g clip-path="url(#frame)">
-  <image href="skyline.svg" width="1440" height="600" y="-134" preserveAspectRatio="none"/>
+  <image href="skyline.svg" width="1440" height="810" y="-220" preserveAspectRatio="xMidYMid meet"/>
   <g transform="translate(114 118)" fill="#2b192a" font-family="Arial, sans-serif">
     <image href="icon.svg" width="94" height="94"/>
     <text x="114" y="81" font-size="102" font-weight="700" letter-spacing="-6">OpenDive</text>

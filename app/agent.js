@@ -1,5 +1,5 @@
 // Keep the interactive app and the opt-in provider checks on the same adapters.
-function clientFor(provider) {
+function clientFor(provider, audioEnabled) {
   switch (provider) {
     case "api":
       return require("./realtime");
@@ -14,7 +14,9 @@ function clientFor(provider) {
     case "chatgpt":
       return require("./codex").Subscription;
     case "openrouter":
-      return require("./openrouter").OpenRouter;
+      return audioEnabled === true
+        ? require("./openrouter").OpenRouter
+        : require("./openrouter").RouterText;
     case "trustedrouter":
       return require("./trustedrouter").TrustedRouter;
     case "vercel":
@@ -30,7 +32,7 @@ function clientFor(provider) {
 
 function createAgent(key, cua, options) {
   const { provider } = options;
-  const Client = clientFor(provider);
+  const Client = clientFor(provider, options.audioEnabled);
   const local = ["minicpm", "ollama", "studio"].includes(provider);
   return new Client(key, {
     ...options,

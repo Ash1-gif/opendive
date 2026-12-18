@@ -326,6 +326,21 @@ async function test() {
         await check();
         await guard.observe("test");
         if (button && process.env.GITHUB_ACTIONS === "true") {
+          // Validate the unchanged-frame decision against the real UIA field
+          // before dispatching the fixture's single keyboard input.
+          await guard.observation.map;
+          const field = guard.observation.keyboard;
+          assert(field?.editable, "Expected writable UIA test input");
+          const inside = {
+            action: "click",
+            x: ((field.x - display.x + field.width / 2) * 1000) / display.width,
+            y:
+              ((field.y - display.y + field.height / 2) * 1000) /
+              display.height,
+          };
+          const type = { action: "type", text: "opendive" };
+          await guard.after(inside, true, true, undefined, type);
+          assert.equal(guard.observation.pinnedField, field);
           // Exercise real JPEG field comparisons through a transient repaint
           // without capturing the runner desktop or retrying any input.
           const { nativeImage } = require("electron");
@@ -343,7 +358,6 @@ async function test() {
             );
           };
           guard.patchMatches = require("../app/controls/review").patchMatches;
-          const type = { action: "type", text: "opendive" };
           const input = await guard.before(type, check, {
             checkAtDispatch: true,
           });

@@ -134,6 +134,11 @@ Cua.prototype.call = async (name, args) => {
 require("../app/main");
 assert.equal(process.env.OPENDIVE_CUSTOM_API_KEY, undefined);
 let whisperReady = true;
+ipcMain.removeHandler("routerModels");
+ipcMain.handle("routerModels", () => [
+  { id: "google/gemini-4-neon", audio: true },
+  { id: "anthropic/claude-haiku-5.5", audio: false },
+]);
 ipcMain.removeHandler("gatewayModels");
 ipcMain.handle("gatewayModels", (_, id) => ({
   models: [
@@ -144,7 +149,7 @@ ipcMain.handle("gatewayModels", (_, id) => ({
   ],
   speech:
     id === "custom" ||
-    (["chatgpt", "trustedrouter"].includes(id) && whisperReady),
+    (["chatgpt", "openrouter", "trustedrouter"].includes(id) && whisperReady),
 }));
 ipcMain.removeHandler("localModels");
 ipcMain.removeHandler("localSetup");
@@ -546,6 +551,14 @@ app
     await check('$("guideStatus").textContent.includes("Sign in")');
     await run('$("guideBack").click();$("guideBack").click()');
     ipcMain.removeHandler("account");
+    ipcMain.handle("account", () => {
+      throw Error(
+        "Install Codex CLI, then reopen Settings and sign in with ChatGPT.",
+      );
+    });
+    await run('$("provider").value="chatgpt";loadProvider()');
+    await check('!$("codexGuide").hidden && !$("login").hidden');
+    ipcMain.removeHandler("account");
     ipcMain.handle("account", () => [
       { id: "native", audio: true, tiers: [] },
       ...Array.from({ length: 7 }, (_, i) => ({
@@ -611,6 +624,24 @@ app
     );
     console.log("Setup recommendations, key isolation and consent passed");
     nextPhase("workflows, settings and gateways");
+    await run('$("provider").value="openrouter";loadProvider()');
+    await check('$("codexGuide").hidden && !usesWhisper() && canSpeak()');
+    await run(
+      '$("autoListen").checked=true;$("modelList").value="anthropic/claude-haiku-5.5";$("modelList").onchange()',
+    );
+    await check(
+      'usesWhisper() && canSpeak() && !$("localPanel").hidden && !$("autoListen").checked && $("notice").textContent.includes("Whisper")',
+    );
+    whisperReady = false;
+    await run('$("rescan").onclick()');
+    await check(
+      'usesWhisper() && !canSpeak() && modelId().startsWith("anthropic/")',
+    );
+    await run(
+      '$("modelList").value="google/gemini-4-neon";$("modelList").onchange()',
+    );
+    await check('!usesWhisper() && canSpeak() && $("localPanel").hidden');
+    whisperReady = true;
     await run('$("provider").value="vercel";loadProvider()');
     assert(await run('$("chatVoice").hidden'));
     assert.equal(await run("modelId()"), "google/gemini-4-neon-fast");

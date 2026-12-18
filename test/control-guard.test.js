@@ -948,3 +948,71 @@ test("accessibility beats unrelated animation and unchanged frames only for the 
     }
   }
 });
+
+test("an unchanged click only permits typing into the same verified writable field", async () => {
+  const field = {
+    id: "field",
+    x: 500,
+    y: 380,
+    width: 200,
+    height: 40,
+    editable: true,
+  };
+  const type = { action: "type", text: "test" };
+  for (const scenario of [
+    "same",
+    "outside",
+    "read-only",
+    "moved",
+    "lost",
+    "replace",
+    "press",
+    "new-window",
+    "denied",
+    "late-change",
+  ]) {
+    const keyboard = { ...field, editable: scenario !== "read-only" };
+    const { guard, events } = setup({
+      snapshot: () => ({ ...view(), keyboard }),
+      allow: () =>
+        scenario !== "denied" || events.filter((e) => e === "ask").length === 1,
+    });
+    guard.active = () => 1n;
+    let current = keyboard;
+    guard.access.adapter.keyboard = () => ({ keyboard: current });
+    await guard.observe("before", true);
+    const step = scenario === "outside" ? { ...click, x: 800 } : click;
+    const before = await guard.before(step, noop);
+    if (scenario === "moved") current = { ...field, x: 501 };
+    if (scenario === "lost") current = null;
+    if (scenario === "replace") current = { ...field, id: "other" };
+    if (scenario === "new-window") guard.active = () => 2n;
+    const result = await guard.after(
+      step,
+      true,
+      true,
+      before.target,
+      scenario === "press" ? { action: "press", text: "enter" } : type,
+    );
+    if (["same", "denied", "late-change"].includes(scenario)) {
+      assert.match(result, /still has focus/);
+      assert(!guard.unverified);
+      if (scenario === "denied") {
+        await assert.rejects(guard.before(type, noop));
+        continue;
+      }
+      const proposal = await guard.before(type, noop);
+      assert.equal(proposal.keyboard.id, field.id);
+      if (scenario === "late-change") {
+        current = { ...field, editable: false };
+        await assert.rejects(
+          guard.checkKeyboard(proposal, type, noop),
+          /changed/,
+        );
+      } else await guard.checkKeyboard(proposal, type, noop);
+    } else {
+      assert(guard.unverifiedClick, scenario);
+      await assert.rejects(guard.before(type, noop), /Paused/);
+    }
+  }
+});

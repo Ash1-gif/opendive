@@ -1699,6 +1699,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
         index < steps.length - 1,
         a !== "open",
         before.target,
+        resolveStep ? undefined : steps[index + 1],
       );
       if (guard.confirmedChange) entry.state = "Verified";
       if (feedback) result = [result, feedback].filter(Boolean).join(" ");
@@ -2030,8 +2031,10 @@ setupHandler("checkWhisper", () =>
 );
 setupHandler("localGuide", (_, section) =>
   shell.openExternal(
-    "https://github.com/elreco/opendive/blob/main/docs/local.md" +
-      (section === "whisper" ? "#add-voice-with-whisper" : ""),
+    section === "codex"
+      ? "https://developers.openai.com/codex/cli/"
+      : "https://github.com/elreco/opendive/blob/main/docs/local.md" +
+          (section === "whisper" ? "#add-voice-with-whisper" : ""),
   ),
 );
 setupHandler("getKey", (_, id) => {
@@ -2055,7 +2058,12 @@ setupHandler("save", (_, prefs) => {
   if (prefs.provider === "openrouter") {
     const entry = routerList?.find((m) => m.id === prefs.model);
     next.routerAudio = entry?.audio ?? prefs.model === defaults.openrouter;
-    if (!next.routerAudio) next.autoListen = false;
+    // Do not carry consent to send microphone clips across a change of voice path.
+    if (
+      prefs.model === config.models?.openrouter &&
+      !!config.routerAudio !== next.routerAudio
+    )
+      next.autoListen = false;
   }
   fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
   config = next;
@@ -2111,6 +2119,7 @@ ipcMain.handle("voice", async (_, automatic = false) => {
       "deepseek",
       "custom",
     ].includes(provider()) ||
+      (provider() === "openrouter" && !config.routerAudio) ||
       (provider() === "chatgpt" && config.localVoice)) &&
     !whisperLanguage(config.language)
   )
