@@ -113,7 +113,7 @@ function makeInput(step, position, size, platform = process.platform) {
 }
 // An OpenDive accessibility ID is not a Cua element_token. Bind the
 // approved Windows button to a fresh, local Cua snapshot. UIA frames in
-// Windows 0.76.3 are physical screen pixels, not window screenshot pixels.
+// Windows 0.76.8 are physical screen pixels, not window screenshot pixels.
 async function buttonInput(cua, step, item, signal) {
   if (
     step.action !== "click" ||

@@ -141,7 +141,7 @@ function unpack(result, name) {
       });
     }
     if (/^foreground_unavailable:/.test(text)) {
-      // 0.76.3 Windows SendInput checks foreground both BEFORE and AFTER
+      // 0.76.8 Windows SendInput checks foreground both BEFORE and AFTER
       // injection. Only the exact postcondition proves dispatch, not effect.
       if (
         ["click", "right_click", "double_click"].includes(name) &&

@@ -1058,3 +1058,29 @@ test("focus is only hinted with sharing enabled on the same window and never inc
   focus = 2;
   assert.equal(await waiting, "");
 });
+
+test("a model wait hands off to a fresh screen before any queued input", async () => {
+  for (const timing of ["before", "during", "stable", "cancel"]) {
+    const { guard } = setup();
+    guard.observedFocus = 1;
+    guard.unverifiedClick = true;
+    let current = timing === "before" ? 2 : 1,
+      delays = 0;
+    guard.active = () => current;
+    guard.delay = async () => {
+      delays++;
+      if (timing === "during") current = null;
+      if (timing === "cancel") guard.reset();
+    };
+    if (timing === "cancel") {
+      await assert.rejects(guard.waitForScreen(), { name: "AbortError" });
+      continue;
+    }
+    const result = await guard.waitForScreen();
+    assert.equal(delays, timing === "before" ? 0 : 1);
+    assert.equal(guard.awaitingScreen, timing !== "stable");
+    assert.equal(guard.unverifiedClick, true);
+    if (timing === "stable") assert.equal(result, "");
+    else assert.match(result, /Remaining actions were skipped/);
+  }
+});

@@ -45,7 +45,7 @@ async function test() {
     process.platform,
     process.arch,
   );
-  assert.equal(client.version, "0.76.3");
+  assert.equal(client.version, require("./cua-runtime.json").version);
   for (const name of [
     "list_apps",
     "list_windows",
