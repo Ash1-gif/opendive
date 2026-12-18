@@ -617,51 +617,30 @@ test("an obsolete input pause and unrelated failures cannot interrupt another re
   assert.equal(pauses, 1);
 });
 
-test("adaptive foreground activity grants a fresh observation only after quiet on the original window", async () => {
+test("adaptive wait survives prolonged typing, drag and a change of window", async () => {
   const { waitForObservation } = require("../app/input-guard");
   let tick = 0,
     owner = 1;
   const driver = {
     active: () => owner,
-    typing: () => tick < 4,
-    mouseDown: () => tick === 7,
+    typing: () => tick < 135,
+    mouseDown: () => tick === 136,
   };
-  const signal = new AbortController().signal;
-  await waitForObservation(driver, null, 1, signal, async () => tick++);
-  assert.equal(tick, 13);
-  await assert.rejects(
-    waitForObservation(driver, null, 1, signal, async () => (owner = 2)),
-    /Focus changed/,
+  await waitForObservation(
+    driver,
+    null,
+    new AbortController().signal,
+    async () => {
+      if (++tick === 139) owner = 2;
+    },
   );
-  const ctrl = new AbortController();
-  await assert.rejects(
-    waitForObservation(driver, null, 2, ctrl.signal, async () => ctrl.abort()),
-    { name: "AbortError" },
-  );
-  await assert.rejects(
-    waitForObservation(
-      { ...driver, typing: () => true },
-      null,
-      2,
-      signal,
-      async () => {},
-    ),
-    /still in use/,
-  );
+  assert.equal(tick, 145);
 });
-
-test("adaptive mouse release waits through a drag and Stop interrupts the wait", async () => {
-  const { waitForMouseRelease } = require("../app/input-guard");
-  let polls = 0;
+test("Stop cancels adaptive handoff during input", async () => {
+  const { waitForObservation } = require("../app/input-guard");
   const ctrl = new AbortController();
-  await waitForMouseRelease(
-    { mouseDown: () => ++polls < 6 },
-    ctrl.signal,
-    async () => {},
-  );
-  assert.equal(polls, 6);
   await assert.rejects(
-    waitForMouseRelease({ mouseDown: () => true }, ctrl.signal, async () =>
+    waitForObservation({ mouseDown: () => true }, null, ctrl.signal, async () =>
       ctrl.abort(),
     ),
     { name: "AbortError" },

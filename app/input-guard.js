@@ -187,7 +187,7 @@ async function waitForRelease(
     if (!deferMouse && [1, 2, 4, 5, 6].some((button) => held(button) < 0))
       throw new InputPause(mouseHeld);
     if (down.some((key) => !remaining.has(key)))
-      throw new InputPause("Paused · Keyboard input detected");
+      throw new InputPause(keyboardBusy);
     if (!down.length) return;
     if (now() >= deadline)
       throw new InputPause("Paused · Release the shortcut and try again.");
@@ -260,51 +260,40 @@ function releaseReason(bar, driver, window, origin, current, mode, focused) {
   return false;
 }
 
-// This gate only grants a new observation, never permission to send a
-// previously planned action. Stop and a different foreground owner win.
+// This only allows another observation. The old plan never resumes.
 async function waitForObservation(
   driver,
   bar,
-  owner,
   signal,
   sleep = require("node:timers/promises").setTimeout,
 ) {
-  let quiet = 0;
-  for (let i = 0; i < 100; i++) {
+  let owner = driver.active?.(),
+    quiet = 0;
+  for (;;) {
     signal.throwIfAborted();
+    const current = driver.active?.();
     if (
-      !owner ||
-      driver.active?.() !== owner ||
+      current !== owner ||
+      (driver.active && !current) ||
       bar?.isFocused() ||
-      driver.ownFocus?.()
-    )
-      throw new InputPause("Paused · Focus changed.");
-    if (driver.mouseDown?.() || driver.typing()) quiet = 0;
-    else if (++quiet === 6) return;
+      driver.ownFocus?.() ||
+      driver.mouseDown?.() ||
+      driver.typing?.()
+    ) {
+      owner = current;
+      quiet = 0;
+    } else if (++quiet === 6) return;
     await sleep(100, undefined, { signal });
   }
-  throw new InputPause("Paused · Keyboard or mouse still in use.");
 }
 const mouseHeld = "Paused · Mouse button held";
-// Waiting grants a fresh observation only. Never transfer an unfinished
-// drag or apply a stale click after the user releases the button.
-async function waitForMouseRelease(
-  driver,
-  signal,
-  sleep = require("node:timers/promises").setTimeout,
-) {
-  do {
-    signal.throwIfAborted();
-    await sleep(60, undefined, { signal });
-    signal.throwIfAborted();
-  } while (driver.mouseDown?.());
-}
+const keyboardBusy = "Paused · Keyboard input detected";
+const focusBusy = "Paused · Focus the intended window and try again.";
 function pauseReason(moved, driver, bar, waiting = false) {
   if (moved) return "Paused \u00b7 Pointer moved";
   if (driver.mouseDown?.()) return mouseHeld;
-  if (driver.typing(waiting)) return "Paused \u00b7 Keyboard input detected";
-  if (bar.isFocused() || driver.ownFocus?.())
-    return "Paused · Focus the intended window and try again.";
+  if (driver.typing(waiting)) return keyboardBusy;
+  if (bar.isFocused() || driver.ownFocus?.()) return focusBusy;
   return null;
 }
 
@@ -316,7 +305,8 @@ module.exports = {
   releaseMacBar,
   releaseReason,
   mouseHeld,
-  waitForMouseRelease,
+  keyboardBusy,
+  focusBusy,
   pauseReason,
   waitForObservation,
   pointerMode,

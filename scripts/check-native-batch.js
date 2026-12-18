@@ -1,5 +1,6 @@
 // The only allowed destination is this process's own fixture HWND.
-// Use background delivery and fail closed if the target or route changes.
+// Foreground is opt-in for interactive Windows desktops.
+const foreground = process.argv.includes("--test-foreground");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const { setTimeout: wait } = require("node:timers/promises");
@@ -15,7 +16,7 @@ async function run() {
   const driver = new Cua(
     path.join(__dirname, "../vendor/win32-" + process.arch),
     path.join(__dirname, "../packaging/cua/sunset.cua-theme"),
-    () => ({ showCursor: false }),
+    () => ({ showCursor: foreground }),
   );
   const win = new BrowserWindow({
     width: 540,
@@ -36,7 +37,8 @@ async function run() {
 <script>window.first=window.second=0</script>`;
     for (const partial of [true, false]) {
       await win.loadURL("data:text/html," + encodeURIComponent(fixture));
-      win.showInactive();
+      if (foreground) win.show();
+      else win.showInactive();
       await wait(320);
       const windows = await driver.call("list_windows", {
         pid: target.pid,
@@ -73,13 +75,17 @@ async function run() {
         ok;
       const out = await modelTool(
         driver,
-        restricted(step, binding),
+        foreground ? step : restricted(step, binding),
         AbortSignal.timeout(15000),
         async (text) => {
           const request = JSON.parse(text.slice(text.indexOf("\n") + 1));
           assert.equal(request.pid, process.pid);
           assert.equal(request.window_id, target.window_id);
-          assert.equal(request.delivery_mode, "background");
+          assert.equal(
+            request.delivery_mode,
+            foreground ? "foreground" : "background",
+          );
+          if (foreground) assert(win.isFocused());
           assert(!win.isDestroyed());
           await confirmTarget(driver, binding, AbortSignal.timeout(3000));
           reviews++;
@@ -90,7 +96,14 @@ async function run() {
           assert.equal(!!report.failedExpectation, partial);
           if (!complete) recovery.partial(step, report);
         },
+        foreground,
       );
+      if (foreground) {
+        const state = await driver.call("get_agent_cursor_state");
+        assert.equal(state.enabled, true);
+        assert.equal(state.motion.idle_hide_ms, 4000);
+        assert.equal(state.theme.id, "app.opendive.dusk");
+      }
       if (partial) {
         assert.match(out, /Not run: click/);
         const [remaining] = actions(tools, "run_steps", {

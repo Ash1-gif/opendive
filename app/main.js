@@ -114,7 +114,8 @@ const {
   InputPause,
   guardInput,
   mouseHeld,
-  waitForMouseRelease,
+  keyboardBusy,
+  focusBusy,
   pauseReason,
   waitForObservation,
 } = require("./input-guard");
@@ -1185,13 +1186,12 @@ function finish(message, replyProvider, outcome) {
 // Only monitor physical input while a model is deciding what to do.
 const cursor = () =>
   compositor ? driver.cursor() : screen.getCursorScreenPoint();
-let monitor, pointerAtWait, interruptedOwner, pointerBusy;
+let monitor, pointerAtWait, userActive;
 function disarm() {
   clearInterval(monitor);
   monitor = null;
-  interruptedOwner = null;
   pointerAtWait = null;
-  pointerBusy = false;
+  userActive = false;
 }
 function pauseTask(reason) {
   if (journal.active?.provider === "mcp") mcpStopped?.();
@@ -1205,10 +1205,6 @@ function arm() {
   if (targetWindow) return;
   const adaptive = pointerMode(config.pointerMode) === "adaptive";
   const moved = watchMovement(config.pointerMode);
-  const owner =
-    guard.automatic() &&
-    pointerMode(config.pointerMode) === "adaptive" &&
-    driver.active?.();
   let reading = false;
   const id = (monitor = setInterval(
     async () => {
@@ -1232,24 +1228,10 @@ function arm() {
         bar,
         true,
       );
-      if (adaptive && reason === mouseHeld) {
-        pointerBusy = true;
-        return;
-      }
-      if (reason && goal && bar.isFocused() && !reviewing()) {
-        // The user can explicitly revise a request from the command bar.
-        // No desktop action can pass check() while the bar owns focus.
-        return;
-      }
-      if (
-        reason &&
-        owner &&
-        owner === driver.active() &&
-        !driver.ownFocus?.() &&
-        !bar.isFocused() &&
-        (driver.mouseDown?.() || driver.typing(true))
-      ) {
-        interruptedOwner = owner;
+      if (reason && goal && bar.isFocused() && !reviewing()) return;
+      if (adaptive && reason) {
+        // Keep the turn, but retire this observation before the next input.
+        userActive = true;
         return;
       }
       if (reason) pauseTask(reason);
@@ -1369,6 +1351,18 @@ function runBatch(steps, localOnly, resolveStep) {
     pauseTask,
   );
 }
+async function waitForUser(signal) {
+  const session = live;
+  status("Waiting for you to finish…");
+  session?.reviewVisible?.(true);
+  try {
+    await waitForObservation(driver, bar, signal);
+    signal.throwIfAborted();
+  } finally {
+    if (!signal.aborted && live === session) session?.reviewVisible?.(false);
+  }
+  status("Checking the new screen…");
+}
 async function dispatchBatch(steps, localOnly, resolveStep) {
   if (executing === epoch || reviewing())
     throw Error("Paused · Another action is pending.");
@@ -1385,11 +1379,12 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
   try {
     if (targetWindow && steps.length !== 1)
       throw Error("Background window · Use one call at a time.");
-    const direct =
-      !localOnly && !resolveStep && steps.length === 1 && windowTool(steps[0]);
     const independent =
-      direct &&
-      (readOnlyTool(steps[0]) || (!guard.awaitingScreen && !interruptedOwner));
+      !localOnly &&
+      !resolveStep &&
+      steps.length === 1 &&
+      readOnlyTool(steps[0]) &&
+      windowTool(steps[0]);
     if (
       !targetWindow &&
       !localOnly &&
@@ -1453,18 +1448,18 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
       adaptive &&
       !dispatched &&
       error instanceof InputPause &&
-      error.message === mouseHeld
+      [mouseHeld, keyboardBusy, focusBusy].includes(error.message)
     ) {
       disarm();
       recovery.protect(batch.inputs);
       guard.requireObservation();
-      status("Waiting for mouse release…");
-      await waitForMouseRelease(driver, signal);
+      if (!batch.inputs.length) live?.discardUnsentPlan?.();
+      await waitForUser(signal);
       return (
         (batch.inputs.length
           ? "Earlier actions in this batch were already sent. Do not repeat them. "
           : "") +
-        "User mouse activity changed the target. Remaining input was skipped. Check the fresh screen before continuing."
+        "User activity changed the target. Remaining input was skipped. Check the fresh screen. Preserve the user's edits, locate the intended app again and continue only unfinished work toward the original goal."
       );
     }
     if (localOnly || resolveStep || !error.beforeInput || dispatched)
@@ -1472,6 +1467,7 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
     disarm();
     recovery.protect(batch.inputs);
     guard.requireObservation();
+    if (adaptive && !batch.inputs.length) live?.discardUnsentPlan?.();
     return await recovery.replan(error, {
       signal,
       dispatched,
@@ -1479,13 +1475,11 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
       // An adaptive plan names its own targets. Pointer drift is not a
       // reason to block the model from obtaining a new observation.
       sample: adaptive ? undefined : cursor,
+      onBusy: adaptive ? waitForUser : undefined,
       active: driver.active && (() => driver.active()),
       async check() {
-        let reason = pauseReason(false, driver, bar, true);
-        while (adaptive && reason === mouseHeld) {
-          await waitForMouseRelease(driver, signal);
-          reason = pauseReason(false, driver, bar, true);
-        }
+        const reason = pauseReason(false, driver, bar, true);
+        if (adaptive && reason) return waitForUser(signal);
         if (reason) throw new InputPause(reason);
       },
       notify() {
@@ -1546,6 +1540,7 @@ async function executeNative(step, batch, signal, target, foreground) {
         recovery.partial(step, report);
       } else if (report.checked) entry.state = "Verified";
     },
+    !target && Boolean(foreground) && journal.active?.provider !== "mcp",
   );
   signal.throwIfAborted();
   if (entry.state === "Dispatching") entry.state = "Sent";
@@ -1561,8 +1556,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
     return "Skipped. Inspect the next screen before continuing.";
 
   const origin = pointerAtWait;
-  const interrupted = interruptedOwner;
-  const held = pointerBusy;
+  const interrupted = userActive;
   disarm();
   if (
     process.platform === "win32" &&
@@ -1587,18 +1581,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
     entry.state = "Sent";
     return "Agent overlay moved. The OS pointer did not move. Use a fresh target for any input.";
   }
-  if (held && !localOnly && !resolveStep && !interrupted)
-    throw new InputPause(mouseHeld);
-  if (interrupted && (localOnly || resolveStep || !guard.automatic()))
-    throw new InputPause("Paused · Keyboard or mouse input detected");
-  if (interrupted) {
-    const signal = guard.signal;
-    guard.requireObservation();
-    status("Waiting for input to finish…");
-    await waitForObservation(driver, bar, interrupted, signal);
-    signal.throwIfAborted();
-    return "User activity changed the screen. No action from this plan ran. Inspect the fresh screen. Continue unfinished work only if still needed. Do not repeat previous input.";
-  }
+  if (interrupted) throw new InputPause(keyboardBusy);
   if (!localOnly) shortcuts.reset();
   const token = epoch;
   const { signal } = guard;
@@ -1914,7 +1897,8 @@ async function execute(steps, localOnly, resolveStep, batch) {
       }
     }
     const stable = async (background = false) => {
-      if (pointerInput && !background) trackPointer = true;
+      if (pointerInput && !background && (!adaptive || usesPointer(s)))
+        trackPointer = true;
       await checkFocus();
       if (before.keyboard) await guard.checkKeyboard(before, s, checkFocus);
       if (!localOnly && (a.includes("click") || a === "drag")) {
@@ -1938,6 +1922,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
         signal,
         stable,
         before.item,
+        !localOnly && !resolveStep && journal.active?.provider !== "mcp",
       );
     } catch (error) {
       if (
@@ -2138,7 +2123,12 @@ function connect() {
       const frame =
         background === true
           ? await media("frame")
-          : await guard.capture(() => guard.takeFrame() || media("frame"));
+          : await guard.capture(
+              () => guard.takeFrame() || media("frame"),
+              pointerMode(config.pointerMode) === "adaptive"
+                ? waitForUser
+                : undefined,
+            );
       return token === epoch && count === reviewCount() && !reviewing()
         ? frame
         : "";

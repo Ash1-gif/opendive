@@ -35,7 +35,7 @@ const direct = {
     "pid window_id expect timeout_ms stable_samples",
   ],
   run_steps: [
-    "Prefer one reviewed run_steps call for consecutive, predictable actions in the same window. End the batch before navigation, an unknown result or a decision. Never include a speculative follow-up. For clicks set only args.name and args.role OR only args.element_token. Never combine them. Use desktop for coordinates and drags. Use pid and window_id alone if known. Otherwise use app or window. Use wait_for for preconditions. Only set expect when the new result is known. Omit expect when a button may change or disappear. Stops on failure. Never retry a sent step.",
+    "For consecutive, predictable actions in one known window. This can briefly activate it. Prefer desktop for visible targets. End the batch before navigation, an unknown result or a decision. Never include a speculative follow-up. For clicks set only args.name and args.role OR only args.element_token. Never combine them. Use desktop for coordinates and drags. Use pid and window_id alone if known. Otherwise use app or window. Use wait_for for preconditions. Only set expect when the new result is known. Omit expect when a button may change or disappear. Stops on failure. Never retry a sent step.",
     "app window pid window_id steps",
   ],
 };

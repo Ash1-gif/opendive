@@ -352,6 +352,8 @@ test("Never ask executes inferred websites, launches and native calls without cr
 test("model ignores the Windows pointer as a target and yields a foreground call to a held button", async (t) => {
   let model,
     held = true,
+    typing = false,
+    owner = 1,
     samples = 0;
   class Client {
     constructor(_, cb) {
@@ -361,8 +363,8 @@ test("model ignores the Windows pointer as a target and yields a foreground call
     async ask() {}
   }
   const driver = {
-    active: () => 1,
-    typing: () => false,
+    active: () => owner,
+    typing: () => typing,
     mouseDown: () => held,
   };
   const command = loadCommand(
@@ -426,4 +428,18 @@ test("model ignores the Windows pointer as a target and yields a foreground call
     await model.act([{ action: "click", x: 300, y: 200 }]),
     /Inspect the next screen/,
   );
+  await model.observe("updated");
+  typing = true;
+  const action = () => model.act([{ action: "click", x: 300, y: 200 }]);
+  const pending = action();
+  await tick();
+  owner = 2;
+  typing = false;
+  assert.match(await pending, /Remaining input was skipped/);
+  await model.observe("different app");
+  typing = true;
+  const stopped = action();
+  await tick();
+  model.cancel();
+  await assert.rejects(stopped, { name: "AbortError" });
 });

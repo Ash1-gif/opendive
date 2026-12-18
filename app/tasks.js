@@ -371,8 +371,11 @@ class Recovery {
     // to the model through the provider's normal fresh-observation loop.
     if (!error.beforeInput || options.dispatched) throw error;
     options.notify();
-    if (!(await waitForIdle(options)))
-      throw Error("Waiting stopped. Check the active window and ask again.");
+    if (!(await waitForIdle(options))) {
+      if (!options.onBusy)
+        throw Error("Waiting stopped. Check the active window and ask again.");
+      await options.onBusy(options.signal);
+    }
     options.signal.throwIfAborted();
     await options.check();
     return (
