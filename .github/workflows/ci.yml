@@ -65,6 +65,9 @@ jobs:
         run: npm run test:mcp
       - name: Package and inspect application
         run: npm run pack -- --publish never
+      - name: Load the native Cua SDK from the packaged macOS app
+        if: runner.os == 'macOS'
+        run: ELECTRON_RUN_AS_NODE=1 dist/mac/OpenDive.app/Contents/MacOS/OpenDive scripts/check-cua.js --packaged-mac x64
       - name: Verify native click delivery on an isolated X11 display
         if: runner.os == 'Linux'
         run: xvfb-run -a node scripts/start.js scripts/check-cua-x11.js
