@@ -490,7 +490,8 @@ const guard = new Guard({
       await driver.reviewed();
     return allowed;
   },
-  reviewMode: () => config.reviewMode || "all",
+  reviewMode: () =>
+    journal.active?.provider === "mcp" ? "all" : config.reviewMode || "all",
   patchMatches,
 });
 const approvalReady = new WeakSet();
@@ -1104,7 +1105,7 @@ function stop(message = "") {
   status(message);
 }
 function listeningTip() {
-  if (targetWindow) return "OpenDive · Microphone and reviewed window controls";
+  if (targetWindow) return "OpenDive · Microphone and selected window controls";
   return liveModels[provider()] || provider() === "minicpm"
     ? tr("OpenDive · Sharing screen and microphone")
     : tr("OpenDive · Listening");
@@ -1410,7 +1411,7 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
 async function executeBound(steps, batch, signal, target) {
   signal.throwIfAborted();
   if (steps.length !== 1)
-    throw Error("Background window · Use one reviewed call at a time.");
+    throw Error("Background window · Use one call at a time.");
   const step = workspace.restricted(steps[0], target);
   recovery.assertFresh(step);
   const entry = (batch.entry = journal.step(step));
@@ -1623,14 +1624,16 @@ async function execute(steps, localOnly, resolveStep, batch) {
         throw Error("Pointer outside the primary display.");
       s = { ...s, x, y };
     }
+    const reviewAction = async (step) => {
+      if (guard.automatic()) return checkFocus(false);
+      if (!(await guard.approve({ step, signal })))
+        throw Error("Action cancelled");
+      await delay(85);
+      await checkFocus(true);
+    };
     if (a === "visit") {
       const explicit = localOnly || webCommand(spoken(goal))?.text === s.text;
-      if (resolveStep || !explicit) {
-        if (!(await guard.approve({ step: s, signal })))
-          throw Error("Action cancelled");
-        await delay(85);
-        await checkFocus(true);
-      }
+      if (resolveStep || !explicit) await reviewAction(s);
       dispatch();
       await openWebsite(cua, s.text, signal, (url) => shell.openExternal(url));
       if (localOnly) return "Website requested · " + new URL(s.text).hostname;
@@ -1640,12 +1643,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
       return guard.websiteRequested();
     }
     if (a === "cua" || a === "launch") {
-      const review = async (text) => {
-        if (!(await guard.approve({ step: { action: a, text }, signal })))
-          throw Error("Action cancelled");
-        await delay(85);
-        await checkFocus(true);
-      };
+      const review = (text) => reviewAction({ action: a, text });
       if (a === "cua") {
         let complete;
         const output = await modelTool(

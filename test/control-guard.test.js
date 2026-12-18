@@ -1112,3 +1112,44 @@ test("Never ask discards changed targets for observation without renewing a dial
     assert(!events.includes("ask"));
   }
 });
+
+test("explicit Never ask applies to native actions, workflows and ordinary input but not external permissions", async () => {
+  const { guard, events } = setup({
+    reviewMode: () => "automatic",
+    allow: false,
+  });
+  const { signal } = guard;
+  for (const action of ["cua", "launch", "visit"]) {
+    assert.equal(await guard.approve({ step: { action }, signal }), true);
+  }
+  for (const step of [
+    click,
+    { action: "type", text: "hello" },
+    { action: "press", text: "enter" },
+  ]) {
+    await guard.observe("before");
+    await guard.before(step, noop, {
+      requireReview: true,
+      checkAtDispatch: true,
+    });
+  }
+  assert(!events.includes("ask"));
+  assert.equal(await guard.approve({ step: { action: "mcp" }, signal }), false);
+  assert.equal(
+    await guard.approve({
+      permissionOnly: true,
+      step: { action: "cua" },
+      signal,
+    }),
+    false,
+  );
+  guard.reset();
+  assert.throws(() => guard.approve({ step: { action: "launch" }, signal }), {
+    name: "AbortError",
+  });
+  const legacy = setup({ reviewMode: () => "never", allow: false }).guard;
+  assert.equal(
+    await legacy.approve({ step: { action: "cua" }, signal: legacy.signal }),
+    false,
+  );
+});

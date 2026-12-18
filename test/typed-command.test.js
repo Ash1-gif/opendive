@@ -244,3 +244,78 @@ test("window changes during a model wait invalidate queued actions until a fresh
   await model.act([visit]);
   assert.equal(opened.length, 1);
 });
+
+test("Never ask executes inferred websites, launches and native calls without creating a review", async (t) => {
+  let model;
+  class Client {
+    constructor(_, callbacks) {
+      model = callbacks;
+      this.interrupt = callbacks.cancel;
+    }
+    async ask() {}
+  }
+  const sent = [];
+  const command = loadCommand(
+    t,
+    Client,
+    { active: () => 1, typing: () => false },
+    () => ({ x: 1, y: 2 }),
+    (stub) => {
+      stub("../app/input-guard", {
+        ...require("../app/input-guard"),
+        pauseReason: () => null,
+      });
+      const guards = require("../app/controls/guard");
+      stub("../app/controls/guard", {
+        ...guards,
+        Guard: class extends guards.Guard {
+          constructor(options) {
+            super({
+              ...options,
+              reviewMode: () => "automatic",
+              approve: () => assert.fail("Unexpected review"),
+            });
+          }
+          map() {
+            return Promise.resolve([]);
+          }
+          async settle() {}
+        },
+      });
+      stub("../app/cua", {
+        Cua: class {
+          available = true;
+          close() {}
+          async connect() {
+            return new Map([["list_windows", {}]]);
+          }
+          async call(tool) {
+            sent.push(tool);
+            return { windows: [] };
+          }
+        },
+      });
+      stub("../app/cua-actions", {
+        ...require("../app/cua-actions"),
+        launch: async (cua, name, signal, local, desktop, review) => {
+          await review(name);
+          sent.push("launch");
+        },
+      });
+      stub("../app/websites", {
+        ...require("../app/websites"),
+        openWebsite: async () => sent.push("visit"),
+      });
+    },
+  );
+  await command(null, "Look up something on the web");
+  for (const step of [
+    { action: "visit", text: "https://example.org/" },
+    { action: "launch", text: "Example" },
+    { action: "cua", text: JSON.stringify({ tool: "list_windows" }) },
+  ]) {
+    await model.observe("frame " + step.action);
+    await model.act([step]);
+  }
+  assert.deepEqual(sent, ["visit", "launch", "list_windows"]);
+});

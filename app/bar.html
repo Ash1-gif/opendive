@@ -427,7 +427,7 @@
                 Find background windows
               </button>
               <p>
-                Choose an open window on any display. Only approved native
+                Choose an open window on any display. Only selected window
                 controls are shared in background mode. No desktop images or
                 foreground fallback. Resets on quit.
               </p>
@@ -559,19 +559,21 @@
               <option value="all">Ask for sensitive actions</option>
               <option value="matters">Ask for consequential actions</option>
               <option value="clicks">Ask for clicks only</option>
-              <option value="never">Never ask</option>
+              <option value="never">Ask for advanced actions</option>
+              <option value="automatic">Never ask</option>
             </select>
           </label>
           <p id="riskHint">
-            Consequential mode checks for payments, sending, deletion and
-            uncertain targets. Native tools, model-selected app launches and
-            inferred websites still need approval, even with “Never ask”.
+            Ask for advanced actions keeps the previous Never ask behavior.
+            Select Never ask to also allow native tools, app launches, websites
+            and workflows without review. Tool results may be shared with your
+            model.
           </p>
           <p id="reviewHint">
             “Ask for clicks only” and “Never ask” let the model type, use
             keyboard shortcuts, record your screen and replace your clipboard
-            without asking. “Never ask” also allows clicks. Numbered selections
-            always require approval.
+            without asking. “Never ask” also allows clicks and numbered
+            selections. External MCP clients still need approval.
           </p>
           <label class="row" for="voiceApproval"
             >Voice approval<input
