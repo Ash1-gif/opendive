@@ -77,6 +77,10 @@ module.exports = async ({
       join(packager.projectDir, "assets/icon.png"),
       join(root, "assets/icon.png"),
     );
+    if (!existsSync(join(root, "app.asar.unpacked", "app", "linux-startup.js")))
+      throw Error(
+        "The MCP launcher needs the Linux startup module outside ASAR.",
+      );
     if (!existsSync(join(root, "app.asar.unpacked", "app", "gnome-portal.py")))
       throw Error(
         "The GNOME desktop portal helper must be available to Python.",

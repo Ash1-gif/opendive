@@ -166,13 +166,9 @@ const shortcuts = new LocalCommands();
 // actual input and capture, including native Wayland clients.
 // GNOME does the same through its desktop portal.
 const compositor = Boolean(driver.hypr || driver.gnome);
-if (compositor) app.commandLine.appendSwitch("ozone-platform", "x11");
-// Electron selects Wayland or X11 before running this file. Let the GNOME
-// relaunch pass the original environment to OpenDive itself, once.
+// Relaunch once, before taking the instance lock or consuming provider keys.
 const relaunch =
-  driver.gnome &&
-  !process.argv.includes("--stop") &&
-  !process.argv.some((arg) => arg.startsWith("--ozone-platform="));
+  linux && require("./linux-startup").needsX11(process.env, process.argv);
 const providerEnv = relaunch ? {} : takeProviderEnvironment(process.env);
 const mac = process.platform === "darwin";
 const repairBundle =
@@ -2756,7 +2752,8 @@ else
     screen.on("display-removed", displayChanged);
     if (waylandOnly) screen.on("display-added", displayChanged);
     // A login launch waits in the tray; the shortcut and tray menu still work.
-    bar.once("ready-to-show", () => {
+    function onBarReady() {
+      if (barReady || bar.isDestroyed()) return;
       barReady = true;
       if (mcpMode)
         require("./mcp-server")
@@ -2764,7 +2761,11 @@ else
           .catch(() => app.exit(1));
       if (mcpMode) bar.showInactive();
       else if (!startedAtLogin) visibility.showOnReady(show, voice);
-    });
+    }
+    bar.once("ready-to-show", onBarReady);
+    // If the GPU process restarts before the first paint, a hidden surface
+    // may never emit ready-to-show. Map the loaded bar once on Hyprland.
+    if (driver.hypr) bar.webContents.once("did-finish-load", onBarReady);
     bar.on("closed", () => {
       cleanup();
       app.quit();

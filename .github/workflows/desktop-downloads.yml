@@ -105,6 +105,13 @@ jobs:
           if [[ $ARCH == arm64 ]]; then manifest="latest-linux-arm64.yml"; fi
           grep -F "url: $prefix.AppImage" "$manifest"
           grep -F "sha512: $(openssl dgst -sha512 -binary "$prefix.AppImage" | openssl base64 -A)" "$manifest"
+      - name: Verify the AppImage maps and restores its bar under XWayland
+        if: runner.os == 'Linux'
+        timeout-minutes: 5
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install --no-install-recommends weston xwayland xdotool
+          bash scripts/check-xwayland.sh dist/*.AppImage
       - name: Stage locked Apple Silicon dependencies after Intel smoke tests
         if: endsWith(matrix.os, '-intel') && matrix.arch == 'arm64'
         shell: bash

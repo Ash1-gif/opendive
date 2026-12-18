@@ -66,6 +66,9 @@ jobs:
       - name: Verify the local MCP handshake and Stop on X11
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run test:mcp
+      - name: Check that the Hyprland launcher preserves the MCP pipe
+        if: runner.os == 'Linux'
+        run: HYPRLAND_INSTANCE_SIGNATURE=fixture xvfb-run -a npm run test:mcp
       - name: Verify the local MCP handshake and Stop on the native desktop
         if: runner.os != 'Linux'
         run: npm run test:mcp

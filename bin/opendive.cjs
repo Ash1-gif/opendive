@@ -23,11 +23,22 @@ const executable = packaged
   : require("electron");
 const env = { ...process.env };
 delete env.ELECTRON_RUN_AS_NODE;
+// Keep the IPC channel intact. An Electron relaunch would orphan MCP.
+const x11 =
+  process.platform === "linux" &&
+  require(
+    path.join(
+      root,
+      packaged ? "app.asar.unpacked" : ".",
+      "app/linux-startup.js",
+    ),
+  ).needsX11(env, []);
 const child = spawn(
   executable,
   [
     ...(packaged ? [] : [root]),
     "mcp",
+    ...(x11 ? ["--ozone-platform=x11"] : []),
     ...(!packaged && env.OPENDIVE_TEST_PROFILE
       ? ["--user-data-dir=" + path.resolve(env.OPENDIVE_TEST_PROFILE)]
       : []),

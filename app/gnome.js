@@ -41,13 +41,7 @@ const symbols = {
   meta: 0xffeb,
 };
 
-function isGnomeWayland(env) {
-  return Boolean(
-    env.WAYLAND_DISPLAY &&
-    !env.HYPRLAND_INSTANCE_SIGNATURE &&
-    (env.XDG_CURRENT_DESKTOP || "").split(":").includes("GNOME"),
-  );
-}
+const { isGnomeWayland } = require("./linux-startup");
 
 // Match the portal's logical monitor rectangle exactly. Electron can expose
 // only one screen even if the user selected another in the system dialog.
