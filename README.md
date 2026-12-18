@@ -92,7 +92,7 @@ Both models ran the same ten tasks in simulated Windows apps. Each task required
 
 [![Median first click, total time and success rates for ten shared OpenDive tasks](docs/benchmarks/performance.svg)](https://elreco.github.io/opendive/#latency)
 
-[Explore each result](https://elreco.github.io/opendive/#latency) · [Method and 50-task benchmark](docs/latency.md#isolated-tasks) · [Test a model on a changing screen](docs/latency.md#testing-a-provider-against-a-changing-screen)
+[Explore each result](https://elreco.github.io/opendive/#latency) · [50-task benchmark](docs/latency.md#isolated-tasks) · [Recovery and form tests](docs/latency.md#recovery-tests) · [Test a model on a changing screen](docs/latency.md#testing-a-provider-against-a-changing-screen)
 
 ## Local commands
 

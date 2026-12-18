@@ -218,3 +218,30 @@ Run **npm run bench** to validate 50 two-step scenarios across ten synthetic wor
 Run **npm run bench -- chatgpt gpt-6.3-astra 3** or **npm run bench -- gemini gemini-4-live 50** with the corresponding sign-in or environment key. Live runs consume credits. Each request must pick the right item, apply the requested action, then read a fresh random code. Inputs are restricted to the private Electron fixture. The test measures visual decisions and adapter execution, excluding native OS dispatch, real accounts, microphone recognition and human approval latency. Each JSON line records elapsed time and outcome. The final row groups the result by OS, architecture, connection and model.
 
 The optional Model benchmarks workflow runs manually or on Mondays on main. To enable paid tests set the repository variable OPENDIVE_BENCH_MODELS to a JSON array such as [{"provider":"gemini","model":"gemini-4-live"}] and provide the matching BENCH_GEMINI, BENCH_OPENAI (api) or BENCH_OPENROUTER secret. Each configured model runs 50 tasks on each of three systems. Remove the variable to disable.
+
+## Recovery tests
+
+Windows x64, December 18, 2026 · OpenDive 1.8.0 · [Raw results and development runs](benchmarks/recovery-1.8.0-win-x64.json)
+
+Each run starts a new ChatGPT agent for each of six tasks. It must choose the correct controls, enter the required text where applicable and read a random confirmation code. A partial task or incorrect code fails. The timer includes model startup and unsuccessful attempts. Two tasks use text fields. Others involve a diagram menu, navigation between views, a delayed list and a list reordered just before the first click. These are synthetic pages in one isolated window. They exercise planning, input choices and feedback. They do not measure freehand drawing, microphone recognition, operating system permissions or actual switching between desktop apps.
+
+| Model | Screen context | Passed | Wrong targets | Median first click | Median total |
+| --- | --- | ---: | ---: | ---: | ---: |
+| GPT-6.3 Astra | Screen | 5/6 | 0 | 7.55 s | 25.67 s |
+| GPT-6.2 Sol | Screen | 2/6 | 1 | 6.29 s | 14.39 s |
+| GPT-6.3 Astra | Screen + controls | 5/6 | 0 | 7.01 s | 19.98 s |
+| GPT-6.2 Sol | Screen + controls | 6/6 | 0 | 6.13 s | 15.67 s |
+
+The controls option adds button names, centers and editable focus from the test window. The desktop app uses available accessibility data when you enable **Share control names with the model**. Leave it off for sensitive windows. Each row is a single pass, with a different random code on each attempt. The sample is too small to rank providers or attribute a change to any one setting.
+
+Earlier development trials are included to show variability. The first run completed 5/6 tasks with Astra and 0/6 with Sol. The extra pilot ran without labels. The labels and focus trials followed changes to the task feedback and test harness. Only the default and candidate trials use the release candidate throughout.
+
+A separate **npm run test:agent -- chatgpt MODEL** check uses two bundled images and exposes the Cua tool catalog with desktop execution disabled. The model must label the first color exactly once, wait at most twice and name the second color. GPT-6.3 Astra and GPT-6.1 Terra passed on the first attempt. Seven other models missed one or more conditions. A second attempt with GPT-6.2 Astra exceeded the wait limit. One test per model measures this interaction only.
+
+Run **npm run bench:stress** for the six offline fixtures. Run **npm run bench:stress -- chatgpt gpt-6.3-astra** to make live calls using your configured account. Set **OPENDIVE_BENCH_LABELS=1** in the process environment to include synthetic control hints. Live calls count toward provider usage. The offline checks run on Windows, macOS and Linux in CI. The Windows native sequence check uses a separate Cua Driver fixture to verify that a failed postcondition prevents the second input and protects the first against replay.
+
+### Local processing overhead
+
+A Windows x64 microbenchmark with Node 22.16 compared the 1.7.1 and 1.8.0 modules on the same machine. Each version ran 15 alternating blocks of 10,000 iterations per case. The first three blocks warmed up the code. The median time per iteration covers creating a journal entry, running the post-action guard with immediate simulated reads, recording the result and preparing the next execution summary. The changed-frame click went from 1.32 to 1.47 microseconds and the immediately confirmed checkbox from 1.15 to 1.35 microseconds. Neither requested a timer. The local speech onset check for a silent 20 ms block went from 0.54 to 0.62 microseconds.
+
+These measurements exclude native input, actual screen capture, network latency and model generation. A binary control that still reports its old state can trigger one extra read after 120 ms. A connection failure before sending a model request can incur a 250 ms backoff before one retry.
