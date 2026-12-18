@@ -12,6 +12,12 @@ Open **Settings → Connection**. Long catalogs start with six suggestions, incl
 
 If you use ChatGPT and Whisper is unavailable, **Help me choose** can suggest an audio-capable model on your account. Review where audio will go before you turn on the microphone.
 
+## Can I use Claude?
+
+Choose **OpenRouter API**, **Vercel AI Gateway** or **TrustedRouter API** in **Settings → Connection**. Add the gateway’s API key, then select an available Claude model that supports images and tools. Look under **All compatible** if the model is missing from the suggestions. The gateway bills usage separately. OpenDive does not use a Claude Pro or Max login.
+
+Start with a typed request. For voice input with Claude, use Vercel or TrustedRouter with [local Whisper](../offline/). The gateway and model provider still receive the transcript and any shared screenshots. OpenRouter requires a model that accepts audio directly for microphone input.
+
 ## Can I change a request while it runs?
 
 On Gemini Live, OpenRouter Live and OpenAI Realtime, sustained microphone input can interrupt pending work locally while the provider processes the next phrase. A click that already reached an app can still take effect. For a reliable stop, use **Stop**.

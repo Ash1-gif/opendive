@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="OpenDive">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:title" content="OpenDive | Open-source voice control &amp; OpenAI Skydive alternative">
-<meta name="twitter:description" content="Control Windows, macOS and Linux by voice or text. OpenDive is a free, open-source alternative to OpenAI Skydive with ChatGPT, Gemini Live and offline models.">
+<meta name="twitter:description" content="Use your ChatGPT account via Codex without an API key. Control Windows, macOS and Linux by voice or text with OpenDive, an open-source OpenAI Skydive alternative.">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/dm-sans.woff2">
 <meta property="og:locale:alternate" content="fr_FR">
 <link rel="alternate" hreflang="en" href="https://elreco.github.io/opendive/">
@@ -18,11 +18,11 @@
 <link rel="alternate" hreflang="x-default" href="https://elreco.github.io/opendive/">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/instrument-serif-italic.woff2">
 <link rel="preload" as="image" href="coast.svg" fetchpriority="high">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://elreco.github.io/opendive/#site","@type":"WebSite","name":"OpenDive","url":"https://elreco.github.io/opendive/","inLanguage":["en","fr"],"about":{"@id":"https://elreco.github.io/opendive/#app"}},{"@type":"WebPage","@id":"https://elreco.github.io/opendive/#page","url":"https://elreco.github.io/opendive/","name":"OpenDive | Open-source voice control & OpenAI Skydive alternative","description":"Control Windows, macOS and Linux by voice or text. OpenDive is a free, open-source alternative to OpenAI Skydive with ChatGPT, Gemini Live and offline models.","inLanguage":"en","isPartOf":{"@id":"https://elreco.github.io/opendive/#site"},"about":{"@id":"https://elreco.github.io/opendive/#app"},"mainEntity":{"@id":"https://elreco.github.io/opendive/#app"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://elreco.github.io/opendive/#site","@type":"WebSite","name":"OpenDive","url":"https://elreco.github.io/opendive/","inLanguage":["en","fr"],"about":{"@id":"https://elreco.github.io/opendive/#app"}},{"@type":"WebPage","@id":"https://elreco.github.io/opendive/#page","url":"https://elreco.github.io/opendive/","name":"OpenDive | Open-source voice control & OpenAI Skydive alternative","description":"Use your ChatGPT account via Codex without an API key. Control Windows, macOS and Linux by voice or text with OpenDive, an open-source OpenAI Skydive alternative.","inLanguage":"en","isPartOf":{"@id":"https://elreco.github.io/opendive/#site"},"about":{"@id":"https://elreco.github.io/opendive/#app"},"mainEntity":{"@id":"https://elreco.github.io/opendive/#app"}}]}</script>
 <!-- site:end -->
     <meta
       name="description"
-      content="Control Windows, macOS and Linux by voice or text. OpenDive is a free, open-source alternative to OpenAI Skydive with ChatGPT, Gemini Live and offline models."
+      content="Use your ChatGPT account via Codex without an API key. Control Windows, macOS and Linux by voice or text with OpenDive, an open-source OpenAI Skydive alternative."
     />
     <link rel="canonical" href="https://elreco.github.io/opendive/" />
     <meta name="theme-color" content="#fff8ea" />
@@ -32,7 +32,7 @@
     />
     <meta
       property="og:description"
-      content="Open apps, click, scroll and type by voice or text on macOS, Windows and Linux. Choose ChatGPT or Gemini Live, or run offline with Ollama and Whisper."
+      content="Use your ChatGPT account without an API key, connect Gemini Live or run a local model. Control Windows, macOS and Linux by voice or text."
     />
     <meta property="og:url" content="https://elreco.github.io/opendive/" />
     <meta property="og:type" content="website" />
@@ -140,7 +140,7 @@
       }
     </script>
     <link rel="stylesheet" href="navigation.css" />
-    <link rel="stylesheet" href="stage.css?v=2" />
+    <link rel="stylesheet" href="stage.css?v=3" />
     <link rel="stylesheet" href="players.css" />
     <script src="navigation.js" defer></script>
   </head>
@@ -199,8 +199,8 @@
             >
             <h1>Your desktop,<br /><em>by voice.</em></h1>
             <p>
-              OpenDive uses <a href="guides/desktop-control/"><strong>Cua Driver</strong></a> to open apps, click, scroll and type.
-              Use voice or text with ChatGPT, Gemini Live or a local model.
+              Open apps, click and type by voice or text.
+              <a class="chat-link" href="#chatgpt">Use your ChatGPT account</a> without an API key. Or choose Claude, Gemini Live or a local model.
             </p>
             <div class="actions">
               <a class="button" href="download/"
@@ -254,6 +254,23 @@
         </div>
       </div>
 
+      <section id="chatgpt" class="wrap account-setup" aria-labelledby="account-title">
+  <div>
+    <div class="eyebrow">Get connected</div>
+    <h2 id="account-title">Use your <em>ChatGPT account.</em></h2>
+    <p>No API key needed. Requests sent to ChatGPT count toward your plan’s Codex usage limits.</p>
+    <ol>
+      <li>Install <a href="https://developers.openai.com/codex/cli/">Codex CLI</a> if needed, then open OpenDive.</li>
+      <li>Go to <strong>Settings → Connection</strong> and choose <strong>ChatGPT subscription · Codex</strong>.</li>
+      <li>Select <strong>Sign in</strong> if prompted and finish in your browser. Back in OpenDive, choose a model and save your settings.</li>
+    </ol>
+    <p class="account-example">Open a document with no private information and type “Summarize what you see.” ChatGPT receives your request and a screenshot.</p>
+    <a href="download/">Download OpenDive →</a>
+  </div>
+  <div class="account-preview">
+    <img src="screenshots/connect.png" width="544" height="712" loading="lazy" alt="OpenDive connected to ChatGPT, showing the model and voice settings">
+  </div>
+</section>
       <section class="wrap demos" id="demo">
         <div class="eyebrow">Illustrated demos</div>
         <h2>See OpenDive <em>in action.</em></h2>
@@ -416,7 +433,7 @@ npm start</code></pre>
           <details>
             <summary>How does OpenDive control my apps?</summary>
             <p>
-              In standard mode, Cua Driver is the only engine that launches apps and sends mouse and keyboard input.
+              In standard mode, <a href="guides/desktop-control/">Cua Driver</a> is the only engine that launches apps and sends mouse and keyboard input.
               Type <code>scroll down</code> and OpenDive can send the command without a model.
               Ask a model to find a button and it can propose a click. OpenDive checks the target before Cua Driver clicks.
               Turn on Simulate actions in Preferences to preview the first steps without executing them.
@@ -435,13 +452,17 @@ npm start</code></pre>
             <summary>Do I need an account or API key?</summary>
             <p>
               Built-in commands work without an account. For model-powered
-              tasks, choose a local model, sign in with ChatGPT through Codex,
+              tasks, choose a local model, <a href="#chatgpt">sign in with ChatGPT through Codex</a>,
               or connect an API provider. Hosted services can charge for usage.
               <a
                 href="https://github.com/elreco/opendive/blob/main/docs/costs.md"
                 >See cost estimates</a
               >.
             </p>
+          </details>
+          <details>
+            <summary>Can I use Claude with OpenDive?</summary>
+            <p>Yes. In <strong>Settings → Connection</strong>, choose OpenRouter API, Vercel AI Gateway or TrustedRouter API. Enter that provider’s API key and pick a compatible Claude model under <strong>All compatible</strong>. The provider bills usage separately from Claude Pro or Max. For voice input, use local Whisper with Vercel or TrustedRouter.</p>
           </details>
           <details>
             <summary>Can I use voice control offline?</summary>
