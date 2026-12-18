@@ -1,5 +1,16 @@
 # How fast is OpenDive?
 
+## OpenDive 1.5.0 recovery timing
+
+A Windows x64 check compared the time spent in `waitForIdle` after a pre-dispatch target change. The same Node 22.16.0 process ran seven trials per version with a fixed pointer, constant foreground ID and real timers. No action was sent.
+
+| Version | Median | All seven samples in ms, sorted |
+| --- | ---: | --- |
+| 1.4.1 | 809 ms | 794, 807, 808, 809, 809, 813, 832 |
+| 1.5.0 | 140 ms | 139, 139, 140, 140, 141, 141, 141 |
+
+This measures only the delay before OpenDive can inspect the desktop again. A new observation, model response, review and delivery take additional time. If the pointer or foreground changes during sampling, OpenDive still waits for six stable samples at 125 ms intervals. See the [recovery tests](../test/tasks.test.js).
+
 ## OpenDive 1.3.0 measurements
 
 These small Windows x64 samples separate model response time, screen observation and input delivery. They do not measure an entire voice session or compare OpenDive with Skydive.
