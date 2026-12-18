@@ -14,6 +14,17 @@ function pageText(node) {
 const dir = path.join(__dirname, "../docs");
 const base = "https://elreco.github.io/opendive/";
 const read = (f) => fs.readFileSync(path.join(dir, f), "utf8");
+const releases = "https://github.com/elreco/opendive/releases";
+const readme = read("../README.md");
+assert(
+  readme.includes("](" + releases + ")"),
+  "Link to the full release history in the README",
+);
+assert.doesNotMatch(
+  readme,
+  /^#{1,6} +what['’]s new\b/im,
+  "Keep release notes in GitHub Releases",
+);
 const manifest = read("sitemap.xml");
 assert.match(read("indexnow.txt").trim(), /^[a-f0-9]{32}$/);
 const sitemap = [...manifest.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
@@ -56,14 +67,21 @@ for (const file of fs.readdirSync(dir, { recursive: true })) {
   const page = graph.find((n) => n["@id"] === url + "#page" && n.isPartOf);
   assert(page && page.url === url, file + " missing page entity");
   if (file === path.join("download", "index.html")) {
+    const version = require("../package.json").version;
+    const tags = [...html.matchAll(/href="([^"]+\/releases\/tag\/[^"]+)"/g)];
+    assert(tags.length, "Missing release notes on the download page");
+    for (const [, href] of tags) {
+      assert.equal(
+        href,
+        releases + "/tag/v" + version,
+        "Link release notes to the version offered for download",
+      );
+    }
     const items = page.mainEntity.itemListElement;
     assert.equal(items.length, 12);
     assert.equal(new Set(items.map((item) => item.url)).size, 12);
     for (const i of items) {
-      assert(
-        i.url.includes("/v" + require("../package.json").version + "/"),
-        i.url,
-      );
+      assert(i.url.includes("/v" + version + "/"), i.url);
       assert(html.includes('href="' + i.url + '"'), "Missing link: " + i.url);
     }
   }
