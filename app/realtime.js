@@ -190,6 +190,7 @@ class Live {
   }
   interrupt() {
     this.generation++;
+    this.lastFrame = null;
     this.executingTurn = undefined;
     this.stopPreview();
     if (this.pending) {
@@ -218,7 +219,16 @@ class Live {
     if (this.closed || g !== this.generation) return;
     const hint = this.observe && (await this.observe(frame));
     if (this.closed || g !== this.generation) return;
-    const content = [{ type: "input_image", image_url: frame }];
+    const content =
+      frame && frame === this.lastFrame
+        ? [
+            {
+              type: "input_text",
+              text: "Screen unchanged from the last image in this turn. Verify effects before continuing.",
+            },
+          ]
+        : [{ type: "input_image", image_url: frame }];
+    this.lastFrame = frame;
     if (hint) content.push({ type: "input_text", text: hint });
     if (text) content.push({ type: "input_text", text });
     this.send("conversation.item.create", {
@@ -245,6 +255,7 @@ class Live {
     this.uploaded = null;
   }
   sendImage(frame) {
+    this.lastFrame = frame;
     this.send("conversation.item.create", {
       item: {
         type: "message",

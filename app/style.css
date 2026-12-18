@@ -1367,6 +1367,63 @@ button:focus-visible {
   font-weight: 650;
   font-size: 12px;
 }
+#taskMode {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+#editTask {
+  flex-shrink: 0;
+}
+#windowOptions {
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--edge);
+}
+#windowOptions select {
+  display: block;
+  width: 100%;
+  margin: 7px 0;
+  text-overflow: ellipsis;
+}
+#windowOptions option {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#memory {
+  width: 100%;
+  resize: vertical;
+  max-height: 140px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #sun.working[data-phase="action"]::after {
+    animation-duration: 0.56s;
+  }
+  #sun.working[data-phase="answer"]::after {
+    animation-direction: reverse;
+    animation-duration: 2s;
+  }
+  #sun[data-phase="action"] svg {
+    animation: dispatchPulse 1s ease-in-out infinite alternate;
+  }
+  @keyframes dispatchPulse {
+    to {
+      transform: scale(0.88);
+      filter: saturate(1.45);
+    }
+  }
+  #taskStrip:not([hidden]) {
+    animation: stripEnter 0.18s ease-out;
+  }
+  @keyframes stripEnter {
+    from {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+  }
+}
+#listWindows,
 #taskStrip button,
 #clearActivity {
   border-radius: 14px;

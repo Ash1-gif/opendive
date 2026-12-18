@@ -119,3 +119,9 @@ On Hyprland, `grim` can capture a display without a portal prompt. Input tools r
 The [niri and Sway experiment](docs/linux.md#niri-and-sway) accepts four commands directly from the bar and disables voice and model requests. If session detection fails, OpenDive exits before loading saved listening preferences. Keyboard commands are disabled because a focus change can redirect keystrokes. Compositor replies can include window titles. OpenDive checks focus locally and retains only the window and process IDs and output name. Scrolling goes to the pointer, which can be over another window. `screenshot` uses `grim` without a portal prompt and `wl-copy` to replace the clipboard. Clipboard history tools may keep the image.
 
 See the [MIT license](LICENSE) for warranty terms.
+
+## Window targeting and personal notes
+
+The background picker displays window titles locally. A model receives the process and window IDs and can receive accessibility text after approval. Window mode withholds desktop pixels and restricts calls to window state, verification and background sequences. Check the target after a window or document changes. An app may open another window as a consequence of an action.
+
+Optional personal notes are plain text stored in local preferences and sent with requests to the selected provider. They carry no approval authority. Disable the option and save to erase a note. Never include credentials. Session diagnostics use action names, counts, states and timings. OpenDive can include a short account of an interrupted action in the next voice observation for up to 30 seconds. No prompts, window titles or action arguments are added to the activity log by these features.

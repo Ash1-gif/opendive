@@ -29,6 +29,7 @@ contextBridge.exposeInMainWorld("dive", {
         "save",
         "settings",
         "activity",
+        "windows",
         "checkUpdates",
         "automaticUpdates",
         "startAtLogin",

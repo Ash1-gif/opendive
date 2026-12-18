@@ -1,7 +1,9 @@
 const $ = (id) => document.getElementById(id);
 const input = $("prompt");
 const defaultPrompt = input.placeholder;
-let wording;
+let wording,
+  workScope = "",
+  progress = null;
 let spoken = "";
 let hint = defaultPrompt;
 function preview(text) {
@@ -137,7 +139,10 @@ function refresh() {
   $("sun").classList.toggle("speaking", playback.active && !playback.pending);
   $("sharing").hidden = !voice;
   $("activeModel").hidden = voice;
-  if (voice) {
+  if (voice && workScope) {
+    $("sharingMode").textContent = "Window tools";
+    $("sharing").title = "Background · " + workScope;
+  } else if (voice) {
     const live =
       prefs?.liveModels?.[prefs.provider] || prefs?.provider === "minicpm";
     $("sharingMode").textContent = live ? tr("Live screen") : tr("Snapshots");
@@ -578,6 +583,15 @@ dive.on("ui", async (name, data) => {
           status("Audio unavailable. Check your output device.");
         }
       break;
+    case "progress":
+      progress = data;
+      $("sun").setAttribute("data-phase", data ? "action" : "");
+      taskStrip();
+      resizeBar();
+      break;
+    case "scope":
+      updateScope(data);
+      break;
     case "editable":
       editable = data;
       taskStrip();
@@ -599,9 +613,11 @@ dive.on("ui", async (name, data) => {
       syncResponse();
       break;
     case "previewReply":
+      $("sun").setAttribute("data-phase", "answer");
       status(data, false, true);
       break;
     case "status":
+      $("sun").setAttribute("data-phase", busy ? "thinking" : "");
       status(data);
       break;
     case "whisperUnavailable":

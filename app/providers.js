@@ -213,10 +213,21 @@ function saveConfig(config, prefs, storage, env = process.env) {
     onboarded: true,
     autoListen: !!prefs.autoListen,
   };
+  if (typeof prefs.memory === "string") {
+    next.memories = { ...config.memories };
+    const note = prefs.memory.trim().slice(0, 800);
+    if (note && !(id === "custom" && config.customBaseUrl !== customRoot))
+      next.memories[id] = note;
+    else delete next.memories[id];
+  }
   if (connectionChanged) next.reviewMode = "all";
   if (id === "custom") {
     next.customBaseUrl = customRoot;
     if (config.customBaseUrl !== next.customBaseUrl) {
+      if (next.memories?.custom) {
+        next.memories = { ...next.memories };
+        delete next.memories.custom;
+      }
       delete next[slots.custom];
       if (config.customBaseUrl && config.readers?.custom) {
         next.readers = { ...config.readers };

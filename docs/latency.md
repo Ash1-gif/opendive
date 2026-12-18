@@ -197,3 +197,11 @@ npm run test:local -- minicpm
 ```
 
 Run `npm run results` to recheck the recorded timings and score the saved points offline. The [20 warm label samples](benchmarks/overlay.jsonl) come from `OPENDIVE_SAMPLE_TIMES=1 npm run smoke`. The median was **7.7 ms** to the overlay DOM and the nearest-rank 95th percentile was **10.1 ms**. A screen refresh adds time.
+
+## Isolated tasks
+
+Run **npm run bench** to validate 50 two-step scenarios across ten synthetic workspaces on Windows, macOS or Linux. CI repeats this on every PR and main build. This mode checks the fixtures with known coordinates. It provides no model success rate.
+
+Run **npm run bench -- chatgpt gpt-6.3-astra 3** or **npm run bench -- gemini gemini-4-live 50** with the corresponding sign-in or environment key. Live runs consume credits. Each request must pick the right item, apply the requested action, then read a fresh random code. Inputs are restricted to the private Electron fixture. The test measures visual decisions and adapter execution, excluding native OS dispatch, real accounts, microphone recognition and human approval latency. Each JSON line records elapsed time and outcome. The final row groups the result by OS, architecture, connection and model.
+
+The optional Model benchmarks workflow runs manually or on Mondays on main. To enable paid tests set the repository variable OPENDIVE_BENCH_MODELS to a JSON array such as [{"provider":"gemini","model":"gemini-4-live"}] and provide the matching BENCH_GEMINI, BENCH_OPENAI (api) or BENCH_OPENROUTER secret. Each configured model runs 50 tasks on each of three systems. Remove the variable to disable.
