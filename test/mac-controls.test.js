@@ -19,7 +19,7 @@ function fixture(t, tick = 0.01, ownerPid = process.pid) {
     AXChildren: [],
   };
   const app = { pid, AXFrontmost: true, AXHidden: false, AXFocusedWindow: win };
-  const desktop = { AXFocusedApplication: app };
+  const desktop = {};
   const state = { trusted: true, app, win, performed: [], reads: [], hits: [] };
   function add(overrides = {}) {
     const el = {
@@ -76,15 +76,13 @@ function fixture(t, tick = 0.01, ownerPid = process.pid) {
     },
     AXIsProcessTrusted: () => state.trusted,
     AXUIElementCreateSystemWide: () => retain(desktop),
+    AXUIElementCreateApplication: (owner) =>
+      owner === app.pid ? retain(app) : null,
     AXUIElementSetMessagingTimeout: (el, seconds) =>
       +(el === desktop || seconds > 0.04),
     AXUIElementGetPid(el, out) {
       out[0] = el.pid;
       return 0;
-    },
-    AXUIElementCopyAttributeValue(el, key, out) {
-      state.onFocus?.();
-      return put(out, el[key]);
     },
     AXUIElementCopyMultipleAttributeValues(el, keys, _, out) {
       state.reads.push({ el, keys });
@@ -116,6 +114,10 @@ function fixture(t, tick = 0.01, ownerPid = process.pid) {
   };
   const adapter = createAdapter(
     { func: (proto) => api[proto.match(/(\w+)\(/)[1]] },
+    () => {
+      state.onFocus?.();
+      return state.foreground ?? app.pid;
+    },
     ownerPid,
   );
   t.after(() => {
@@ -195,6 +197,7 @@ test("macOS rejects stale data, other windows, overlays and unsupported actions"
   }
   for (const [obj, key, value] of [
     [ax, "trusted", false],
+    [ax, "foreground", process.pid + 2],
     [ax.app, "pid", process.pid],
     [ax.app, "AXFrontmost", false],
     [ax.app, "AXHidden", true],

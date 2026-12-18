@@ -35,15 +35,13 @@ const containers = new Set([
 const fields = ["id", "role", "name", "x", "y", "width", "height"];
 const same = (a, b) => fields.every((key) => a[key] === b?.[key]);
 
-function createAdapter(lib, ownerPid = process.pid) {
+function createAdapter(lib, foreground, ownerPid = process.pid) {
   const bind = (prototype) => lib.func(prototype);
   const trusted = bind("bool AXIsProcessTrusted(void)");
   const system = bind("void *AXUIElementCreateSystemWide(void)");
+  const application = bind("void *AXUIElementCreateApplication(int)");
   const getPid = bind("int AXUIElementGetPid(void *, _Out_ int *)");
   const timeout = bind("int AXUIElementSetMessagingTimeout(void *, float)");
-  const attribute = bind(
-    "int AXUIElementCopyAttributeValue(void *, void *, _Out_ void **)",
-  );
   const multiple = bind(
     "int AXUIElementCopyMultipleAttributeValues(void *, void *, uint32_t, _Out_ void **)",
   );
@@ -166,17 +164,23 @@ function createAdapter(lib, ownerPid = process.pid) {
       if (!trusted()) return fail;
       const desktop = own(system());
       function focus() {
-        const app = copy(attribute, desktop, key("AXFocusedApplication"));
-        const owner = pid(app);
-        // Setting a timeout on the system-wide object changes the entire
-        // process. Limit individual application/element calls instead.
+        check();
+        // A non-activating helper may not be able to resolve AXFocusedApplication.
+        // NSWorkspace supplies the foreground PID; verify its AX window and
+        // foreground state, then repeat the same lookup before accepting it.
+        const owner = foreground();
+        check();
         if (
+          !Number.isInteger(owner) ||
           owner <= 0 ||
           owner === ownerPid ||
-          owner === process.pid ||
-          timeout(app, 0.04)
+          owner === process.pid
         )
           return null;
+        const app = own(application(owner));
+        // Setting a timeout on the system-wide object changes the entire
+        // process. Limit individual application/element calls instead.
+        if (pid(app) !== owner || timeout(app, 0.04)) return null;
         const [front, hidden, win] = read(
           app,
           "AXFrontmost",
