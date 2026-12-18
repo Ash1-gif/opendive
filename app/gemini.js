@@ -1,4 +1,5 @@
 const { unconfirmed, skipped } = require("./turn-result");
+const { readOnlyTool } = require("./cua-actions");
 const native = require("./driver-tools");
 const WebSocket = require("ws");
 const { isDeepStrictEqual } = require("node:util");
@@ -386,7 +387,7 @@ class Gemini {
   }
   // Only constrain the next tool call. A transcript never triggers input by itself.
   expect(turn, raw) {
-    if (turn.rounds || typeof raw !== "string") return;
+    if (this.bound || turn.rounds || typeof raw !== "string") return;
     const text = trimSentence(raw);
     const step = local(text, this.language);
     turn.builtin =
@@ -612,7 +613,7 @@ class Gemini {
     // Live providers can retry an action with a new call ID before the
     // updated screen arrives. Don't apply an identical input twice.
     const repeat =
-      batches.flat().some((s) => s.action !== "wait") &&
+      batches.flat().some((s) => s.action !== "wait" && !readOnlyTool(s)) &&
       isDeepStrictEqual(turn.previous, batches);
     if (repeat && turn.skipped) {
       this.turn = null;
@@ -730,6 +731,20 @@ class Gemini {
       this.disconnect();
       if (this.streaming) this.connect().catch((e) => this.fail(e.message));
     }
+  }
+  // Typed idle timeout. Retain only the provider's in-memory resume token
+  // for the next connection. Stop and changes of scope still call close().
+  suspend() {
+    if (
+      !this.direct ||
+      this.turn ||
+      !this.ready ||
+      !this.handle ||
+      this.streaming
+    )
+      return false;
+    this.disconnect();
+    return true;
   }
   disconnect({ keepDeadline = false } = {}) {
     clearTimeout(this.timeout);

@@ -92,7 +92,7 @@ function summary(step, target) {
 }
 function instructions(target) {
   return (
-    "Background window only. Desktop pixels are withheld. The image is a placeholder. Use only get_window_state, verify_state and run_steps with pid " +
+    "Background window only. Desktop pixels are withheld. The image is a placeholder. Use available window tools with pid " +
     target.pid +
     " and window_id " +
     target.window_id +

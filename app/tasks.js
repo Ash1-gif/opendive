@@ -316,7 +316,6 @@ function sameUncertainInput(a, b) {
   return !!a.args?.name && a.args.name === b.args?.name;
 }
 class Recovery {
-  attempts = 0;
   protectedSteps = [];
   uncertain = [];
   partial(step, report) {
@@ -371,11 +370,6 @@ class Recovery {
     // No resubmission, including partial tool batches. Only return control
     // to the model through the provider's normal fresh-observation loop.
     if (!error.beforeInput || options.dispatched) throw error;
-    if (this.attempts >= 2)
-      throw new InputPause(
-        "The target is still changing. No further input sent. Check the window and ask again.",
-      );
-    this.attempts++;
     options.notify();
     if (!(await waitForIdle(options)))
       throw Error("Waiting stopped. Check the active window and ask again.");
@@ -387,7 +381,8 @@ class Recovery {
           options.sent.join(", ") +
           ". Do not repeat these actions. "
         : "") +
-      "Skipped the remaining inputs because the target changed. Inspect the new screen and plan again. Do not retry old coordinates. If the intended target is unclear, ask the user."
+      "Skipped the remaining inputs before dispatch because the target changed." +
+      " Inspect the new screen. Choose how to proceed without replaying sent input or stale coordinates."
     );
   }
 }

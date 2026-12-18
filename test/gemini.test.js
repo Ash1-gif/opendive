@@ -1486,3 +1486,40 @@ for (const provider of ["gemini", "routerlive"]) {
     },
   );
 }
+
+test("idle disconnect resumes the Google session without keeping a screen stream", async (t) => {
+  const { bot } = setup(t);
+  const ws = await start(bot);
+  assert.equal(bot.suspend(), false);
+  ws.message({
+    sessionResumptionUpdate: { resumable: true, newHandle: "idle-handle" },
+  });
+  await flush();
+  assert.equal(bot.suspend(), true);
+  assert.equal(ws.readyState, 3);
+  assert.equal(bot.screen, null);
+  const next = await start(bot);
+  assert.equal(next.sent[0].setup.sessionResumption.handle, "idle-handle");
+  await bot.ask("Remember?");
+  assert.equal(bot.suspend(), false);
+  bot.close();
+  assert.equal(bot.handle, null);
+});
+test("selected-window Live can poll the same MCP read without triggering duplicate input protection", async (t) => {
+  const { bot, actions, errors, answers } = setup(t, "gemini", { bound: true });
+  const ws = await start(bot);
+  bot.tools = [{ name: "get_window_state" }];
+  await bot.ask("scroll down");
+  for (let i = 0; i < 4; i++) {
+    ws.message({
+      toolCall: {
+        functionCalls: [{ id: "poll" + i, name: "get_window_state", args: {} }],
+      },
+    });
+    await flush();
+    await flush();
+  }
+  assert.deepEqual(errors, []);
+  assert.deepEqual(answers, []);
+  assert.equal(actions.length, 4);
+});
