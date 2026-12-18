@@ -200,6 +200,17 @@ Run `npm run results` to recheck the recorded timings and score the saved points
 
 ## Isolated tasks
 
+Windows x64, December 18, 2026. Each run used a new agent per task. The first click and total duration include model startup. Medians include unsuccessful runs. [Per-task results](benchmarks/desktop-1.6.0-win-x64.json)
+
+| Connection | Tasks | Correct | Median first click | Median total |
+| --- | --- | ---: | ---: | ---: |
+| Gemini 4 Live | 1–10 | 10/10 | 1.91 s | 6.10 s |
+| GPT-6.3 Astra via ChatGPT | 1–10 | 6/10 | 7.17 s | 15.91 s |
+| Gemini 4 Live | 1–50 | 48/50 | 1.66 s | 5.63 s |
+
+The first ten Gemini tasks are a subset of the full run. Each scenario requires two choices and reading a random code. Gemini missed two codes or returned an incomplete result. Astra chose one incorrect target and returned three incorrect or incomplete results. The sample is small and uses synthetic tasks. It does not predict general desktop reliability or voice latency.
+
+
 Run **npm run bench** to validate 50 two-step scenarios across ten synthetic workspaces on Windows, macOS or Linux. CI repeats this on every PR and main build. This mode checks the fixtures with known coordinates. It provides no model success rate.
 
 Run **npm run bench -- chatgpt gpt-6.3-astra 3** or **npm run bench -- gemini gemini-4-live 50** with the corresponding sign-in or environment key. Live runs consume credits. Each request must pick the right item, apply the requested action, then read a fresh random code. Inputs are restricted to the private Electron fixture. The test measures visual decisions and adapter execution, excluding native OS dispatch, real accounts, microphone recognition and human approval latency. Each JSON line records elapsed time and outcome. The final row groups the result by OS, architecture, connection and model.
