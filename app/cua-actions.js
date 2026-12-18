@@ -92,7 +92,8 @@ function windowTool(step) {
     [args.pid, args.window_id].every(
       (id) => Number.isSafeInteger(id) && id > 0,
     ) &&
-    !("app" in args || "window" in args || "scope" in args || "target" in args)
+    !("scope" in args || "target" in args) &&
+    (tool === "run_steps" || !("app" in args || "window" in args))
   );
 }
 function makeInput(step, position, size, platform = process.platform) {

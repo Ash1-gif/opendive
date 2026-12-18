@@ -1228,7 +1228,7 @@ function arm() {
         bar,
         true,
       );
-      if (reason && goal && bar.isFocused() && !reviewing()) return;
+      if (reason === focusBusy && bar.isFocused() && !reviewing()) return;
       if (adaptive && reason) {
         // Keep the turn, but retire this observation before the next input.
         userActive = true;
@@ -1491,6 +1491,8 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
       recovery.protect(batch.inputs);
       guard.requireObservation();
 
+      if (error.message === focusBusy)
+        return "No input sent for this action. OpenDive has focus. Use list_windows and address the intended PID and window_id with Cua instead of acting on the active window.";
       await waitForUser(signal);
       return (
         (batch.inputs.length
@@ -1632,7 +1634,8 @@ async function execute(steps, localOnly, resolveStep, batch) {
     movedDuringAction(mode, origin, last)
   )
     throw beforeInput("Paused · Pointer moved");
-  let trackPointer = true;
+  let trackPointer = true,
+    addressed = false;
   const check = async (reviewed = false) => {
     if (token !== epoch) throw Error("Cancelled");
     let current = await cursor();
@@ -1663,7 +1666,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
       driver,
       bar,
     );
-    if (reason)
+    if (reason && !(addressed && reason === focusBusy))
       throw reason === "Paused · Pointer moved"
         ? beforeInput(reason)
         : new InputPause(reason);
@@ -1708,7 +1711,8 @@ async function execute(steps, localOnly, resolveStep, batch) {
     const adaptive = mode === "adaptive" && !resolveStep && !localOnly;
     // Cua resolves an exact PID + window ID even if another window
     // becomes active. Never extend this to unbound desktop coordinates.
-    const addressed = model && windowTool(s);
+    addressed =
+      model && (windowTool(s) || ["open", "launch", "visit"].includes(a));
     if (adaptive && addressed) trackPointer = false;
     if (
       adaptive &&
@@ -2372,7 +2376,7 @@ ipcMain.handle("voice", async (_, automatic = false) => {
   }
   if (requested !== epoch) return;
   try {
-    if (!targetWindow) await release(true);
+    if (!targetWindow) await release(true, false);
   } catch (e) {
     if (requested !== epoch) return;
     if (process.platform !== "win32") throw e;
@@ -2578,7 +2582,9 @@ async function submit(event, input) {
     if (!targetWindow && (command === undefined || !compositor))
       await release(
         false,
-        !["open", "launch", "visit", "label"].includes(step?.action),
+        // Starting inference sends no input. Bind the actual target at dispatch.
+        !!(step || saved) &&
+          !["open", "launch", "visit", "label"].includes(step?.action),
         saved,
       );
     if (token !== epoch) return;

@@ -328,10 +328,11 @@ test("installed Cua input tools keep native tokens, explicit delivery and window
 test("only exact window batches can follow an inactive window", () => {
   const target = { pid: 123, window_id: 456, steps: [click] };
   assert(windowTool(request(target)));
+  assert(windowTool(request({ ...target, app: "Fixture" })));
   for (const args of [
     valid,
     { ...target, window_id: undefined },
-    { ...target, app: "Other" },
+    { app: "Other", pid: 123, steps: [click] },
     { ...target, scope: "desktop" },
   ])
     assert(!windowTool(request(args)));
