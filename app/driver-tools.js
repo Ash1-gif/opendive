@@ -1,6 +1,6 @@
 // Adapt the installed MCP catalog to providers' function declarations.
 // Cua owns the action schemas, selectors, preconditions and execution.
-const { tool, modelSteps } = require("./commands");
+const { tool, modelSteps, shortcutFeedback } = require("./commands");
 const direct = {
   get_browser_state: [
     "Inspect a connected browser. First bind with pid + window_id. Then read one tab with target_id + tab_id for fresh refs. Never set up a browser automatically.",
@@ -197,4 +197,11 @@ function requested(tools, name, args) {
 function actions(tools, name, args) {
   return modelSteps(requested(tools, name, args));
 }
-module.exports = { catalog, definitions, supports, requested, actions };
+function plan(tools, name, args) {
+  try {
+    return { steps: actions(tools, name, args) };
+  } catch (e) {
+    return { feedback: shortcutFeedback(e) };
+  }
+}
+module.exports = { plan, catalog, definitions, supports, requested, actions };

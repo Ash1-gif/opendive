@@ -492,3 +492,39 @@ test("a malformed second gateway call prevents the first from executing", async 
   assert.equal(count, 0);
   assert.match(errors[0], /Invalid tool arguments/);
 });
+
+test("gateway can revise an invalid shortcut with no partial input", async () => {
+  const errors = [],
+    messages = [];
+  const bot = makeClient(async (_, req) => {
+    messages.push(JSON.parse(req.body).messages);
+    return Response.json({
+      choices: [
+        {
+          message:
+            messages.length === 1
+              ? {
+                  tool_calls: ["enter", "ctrl+private-key"].map((text, i) => ({
+                    id: "keys" + i,
+                    type: "function",
+                    function: {
+                      name: "desktop",
+                      arguments: JSON.stringify({
+                        steps: [{ action: "press", text }],
+                      }),
+                    },
+                  })),
+                }
+              : { content: "OK" },
+        },
+      ],
+    });
+  }, errors);
+  bot.done = () => {};
+  await bot.ask("Select");
+  assert.deepEqual(errors, []);
+  assert.match(
+    messages[1].find((m) => m.role === "tool").content,
+    /Invalid press/,
+  );
+});

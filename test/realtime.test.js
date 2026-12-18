@@ -577,3 +577,29 @@ test("no Live reconnection in a pending response, during speech or on a denied s
     assert.equal(errors.length, 1);
   }
 });
+
+test("Realtime rejects malformed shortcuts before dispatch and returns tool feedback", async () => {
+  const { client, ws, acted } = setup();
+  ws.open();
+  await client.ask("Select");
+  await client.receive({
+    type: "response.done",
+    response: {
+      metadata: { turn: "1" },
+      status: "completed",
+      output: ["enter", "ctrl+private-key"].map((text, i) => ({
+        type: "function_call",
+        name: "desktop",
+        call_id: "keys" + i,
+        arguments: JSON.stringify({ steps: [{ action: "press", text }] }),
+      })),
+    },
+  });
+  assert.deepEqual(acted, []);
+  const replies = ws.sent.filter(
+    (m) => m.item?.type === "function_call_output",
+  );
+  assert.equal(replies.length, 2);
+  for (const m of replies) assert.match(m.item.output, /Invalid press/);
+  client.close();
+});

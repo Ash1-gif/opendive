@@ -11,7 +11,7 @@ function toolSteps(call, tools) {
   } catch {
     throw Error("Invalid tool arguments from OpenAI.");
   }
-  return native.actions(tools, call.name, parsed);
+  return native.plan(tools, call.name, parsed);
 }
 
 // ws errors can quote the server response or a network address. Match only
@@ -316,7 +316,7 @@ class Live {
     );
     this.refresh.unref?.();
   }
-  async perform(call, g, skip = false) {
+  async perform(call, g, skip = false, rejection) {
     if (!native.supports(this.tools, call.name)) throw Error("Unknown tool");
     if (
       typeof call.call_id !== "string" ||
@@ -325,9 +325,10 @@ class Live {
     )
       throw Error("Paused · Duplicate or missing tool ID.");
     this.seen.add(call.call_id);
-    const steps = toolSteps(call, this.tools);
+    const { steps, feedback } = toolSteps(call, this.tools);
     try {
-      const result = skip ? skipped : await this.act(steps);
+      const result =
+        rejection || feedback || (skip ? skipped : await this.act(steps));
       if (this.closed || g !== this.generation) return;
       this.send("conversation.item.create", {
         item: {
@@ -464,6 +465,7 @@ class Live {
         )
           throw Error("Paused · The completed call changed.");
         const ids = new Set();
+        let rejection;
         for (const call of calls) {
           if (
             !native.supports(this.tools, call.name) ||
@@ -478,7 +480,8 @@ class Live {
           if (this.seen.has(call.call_id) && call.call_id !== this.started?.id)
             throw Error("Paused · Duplicate or missing tool ID.");
           ids.add(call.call_id);
-          toolSteps(call, this.tools);
+          const { feedback } = toolSteps(call, this.tools);
+          rejection ||= feedback;
         }
         if (!calls.length) {
           const finalText = e.response.output
@@ -507,7 +510,7 @@ class Live {
         for (const call of calls) {
           if (call.call_id === this.started?.id && this.started)
             await this.started.work;
-          else await this.perform(call, g, skip);
+          else await this.perform(call, g, skip, rejection);
           if (this.closed || g !== this.generation) return;
           skip ||= !!this.needsScreen?.();
         }

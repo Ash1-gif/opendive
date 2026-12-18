@@ -617,3 +617,28 @@ test("ChatGPT commentary before an action cannot stand in for its missing answer
   assert.match(events.at(-1), /No final confirmation/);
   bot.close();
 });
+
+test("ChatGPT can replace a rejected shortcut without replaying earlier steps", async () => {
+  const { bot, events } = client();
+  await bot.ask("play");
+  const moves = [{ action: "press", text: "down" }];
+  await bot.receive({
+    ...tool,
+    params: {
+      ...tool.params,
+      arguments: {
+        steps: [...moves, { action: "press", text: "ctrl+private-key" }],
+      },
+    },
+  });
+  assert.deepEqual(events, ["frame"]);
+  const { result } = bot.server.messages.at(-1);
+  assert.equal(result.success, false);
+  assert.match(result.contentItems[0].text, /Invalid press/);
+  await bot.receive({
+    ...tool,
+    id: 2,
+    params: { ...tool.params, arguments: { steps: moves } },
+  });
+  assert.deepEqual(events, ["frame", moves, "frame"]);
+});

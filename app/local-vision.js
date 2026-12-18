@@ -1,7 +1,13 @@
 const { requestModel } = require("./live-recovery");
 const { unconfirmed } = require("./turn-result");
 const { conversation } = require("./conversation");
-const { LocalCommands, validate, modelSteps, tool } = require("./commands");
+const {
+  LocalCommands,
+  validate,
+  shortcutFeedback,
+  modelSteps,
+  tool,
+} = require("./commands");
 const { pointTarget } = require("./controls/map");
 const { instructions } = require("./realtime");
 
@@ -291,6 +297,10 @@ class LocalVision {
         } catch (e) {
           // Small local models often misname an app or a key. Nothing ran yet,
           // so say why once and let the model correct the batch.
+          if (e.code === "INVALID_SHORTCUT") {
+            retry = shortcutFeedback(e);
+            continue;
+          }
           if (rejected) throw e;
           rejected = true;
           retry =
