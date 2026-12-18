@@ -2,10 +2,22 @@ process.on("uncaughtException", (e) => {
   console.error(e);
   process.exitCode = 1;
 });
-setTimeout(() => {
-  console.error("Smoke timeout");
+// These independent suites share one Electron process. A slow renderer
+// launch must not consume the time needed by the later audio assertions.
+// Keep individual poll limits and a bounded watchdog for each phase.
+let phase = "startup, controls and setup";
+let started = performance.now();
+const watchdog = setTimeout(() => {
+  console.error("Smoke timeout in " + phase);
   process.exit(1);
 }, 35000).unref();
+function nextPhase(name) {
+  console.log("Smoke:", phase, Math.round(performance.now() - started), "ms");
+  if (!name) return clearTimeout(watchdog);
+  phase = name;
+  started = performance.now();
+  watchdog.refresh();
+}
 const {
   app,
   BrowserWindow,
@@ -573,6 +585,7 @@ app
       'chatWhisper() && canSpeak() && !$("autoListen").checked && !voice',
     );
     console.log("Setup recommendations, key isolation and consent passed");
+    nextPhase("workflows, settings and gateways");
     await run('$("provider").value="vercel";loadProvider()');
     assert(await run('$("chatVoice").hidden'));
     assert.equal(await run("modelId()"), "google/gemini-4-neon-fast");
@@ -1276,6 +1289,7 @@ app
     console.log(
       "Custom gateway validation, credential isolation and keyless save passed",
     );
+    nextPhase("capture, pointer and clipboard");
     // Exercise video, downsampling, cropping and recording without capturing the user's desktop.
     bar.hide();
     const proof = await run(`(async()=>{
@@ -1469,6 +1483,7 @@ app
     );
     assert.match(await feedback.after(centerClick, false), /screen changed/);
     console.log("Local click feedback ignores motion elsewhere");
+    nextPhase("voice, permissions and shutdown");
     // Test launch and teardown with a synthetic microphone and no external provider.
     ipcMain.removeHandler("voice");
     let rate = 24000;
@@ -1669,6 +1684,7 @@ app
     await run('$("quit").click()');
     await quitting;
     console.log("Settings Quit OpenDive reaches app shutdown");
+    nextPhase();
     app.exit(process.exitCode || 0);
   })
   .catch((e) => {
