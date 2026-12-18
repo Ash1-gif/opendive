@@ -275,6 +275,8 @@ function targetName() {
   return targetWindow?.app_name || "";
 }
 function showStep(entry) {
+  // Instant local commands don't need an extra row between two paints.
+  if (journal.active.provider === "local" && !targetWindow) return;
   ui("progress", {
     name:
       targetName() ||

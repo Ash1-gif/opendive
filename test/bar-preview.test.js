@@ -19,6 +19,7 @@ function loadBar(options = {}) {
       children: [],
       style: {},
       offsetHeight: 0,
+      getBoundingClientRect: () => ({ height: 84 }),
       scrollHeight: 0,
       clientHeight: 0,
       scrollTop: 0,
@@ -141,6 +142,7 @@ function loadBar(options = {}) {
       provider: "chatgpt",
       ...options.prefs,
     },
+    getComputedStyle: () => ({ marginTop: "0", marginBottom: "0" }),
     tr: (text) => text,
     renderReply(root, value) {
       root.textContent = value;

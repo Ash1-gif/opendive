@@ -253,7 +253,12 @@ input.onkeydown = (event) => {
   event.preventDefault();
   if (!event.repeat) $("command").requestSubmit();
 };
-$("dismiss").onclick = () => status("");
+$("dismiss").onclick = () => {
+  status("");
+  // A transient progress row can open and close between ResizeObserver
+  // callbacks. Always collapse the actual native hit area on dismissal.
+  resizeBar();
+};
 $("whisperGuide").onclick = async () => {
   const attempt = whisperAttempt;
   try {
@@ -587,7 +592,6 @@ dive.on("ui", async (name, data) => {
       progress = data;
       $("sun").setAttribute("data-phase", data ? "action" : "");
       taskStrip();
-      resizeBar();
       break;
     case "scope":
       updateScope(data);
@@ -633,7 +637,7 @@ dive.on("ui", async (name, data) => {
       busy = data;
       refresh();
       taskStrip();
-      if (!data && workingHeight) resizeBar();
+      if (!data) resizeBar();
       break;
     case "reset":
       reset();
