@@ -1523,3 +1523,38 @@ test("selected-window Live can poll the same MCP read without triggering duplica
   assert.deepEqual(answers, []);
   assert.equal(actions.length, 4);
 });
+
+test("invalid model shortcuts return feedback before any input and the same turn can finish", async (t) => {
+  const { bot, actions, errors } = setup(t);
+  const ws = await start(bot);
+  await bot.ask("Select the field");
+  for (let i = 0; i < 3; i++) {
+    const bad = {
+      ...call,
+      id: "keys" + i,
+      args: { steps: [{ action: "press", text: "ctrl+private-key" }] },
+    };
+    ws.message({
+      toolCall: { functionCalls: [{ ...call, id: "first" + i }, bad] },
+    });
+    await flush();
+    const reply = JSON.stringify(ws.sent.at(-1).toolResponse);
+    assert.match(reply, /Invalid press/);
+    assert.doesNotMatch(reply, /private-key/);
+    assert.deepEqual(actions, []);
+  }
+  ws.message({
+    toolCall: {
+      functionCalls: [
+        {
+          ...call,
+          id: "corrected",
+          args: { steps: [{ action: "press", text: "Ctrl+Shift+Enter" }] },
+        },
+      ],
+    },
+  });
+  await flush();
+  assert.deepEqual(actions, [[{ action: "press", text: "ctrl+shift+enter" }]]);
+  assert.deepEqual(errors, []);
+});

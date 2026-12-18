@@ -297,7 +297,7 @@ const tool = {
             text: {
               type: "string",
               description:
-                "For visit, use a public HTTPS homepage. For launch, use an installed app name. Otherwise type literal text, a label, shortcut or open alias: " +
+                "For press, use a single key or a chord like ctrl+shift+enter. Use type for literal text. For visit, use a public HTTPS homepage. For launch, use an installed app name. Otherwise type literal text, a label, shortcut or open alias: " +
                 appNames.join(", "),
             },
             dy: {
@@ -356,7 +356,10 @@ function validate(steps) {
     }
     if (a === "press") {
       s.text = normalizeShortcut(s.text);
-      if (!chordOnly.test(s.text)) throw Error("Unsupported shortcut");
+      if (!chordOnly.test(s.text))
+        throw Object.assign(Error("Unsupported shortcut"), {
+          code: "INVALID_SHORTCUT",
+        });
     }
     if (a === "scroll" && (!Number.isInteger(s.dy) || Math.abs(s.dy) > 3000))
       throw Error("Invalid scroll amount");
@@ -411,7 +414,14 @@ function modelSteps(steps) {
     }),
   );
 }
+// This failure happens during validation of the whole call, before dispatch.
+// Never feed the model raw exception text or the rejected key sequence.
+function shortcutFeedback(error) {
+  if (error.code !== "INVALID_SHORTCUT") throw error;
+  return "No actions ran in this call. Invalid press shortcut. Use one key or modifiers joined with + (primary, ctrl, alt, shift, meta), then one letter, digit, F1-F12 or named key such as enter, tab, escape, space, left, right, up or down. Use separate steps for a sequence, type for literal text, or a visible control. Do not retry the same shortcut or replay previous calls.";
+}
 module.exports = {
+  shortcutFeedback,
   modelSteps,
   chineseCommands,
   spoken,

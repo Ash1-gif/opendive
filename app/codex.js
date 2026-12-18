@@ -10,6 +10,7 @@ const {
   tool,
   validate,
   modelSteps,
+  shortcutFeedback,
   maxSteps,
   LocalCommands,
 } = require("./commands");
@@ -456,12 +457,26 @@ class Subscription {
         });
         return;
       }
+      let checked;
+      try {
+        checked = modelSteps(steps);
+      } catch (e) {
+        const text = shortcutFeedback(e);
+        this.server.send({
+          id,
+          result: {
+            success: false,
+            contentItems: [{ type: "inputText", text }],
+          },
+        });
+        return;
+      }
       active.pending = true;
       // A person may take as long as needed to review a proposed action.
       this.deadline(active);
       let result;
       try {
-        result = await this.act(modelSteps(steps));
+        result = await this.act(checked);
       } catch (e) {
         if (this.current !== active) return;
         throw e;

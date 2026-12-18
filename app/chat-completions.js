@@ -240,9 +240,11 @@ class ChatCompletions {
           } catch {
             throw Error("Invalid tool arguments from " + label + ".");
           }
-          return native.actions(tools, call.function.name, parsed);
+          return native.plan(tools, call.function.name, parsed);
         });
-        const result = await this.act(batches[0]);
+        const result =
+          batches.find((b) => b.feedback)?.feedback ||
+          (await this.act(batches[0].steps));
         if (turn.signal.aborted) return;
         messages.at(-1).content.splice(1);
         messages.push(

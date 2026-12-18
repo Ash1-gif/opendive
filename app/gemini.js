@@ -4,7 +4,13 @@ const native = require("./driver-tools");
 const WebSocket = require("ws");
 const { isDeepStrictEqual } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
-const { validate, modelSteps, local, trimSentence } = require("./commands");
+const {
+  validate,
+  shortcutFeedback,
+  modelSteps,
+  local,
+  trimSentence,
+} = require("./commands");
 const { matchLabel, readWords } = require("./pointing");
 const { recoverIdle, ready } = require("./live-recovery");
 const { SpeechOnset } = require("./speech");
@@ -555,19 +561,20 @@ class Gemini {
     });
     if (!this.screen.previous)
       throw Error("Waiting for a screen image. Retry your request.");
-    let invalid = false;
+    let invalid = false,
+      feedback;
     for (const [i, steps] of batches.entries()) {
       try {
         batches[i] = modelSteps(steps);
       } catch (e) {
-        if (e.code !== "INVALID_DESTINATION") throw e;
-        invalid = true;
+        if (e.code === "INVALID_DESTINATION") invalid = true;
+        else feedback = shortcutFeedback(e);
       }
     }
-    if (invalid) {
+    if (invalid || feedback) {
       for (const id of ids) this.seen.add(id);
-      const stop = !!turn.rejectedLocation;
-      turn.rejectedLocation = true;
+      const stop = invalid && !!turn.rejectedLocation;
+      if (invalid) turn.rejectedLocation = true;
       turn.reply = "";
       turn.played = false;
       turn.rounds += calls.length;
@@ -577,8 +584,9 @@ class Gemini {
         id,
         name,
         response: {
-          output:
-            "No actions ran in this batch. Use visit with a public HTTPS homepage only, or launch with an installed app name. If unsure, ask for clarification.",
+          output: !invalid
+            ? feedback
+            : "No actions ran in this batch. Use visit with a public HTTPS homepage only, or launch with an installed app name. If unsure, ask for clarification.",
         },
       }));
       for (const message of this.wire.results(
