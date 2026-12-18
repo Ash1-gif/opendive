@@ -39,6 +39,7 @@ function loadCommand(t, Client, driver = {}, cursor, fixture) {
   stub("../app/controls/platform", { platformAccess: () => ({ close() {} }) });
   stub("../app/providers", {
     replyVoice: require("../app/providers").replyVoice,
+    liveModels: require("../app/providers").liveModels,
     takeProviderEnvironment: () => ({}),
     availableKey: () => "chatgpt",
     readKey: () => "",
@@ -174,7 +175,8 @@ test("the command handler skips a duplicate website and blocks queued input unti
   model.goalKnown("visit https://example.org/");
   const first = [{ action: "visit", text: "https://example.org/" }];
   await model.act(first);
-  await model.observe("new page");
+  const progress = await model.observe("new page");
+  assert.match(progress, /Current request .*example\.org/);
   assert.match(await model.act(first), /already sent/);
   assert.match(
     await model.act([{ action: "type", text: "ignored" }]),
@@ -183,5 +185,8 @@ test("the command handler skips a duplicate website and blocks queued input unti
   await model.observe("fresh");
   model.goalKnown("visit https://example.com/");
   await model.act([{ action: "visit", text: "https://example.com/" }]);
+  const next = await model.observe("updated");
+  assert.match(next, /Current request .*example\.com/);
+  assert.doesNotMatch(next, /example\.org/);
   assert.deepEqual(opened, ["https://example.org/", "https://example.com/"]);
 });

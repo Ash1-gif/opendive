@@ -250,7 +250,11 @@ test("ChatGPT drops interrupted control lookups and blocks overlapping tool call
     await tick();
     assert.equal(observations, postAction ? 2 : 1);
     if (postAction) {
-      await assert.rejects(bot.receive({ ...tool, id: 2 }), /overlapping/);
+      await bot.receive({ ...tool, id: 2 });
+      const response = bot.server.messages.at(-1);
+      assert.equal(response.id, 2);
+      assert.equal(response.result.success, false);
+      assert.match(response.result.contentItems[0].text, /Not executed/);
       assert.deepEqual(events.filter(Array.isArray), [
         tool.params.arguments.steps,
       ]);
@@ -590,5 +594,26 @@ test("ChatGPT waits for discovery before freezing tools in a thread", async () =
       .p.dynamicTools.map((t) => t.name),
     ["desktop", "list_windows"],
   );
+  bot.close();
+});
+
+test("ChatGPT commentary before an action cannot stand in for its missing answer", async () => {
+  const { bot, events } = client();
+  await bot.ask("Mark the target");
+  await bot.receive({
+    method: "item/agentMessage/delta",
+    params: {
+      threadId: "test",
+      turnId: "turn",
+      itemId: "intro",
+      delta: "I'll check.",
+    },
+  });
+  await bot.receive(tool);
+  await bot.receive({
+    method: "turn/completed",
+    params: { threadId: "test", turn: { id: "turn", status: "completed" } },
+  });
+  assert.match(events.at(-1), /No final confirmation/);
   bot.close();
 });

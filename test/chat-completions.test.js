@@ -386,3 +386,109 @@ test("a late catalog applies at the next inference, not to the tool call already
   assert.deepEqual(errors, []);
   assert.deepEqual(seen, [["desktop"], ["desktop", "list_windows"]]);
 });
+
+for (const provider of [
+  "openrouter",
+  "vercel",
+  "trustedrouter",
+  "custom",
+  "deepseek",
+]) {
+  test(
+    provider +
+      " reports parallel calls against a stale frame and verifies a fresh plan",
+    async () => {
+      const { createAgent } = require("../app/agent");
+      let calls = 0;
+      const done = [],
+        acted = [];
+      const bot = createAgent(
+        "test",
+        {},
+        {
+          provider,
+          baseUrl: "http://127.0.0.1:8081/v1",
+          model: "fixture",
+          preferences: "",
+          arm() {},
+          cancel() {},
+          status() {},
+          error: assert.fail,
+          frame: async () => "screen" + calls,
+          act: async (steps) => {
+            acted.push(steps);
+            return "Applied";
+          },
+          done: (t) => done.push(t),
+        },
+      );
+      const call = (id, x) => ({
+        id,
+        type: "function",
+        function: {
+          name: "desktop",
+          arguments: JSON.stringify({
+            steps: [{ action: "click", x, y: 500 }],
+          }),
+        },
+      });
+      bot.request = async (_, options) => {
+        const { messages } = JSON.parse(options.body);
+        const reply = (message) =>
+          Response.json({
+            choices: [{ message: { role: "assistant", ...message } }],
+          });
+        if (++calls === 1)
+          return reply({ tool_calls: [call("one", 100), call("two", 200)] });
+        if (calls === 2) {
+          assert.deepEqual(
+            messages.slice(-3, -1).map((m) => m.tool_call_id),
+            ["one", "two"],
+          );
+          assert.match(messages.at(-2).content, /Not executed/);
+          assert.equal(messages.at(-1).content.at(-1).image_url.url, "screen1");
+          return reply({ tool_calls: [call("new", 300)] });
+        }
+        return reply({ content: "Finished." });
+      };
+      await bot.ask("Choose the two buttons");
+      assert.deepEqual(
+        acted.map((steps) => steps[0].x),
+        [100, 300],
+      );
+      assert.deepEqual(done, ["Finished."]);
+    },
+  );
+}
+test("a malformed second gateway call prevents the first from executing", async () => {
+  const errors = [];
+  const bot = makeClient(
+    async () =>
+      Response.json({
+        choices: [
+          {
+            message: {
+              tool_calls: ["one", "two"].map((id, i) => ({
+                id,
+                type: "function",
+                function: {
+                  name: "desktop",
+                  arguments: i
+                    ? "{"
+                    : JSON.stringify({
+                        steps: [{ action: "click", x: 2, y: 3 }],
+                      }),
+                },
+              })),
+            },
+          },
+        ],
+      }),
+    errors,
+  );
+  let count = 0;
+  bot.act = async () => count++;
+  await bot.ask("Review the window");
+  assert.equal(count, 0);
+  assert.match(errors[0], /Invalid tool arguments/);
+});

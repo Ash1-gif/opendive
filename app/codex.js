@@ -1,3 +1,4 @@
+const { unconfirmed, skipped } = require("./turn-result");
 const native = require("./driver-tools");
 const { spawn } = require("node:child_process");
 const { createHash } = require("node:crypto");
@@ -416,11 +417,22 @@ class Subscription {
       return;
     }
     if (method === "item/tool/call") {
-      if (active.pending || id == null || active.seen?.has(id))
-        throw Error("Paused · Duplicate or overlapping tool request.");
+      if (id == null || active.seen?.has(id))
+        throw Error("Paused · Duplicate or missing tool request.");
       (active.seen ??= new Set()).add(id);
       if (!native.supports(this.tools, p.tool) || ++active.rounds > 20)
         throw Error("Paused. Ask to continue.");
+      if (active.pending) {
+        this.server.send({
+          id,
+          result: {
+            success: false,
+            contentItems: [{ type: "inputText", text: skipped }],
+          },
+        });
+        return;
+      }
+      active.reply = "";
       const steps = native.requested(this.tools, p.tool, p.arguments);
       // Codex can exceed the schema limit by appending a wait. Let it
       // replan once, before any input is sent. Never replay a partial batch.
@@ -488,6 +500,7 @@ class Subscription {
       if (!unchanged || repeatForWait)
         contentItems.push({ type: "inputImage", imageUrl });
       active.pending = false;
+      active.reply = "";
       this.deadline(active);
       this.server.send({ id, result: { success: true, contentItems } });
       active.frameChanged = Boolean(hash && active.lastFrame && !unchanged);
@@ -517,7 +530,8 @@ class Subscription {
       this.deadline(null);
       if (p.turn?.status !== "completed")
         throw Error(p.turn?.error?.message || "ChatGPT request interrupted.");
-      this.done(active.reply || "Done", Boolean(active.reply));
+      if (active.reply.trim()) this.done(active.reply, true);
+      else unconfirmed(this, active.rounds);
     }
   }
   abort(turnId) {

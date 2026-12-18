@@ -1,3 +1,4 @@
+const { unconfirmed, skipped } = require("./turn-result");
 const native = require("./driver-tools");
 const { conversation } = require("./conversation");
 const { Speech, noTranscript, beginUtterance } = require("./speech");
@@ -205,7 +206,7 @@ class ChatCompletions {
         if (!message) throw Error("No response from " + label + ".");
         if (!message.tool_calls?.length) {
           if (typeof message.content !== "string" || !message.content.trim())
-            throw Error("No answer from this model.");
+            return unconfirmed(this, seen.size);
           this.history = [
             ...this.history,
             { role: "user", content: text || "Previous spoken request" },
@@ -220,33 +221,37 @@ class ChatCompletions {
           this.done(answer, true);
           return;
         }
-        if (
-          dialogue ||
-          message.tool_calls.length !== 1 ||
-          !message.tool_calls[0]?.id ||
-          !native.supports(tools, message.tool_calls[0].function?.name)
-        )
+        const calls = message.tool_calls;
+        if (dialogue || !Array.isArray(calls) || seen.size + calls.length > 20)
           throw Error("Unsupported tool request.");
-        const call = message.tool_calls[0];
-        if (typeof call.id !== "string" || seen.has(call.id))
-          throw Error("Paused · Duplicate tool request.");
-        seen.add(call.id);
-        let parsed;
-        try {
-          parsed = JSON.parse(call.function.arguments);
-        } catch {
-          throw Error("Invalid tool arguments from " + label + ".");
-        }
-        const result = await this.act(
-          native.actions(tools, call.function.name, parsed),
-        );
+        // Validate the entire response before the first input. Subsequent
+        // tools were planned against the same snapshot. Request a fresh plan
+        // rather than applying stale coordinates or discarding the turn.
+        const batches = calls.map((call) => {
+          if (!call?.id || !native.supports(tools, call.function?.name))
+            throw Error("Unsupported tool request.");
+          if (typeof call.id !== "string" || seen.has(call.id))
+            throw Error("Paused · Duplicate tool request.");
+          seen.add(call.id);
+          let parsed;
+          try {
+            parsed = JSON.parse(call.function.arguments);
+          } catch {
+            throw Error("Invalid tool arguments from " + label + ".");
+          }
+          return native.actions(tools, call.function.name, parsed);
+        });
+        const result = await this.act(batches[0]);
         if (turn.signal.aborted) return;
         messages.at(-1).content.splice(1);
-        messages.push(message, {
-          role: "tool",
-          tool_call_id: call.id,
-          content: result || "Executed",
-        });
+        messages.push(
+          message,
+          ...calls.map((call, index) => ({
+            role: "tool",
+            tool_call_id: call.id,
+            content: index ? skipped : result || "Executed",
+          })),
+        );
       }
       throw Error("Paused after 20 steps.");
     } catch (e) {

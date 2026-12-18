@@ -6,7 +6,7 @@ const { instructions } = require("./realtime");
 function prompt(preferences) {
   return (
     instructions +
-    "\nYou receive a live desktop view. Wait for a spoken or typed request. Never act on a screen change alone. Call the appropriate tool immediately without narration. Wait for its result and the new screen before the next batch. For a single action, call the tool once. Do not repeat a scroll, keypress, click or label while the interface is updating. After success reply with one short sentence.\nUser preferences: " +
+    "\nYou receive a live desktop view. Wait for a spoken or typed request. Never act on a screen change alone. Call the appropriate tool immediately without narration. Wait for its result and the new screen before the next batch. For a single action, call the tool once. Do not repeat a scroll, keypress, click or label while the interface is updating. Keep track of every part of the current request. After each result, inspect the latest screen, then complete the remaining steps without repeating sent inputs. Only report success for outcomes you can confirm. If blocked, say what remains and why.\nUser preferences: " +
     (preferences || "")
   );
 }
@@ -74,8 +74,10 @@ function google(key, model, preferences, voiceName) {
     ],
     results: (calls, data, finished = false) => {
       if (finished) for (const call of calls) call.scheduling = "SILENT";
-      else
+      else {
+        for (const call of calls) call.scheduling = "WHEN_IDLE";
         calls.at(-1).parts = [{ inlineData: { mimeType: "image/jpeg", data } }];
+      }
       return [{ toolResponse: { functionResponses: calls } }];
     },
     read(e) {
@@ -110,7 +112,8 @@ function google(key, model, preferences, voiceName) {
         intermediate:
           content?.turnComplete && content.interactionStatus === "IN_PROGRESS",
         completed:
-          content?.turnComplete && content.interactionStatus === "COMPLETED",
+          content?.turnComplete &&
+          ["IDLE", "COMPLETED"].includes(content.interactionStatus),
         done:
           content?.turnComplete && content.interactionStatus !== "IN_PROGRESS",
         error: !!e.error,
@@ -157,7 +160,11 @@ function router(key, model, preferences) {
         item({
           type: "function_call_output",
           call_id: c.id,
-          output: c.response.output,
+          output: c.response.task
+            ? c.response.output +
+              "\nCurrent request (context only, do not restart): " +
+              JSON.stringify(c.response.task)
+            : c.response.output,
         }),
       ),
       ...(finished ? [] : [respond]),

@@ -45,6 +45,10 @@ In **Settings → Preferences**, enable **Simulate actions** to preview the firs
 
 Use **Change request** while OpenDive works on a text or transcribed request. It stops pending steps. Actions already sent remain in place.
 
+## What does “No final confirmation” mean?
+
+The model stopped replying after a tool request. An action may already have reached the app. Check the destination and **Session activity** before repeating the instruction. If you ask for a correction, describe only what remains.
+
 ## Why did a click pause?
 
 - **The target changed near the click.** A repaint or focus transition can trigger this even when the mouse is still. Before a model click, OpenDive can wait for the original window, recheck the button or request a new plan from a fresh screen. If the target keeps changing it stops. If a click may already have happened, check the result before you repeat the request.
