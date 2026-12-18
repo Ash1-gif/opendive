@@ -190,7 +190,21 @@ test("the command handler skips a duplicate website and blocks queued input unti
   const next = await model.observe("updated");
   assert.match(next, /Current request .*example\.com/);
   assert.doesNotMatch(next, /example\.org/);
-  assert.deepEqual(opened, ["https://example.org/", "https://example.com/"]);
+  // A second duplicate in the same request used to terminate the task.
+  assert.match(
+    await model.act([{ action: "visit", text: "https://example.com/" }]),
+    /already sent/,
+  );
+  await model.observe("checked again");
+  assert.match(await model.act(first), /already sent/);
+  await model.observe("new evidence");
+  model.goalKnown("visit https://example.net/");
+  await model.act([{ action: "visit", text: "https://example.net/" }]);
+  assert.deepEqual(opened, [
+    "https://example.org/",
+    "https://example.com/",
+    "https://example.net/",
+  ]);
 });
 
 test("window changes during a model wait invalidate queued actions until a fresh screen", async (t) => {

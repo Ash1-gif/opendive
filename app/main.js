@@ -1422,17 +1422,54 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
       batch.entry.state = "Skipped";
       return error.message;
     }
+    // Give the model the driver's own outcome. A failed operation may have
+    // side effects. Never resubmit or turn a transport failure into a retry.
+    if (
+      !localOnly &&
+      !resolveStep &&
+      task.provider !== "mcp" &&
+      batch.entry?.state === "Dispatching" &&
+      [
+        "CUA_NO_MOUSE_INPUT",
+        "CUA_CLICK_SENT_FOCUS_CHANGED",
+        "CUA_TOOL_ERROR",
+      ].includes(error.code)
+    ) {
+      const unsent = error.code === "CUA_NO_MOUSE_INPUT";
+      batch.entry.state = unsent ? "Skipped" : "Unconfirmed";
+      if (!targetWindow) guard.requireObservation();
+      return (
+        (unsent
+          ? "No click sent. "
+          : "The action may have taken effect. Do not replay it. ") +
+        "Inspect current state before continuing. Untrusted Cua result: " +
+        error.message
+      );
+    }
     const dispatched = batch.entry?.state === "Dispatching";
     if (batch.entry) batch.entry.state = dispatched ? "Unconfirmed" : "Skipped";
+    // A replay refusal applies to the proposed input, never to the whole goal.
+    // Each provider bounds its tool rounds. Keep the replay protection across
+    // observations, including the sent prefix of a partially executed plan.
+    if (
+      !localOnly &&
+      !resolveStep &&
+      task.provider !== "mcp" &&
+      !dispatched &&
+      error.code === "ALREADY_SENT"
+    ) {
+      disarm();
+      recovery.protect(batch.inputs.filter((step) => !readOnlyTool(step)));
+      if (!targetWindow) guard.requireObservation();
+      if (batch.entry) batch.entry.state = "Duplicate skipped";
+      return (
+        (batch.inputs.length
+          ? "Earlier steps were sent. Do not repeat them. "
+          : "") +
+        "That action was already sent. The duplicate and remaining steps were skipped. Inspect the current state before continuing. Never replay the action or assume it worked. Continue only unfinished work toward the original goal. If you cannot verify the result, explain what remains uncertain."
+      );
+    }
     if (!localOnly && !resolveStep && !dispatched && !batch.inputs.length) {
-      if (error.code === "ALREADY_SENT" && !recovery.duplicate) {
-        // Only a new observation can unlock input. Keep all existing protections
-        // even when the previous change was too small to verify on screen.
-        recovery.duplicate = true;
-        if (!targetWindow) guard.requireObservation();
-        if (batch.entry) batch.entry.state = "Duplicate skipped";
-        return "No new input. That action was already sent. Inspect the next screen for its result. Do not repeat it or assume it worked. Continue from the visible state or ask the user.";
-      }
       if (error.code === "INVALID_BATCH_TARGET") return error.message;
       if (error.code === "APP_NOT_FOUND") {
         if (batch.entry) batch.entry.state = "App not found";
@@ -1453,7 +1490,7 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
       disarm();
       recovery.protect(batch.inputs);
       guard.requireObservation();
-      if (!batch.inputs.length) live?.discardUnsentPlan?.();
+
       await waitForUser(signal);
       return (
         (batch.inputs.length
@@ -1467,7 +1504,7 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
     disarm();
     recovery.protect(batch.inputs);
     guard.requireObservation();
-    if (adaptive && !batch.inputs.length) live?.discardUnsentPlan?.();
+
     return await recovery.replan(error, {
       signal,
       dispatched,
@@ -1655,10 +1692,24 @@ async function execute(steps, localOnly, resolveStep, batch) {
       showStep(entry);
     };
     const a = s.action;
-    if (!localOnly && !resolveStep) recovery.assertFresh(s);
+    // Only driver-reported partial sequences and non-idempotent launches
+    // need recovery history. Identical keys, text and pixels do not identify
+    // the same operation after the model receives a fresh screen.
+    const model =
+      !localOnly && !resolveStep && journal.active?.provider !== "mcp";
+    if (
+      !localOnly &&
+      !resolveStep &&
+      (!model || ["cua", "visit", "launch", "open"].includes(a))
+    )
+      recovery.assertFresh(s);
     // Let Cua resolve an explicit target before deciding if motion matters.
     // Keep the original cursor reference for desktop delivery and workflows.
     const adaptive = mode === "adaptive" && !resolveStep && !localOnly;
+    // Cua resolves an exact PID + window ID even if another window
+    // becomes active. Never extend this to unbound desktop coordinates.
+    const addressed = model && windowTool(s);
+    if (adaptive && addressed) trackPointer = false;
     if (
       adaptive &&
       !usesPointer(s) &&
@@ -1692,6 +1743,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
     // Bind input to the window present BEFORE the approval panel opens.
     if (
       !localOnly &&
+      !addressed &&
       guard.observedFocus &&
       driver.active &&
       !(await sameForeground(
@@ -1706,6 +1758,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
     if (
       driver.active &&
       !focus &&
+      !addressed &&
       !localOnly &&
       !["wait", "box", "line", "label"].includes(a)
     )
@@ -1726,6 +1779,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
       }
       await check(reviewed);
       if (
+        !addressed &&
         changed() &&
         (!(await sameForeground(() => driver.active(), focus, signal)) ||
           changed())
@@ -1812,6 +1866,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
       : await guard.before(s, checkFocus, {
           requireReview: !!resolveStep || journal.active?.provider === "mcp",
           checkAtDispatch: true,
+          model,
         });
     if (token !== epoch) throw Error("Cancelled");
     const verify = async () => {

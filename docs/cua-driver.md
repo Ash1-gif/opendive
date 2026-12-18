@@ -1,6 +1,6 @@
 # Control your desktop with Cua Driver
 
-OpenDive includes [Cua Driver 0.76.8](https://github.com/trycua/cua/releases/tag/cua-driver-rs-v0.76.8). The desktop packages include the driver, its notices and the OpenDive Sunset cursor. You can use the command bar without opening any advanced tools.
+OpenDive includes [Cua Driver 0.76.8](https://github.com/trycua/cua/releases/tag/cua-driver-rs-v0.76.8). The desktop packages include the driver, its notices and the OpenDive Sunset halo. You can use the command bar without opening any advanced tools.
 
 ## Try it locally
 
@@ -90,9 +90,11 @@ While a Live model is working, four consecutive loud 20 ms microphone blocks can
 
 With local Whisper, interrupt an active request or correct the last one while listening in the same session with “Actually, use the second one” or “Non, plutôt le deuxième”. An explicit correction can reuse the current goal and action names once, for up to 30 seconds. Only the final transcript can revise a task. Review the new proposal before sending it. This shortcut is available when OpenDive knows the original instruction and is listening outside an approval. Stop clears the context. A new request never inherits approval.
 
+Models with function calling can request native window management, menu actions, and token-based input directly when advertised by the driver. New tool calls can repeat a gesture after a fresh observation. The same transport ID is not a new command. Use the actual result to decide whether another action is needed.
+
 **Adaptive** is the default pointer tolerance. Model clicks and scrolling require their own target. An explicit local command such as **click** can still use the current pointer. Mouse movement alone leaves the task running. When OpenDive detects typing or a held mouse button before foreground input, it drops pending input and waits for a short quiet period, even if you switch windows. The model gets a fresh screen and the original goal. It can adapt to your edits without replaying the old plan. Escape or Stop cancels the wait. Actions already sent to Cua may complete. Other modes keep their movement limits. Cua controls the visual glide separately. Keep using Stop to interrupt a task.
 
-Under **Settings → Preferences**, use **Show agent cursor**, **Cursor theme** and **Slower agent cursor**. Choose **OpenDive · Sunset** or **Cua · Original**. Cua renders the pointer where the session supports it. On Windows, agent moves use Cua’s window overlay. The configured idle timeout is four seconds. The driver decides which actions animate the cursor. Desktop clicks and drags still share the system pointer. An action can still move your pointer or bring an app forward.
+Under **Settings → Preferences**, use **Show agent cursor**, **Cursor theme** and **Slower agent cursor**. Choose **OpenDive · Sunset** or **Cua · Original**. Cua renders the pointer where the session supports it. On Windows, Cua draws an orange ring around the target so the system arrow remains visible. Agent moves use Cua’s window overlay. The configured idle timeout is four seconds. The driver decides which actions animate the cursor. Desktop clicks and drags still share the system pointer. An action can still move your pointer or bring an app forward.
 
 **Speak replies** plays the audio returned by Gemini Live, OpenRouter Live or the OpenAI Realtime API. It is on by default. Change it in **Settings → Connection**. A previous explicit off setting is preserved. Choose a voice below the model for direct Gemini Live or OpenAI Realtime. OpenRouter Live chooses its own default voice. Built-in commands stay silent. Other connections read final answers with an installed voice. You can opt into an API reader under **Reply engine**. This sends reply text to the selected service. Use headphones to limit microphone echo. Stop interrupts playback. Provider audio charges may apply. See [Gemini Live](https://ai.google.dev/gemini-api/docs/live-guide) and [OpenAI Realtime conversations](https://developers.openai.com/api/docs/guides/realtime-conversations).
 

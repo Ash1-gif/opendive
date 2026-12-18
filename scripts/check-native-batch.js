@@ -102,7 +102,7 @@ async function run() {
         const state = await driver.call("get_agent_cursor_state");
         assert.equal(state.enabled, true);
         assert.equal(state.motion.idle_hide_ms, 4000);
-        assert.equal(state.theme.id, "app.opendive.dusk");
+        assert.equal(state.theme.id, "app.opendive.halo");
       }
       if (partial) {
         assert.match(out, /Not run: click/);

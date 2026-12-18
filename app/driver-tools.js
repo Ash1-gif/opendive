@@ -2,6 +2,24 @@
 // Cua owns the action schemas, selectors, preconditions and execution.
 const { tool, modelSteps, shortcutFeedback } = require("./commands");
 const direct = {
+  list_apps: [
+    "List installed apps to find the exact display name before launch.",
+    "",
+  ],
+  bring_to_front: [
+    "Activate the identified application window.",
+    "pid window_id",
+  ],
+  set_window_frame: [
+    "Move or resize the identified window in screen pixels.",
+    "pid window_id x y width height",
+  ],
+  invoke_menu: [
+    "Invoke a menu path in an identified window.",
+    "pid window_id path",
+  ],
+  get_screen_size: ["Read the physical desktop dimensions.", ""],
+
   get_browser_state: [
     "Inspect a connected browser. First bind with pid + window_id. Then read one tab with target_id + tab_id for fresh refs. Never set up a browser automatically.",
     "pid window_id target_id tab_id",
@@ -35,7 +53,7 @@ const direct = {
     "pid window_id expect timeout_ms stable_samples",
   ],
   run_steps: [
-    "For consecutive, predictable actions in one known window. This can briefly activate it. Prefer desktop for visible targets. End the batch before navigation, an unknown result or a decision. Never include a speculative follow-up. For clicks set only args.name and args.role OR only args.element_token. Never combine them. Use desktop for coordinates and drags. Use pid and window_id alone if known. Otherwise use app or window. Use wait_for for preconditions. Only set expect when the new result is known. Omit expect when a button may change or disappear. Stops on failure. Never retry a sent step.",
+    "For consecutive, predictable actions in one known window. This can briefly activate it. Use fresh controls from get_window_state. End the batch before navigation, an unknown result or a decision. Never include a speculative follow-up. For clicks set only args.name and args.role OR only args.element_token. Never combine them. Use desktop for coordinates and drags. Use pid and window_id alone if known. Otherwise use app or window. Use wait_for for preconditions. Only set expect when the new result is known. Omit expect when a button may change or disappear. Stops on failure. Never retry a sent step.",
     "app window pid window_id steps",
   ],
 };
@@ -157,6 +175,56 @@ function definitions(tools, live = false, bound = false) {
       },
     });
   }
+  // Share the installed driver's selectors and input types. Desktop remains
+  // the coordinate adapter for models using normalized screenshots.
+  if (!bound)
+    for (const name of [
+      "click",
+      "right_click",
+      "double_click",
+      "type_text",
+      "press_key",
+      "hotkey",
+      "set_value",
+      "scroll",
+    ]) {
+      const schema = tools?.get(name)?.inputSchema;
+      const fields = schema?.properties;
+      if (
+        !fields?.element_token ||
+        !fields.delivery_mode?.enum?.includes("foreground")
+      )
+        continue;
+      const properties = {};
+      for (const key of [
+        "element_token",
+        "ui_tree_revision",
+        "key",
+        "keys",
+        "text",
+        "value",
+        "direction",
+        "amount",
+      ]) {
+        if (fields[key]) {
+          const { description, ...field } = fields[key];
+          properties[key] = live ? field : fields[key];
+        }
+      }
+      const required = [
+        ...new Set(["element_token", ...(schema.required || [])]),
+      ];
+      if (required.some((k) => !properties[k])) continue;
+      result.push({
+        type: "function",
+        name,
+        description:
+          "Use " +
+          name +
+          " on a fresh element_token from get_window_state. Use desktop for normalized coordinates.",
+        parameters: { type: "object", properties, required },
+      });
+    }
   return result;
 }
 function catalog(cua, live = false, budget = 1500, bound = false) {
