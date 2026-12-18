@@ -109,3 +109,49 @@ test("the public explorer uses OpenDive artwork on the recorded pixel grid", () 
     assert.deepEqual(data[i], { screen, target, box, width, height, trials });
   }
 });
+
+test("performance charts compare matching IDs and include failed attempts in medians", () => {
+  const {
+    compare,
+    graphic,
+    section,
+    seconds,
+  } = require("../scripts/performance");
+  const runs = structuredClone(
+    require("../docs/benchmarks/desktop-1.6.0-win-x64.json"),
+  );
+  for (const r of runs) r.rows.reverse();
+  const [gemini, astra] = compare(runs);
+  assert.deepEqual(
+    gemini.shared.map((r) => r.id),
+    astra.shared.map((r) => r.id),
+  );
+  assert.deepEqual(
+    [gemini.score, gemini.first, gemini.elapsed, gemini.passed, gemini.total],
+    [10, 1905, 6097, 48, 50],
+  );
+  assert.deepEqual(
+    [astra.score, astra.first, astra.elapsed],
+    [6, 7165, 15911.5],
+  );
+  assert.equal(seconds(astra.first, true), "7,17 s");
+  assert.match(graphic(), /15\.91 s/);
+  for (const fr of [true, false]) {
+    const page = section(fr);
+    assert.equal(page.match(/class="hit"/g).length, 16);
+    assert.equal(page.match(/class="miss"/g).length, 4);
+    assert(page.includes(seconds(gemini.first, fr)));
+    assert(page.includes(seconds(astra.elapsed, fr)));
+    assert(
+      fs
+        .readFileSync(fr ? "docs/fr/index.html" : "docs/index.html", "utf8")
+        .replaceAll("\r\n", "\n")
+        .includes(page),
+    );
+  }
+  const short = runs.find((r) => r.rows.length === 10);
+  short.rows[0].id = 12;
+  assert.throws(() => compare(runs), /Missing or invalid timing/);
+  short.rows[0].id = 1;
+  assert.throws(() => compare(runs), /Duplicate task/);
+});

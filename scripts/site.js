@@ -35,10 +35,19 @@ const clean = (s) =>
   s.replace(/\s*<!-- site:start -->[\s\S]*?<!-- site:end -->/g, "");
 const original = (slug) => clean(read("docs/" + slug + "index.html"));
 const { version } = require("../package.json");
-const home = original("").replace(
-  /"softwareVersion": "\d+\.\d+\.\d+"/,
-  '"softwareVersion": "' + version + '"',
-);
+const performanceReport = require("./performance");
+save("benchmarks/performance.svg", performanceReport.graphic());
+const home = original("")
+  .replace(
+    /<!-- performance:start -->[\s\S]*?<!-- performance:end -->/,
+    "<!-- performance:start -->\n" +
+      performanceReport.section() +
+      "\n<!-- performance:end -->",
+  )
+  .replace(
+    /"softwareVersion": "\d+\.\d+\.\d+"/,
+    '"softwareVersion": "' + version + '"',
+  );
 const data = JSON.parse(
   home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1],
 )["@graph"];
@@ -252,7 +261,7 @@ function render(slug, title, description, body, options = {}) {
     nav = nav
       .replace(">Demos<", ">Démos<")
       .replace(">Downloads<", ">Télécharger<")
-      .replace(">Speed<", ">Usage<")
+      .replace(">Speed<", ">Vitesse<")
       .replace('aria-label="Primary"', 'aria-label="Navigation principale"');
   else
     nav = nav
@@ -262,7 +271,7 @@ function render(slug, title, description, body, options = {}) {
       )
       .replace(/href="#(demo|latency|questions)"/g, 'href="' + rel + '#$1"');
   const styles = ["site.css?v=5", "navigation.css", "guides.css"];
-  if (fr) styles.push("stage.css?v=2");
+  if (fr) styles.push("stage.css?v=2", "performance.css");
   if (fr || options.video) styles.push("players.css");
   const scripts = [
     "navigation.js",
@@ -319,7 +328,9 @@ studio = studio
     "Show another voice command example",
     "Afficher un autre exemple de commande vocale",
   );
-let french = read("site/fr.html").replace("<!-- studio -->", studio);
+let french = read("site/fr.html")
+  .replace("<!-- studio -->", studio)
+  .replace("<!-- performance -->", performanceReport.section(true));
 for (const key of Object.keys(movies)) {
   const localized = videoHTML(key, "../")
     .replace('srclang="en"', 'srclang="fr"')

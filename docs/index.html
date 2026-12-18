@@ -59,6 +59,7 @@
     />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="site.css?v=5" />
+    <link rel="stylesheet" href="performance.css" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -376,36 +377,31 @@ npm start</code></pre>
         </div>
       </section>
 
-      <section id="latency" class="wrap split">
-        <div>
-          <div class="eyebrow">Performance</div>
-          <h2>How fast is <em>OpenDive?</em></h2>
-          <p>
-            In an earlier Mac benchmark before the switch to Cua Driver, local Whisper started transcribing
-            during the pause after “scroll down.” The first pixels changed just
-            <strong>266 ms</strong> after speech ended.
-          </p>
-          <a href="inside-opendive/">Read the engineering notes →</a>
-        </div>
-        <figure>
-          <figcaption>Live voice latency</figcaption>
-          <div class="measure">
-            Gemini 4 Live · Google AI Studio <b>1.31 s</b>
-          </div>
-          <div class="track"><div style="width: 81.94%"></div></div>
-          <div class="measure">Gemini 3.8 Live · OpenRouter <b>1.16 s</b></div>
-          <div class="track"><div style="width: 72.48%"></div></div>
-          <p>
-            Median time from the end of speech to a model’s first action
-            request, over four runs per model. The local scroll test measures a
-            different task.
-            <a
-              href="https://github.com/elreco/opendive/blob/main/docs/latency.md"
-              >View the raw timings</a
-            >.
-          </p>
-        </figure>
-      </section>
+      <!-- performance:start -->
+<section class="wrap performance" id="latency">
+<div class="perf-intro"><div><div class="eyebrow">Performance · OpenDive 1.6.0</div>
+<h2>Speed and <em>accuracy.</em></h2></div>
+<p>Both models tried the same ten tasks on Windows. To pass, each had to pick the right item, click the requested action and read a new confirmation code.</p></div>
+<div class="perf-card"><div class="perf-controls"><div class="perf-platform"><img width="30" height="30" src="sun.svg" alt="">Windows x64</div>
+<div class="perf-switch" role="group" aria-label="Median time"><label><input type="radio" name="timing" value="first" checked><span>First click</span></label><label><input type="radio" name="timing" value="elapsed"><span>Total time</span></label></div></div>
+<div class="perf-labels"><span>Model</span><span>Median time</span><span>Tasks passed</span></div>
+<div class="perf-result"><b>Gemini 4 Live</b><div class="perf-times"><span class="perf-time perf-first"><strong>1.91 s</strong><span class="perf-track" aria-hidden="true"><i style="width:11.906%"></i></span></span><span class="perf-time perf-elapsed"><strong>6.10 s</strong><span class="perf-track" aria-hidden="true"><i style="width:38.106%"></i></span></span></div><div class="perf-score"><strong>10<small> / 10</small></strong><span aria-hidden="true"><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i></span></div></div>
+<div class="perf-result"><b>GPT-6.3 Astra</b><div class="perf-times"><span class="perf-time perf-first"><strong>7.17 s</strong><span class="perf-track" aria-hidden="true"><i style="width:44.781%"></i></span></span><span class="perf-time perf-elapsed"><strong>15.91 s</strong><span class="perf-track" aria-hidden="true"><i style="width:99.447%"></i></span></span></div><div class="perf-score"><strong>6<small> / 10</small></strong><span aria-hidden="true"><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="miss"></i><i class="miss"></i><i class="hit"></i><i class="miss"></i><i class="hit"></i><i class="miss"></i><i class="hit"></i></span></div></div>
+<div class="perf-caption">Medians include model startup and failed attempts. Each filled mark is a successful task.</div></div>
+<details class="perf-detail"><summary>Results for each task</summary><table><thead><tr><th scope="col">Total time</th><th scope="col">Gemini 4 Live</th><th scope="col">GPT-6.3 Astra</th></tr></thead><tbody><tr><th scope="row">Archive a message</th><td><b>4.67 s</b><span class="ok">Passed</span></td><td><b>17.22 s</b><span class="ok">Passed</span></td></tr>
+<tr><th scope="row">Defer a meeting</th><td><b>5.33 s</b><span class="ok">Passed</span></td><td><b>15.72 s</b><span class="ok">Passed</span></td></tr>
+<tr><th scope="row">Compress a folder</th><td><b>7.77 s</b><span class="ok">Passed</span></td><td><b>12.66 s</b><span class="ok">Passed</span></td></tr>
+<tr><th scope="row">Queue an album</th><td><b>6.36 s</b><span class="ok">Passed</span></td><td><b>18.56 s</b><span class="failed">Wrong result</span></td></tr>
+<tr><th scope="row">Start a ticket</th><td><b>5.62 s</b><span class="ok">Passed</span></td><td><b>13.09 s</b><span class="failed">Wrong result</span></td></tr>
+<tr><th scope="row">Add an expense</th><td><b>5.49 s</b><span class="ok">Passed</span></td><td><b>17.37 s</b><span class="ok">Passed</span></td></tr>
+<tr><th scope="row">Preview a document</th><td><b>6.22 s</b><span class="ok">Passed</span></td><td><b>10.24 s</b><span class="failed">Wrong target</span></td></tr>
+<tr><th scope="row">Mute a contact</th><td><b>7.15 s</b><span class="ok">Passed</span></td><td><b>16.11 s</b><span class="ok">Passed</span></td></tr>
+<tr><th scope="row">Add photos</th><td><b>6.25 s</b><span class="ok">Passed</span></td><td><b>15.40 s</b><span class="failed">Wrong result</span></td></tr>
+<tr><th scope="row">Bookmark a tab</th><td><b>5.98 s</b><span class="ok">Passed</span></td><td><b>24.54 s</b><span class="ok">Passed</span></td></tr></tbody></table></details>
+<p class="perf-note">Gemini 4 Live also completed <strong>48 of 50</strong> tasks in the full run, including these ten. Tests used simulated apps without voice input, native desktop control or approval delays.</p>
+<div class="perf-links"><a href="https://github.com/elreco/opendive/blob/main/docs/latency.md#isolated-tasks">Method and limitations ↗</a><a href="benchmarks/desktop-1.6.0-win-x64.json">Raw data ↗</a><a href="inside-opendive/">Voice benchmarks →</a></div>
+</section>
+<!-- performance:end -->
       <section id="questions" class="wrap split">
         <div>
           <div class="eyebrow">FAQ</div>
