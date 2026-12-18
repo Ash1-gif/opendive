@@ -1228,7 +1228,8 @@ function arm() {
         bar,
         true,
       );
-      if (reason === focusBusy && goal && bar.isFocused() && !reviewing()) return;
+      if (reason === focusBusy && goal && bar.isFocused() && !reviewing())
+        return;
       if (adaptive && reason) {
         // Keep the turn, but retire this observation before the next input.
         userActive = true;
