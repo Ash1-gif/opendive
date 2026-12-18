@@ -1120,7 +1120,8 @@ function listeningTip() {
 }
 function finish(message, replyProvider, outcome) {
   const skipped = journal.active?.remaining?.length;
-  const uncertain = journal.active?.steps.at(-1)?.state === "Unconfirmed";
+  const last = journal.active?.steps.at(-1);
+  const uncertain = last?.sequence && last.state === "Unconfirmed";
   const verified = !guard.resultPending && !skipped && !uncertain;
   if (guard.awaitingScreen)
     message = tr(
