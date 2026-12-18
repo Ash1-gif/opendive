@@ -27,9 +27,7 @@ function choices(data, display) {
 }
 function restricted(step, target) {
   if (step?.action !== "cua")
-    throw Error(
-      "Background window · Only reviewed window tools are available.",
-    );
+    throw Error("Background window · Only bound window tools are available.");
   const { tool, arguments: args = {} } = parseTool(step.text);
   const fields = {
     get_window_state: ["query", "max_elements", "max_depth"],

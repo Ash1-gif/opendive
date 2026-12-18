@@ -81,7 +81,7 @@ test("the action approval warning covers the risks in every UI language", () => 
   for (const [locale, risks] of [
     [
       "en",
-      /type.*keyboard shortcuts.*record your screen.*clipboard.*Numbered selections/,
+      /type.*keyboard shortcuts.*record your screen.*clipboard.*numbered selections/,
     ],
     ["ko", /텍스트.*단축키.*녹화.*클립보드.*번호/],
     ["zh-Hans", /输入.*快捷键.*录制.*剪贴板.*编号/],

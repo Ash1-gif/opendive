@@ -84,7 +84,7 @@ class Guard {
       access,
       bounds,
       read,
-      approve,
+      showApproval: approve,
       patchMatches,
       showLabel,
       delay,
@@ -97,9 +97,23 @@ class Guard {
   get resultPending() {
     return this.awaitingScreen || this.unverifiedClick || this.unverified;
   }
+  // "never" is the original limited mode persisted by older releases.
+  // Only an explicit selection of the new mode covers advanced actions.
+  automatic() {
+    return this.reviewMode() === "automatic";
+  }
+  approve(proposal) {
+    proposal.signal.throwIfAborted();
+    if (
+      this.automatic() &&
+      proposal.step.action !== "mcp" &&
+      !proposal.permissionOnly
+    )
+      return true;
+    return this.showApproval(proposal);
+  }
   asks(step, item, kind) {
-    // A numbered selection is chosen locally from a badge, so it always gets
-    // the preview and one-time approval promised in SECURITY.md.
+    if (this.automatic()) return false;
     if (item?.number != null) return true;
     const mode = this.reviewMode();
     if (mode === "matters") return !!kind;
@@ -336,6 +350,7 @@ class Guard {
     { requireReview = false, preflight = false, checkAtDispatch = false } = {},
   ) {
     const { signal, observation } = this;
+    if (this.automatic()) requireReview = false;
     this.cached = null;
     signal.throwIfAborted();
     if (this.awaitingScreen) throw Error("Paused · Waiting for a new screen.");
@@ -393,7 +408,9 @@ class Guard {
     // reduced model prompts. Always review its sensitive steps.
     let area;
     const kind =
-      review && (requireReview || this.reviewMode() !== "never")
+      review &&
+      !this.automatic() &&
+      (requireReview || this.reviewMode() !== "never")
         ? cost(step, {
             item,
             app: ["press", "type"].includes(step.action) ? frontApp() : null,
@@ -404,7 +421,8 @@ class Guard {
             : null)
         : null;
     const reobserve =
-      !requireReview && item?.number == null && this.reviewMode() === "never";
+      this.automatic() ||
+      (!requireReview && item?.number == null && this.reviewMode() === "never");
     if (review && (requireReview || this.asks(step, item, kind))) {
       if (keyboard) {
         // A previous click or shortcut can leave an older screen in the

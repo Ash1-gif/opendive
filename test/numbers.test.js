@@ -196,7 +196,7 @@ test("changed or declined targets never activate or fall back to coordinates", a
   assert(!events.some((e) => e[0] === "cua"));
 });
 
-test("numbered selections always show review, and declining prevents activation", async (t) => {
+test("numbered selections in manual modes show review, and declining prevents activation", async (t) => {
   for (const mode of ["all", "matters", "clicks", "never"]) {
     const declined = setup(t, undefined, mode);
     await declined.numbers.run("show");
@@ -331,3 +331,11 @@ for (const Client of [Vercel, LocalVision]) {
     },
   );
 }
+
+test("explicit Never ask selects a numbered control without opening a review", async (t) => {
+  const { numbers, events } = setup(t, undefined, "automatic");
+  await numbers.run("show");
+  await numbers.run(2);
+  assert(!events.some((e) => e[0] === "review"));
+  assert(events.some((e) => e[0] === "cua"));
+});

@@ -255,14 +255,15 @@ const korean = {
   "Ask for sensitive actions": "민감한 작업 전에 확인",
   "Ask for consequential actions": "중요한 작업만 확인",
   "Voice approval": "음성 승인",
-  "Consequential mode checks for payments, sending, deletion and uncertain targets. Native tools, model-selected app launches and inferred websites still need approval, even with “Never ask”.":
-    "중요 작업 모드는 결제, 전송, 삭제 및 불확실한 대상을 확인합니다. “묻지 않음”에서도 네이티브 도구, 모델이 선택한 앱 실행 및 추론한 웹사이트는 확인합니다.",
+  "Ask for advanced actions": "고급 작업 확인",
+  "Ask for advanced actions keeps the previous Never ask behavior. Select Never ask to also allow native tools, app launches, websites and workflows without review. Tool results may be shared with your model.":
+    "고급 작업 확인은 이전 설정을 유지합니다. 묻지 않음을 선택하면 도구, 앱 실행, 웹사이트, 워크플로도 승인 없이 실행됩니다. 결과가 모델에 공유될 수 있습니다.",
   "Use local Whisper during voice sessions to confirm routine actions. Sensitive requests still need a button or shortcut.":
     "음성 세션에서 로컬 Whisper로 일반 작업을 승인합니다. 민감한 작업은 버튼이나 단축키가 필요합니다.",
   "Ask for clicks only": "클릭만 확인",
   "Never ask": "묻지 않음",
-  "“Ask for clicks only” and “Never ask” let the model type, use keyboard shortcuts, record your screen and replace your clipboard without asking. “Never ask” also allows clicks. Numbered selections always require approval.":
-    "‘클릭만 확인’과 ‘묻지 않음’을 선택하면 모델이 승인 없이 텍스트를 입력하고, 단축키를 사용하고, 화면을 녹화하고, 클립보드 내용을 덮어쓸 수 있습니다. ‘묻지 않음’에서는 클릭도 허용됩니다. 번호로 선택할 때는 항상 승인이 필요합니다.",
+  "“Ask for clicks only” and “Never ask” let the model type, use keyboard shortcuts, record your screen and replace your clipboard without asking. “Never ask” also allows clicks and numbered selections. External MCP clients still need approval.":
+    "‘클릭만 확인’과 ‘묻지 않음’을 선택하면 모델이 승인 없이 텍스트를 입력하고, 단축키를 사용하고, 화면을 녹화하고, 클립보드 내용을 덮어쓸 수 있습니다. ‘묻지 않음’에서는 클릭도 허용됩니다. 번호로 선택할 때도 묻지 않습니다. 외부 MCP 요청에는 승인이 필요합니다.",
   "While working, OpenDive moves to the tray. Use the shortcut to bring it back, or choose Stop from the tray.":
     "작업 중에는 OpenDive가 트레이로 이동합니다. 단축키로 다시 열거나 트레이에서 ‘중지’를 선택하세요.",
   "Local commands & shortcuts": "로컬 명령 및 단축키",
@@ -681,14 +682,15 @@ const simplifiedChinese = {
   "Ask for sensitive actions": "敏感操作前询问",
   "Ask for consequential actions": "仅重要操作前询问",
   "Voice approval": "语音确认",
-  "Consequential mode checks for payments, sending, deletion and uncertain targets. Native tools, model-selected app launches and inferred websites still need approval, even with “Never ask”.":
-    "此模式检查付款、发送、删除和不确定的目标。即使选择“从不询问”，调用原生工具、启动模型选择的应用和打开推断的网站仍需确认。",
+  "Ask for advanced actions": "询问高级操作",
+  "Ask for advanced actions keeps the previous Never ask behavior. Select Never ask to also allow native tools, app launches, websites and workflows without review. Tool results may be shared with your model.":
+    "询问高级操作会保留原来的设置。选择从不询问后，工具、应用启动、网站和工作流也会自动执行。结果可能会发送给模型。",
   "Use local Whisper during voice sessions to confirm routine actions. Sensitive requests still need a button or shortcut.":
     "在语音会话中用本地 Whisper 确认常规操作。敏感操作仍需按按钮或快捷键。",
   "Ask for clicks only": "仅点击前询问",
   "Never ask": "从不询问",
-  "“Ask for clicks only” and “Never ask” let the model type, use keyboard shortcuts, record your screen and replace your clipboard without asking. “Never ask” also allows clicks. Numbered selections always require approval.":
-    "选择“仅点击前询问”或“从不询问”后，模型可以直接输入文字、使用键盘快捷键、录制屏幕和覆盖剪贴板内容。“从不询问”还允许直接点击。按编号选择时始终需要确认。",
+  "“Ask for clicks only” and “Never ask” let the model type, use keyboard shortcuts, record your screen and replace your clipboard without asking. “Never ask” also allows clicks and numbered selections. External MCP clients still need approval.":
+    "选择“仅点击前询问”或“从不询问”后，模型可以直接输入文字、使用键盘快捷键、录制屏幕和覆盖剪贴板内容。“从不询问”还允许直接点击。按编号选择也无需确认。外部 MCP 客户端仍需批准。",
   "While working, OpenDive moves to the tray. Use the shortcut to bring it back, or choose Stop from the tray.":
     "执行任务时，OpenDive 会移到系统托盘。按快捷键可再次显示，或在托盘中选择“停止”。",
   "Local commands & shortcuts": "本地指令与快捷键",
@@ -1203,14 +1205,15 @@ const traditionalChinese = {
   "Ask for sensitive actions": "敏感操作前詢問",
   "Ask for consequential actions": "僅重要操作前詢問",
   "Voice approval": "語音確認",
-  "Consequential mode checks for payments, sending, deletion and uncertain targets. Native tools, model-selected app launches and inferred websites still need approval, even with “Never ask”.":
-    "此模式檢查付款、傳送、刪除和不確定的目標。即使選擇「從不詢問」，呼叫原生工具、啟動模型選擇的應用程式和開啟推斷的網站仍需確認。",
+  "Ask for advanced actions": "詢問進階操作",
+  "Ask for advanced actions keeps the previous Never ask behavior. Select Never ask to also allow native tools, app launches, websites and workflows without review. Tool results may be shared with your model.":
+    "詢問進階操作會保留原有設定。選擇從不詢問後，工具、啟動應用程式、網站和工作流程也會自動執行。結果可能會傳送給模型。",
   "Use local Whisper during voice sessions to confirm routine actions. Sensitive requests still need a button or shortcut.":
     "在語音工作階段中用本機 Whisper 確認一般操作。敏感操作仍需按按鈕或快速鍵。",
   "Ask for clicks only": "僅點擊前詢問",
   "Never ask": "從不詢問",
-  "“Ask for clicks only” and “Never ask” let the model type, use keyboard shortcuts, record your screen and replace your clipboard without asking. “Never ask” also allows clicks. Numbered selections always require approval.":
-    "選擇「僅點擊前詢問」或「從不詢問」後，模型可以直接輸入文字、使用鍵盤快速鍵、錄製螢幕和覆寫剪貼簿內容。「從不詢問」還允許直接點擊。以編號選取時一律需要確認。",
+  "“Ask for clicks only” and “Never ask” let the model type, use keyboard shortcuts, record your screen and replace your clipboard without asking. “Never ask” also allows clicks and numbered selections. External MCP clients still need approval.":
+    "選擇「僅點擊前詢問」或「從不詢問」後，模型可以直接輸入文字、使用鍵盤快速鍵、錄製螢幕和覆寫剪貼簿內容。「從不詢問」還允許直接點擊。以編號選取也無需確認。外部 MCP 用戶端仍需批准。",
   "While working, OpenDive moves to the tray. Use the shortcut to bring it back, or choose Stop from the tray.":
     "執行任務時，OpenDive 會移至系統匣。按快速鍵可再次顯示，或在系統匣選擇「停止」。",
   "Local commands & shortcuts": "本機指令與快速鍵",
