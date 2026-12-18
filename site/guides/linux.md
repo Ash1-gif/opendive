@@ -22,7 +22,7 @@ Use x64 for `x86_64` and ARM64 for `aarch64`. Keep the AppImage in a writable fo
 
 - **X11.** Desktop input uses the bundled Cua Driver. Start with one active display and run OpenDive as your regular user.
 - **GNOME on Wayland.** Check [desktop portal requirements](https://github.com/elreco/opendive/blob/main/docs/linux.md#gnome-on-wayland). Screen capture and remote desktop input can require separate permissions.
-- **Omarchy with Hyprland.** Use one active display and check the [capture tools and shortcut configuration](https://github.com/elreco/opendive/blob/main/docs/linux.md#3-set-up-shortcuts-on-omarchy).
+- **Hyprland.** Enable XWayland and use one active display and check the [capture tools and shortcut configuration](https://github.com/elreco/opendive/blob/main/docs/linux.md#3-set-up-shortcuts-on-omarchy).
 - **niri or Sway.** The opt-in [local command mode](https://github.com/elreco/opendive/blob/main/docs/linux.md#niri-and-sway) is experimental and limited to four commands. This mode uses `wlrctl` for scrolling and `grim` with `wl-copy` for screenshots. Voice and AI requests are disabled.
 
 ## Test each permission separately

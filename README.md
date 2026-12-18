@@ -141,7 +141,7 @@ Run `npm run check` for the project checks and `npm run smoke` for the Electron 
 <p align="center">
   <a href="https://github.com/elreco/opendive/actions/workflows/ci.yml"><img alt="Build and test" src="https://github.com/elreco/opendive/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1767d6"></a>
-  <a href="docs/linux.md"><img alt="Omarchy setup" src="https://img.shields.io/badge/Omarchy-Hyprland-165d74"></a></p>
+  <a href="docs/linux.md"><img alt="Hyprland setup" src="https://img.shields.io/badge/Hyprland-XWayland-165d74"></a></p>
 
 ## Credits
 

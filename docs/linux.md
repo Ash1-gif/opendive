@@ -1,10 +1,10 @@
 # Linux and Omarchy
 
-OpenDive supports **X11** and **Omarchy with Hyprland** on one active display. It also supports [GNOME on Wayland](#gnome-on-wayland) and an opt-in mode for [niri and Sway](#niri-and-sway). Run it as your regular user.
+OpenDive supports **X11** and **Hyprland** (including Omarchy) on one active display. It also supports [GNOME on Wayland](#gnome-on-wayland) and an opt-in mode for [niri and Sway](#niri-and-sway). Run it as your regular user.
 
 ## 1. Install the desktop tools
 
-**On Omarchy**, use one display and install the capture and window tools.
+**On Hyprland**, enable XWayland, use one active display and install the capture and window tools. OpenDive uses XWayland to place the bar. Omarchy is optional. On Arch-based distributions such as CachyOS, run
 
 ```sh
 sudo pacman -S --needed grim xorg-xwayland
@@ -50,7 +50,7 @@ Keep the executable and its resources together. Add `~/.local/bin` to your deskt
 
 ## 3. Set up shortcuts on Omarchy
 
-Hyprland can intercept Ctrl + Space and Esc. Run `omarchy menu keybindings --print` to check for conflicts, then copy the [OpenDive shortcuts and window rules](../packaging/omarchy/opendive.lua) into `~/.config/hypr/bindings.lua`. These rules use Omarchy’s Lua configuration and keep the bar floating.
+On other Hyprland setups, bind the terminal commands below in your own configuration. Hyprland can intercept Ctrl + Space and Esc. On Omarchy, run `omarchy menu keybindings --print` to check for conflicts, then copy the [OpenDive shortcuts and window rules](../packaging/omarchy/opendive.lua) into `~/.config/hypr/bindings.lua`. These rules use Omarchy’s Lua configuration and keep the bar floating.
 
 | Shortcut | Terminal command | What it does |
 | --- | --- | --- |
@@ -140,6 +140,7 @@ If you use display scaling, check that the pointer lands where you expect. **Sto
 
 ## If something doesn’t work
 
+- **Only the tray appears on Hyprland.** Quit OpenDive completely from the tray. Check that `echo "$DISPLAY"` prints an XWayland display and `echo "$HYPRLAND_INSTANCE_SIGNATURE"` is set. Version 1.6.1 selects X11 at process launch. On 1.6.0, try `./OpenDive-1.6.0-linux-x64.AppImage --ozone-platform=x11`. If the GPU process still crashes, add `--disable-gpu` to the same command. Keep the sandbox enabled.
 - **The bar or pointer is misplaced.** The bar uses XWayland for positioning. On Hyprland, OpenDive reads the display size and cursor position with `hyprctl` and uses Cua for desktop actions. See [Omarchy bindings](https://github.com/basecamp/omarchy/blob/master/config/hypr/bindings.lua) and [Hyprland dispatchers](https://wiki.hypr.land/configuring/core/dispatchers/).
 - **Typing, clicking or capture fails.** Check Cua permissions and compositor support. Hyprland screenshots require `grim`. Screen recording uses Electron and may require desktop portal support.
 - **An app won’t open.** Check the name under **Settings → Preferences → Apps & tools → Applications**. Enter the exact display name or launch it there.
