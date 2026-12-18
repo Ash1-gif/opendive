@@ -42,12 +42,16 @@ jobs:
       - run: npm run check
       - run: npm run site:check
         if: runner.os == 'Linux'
-      - name: Validate 50 isolated task fixtures
+      - name: Validate 56 isolated task fixtures
         if: runner.os != 'Linux'
-        run: npm run bench
-      - name: Validate 50 isolated task fixtures on X11
+        run: |
+          npm run bench
+          npm run bench:stress
+      - name: Validate 56 isolated task fixtures on X11
         if: runner.os == 'Linux'
-        run: xvfb-run -a npm run bench
+        run: |
+          xvfb-run -a npm run bench
+          xvfb-run -a npm run bench:stress
       - name: Exercise Electron on a virtual X11 desktop
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run smoke

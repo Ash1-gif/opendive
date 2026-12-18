@@ -1016,3 +1016,45 @@ test("an unchanged click only permits typing into the same verified writable fie
     }
   }
 });
+
+test("delayed native checkbox verification reads twice without a second click or accepting a replacement", async () => {
+  for (const replace of [false, true]) {
+    const control = { ...button, role: "checkbox", selected: false };
+    let reads = 0;
+    const { guard } = setup({
+      snapshot: () =>
+        ++reads === 1
+          ? view(control)
+          : view({
+              ...control,
+              selected: true,
+              id: replace ? "different" : control.id,
+            }),
+    });
+    guard.observation = { frame: "before" };
+    await guard.after(click, false, true, {
+      window: "private-window",
+      control,
+    });
+    assert.equal(reads, 2);
+    assert.equal(guard.confirmedChange, !replace);
+  }
+});
+
+test("focus is only hinted with sharing enabled on the same window and never includes field data", async () => {
+  const { guard } = setup({
+    snapshot: () => ({
+      ...view(),
+      keyboard: { editable: true, id: "private", value: "secret", x: 123 },
+    }),
+  });
+  let focus = 1;
+  guard.active = () => focus;
+  assert.equal(await guard.observe("initial", false), "");
+  const hint = await guard.observe("same", true);
+  assert.match(hint, /editable field/);
+  assert.doesNotMatch(hint, /123|secret|private/);
+  const waiting = guard.observe("old", true);
+  focus = 2;
+  assert.equal(await waiting, "");
+});

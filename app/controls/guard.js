@@ -204,7 +204,12 @@ class Guard {
     current.map ??= this.map(current);
     if (!share) return "";
     const controls = await current.map;
-    return this.observation === current ? hints(controls) : "";
+    if (
+      this.observation !== current ||
+      (this.observedFocus && this.active() !== this.observedFocus)
+    )
+      return "";
+    return hints(controls, current.keyboard?.editable);
   }
   takeFrame() {
     const cached = this.cached;
@@ -626,22 +631,31 @@ class Guard {
     ]);
     signal.throwIfAborted();
     let frame = image;
-    const match =
-      binary && state?.window === target.window
-        ? state.controls?.find(
+    const findControl = (snapshot) =>
+      binary && snapshot?.window === target.window
+        ? snapshot.controls?.find(
             (c) =>
               c.id === control.id &&
               c.role === control.role &&
               c.name === control.name,
           )
         : null;
+    let match = findControl(state);
+    // Native controls may publish their new state one UI tick later. Only
+    // poll the same, still-present control. Never retry the input itself.
+    if (binary && match?.selected === control.selected) {
+      await this.delay(120, undefined, { signal });
+      signal.throwIfAborted();
+      match = findControl(await this.access.run("snapshot"));
+      signal.throwIfAborted();
+    }
     const confirmed =
       binary &&
       typeof match?.selected === "boolean" &&
       match.selected !== control.selected;
     let same = binary ? !confirmed : unchanged(frame);
     if (same && !binary) {
-      await this.delay(120);
+      await this.delay(120, undefined, { signal });
       frame = await next();
       same = unchanged(frame);
     }

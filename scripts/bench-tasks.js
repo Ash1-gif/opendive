@@ -150,4 +150,72 @@ function cases() {
     };
   });
 }
-module.exports = { cases };
+// These pages run inside one hidden renderer. Each stage replaces the
+// previous UI, so coordinates from a prior decision are always invalid.
+function challenges() {
+  const tests = [
+    [
+      "Expenses",
+      "Open Receipts, enter 42 in the amount field, then review the draft",
+      [
+        ["Receipts", "Invoices", "Receipts", "Reports"],
+        ["42"],
+        ["Review draft", "Discard", "Save for later", "Review draft"],
+      ],
+    ],
+    [
+      "Diagram",
+      "Choose a rectangle, connect it to Output and select Preview",
+      [
+        ["Rectangle", "Circle", "Line", "Rectangle"],
+        ["Output", "Output", "Input", "Control"],
+        ["Preview", "Edit", "Preview", "Reset"],
+      ],
+    ],
+    [
+      "Calendar",
+      "Select Design sync, switch to Notes and open Agenda",
+      [
+        ["Design sync", "Design sync", "Planning", "Research"],
+        ["Notes", "Calendar", "Notes", "Files"],
+        ["Agenda", "Budget", "Brief", "Agenda"],
+      ],
+    ],
+    [
+      "Files",
+      "Open Proposals and pin the Budget document after it loads",
+      [
+        ["Proposals", "Reviews", "Proposals", "Notes"],
+        ["Pin Budget", "Pin Brief", "Pin Notes", "Pin Budget"],
+      ],
+    ],
+    [
+      "Projects",
+      "Find Release and mark it ready even if the list reorders",
+      [
+        ["Release", "Release", "Design", "Copy"],
+        ["Ready", "Blocked", "Ready", "Review"],
+      ],
+    ],
+    [
+      "Inbox",
+      "Open the Travel draft, enter Paris as the destination and choose Preview",
+      [
+        ["Travel", "Budget", "Review", "Travel"],
+        ["Paris"],
+        ["Preview", "Preview", "Cancel", "Save"],
+      ],
+    ],
+  ];
+  return tests.map(([app, goal, stages], i) => ({
+    id: 51 + i,
+    app,
+    stages,
+    delayed: app === "Files",
+    moves: app === "Projects",
+    request:
+      goal +
+      ". Read the final confirmation code and reply with just that code. Private sandbox. Use only visible desktop coordinates for clicks, type in the focused field, or wait. Inspect the new screen after each change.",
+  }));
+}
+module.exports = { cases, challenges };

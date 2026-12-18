@@ -109,6 +109,11 @@ function renderActivity({ simulation, entries, scope, windowSupport }) {
       stats.push((task.elapsed / 1000).toFixed(1) + " s");
     if (task.firstDispatch != null)
       stats.push("First dispatch " + task.firstDispatch + " ms");
+    const verified = task.steps.filter((s) => s.state === "Verified").length;
+    const replans = task.steps.filter((s) => s.state === "Replanning").length;
+    if (verified) stats.push(verified + " verified");
+    if (replans) stats.push(replans + " replanned");
+    if (task.discarded) stats.push(task.discarded + " skipped");
     if (task.tokens != null)
       stats.push(task.tokens.toLocaleString() + " tokens");
     if (task.usd != null) stats.push("$" + task.usd.toFixed(6));

@@ -59,6 +59,7 @@ function refused(status) {
   );
 }
 
+const { recoverIdle, ready } = require("./live-recovery");
 const { SpeechOnset } = require("./speech");
 class Live {
   onset = new SpeechOnset();
@@ -66,6 +67,10 @@ class Live {
     Object.assign(this, callbacks);
     this.generation = 0;
     this.queue = [];
+    this.connect = () => this.open(Socket, key);
+    this.connect();
+  }
+  open(Socket, key) {
     this.configuring = !!this.nativeCatalog;
     const model =
       this.model || process.env.OPENDIVE_MODEL || "gpt-realtime-2.1";
@@ -77,9 +82,22 @@ class Live {
         handshakeTimeout: 10000,
       },
     );
-    this.ws.on("open", async () => {
+    const ws = this.ws;
+    const current = () => !this.closed && this.ws === ws;
+    const recover = (code) =>
+      recoverIdle(this, code, () => {
+        this.ready = false;
+        this.generation++;
+        this.lastFrame = null;
+        this.stopPreview();
+        this.queue = [];
+        this.connect();
+        ws.close();
+      });
+    ws.on("open", async () => {
+      if (!current()) return;
       if (this.nativeCatalog) this.tools = await this.nativeCatalog;
-      if (this.closed) return;
+      if (!current()) return;
       this.configuring = false;
       this.send("session.update", {
         session: {
@@ -115,7 +133,7 @@ class Live {
       });
       this.nativeCatalog?.ready?.then((tools) => {
         if (
-          this.closed ||
+          !current() ||
           this.tools === tools ||
           tools.length <= this.tools.length
         )
@@ -126,8 +144,8 @@ class Live {
       for (const { json } of this.queue) this.ws.send(json);
       this.queue = [];
     });
-    this.ws.on("message", (data) => {
-      if (this.closed) return;
+    ws.on("message", (data) => {
+      if (!current()) return;
       let event;
       try {
         event = JSON.parse(data);
@@ -136,6 +154,7 @@ class Live {
       }
       if (!event || typeof event !== "object")
         return this.fail("Invalid OpenAI Realtime message.");
+      if (event.type === "session.updated") ready(this);
       const work = this.receive(event);
       // speech_started advances the generation synchronously in receive().
       const g = this.generation;
@@ -145,10 +164,16 @@ class Live {
     });
     this.ws.on("unexpected-response", (_, res) => {
       res.resume();
+      if (!current()) return;
       this.fail(this.say(refused(res.statusCode)));
     });
-    this.ws.on("error", (e) => this.fail(this.say(connectionFailure(e))));
-    this.ws.on("close", () => this.fail("Disconnected. Try again."));
+    ws.on("error", (e) => {
+      if (current() && !recover(e?.code))
+        this.fail(this.say(connectionFailure(e)));
+    });
+    ws.on("close", (code) => {
+      if (current() && !recover(code)) this.fail("Disconnected. Try again.");
+    });
   }
   say(message) {
     return this.tr?.(message) ?? message;
@@ -175,6 +200,8 @@ class Live {
   }
   audio(bytes) {
     if (this.closed) return;
+    if (this.reconnecting) return;
+    this.streaming = true;
     const data = Buffer.from(bytes);
     this.send("input_audio_buffer.append", {
       audio: data.toString("base64"),

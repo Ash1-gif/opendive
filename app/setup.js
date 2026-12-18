@@ -315,17 +315,19 @@ let allowCustom = false;
 function shortlist(list, saved) {
   if (list.length <= 6) return list;
   const index = new Map(list.map((m) => [m.id, m]));
+  const vendors = new Map();
+  for (const { id } of list) {
+    const vendor = id.split("/")[0];
+    if (!vendors.has(vendor)) vendors.set(vendor, id);
+  }
   const ids = new Set([
     saved,
     prefs.defaults[selected()],
     list.find((m) => m.preferred)?.id,
     list.find((m) => m.audio)?.id,
-    "google/gemini-3.5-flash",
-    "openai/gpt-5.4-mini",
-    "anthropic/claude-haiku-5.5",
-    "qwen/qwen3-vl-8b-instruct",
-    "qwen3-vl:2b-instruct",
-    "qwen3-vl:4b-instruct",
+    // Give each vendor in the compatible catalog a slot before filling
+    // with more variants. Respect the provider's ranking and saved choice.
+    ...vendors.values(),
     ...index.keys(),
   ]);
   return [...ids]

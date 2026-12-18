@@ -1,3 +1,4 @@
+const { requestModel } = require("./live-recovery");
 const { unconfirmed } = require("./turn-result");
 const { conversation } = require("./conversation");
 const { LocalCommands, validate, modelSteps, tool } = require("./commands");
@@ -91,7 +92,7 @@ class LocalVision {
           think: false,
           options: { temperature: 0, num_predict: point ? 80 : 384 },
         };
-    const response = await this.request(url, {
+    const response = await requestModel(this.request, url, {
       method: "POST",
       redirect: "error",
       signal: AbortSignal.any([signal, AbortSignal.timeout(modelTimeout)]),

@@ -1448,3 +1448,41 @@ test("a tool that needs a fresh observation blocks sibling calls and keeps the s
   assert.equal(results.at(-1).scheduling, "WHEN_IDLE");
   assert.deepEqual(errors, []);
 });
+
+for (const provider of ["gemini", "routerlive"]) {
+  test(
+    provider + " reconnects an idle microphone with a fresh session only",
+    async (t) => {
+      const { bot, errors, actions } = setup(t, provider);
+      const ws = await start(bot);
+      bot.audio(Buffer.alloc(bot.rate / 25));
+      bot.handle = "old-session";
+      ws.emit("close", 1006);
+      assert.notEqual(bot.ws, ws);
+      const replacement = await start(bot);
+      await flush();
+      assert.doesNotMatch(
+        JSON.stringify(replacement.sent),
+        /old-session|input_audio_buffer\.append/,
+      );
+      assert(!replacement.sent.some((message) => message.realtimeInput?.audio));
+      ws.message({ toolCall: { functionCalls: [call] } });
+      assert.deepEqual(actions, []);
+      assert.deepEqual(errors, []);
+      replacement.emit("close", 1006);
+      assert.equal(errors.length, 1);
+    },
+  );
+  test(
+    provider + " never resumes an in-flight turn after a reset",
+    async (t) => {
+      const { bot, errors } = setup(t, provider);
+      const ws = await start(bot);
+      bot.audio(Buffer.alloc(bot.rate / 25));
+      bot.begin();
+      ws.emit("close", 1006);
+      assert(bot.closed);
+      assert.equal(errors.length, 1);
+    },
+  );
+}

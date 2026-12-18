@@ -5,6 +5,7 @@ const { isDeepStrictEqual } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
 const { validate, modelSteps, local, trimSentence } = require("./commands");
 const { matchLabel, readWords } = require("./pointing");
+const { recoverIdle, ready } = require("./live-recovery");
 const { SpeechOnset } = require("./speech");
 const { google, router } = require("./gemini-wire");
 const { liveModels } = require("./providers");
@@ -143,6 +144,15 @@ class Gemini {
         handshakeTimeout: 10000,
       }));
       const current = () => !this.closed && ws === this.ws;
+      const recover = (code) =>
+        current() &&
+        !this.closingInterrupted &&
+        recoverIdle(this, code, () => {
+          this.disconnect();
+          this.handle = null;
+          this.renew = false;
+          this.connect().catch((e) => this.fail(e.message));
+        });
       const fail = (message) => {
         if (!current()) return;
         if (this.ready) this.fail(message);
@@ -185,6 +195,7 @@ class Gemini {
       });
       ws.on("error", (error) => {
         if (!current()) return;
+        if (recover(error?.code)) return;
         // The socket URL may contain a key. Never display the raw error.
         // ws emits a code-less handshake timeout before the setup timer fires.
         if (
@@ -230,6 +241,7 @@ class Gemini {
         );
       });
       ws.on("close", (code, reason) => {
+        if (recover(code)) return;
         // Google can accept the WebSocket and then refuse the session.
         // 1011 alone is generic. Never display the provider's raw reason.
         if (
@@ -262,7 +274,7 @@ class Gemini {
         if (event.setup) return setup();
         if (event.ready && !this.ready) {
           clearTimeout(this.timeout);
-          this.ready = true;
+          ready(this);
           this.finishConnect = null;
           this.screen = new ScreenStream(
             this.frame,

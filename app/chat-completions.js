@@ -1,3 +1,4 @@
+const { requestModel } = require("./live-recovery");
 const { unconfirmed, skipped } = require("./turn-result");
 const native = require("./driver-tools");
 const { conversation } = require("./conversation");
@@ -163,7 +164,7 @@ class ChatCompletions {
           turn.signal,
           AbortSignal.timeout(90000),
         ]);
-        const res = await this.request(endpoint, {
+        const res = await requestModel(this.request, endpoint, {
           method: "POST",
           redirect: "error",
           signal: requestSignal,

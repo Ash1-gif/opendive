@@ -91,6 +91,12 @@ async function run() {
         },
       );
       if (partial) {
+        assert.match(out, /Not run: click/);
+        const [remaining] = actions(tools, "run_steps", {
+          ...target,
+          steps: [{ tool: "click", args: { name: "Review", role: "button" } }],
+        });
+        recovery.assertFresh(remaining);
         const [retry] = actions(tools, "run_steps", {
           ...target,
           steps: [{ tool: "click", args: { name: "Prepare", role: "button" } }],
