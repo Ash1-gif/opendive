@@ -8,7 +8,7 @@
 
 OpenDive is a free, open-source desktop agent for **Windows, macOS and Linux**. Ask it to work across the apps you already use. It can read a window, click a control, move between apps and type a reply. Simple commands run locally. For longer tasks, connect ChatGPT through Codex, talk to Gemini Live or run [Ollama and Whisper offline](docs/local.md).
 
-**[Download OpenDive](https://elreco.github.io/opendive/download/)** · [Quick start](#quick-start) · [Français](docs/languages/fr.md) · [74 languages](docs/languages/README.md) · [Release notes](https://github.com/elreco/opendive/releases)
+**[Download OpenDive](https://elreco.github.io/opendive/download/)** · [Quick start](#quick-start) · [Français](docs/languages/fr.md) · [74 languages](docs/languages/README.md) · [Changelog](https://github.com/elreco/opendive/releases)
 
 > “Find the studio gear that arrived this week. Add it to my expenses and draft a reimbursement email. Leave it in Drafts.”
 
@@ -43,7 +43,9 @@ Use the [local MCP server](docs/mcp.md) with a stdio client. Each screen image a
 
 | While you work | What happens |
 | --- | --- |
-| **Change request** | Correct a running text or transcribed request. OpenDive stops pending work and includes the prior goal and action types in the next request. Completed actions stay in place. |
+| **Background work** | In Settings → Preferences, choose **Find background windows** and select an open window on any display. Review each proposed call. OpenDive stops if the app cannot accept background input. [Supported connections and limits](docs/cua-driver.md#background-windows) |
+| **Action review** | Review predictable steps together in a [native Cua sequence](docs/cua-driver.md#native-sequences). With local Whisper, you can optionally answer routine prompts by voice. [Review settings and limits](SECURITY.md) |
+| **Change request** | Edit a running request or interrupt by voice. OpenDive stops pending work and includes the prior goal and action types in the next request. Completed actions stay in place. |
 | **A window changes** | Before sending input, OpenDive can wait for focus to settle or ask the model to look again. It drops stale coordinates. An uncertain click or changed text field can still stop the task. |
 | **An app name is approximate** | OpenDive asks you to confirm a unique inferred match. If several apps fit, use a more specific name. |
 | **Session activity** | Inspect up to 50 recent requests in Preferences. Check steps, durations and any usage or costs returned by the provider. Clear the list or quit to discard it. |
@@ -71,7 +73,7 @@ Use the [local MCP server](docs/mcp.md) with a stdio client. Each screen image a
 
 ## Choose a connection
 
-In **Settings → Connection**, start with the suggested models. **All compatible** expands a long list and keeps your selection when you collapse it. Suggestions use provider capabilities and your saved choice. They are not speed benchmarks. **Voice input** means the model can receive speech. It does not imply continuous video or spoken replies.
+In **Settings → Connection**, start with the suggested models. You can save a separate preference note for each provider in **Settings → Preferences**. **All compatible** expands a long list and keeps your selection when you collapse it. Suggestions use provider capabilities and your saved choice. They are not speed benchmarks. **Voice input** means the model can receive speech. It does not imply continuous video or spoken replies.
 
 | Goal | Start here |
 | --- | --- |
@@ -80,14 +82,6 @@ In **Settings → Connection**, start with the suggested models. **All compatibl
 | Keep processing on this computer | [Local setup](docs/local.md) with a local vision model and Whisper for speech recognition. |
 
 **Live screen** can keep sending images when the microphone is muted. **Snapshots** sends images with requests and actions. Use **Stop** to end a session. Simulation can still send data to a provider. Set **Speak replies** and the voice in **Connection**. Speech recognition and spoken replies are separate choices.
-
-## What's new in 1.3
-
-**Keep working in another window.** In Settings → Preferences, choose **Find background windows** and select an open window on any monitor. The app shows the target and current step. Review the proposed controls before each call. If background delivery is unavailable, the request stops. [Supported connections and limits](docs/cua-driver.md#background-windows)
-
-**Make a correction.** Use **Change request** or interrupt by voice. Check **Session activity** for what was sent and what remains uncertain. Optional personal notes are scoped to a provider. [Run 50 isolated tasks](docs/latency.md#isolated-tasks)
-
-Ask for a task in one window and review the proposed steps together. Supported models can use [native Cua sequences](docs/cua-driver.md#native-sequences), check results, and inspect what ran if a check fails. For routine prompts, you can optionally answer by voice with local Whisper. [Review settings and limits](SECURITY.md) · [Measured timings](docs/latency.md) · [Test a model on a changing screen](docs/latency.md#testing-a-provider-against-a-changing-screen)
 
 ## Local commands
 
@@ -132,7 +126,11 @@ npm run driver
 npm start
 ```
 
-Run `npm run check` for the project checks and `npm run smoke` for the Electron smoke test. [Contribute](CONTRIBUTING.md) · [Report a bug](https://github.com/elreco/opendive/issues/new?template=bug.yml)
+Run `npm run check` for the project checks and `npm run smoke` for the Electron smoke test.
+
+[Measured timings](docs/latency.md) · [Run 50 isolated tasks](docs/latency.md#isolated-tasks) · [Test a model on a changing screen](docs/latency.md#testing-a-provider-against-a-changing-screen)
+
+[Contribute](CONTRIBUTING.md) · [Report a bug](https://github.com/elreco/opendive/issues/new?template=bug.yml)
 
 <p align="center">
   <a href="https://github.com/elreco/opendive/actions/workflows/ci.yml"><img alt="Build and test" src="https://github.com/elreco/opendive/actions/workflows/ci.yml/badge.svg"></a>
