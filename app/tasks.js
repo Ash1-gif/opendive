@@ -295,6 +295,26 @@ function nativeInputs(step, limit) {
       window_id: args.window_id,
     }));
 }
+function sameUncertainInput(a, b) {
+  if (isDeepStrictEqual(a, b)) return true;
+  if (
+    a.pid !== b.pid ||
+    a.window_id !== b.window_id ||
+    !a.pid ||
+    !a.window_id ||
+    !a.tool?.endsWith("click") ||
+    !b.tool?.endsWith("click")
+  )
+    return false;
+  // A new snapshot can assign a different token to the same button. Do not
+  // let a changed token or a switch from token to label bypass replay checks.
+  if (a.args?.element_token || b.args?.element_token) {
+    if (!a.args?.element_token || !b.args?.element_token) return true;
+    const slot = (value) => String(value).replace(/^s[0-9a-f]+:/i, "");
+    return slot(a.args.element_token) === slot(b.args.element_token);
+  }
+  return !!a.args?.name && a.args.name === b.args?.name;
+}
 class Recovery {
   attempts = 0;
   protectedSteps = [];
@@ -328,7 +348,7 @@ class Recovery {
     if (
       (this.uncertain.length &&
         nativeInputs(step).some((input) =>
-          this.uncertain.some((prior) => isDeepStrictEqual(prior, input)),
+          this.uncertain.some((prior) => sameUncertainInput(prior, input)),
         )) ||
       this.protectedSteps.some(
         (s) =>

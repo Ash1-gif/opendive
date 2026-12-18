@@ -87,6 +87,7 @@ async function run() {
         (complete, report) => {
           ok = complete;
           assert.equal(report.checked, !partial);
+          assert.equal(!!report.failedExpectation, partial);
           if (!complete) recovery.partial(step, report);
         },
       );

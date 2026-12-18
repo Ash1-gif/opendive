@@ -95,6 +95,8 @@ function definitions(tools, live = false, bound = false) {
       const selector = { role: string, name: string };
       const check = {
         type: "object",
+        description:
+          "Identify the observed element by role, name or text. A state flag alone is invalid.",
         properties: {
           ...selector,
           text: string,
@@ -123,6 +125,7 @@ function definitions(tools, live = false, bound = false) {
               type: "array",
               items: {
                 type: "object",
+                description: check.description,
                 properties: {
                   ...check.properties,
                   value_contains: string,
@@ -142,7 +145,7 @@ function definitions(tools, live = false, bound = false) {
       name,
       description:
         bound && name === "run_steps"
-          ? "Run a reviewed background sequence in the selected window only. Inspect it first. Use a fresh element_token or a role and name. Stop before a decision and check known outcomes with expect."
+          ? "Run background steps in the selected window only. Inspect it first. Use a fresh element_token or a role and name. Stop before a decision. Omit expect when the next state is uncertain. Inspect the returned observation to determine the result."
           : description,
       parameters: {
         type: "object",

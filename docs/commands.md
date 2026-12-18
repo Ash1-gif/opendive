@@ -182,3 +182,9 @@ Numbered selections require approval outside Never ask. External MCP clients alw
 After an input that should affect the screen, OpenDive checks for a visible response. For a click with coordinates it checks the area around the click, so an animation elsewhere doesn't count as feedback. If that area stays the same after a second sample, OpenDive skips dependent steps and asks the model to inspect the new image. The click may have worked elsewhere on the screen. A changed image alone cannot prove that a payment, save or other operation succeeded. Check the result in the app.
 
 **Share control names with the model** in **Settings → Preferences** is optional. It can help distinguish similar targets. Check [what gets shared](../SECURITY.md#active-window-controls) before turning it on.
+
+### Work while another app has focus
+
+In Preferences, select **Find background windows** under **Work area** and choose an open, supported window. The selection lasts until you exit background mode or quit OpenDive. The agent uses controls from that window and will not redirect clicks to the foreground. Stop still cancels work. If the window closes or the app cannot accept background input, OpenDive may need you to intervene.
+
+For foreground work, **Adaptive** with **Never ask** lets a brief key press or mouse button press during planning invalidate the pending plan. OpenDive waits for quiet in the original window and requests a fresh observation. Changing windows, ongoing input, and input during dispatch can still stop the task.

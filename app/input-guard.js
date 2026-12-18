@@ -259,6 +259,31 @@ function releaseReason(bar, driver, window, origin, current, mode, focused) {
   return false;
 }
 
+// This gate only grants a new observation, never permission to send a
+// previously planned action. Stop and a different foreground owner win.
+async function waitForObservation(
+  driver,
+  bar,
+  owner,
+  signal,
+  sleep = require("node:timers/promises").setTimeout,
+) {
+  let quiet = 0;
+  for (let i = 0; i < 100; i++) {
+    signal.throwIfAborted();
+    if (
+      !owner ||
+      driver.active?.() !== owner ||
+      bar?.isFocused() ||
+      driver.ownFocus?.()
+    )
+      throw new InputPause("Paused · Focus changed.");
+    if (driver.mouseDown?.() || driver.typing()) quiet = 0;
+    else if (++quiet === 6) return;
+    await sleep(100, undefined, { signal });
+  }
+  throw new InputPause("Paused · Keyboard or mouse still in use.");
+}
 function pauseReason(moved, driver, bar, waiting = false) {
   if (moved) return "Paused \u00b7 Pointer moved";
   if (driver.mouseDown?.()) return "Paused \u00b7 Mouse button held";
@@ -276,6 +301,7 @@ module.exports = {
   releaseMacBar,
   releaseReason,
   pauseReason,
+  waitForObservation,
   pointerMode,
   movedDuringAction,
   watchMovement,

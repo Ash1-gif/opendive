@@ -616,3 +616,36 @@ test("an obsolete input pause and unrelated failures cannot interrupt another re
   });
   assert.equal(pauses, 1);
 });
+
+test("adaptive foreground activity grants a fresh observation only after quiet on the original window", async () => {
+  const { waitForObservation } = require("../app/input-guard");
+  let tick = 0,
+    owner = 1;
+  const driver = {
+    active: () => owner,
+    typing: () => tick < 4,
+    mouseDown: () => tick === 7,
+  };
+  const signal = new AbortController().signal;
+  await waitForObservation(driver, null, 1, signal, async () => tick++);
+  assert.equal(tick, 13);
+  await assert.rejects(
+    waitForObservation(driver, null, 1, signal, async () => (owner = 2)),
+    /Focus changed/,
+  );
+  const ctrl = new AbortController();
+  await assert.rejects(
+    waitForObservation(driver, null, 2, ctrl.signal, async () => ctrl.abort()),
+    { name: "AbortError" },
+  );
+  await assert.rejects(
+    waitForObservation(
+      { ...driver, typing: () => true },
+      null,
+      2,
+      signal,
+      async () => {},
+    ),
+    /still in use/,
+  );
+});
