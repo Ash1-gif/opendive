@@ -5,6 +5,7 @@ const path = require("node:path");
 const { setTimeout: wait } = require("node:timers/promises");
 const { app, BrowserWindow } = require("electron");
 const { Cua } = require("../app/cua");
+const { confirmTarget, restricted } = require("../app/workspace");
 const { Recovery } = require("../app/tasks");
 const { actions, definitions } = require("../app/driver-tools");
 const { modelTool } = require("../app/cua-actions");
@@ -37,6 +38,14 @@ async function run() {
       await win.loadURL("data:text/html," + encodeURIComponent(fixture));
       win.showInactive();
       await wait(320);
+      const windows = await driver.call("list_windows", {
+        pid: target.pid,
+        on_screen_only: true,
+      });
+      const binding = windows.windows.find(
+        (w) => w.window_id === target.window_id,
+      );
+      assert(binding?.app_name);
       const [step] = actions(tools, "run_steps", {
         ...target,
         steps: [
@@ -64,7 +73,7 @@ async function run() {
         ok;
       const out = await modelTool(
         driver,
-        step,
+        restricted(step, binding),
         AbortSignal.timeout(15000),
         async (text) => {
           const request = JSON.parse(text.slice(text.indexOf("\n") + 1));
@@ -72,6 +81,7 @@ async function run() {
           assert.equal(request.window_id, target.window_id);
           assert.equal(request.delivery_mode, "background");
           assert(!win.isDestroyed());
+          await confirmTarget(driver, binding, AbortSignal.timeout(3000));
           reviews++;
         },
         (complete, report) => {

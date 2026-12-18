@@ -142,3 +142,11 @@ On macOS, `node scripts/start.js scripts/check-macos-focus.js` uses an isolated 
 If GitHub's hosted Windows ARM64 session cannot bring the test window forward, the workflow reports a warning. In that case it checks refusal before desktop dispatch and requires exactly one background click on the test process. A successful background check leaves foreground transfer unverified on that runner.
 
 See the [desktop input audit](desktop-input-audit.md) for reproduction steps, evidence and remaining coverage gaps.
+
+## Background windows
+
+Open Settings → Preferences → Find background windows. Choose one open, visible window. Use **Exit background** to return to the main display. The selection lasts until changed or the app quits. A refresh lists windows locally and adds display labels on multi-monitor setups. Coordinates for the regular desktop still refer to the primary display. Wayland compositor sessions, Ollama, LM Studio and MiniCPM do not offer this mode.
+
+A connection with native tools receives the selected process and window IDs. The image channel carries a fixed icon. A reviewed accessibility read can include private text in the selected window. The user can work in a different window while OpenDive requests a control tree, verifies a result or executes a [background sequence](https://cua.ai/docs/cua-driver/reference/mcp-tools/batch-recording-and-settings). Each review includes the exact arguments. OpenDive rechecks the IDs and app after approval and refuses other targets, scripts, desktop gestures and foreground fallbacks. Apps can still open windows themselves. Escape and Stop cancel pending work. They cannot undo dispatched actions.
+
+In standard mode OpenDive also offers [native browser tools](https://cua.ai/docs/cua-driver/guides/browsers) when advertised by the installed driver. Bind an already connected window, read an exact tab and use fresh refs for trusted background clicks, text and selection. Navigation uses public HTTPS homepages. Browser setup is separate and requires consent. The Windows and macOS drivers and individual browsers can differ in support.

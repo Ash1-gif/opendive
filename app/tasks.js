@@ -47,6 +47,8 @@ function toolName(step) {
 // transcript, a local path or the subject of a request.
 function stopReason(message) {
   if (!message) return "Cancelled";
+  if (String(message).startsWith("Background window"))
+    return "Stopped · Background";
   if (
     /^(?:Unsupported app|No exact app match|Use an installed app name|Use a website homepage|Multiple matches)/i.test(
       message,
@@ -169,14 +171,14 @@ function voiceRevision(goal, steps, now = Date.now) {
     used = true;
     if (
       now() > expires ||
-      !/^(?:non|plut[oô]t|finalement|en fait|à la place|je voulais dire|je me suis tromp[ée]e?|corrige ça|garde le reste|actually|instead|no|i meant|i mean|change that to|make that|keep the rest|mejor dicho|en realidad|ich meinte|stattdessen)[,.:!?\s–—-]+\S/iu.test(
+      !/^(?:non|plut[oô]t|finalement|en fait|à la place|je voulais dire|je me suis tromp[ée]e?|corrige ça|garde le reste|attends?|rectification|je voulais dire plutôt|remplace ça par|wait|hold on|correction|scratch that|actually|instead|no|i meant|i mean|change that to|make that|keep the rest|mejor dicho|en realidad|ich meinte|stattdessen)[,.:!?\s–—-]+\S/iu.test(
         text.trim(),
       )
     )
       return text;
     // A standalone stop must never expand into the previous task.
     if (
-      /^(?:non|no)[,.:!?\s–—-]+(?:stop|annule|annuler|arrête|arrete|cancel|never mind)\b/iu.test(
+      /^(?:non|no|attends?|wait|hold on)[,.:!?\s–—-]+(?:stop|annule|annuler|arrête|arrete|cancel|never mind)\b/iu.test(
         text.trim(),
       )
     )

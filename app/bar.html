@@ -415,6 +415,20 @@
         </section>
         <section id="optionsPage" hidden>
           <div class="sessionCard">
+            <div id="windowOptions" hidden>
+              <label for="workWindow">Work area</label>
+              <select id="workWindow">
+                <option value="">Foreground · Main screen</option>
+              </select>
+              <button type="button" id="listWindows">
+                Find background windows
+              </button>
+              <p>
+                Choose an open window on any display. Only approved native
+                controls are shared in background mode. No desktop images or
+                foreground fallback. Resets on quit.
+              </p>
+            </div>
             <label class="row" for="simulate"
               >Simulate actions<input id="simulate" type="checkbox"
             /></label>
@@ -565,6 +579,23 @@
             Use local Whisper during voice sessions to confirm routine actions.
             Sensitive requests still need a button or shortcut.
           </p>
+          <label class="row" for="remember"
+            >Remember my preferences for this provider<input
+              type="checkbox"
+              id="remember"
+          /></label>
+          <div id="memoryField" hidden>
+            <textarea
+              id="memory"
+              maxlength="800"
+              rows="3"
+              placeholder="I prefer short summaries and dates in day/month order."
+            ></textarea>
+            <p>
+              Only this note is saved locally and sent to this provider. Leave
+              out secrets. Turn off and save to erase it.
+            </p>
+          </div>
           <label for="preferences">Custom instructions</label>
           <textarea
             id="preferences"

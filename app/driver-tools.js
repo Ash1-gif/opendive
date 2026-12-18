@@ -2,6 +2,26 @@
 // Cua owns the action schemas, selectors, preconditions and execution.
 const { tool, modelSteps } = require("./commands");
 const direct = {
+  get_browser_state: [
+    "Inspect a connected browser. First bind with pid + window_id. Then read one tab with target_id + tab_id for fresh refs. Never set up a browser automatically.",
+    "pid window_id target_id tab_id",
+  ],
+  browser_click: [
+    "Click one fresh ref in the bound tab. Trusted background input only.",
+    "target_id tab_id ref",
+  ],
+  browser_type: [
+    "Enter text in a fresh editable ref in the bound tab.",
+    "target_id tab_id ref text replace",
+  ],
+  browser_select: [
+    "Select an option in the bound tab by label or value.",
+    "target_id tab_id ref label value",
+  ],
+  browser_navigate: [
+    "Navigate a bound tab to a user-requested public HTTPS URL.",
+    "target_id tab_id url",
+  ],
   list_windows: [
     "Find a window ID and PID for an application. Prefer a known ID.",
     "app pid on_screen_only",
@@ -19,16 +39,19 @@ const direct = {
     "app window pid window_id steps",
   ],
 };
-function definitions(tools, live = false) {
-  const result = [tool];
+function definitions(tools, live = false, bound = false) {
+  const result = bound ? [] : [tool];
   for (const [name, [description, keys]] of Object.entries(direct)) {
+    if (bound && !require("./workspace").actions.includes(name)) continue;
     // Live sessions already support postconditions on run_steps. Keep
     // verify_state discoverable through desktop without its large nested
     // schema on every turn. Preserve all validation on the driver side.
     if (live && name === "verify_state") continue;
     const schema = tools?.get(name)?.inputSchema;
     if (!schema?.properties) continue;
-    const fields = keys.split(" ");
+    const fields = keys
+      .split(" ")
+      .filter((k) => !bound || !["app", "window"].includes(k));
     if (schema.required?.some((k) => !fields.includes(k))) continue;
     const properties = Object.fromEntries(
       fields
@@ -117,17 +140,23 @@ function definitions(tools, live = false) {
     result.push({
       type: "function",
       name,
-      description,
+      description:
+        bound && name === "run_steps"
+          ? "Run a reviewed background sequence in the selected window only. Inspect it first. Use a fresh element_token or a role and name. Stop before a decision and check known outcomes with expect."
+          : description,
       parameters: {
         type: "object",
         properties,
-        required: schema.required || [],
+        required:
+          name === "browser_click"
+            ? ["target_id", "tab_id", "ref"]
+            : schema.required || [],
       },
     });
   }
   return result;
 }
-function catalog(cua, live = false, budget = 1500) {
+function catalog(cua, live = false, budget = 1500, bound = false) {
   if (!cua.available) return;
   // A cold or unavailable driver shouldn't hold up the voice connection.
   // The desktop tool still connects on demand.
@@ -135,9 +164,10 @@ function catalog(cua, live = false, budget = 1500) {
   const connection = cua.connect();
   connection.catch(() => {}); // an actual tool call reports startup failures
   const ready = (cua.discovery ?? connection)
-    .then((tools) => definitions(tools, live))
-    .catch(() => [tool])
+    .then((tools) => definitions(tools, live, bound))
+    .catch(() => (bound ? [] : [tool]))
     .then((tools) => (latest = tools));
+  if (bound) return ready;
   let timer;
   const fallback = new Promise((resolve) => {
     timer = setTimeout(() => resolve([tool]), budget);

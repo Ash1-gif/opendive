@@ -488,3 +488,20 @@ test("slow tools preserve setup ordering, cancellation and live catalog updates"
     }
   }
 });
+
+test("identical images are reused only within the same Realtime turn", async () => {
+  const { client, ws } = setup();
+  ws.open();
+  await client.ask("start");
+  await client.respond(client.generation);
+  await client.ask("new");
+  const payloads = ws.sent
+    .filter((x) => x.type === "conversation.item.create")
+    .map((x) => x.item.content[0]);
+  assert.deepEqual(
+    payloads.map((p) => p.type),
+    ["input_image", "input_text", "input_image"],
+  );
+  assert.match(payloads[1].text, /unchanged/);
+  client.close();
+});

@@ -480,11 +480,23 @@ function updateReplyVoices() {
 globalThis.speechSynthesis?.addEventListener?.("voiceschanged", () => {
   if (prefs && !$("settings").hidden) updateReplyVoices();
 });
+let memoryProvider;
+function loadMemory(id) {
+  if (memoryProvider === id) return;
+  memoryProvider = id;
+  $("memory").value = prefs.memories?.[id] || "";
+  $("remember").checked = !!$("memory").value;
+  $("memoryField").hidden = !$("remember").checked;
+}
+$("remember").onchange = () => {
+  $("memoryField").hidden = !$("remember").checked;
+};
 async function loadProvider(login = false, detect = false, refresh = false) {
   if (!refresh) expandedModels = false;
   const ticket = ++generation;
   $("chooseSetup").disabled = login;
   const id = selected();
+  loadMemory(id);
   updateReplyVoices();
   const cred = prefs.credentials[id];
   // Switching providers must never opt someone into sharing their screen on launch.
@@ -953,6 +965,8 @@ async function openSettings(
   $("localVoice").checked = !!prefs.localVoice;
   loadLanguages();
   $("preferences").value = prefs.preferences;
+  memoryProvider = null;
+  loadMemory(selected());
   $("slow").checked = prefs.slow;
   $("voiceApproval").checked = !!prefs.voiceApproval;
   $("reviewMode").value = prefs.reviewMode;
@@ -1025,6 +1039,8 @@ async function save(listen) {
       key: cred ? $("key").value.trim() : "",
       remove,
       preferences: $("preferences").value,
+      memory:
+        memoryProvider === id && $("remember").checked ? $("memory").value : "",
       slow: $("slow").checked,
       reviewMode: requestedReview,
       voiceApproval: $("voiceApproval").checked,

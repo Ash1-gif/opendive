@@ -1,29 +1,85 @@
+function updateScope(name) {
+  workScope = name || "";
+  taskStrip();
+  refresh();
+  resizeBar();
+}
+$("listWindows").onclick = async () => {
+  $("listWindows").disabled = true;
+  try {
+    const rows = await dive.invoke("windows");
+    const list = $("workWindow");
+    list.replaceChildren(new Option("Foreground · Main screen", ""));
+    if (workScope && !rows.some((w) => w.selected))
+      list.add(new Option(workScope + " · unavailable", "missing", true, true));
+    for (const w of rows)
+      list.add(new Option(w.label, w.value, w.selected, w.selected));
+    list.focus();
+  } catch (e) {
+    warning(message(e));
+  } finally {
+    $("listWindows").disabled = false;
+  }
+};
+$("workWindow").onchange = async () => {
+  const list = $("workWindow");
+  list.disabled = true;
+  try {
+    await dive.invoke("windows", list.value);
+  } catch (e) {
+    warning(message(e));
+    refreshActivity();
+  } finally {
+    list.disabled = false;
+  }
+};
 let simulating = false,
   changing = false,
   editable = false;
 function taskStrip() {
   const showEdit = editable && $("approval").hidden;
   $("taskStrip").hidden =
-    !$("settings").hidden || !(simulating || changing || showEdit);
+    !$("settings").hidden ||
+    !(simulating || changing || showEdit || workScope || (busy && progress));
   $("taskMode").textContent = changing
     ? "Editing request"
     : simulating
       ? "Simulation · Preview only"
-      : "In progress";
+      : [
+          workScope ? "Background · " + workScope : progress?.name,
+          progress &&
+            "Step " +
+              progress.index +
+              " · " +
+              progress.action.replaceAll("_", " ") +
+              (progress.state === "Verified" ? " ✓" : ""),
+        ]
+          .filter(Boolean)
+          .join(" · ") || "In progress";
+  $("taskMode").title = $("taskMode").textContent;
   $("editTask").hidden =
-    !changing && !showEdit && (!simulating || busy || voice);
+    !changing && !showEdit && (!(simulating || workScope) || busy || voice);
   $("editTask").textContent = changing
     ? "Cancel edit"
     : showEdit
       ? "Change request"
-      : "Exit simulation";
+      : simulating
+        ? "Exit simulation"
+        : "Exit background";
 }
 $("editTask").onclick = () => {
   if (changing) dive.send("stop");
   else if (editable) dive.send("revise");
   else if (simulating) refreshActivity(false);
+  else if (workScope) dive.invoke("windows", "").catch(fail);
 };
-function renderActivity({ simulation, entries }) {
+function renderActivity({ simulation, entries, scope, windowSupport }) {
+  workScope = scope || "";
+  $("windowOptions").hidden = !windowSupport;
+  const list = $("workWindow");
+  list.replaceChildren(new Option("Foreground · Main screen", ""));
+  if (workScope)
+    list.add(new Option(workScope + " · background", "current", true, true));
   simulating = simulation;
   $("simulate").checked = simulation;
   $("activityCount").textContent = String(entries.length);
@@ -85,6 +141,7 @@ function renderActivity({ simulation, entries }) {
             : ""),
       );
     }
+    if (task.hint) line(row, "p", task.hint);
     if (!task.steps.length) line(row, "p", "No desktop input.");
   }
   taskStrip();

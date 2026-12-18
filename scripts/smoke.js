@@ -109,6 +109,18 @@ const { Cua } = require("../app/cua");
 Cua.prototype.connect = async () => new Map();
 Cua.prototype.cursor = async () => {};
 Cua.prototype.call = async (name, args) => {
+  if (name === "list_windows")
+    return {
+      windows: [
+        {
+          pid: 999999,
+          window_id: 12,
+          app_name: "Test Editor",
+          title: "Synthetic",
+          bounds: { x: 50, y: 10, width: 500, height: 300 },
+        },
+      ],
+    };
   if (name === "get_screen_size")
     return require("electron").screen.getPrimaryDisplay().bounds;
   if (name === "click") return driver.click(args);
@@ -229,6 +241,19 @@ app
     await check(
       '!$("replyOptions").hidden && $("speakReplies").checked && !$("geminiVoice").disabled',
     );
+    if (await run('dive.invoke("activity").then(a=>a.windowSupport)')) {
+      await run('$("listWindows").click()');
+      await check('$("workWindow").options.length===2');
+      await run('$("workWindow").selectedIndex=1;$("workWindow").onchange()');
+      await check('workScope==="Test Editor"');
+      assert.equal(
+        await run('$("taskMode").textContent'),
+        "Background · Test Editor",
+      );
+      await run('$("workWindow").selectedIndex=0;$("workWindow").onchange()');
+      await check('workScope===""');
+      console.log("Background target picker and exit passed");
+    }
     await run("refreshActivity(true)");
     await run('dive.send("command","scroll down")');
     await check('$("answer").textContent.includes("Nothing executed")');

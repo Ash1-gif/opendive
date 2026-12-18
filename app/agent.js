@@ -39,6 +39,8 @@ function createAgent(key, cua, options) {
       : require("./driver-tools").catalog(
           cua,
           ["gemini", "routerlive"].includes(provider),
+          undefined,
+          options.bound,
         ),
   });
 }

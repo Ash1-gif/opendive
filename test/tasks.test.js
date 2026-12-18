@@ -323,7 +323,7 @@ test("compact reads only reuse a complete reviewed snapshot for this window and 
       },
       s,
       async (preview) =>
-        assert.equal(preview.includes('"since"'), seen.length === 1),
+        assert.equal(preview.includes('"since"'), [1, 3].includes(seen.length)),
     );
   await read();
   await read();
@@ -338,7 +338,7 @@ test("compact reads only reuse a complete reviewed snapshot for this window and 
     undefined,
     "s1",
     undefined,
-    undefined,
+    "s2",
     undefined,
     undefined,
     undefined,
@@ -489,6 +489,8 @@ test("spoken corrections are single-use, explicit and never revive a cancelled g
     "Je voulais dire le deuxième",
     "Make that tomorrow",
     "Garde le reste et change le titre",
+    "Attends, utilise la deuxième colonne",
+    "Hold on, change the name",
   ]) {
     const one = next();
     assert.match(one(instruction), /Previously dispatched actions: click/);

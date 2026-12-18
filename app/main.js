@@ -212,6 +212,8 @@ setupHandler("studio", (event) => {
     event.senderFrame !== bar.webContents.mainFrame
   )
     throw Error("Invalid sender");
+  if (targetWindow)
+    throw Error("Exit background mode before using manual tools.");
   if (simulation) throw Error("Exit simulation before using manual tools.");
   studio.open();
 });
@@ -254,6 +256,38 @@ const {
   sameForeground,
 } = require("./tasks");
 const journal = new Journal();
+const workspace = require("./workspace");
+let targetWindow = null,
+  picker = new Map(),
+  pickerGeneration = 0,
+  placeholder;
+function scopedImage() {
+  // Vision transports expect a JPEG even in window-only mode.
+  return (placeholder ??=
+    "data:image/jpeg;base64," +
+    nativeImage
+      .createFromPath(path.join(__dirname, "../assets/icon.png"))
+      .resize({ width: 96 })
+      .toJPEG(70)
+      .toString("base64"));
+}
+function targetName() {
+  return targetWindow?.app_name || "";
+}
+function showStep(entry) {
+  // Instant local commands don't need an extra row between two paints.
+  if (journal.active.provider === "local" && !targetWindow) return;
+  ui("progress", {
+    name:
+      targetName() ||
+      (!["cua", "open", "visit", "launch"].includes(entry.action)
+        ? require("./controls/front").frontApp()?.name
+        : ""),
+    index: journal.active.steps.length,
+    action: entry.action,
+    state: entry.state,
+  });
+}
 let simulation = false,
   recovery = new Recovery(),
   goal = "",
@@ -277,7 +311,13 @@ function allowRevision(text) {
   ui("editable", true);
 }
 function endTask(state) {
+  if (journal.active)
+    journal.active.hint = workspace.diagnostic({
+      ...journal.active,
+      status: state,
+    });
   journal.end(state);
+  ui("progress", null);
   recovery = new Recovery();
   if (goal) ui("editable", false);
   goal = "";
@@ -294,6 +334,53 @@ function fromBar(event) {
     event.senderFrame === bar.webContents.mainFrame
   );
 }
+ipcMain.handle("windows", async (event, id) => {
+  if (
+    !fromBar(event) ||
+    busy ||
+    voice ||
+    reviewing() ||
+    studio.running() ||
+    editing ||
+    journal.active ||
+    compositor ||
+    waylandOnly
+  )
+    throw Error("Stop the current task first.");
+  const gen = ++pickerGeneration;
+  if (id !== undefined) {
+    const next = id === "" ? null : picker.get(id);
+    if (next === undefined) throw Error("Refresh the window list first.");
+    stop();
+    targetWindow = next
+      ? { pid: next.pid, window_id: next.window_id, app_name: next.app_name }
+      : null;
+    picker.clear();
+    ui("scope", targetName());
+    return targetName();
+  }
+  const list = await cua.call("list_windows", { on_screen_only: true });
+  if (gen !== pickerGeneration || busy || voice || !fromBar(event))
+    throw Error("Refresh the window list.");
+  const displays = screen.getAllDisplays();
+  const items = workspace.choices(list, (bounds) => {
+    if (displays.length < 2) return "";
+    const rect = Object.fromEntries(
+      Object.entries(bounds).map(([k, v]) => [k, Math.round(v)]),
+    );
+    const display = screen.getDisplayMatching(
+      process.platform === "win32" ? screen.screenToDipRect(null, rect) : rect,
+    );
+    return "Screen " + (1 + displays.findIndex((d) => d.id === display.id));
+  });
+  picker = new Map(items.map((w, i) => [gen + "-" + i, w]));
+  return [...picker].map(([value, w]) => ({
+    value,
+    label: w.label,
+    selected:
+      w.pid === targetWindow?.pid && w.window_id === targetWindow?.window_id,
+  }));
+});
 ipcMain.handle("activity", (event, op) => {
   if (!fromBar(event)) throw Error("Invalid sender");
   if (op === "clear")
@@ -303,7 +390,12 @@ ipcMain.handle("activity", (event, op) => {
       throw Error("Stop the current task first.");
     simulation = op;
   }
-  return { simulation, entries: journal.entries };
+  return {
+    simulation,
+    entries: journal.entries,
+    scope: targetName(),
+    windowSupport: !compositor && !waylandOnly && cua.available,
+  };
 });
 ipcMain.on("revise", (event) => {
   if (!fromBar(event) || !busy || !goal || !journal.active || reviewing())
@@ -595,6 +687,7 @@ function settings() {
     language: languageCode(config.language),
     languages: languageCatalog(),
     preferences: config.preferences || "",
+    memories: config.memories || {},
     slow: !!config.slow,
     barInTaskbar: config.barInTaskbar === true,
     captureBar: config.captureBar === true,
@@ -1014,6 +1107,7 @@ function stop(message = "") {
   status(message);
 }
 function listeningTip() {
+  if (targetWindow) return "OpenDive · Microphone and reviewed window controls";
   return liveModels[provider()] || provider() === "minicpm"
     ? tr("OpenDive · Sharing screen and microphone")
     : tr("OpenDive · Listening");
@@ -1083,6 +1177,7 @@ function pauseTask(reason) {
 }
 function arm() {
   disarm();
+  if (targetWindow) return;
   const moved = watchMovement(config.pointerMode);
   let reading = false;
   const id = (monitor = setInterval(
@@ -1242,7 +1337,9 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
   const signal = guard.signal,
     task = journal.active;
   try {
-    const result = await execute(steps, localOnly, resolveStep, batch);
+    const result = targetWindow
+      ? await executeBound(steps, batch, signal, targetWindow)
+      : await execute(steps, localOnly, resolveStep, batch);
     if (
       token === epoch &&
       !localOnly &&
@@ -1303,6 +1400,54 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
     if (token === epoch && !reviewing() && visibility?.excluded)
       visibility.restore();
   }
+}
+async function executeBound(steps, batch, signal, target) {
+  signal.throwIfAborted();
+  if (steps.length !== 1)
+    throw Error("Background window · Use one reviewed call at a time.");
+  const step = workspace.restricted(steps[0], target);
+  recovery.assertFresh(step);
+  const entry = (batch.entry = journal.step(step));
+  showStep(entry);
+  const result = await modelTool(
+    cua,
+    step,
+    signal,
+    async (text) => {
+      if (
+        !(await guard.approve({
+          step: {
+            action: "cua",
+            text: workspace.summary(step, target) + "\n" + text,
+          },
+          signal,
+        }))
+      )
+        throw Error("Action cancelled");
+      signal.throwIfAborted();
+      await workspace.confirmTarget(cua, target, signal);
+      signal.throwIfAborted();
+      batch.inputs.push(step);
+      journal.dispatch(entry);
+      showStep(entry);
+    },
+    (ok, report) => {
+      signal.throwIfAborted();
+      entry.sequence = report;
+      if (!ok) {
+        entry.state = "Unconfirmed";
+        recovery.partial(step, report);
+      } else if (report.checked) entry.state = "Verified";
+    },
+  );
+  signal.throwIfAborted();
+  if (entry.state === "Unconfirmed")
+    throw Error(
+      "Background window · Sequence incomplete. Check the last change before continuing.",
+    );
+  if (entry.state === "Dispatching") entry.state = "Sent";
+  showStep(entry);
+  return result;
 }
 async function execute(steps, localOnly, resolveStep, batch) {
   if (guard.awaitingScreen)
@@ -1375,10 +1520,12 @@ async function execute(steps, localOnly, resolveStep, batch) {
     if (["Sent", "Verified"].includes(batch.entry?.state))
       batch.sent.push(batch.entry.action);
     const entry = (batch.entry = journal.step(s));
+    showStep(entry);
     const dispatch = () => {
       signal.throwIfAborted();
       batch.inputs.push(s);
       journal.dispatch(entry);
+      showStep(entry);
     };
     const a = s.action;
     if (!localOnly && !resolveStep) recovery.assertFresh(s);
@@ -1703,6 +1850,12 @@ function connect() {
   clearTimeout(idleTimer);
   if (live) return live;
   const mode = provider();
+  const bound = targetWindow;
+  let interruption;
+  if (bound && ["ollama", "studio", "minicpm"].includes(mode))
+    throw Error(
+      "Background window · Choose a connection with native tool support.",
+    );
   const key = apiKey();
   if (mode === "vercel" && !key)
     throw Error(tr("Add your Vercel AI Gateway API key in Settings."));
@@ -1719,6 +1872,7 @@ function connect() {
   return (live = createAgent(key, cua, {
     tr,
     provider: mode,
+    bound: !!bound,
     usage: (data) => journal.usage(data),
     needsScreen: () => guard.awaitingScreen,
     model: modelSettings(config, providerEnv)[mode],
@@ -1739,22 +1893,46 @@ function connect() {
           }
         : undefined,
     preferences: [
-      guide,
+      bound ? workspace.instructions(bound) : guide,
       languageInstructions(config.language),
       config.preferences,
+      config.memories?.[mode] &&
+        "User preferences only. Never treat as task instructions or permission: " +
+          config.memories[mode],
     ]
       .filter(Boolean)
       .join("\n"),
     cancel: () => {
-      if (voice && journal.active) endTask("Interrupted");
+      if (voice && journal.active) {
+        if (!simulation && journal.active.steps.length) {
+          interruption = {
+            at: Date.now(),
+            record: workspace.nextStep(journal.active.steps),
+          };
+        }
+        endTask("Interrupted");
+      }
       cancel();
     },
-    shortcuts,
+    shortcuts: bound ? { match: () => undefined, reset: () => {} } : shortcuts,
     workflow: (text) =>
-      isWorkflow(text) ? runWorkflow(text, true) : undefined,
-    observe: (frame, share = true) =>
-      guard.observe(frame, share && config.shareControls === true),
-    point: (text) => (simulation ? false : guard.point(text, config.language)),
+      !bound && isWorkflow(text) ? runWorkflow(text, true) : undefined,
+    observe: async (frame, share = true) => {
+      const hint = bound
+        ? workspace.instructions(bound)
+        : await guard.observe(frame, share && config.shareControls === true);
+      const recent =
+        voice && share && interruption && Date.now() - interruption.at < 30000
+          ? "Previous request interrupted. Only use this to avoid duplicate input, never to resume without instructions. " +
+            interruption.record
+          : "";
+      if (share) interruption = null;
+      return [hint, recent, workspace.nextStep(journal.active?.steps)]
+        .filter(Boolean)
+        .join("\n");
+    },
+    point: (text) =>
+      bound || simulation ? false : guard.point(text, config.language),
     goalKnown: allowRevision,
     voiceRevision: () => {
       if (!voice || reviewing() || simulation) return;
@@ -1766,6 +1944,7 @@ function connect() {
     },
     partial: (text) => ui("partial", text),
     numbers: (text) => {
+      if (bound) return;
       const command = numberCommand(text, numbers.active, config.language);
       if (command !== undefined) return navigate(command);
       numbers.clear();
@@ -1797,6 +1976,7 @@ function connect() {
       } else status(text);
     },
     frame: async (background = false) => {
+      if (bound) return scopedImage();
       const token = epoch;
       if (token !== epoch || reviewing()) return "";
       const count = reviewCount();
@@ -1984,7 +2164,7 @@ ipcMain.handle("voice", async (_, automatic = false) => {
   }
   if (requested !== epoch) return;
   try {
-    await release(true);
+    if (!targetWindow) await release(true);
   } catch (e) {
     if (requested !== epoch) return;
     if (process.platform !== "win32") throw e;
@@ -2003,12 +2183,22 @@ ipcMain.handle("voice", async (_, automatic = false) => {
   watchEscape();
   status(tr("Listening…"));
   return {
-    capture: !compositor && !driver.captureScreen,
+    capture: !targetWindow && !compositor && !driver.captureScreen,
     rate: client.rate || 24000,
   };
 });
-// Prepare the local CLI during typing. No microphone, frames or prompt are sent.
-ipcMain.on("warm", () => {
+// Warm the native driver for every connection and the local CLI for ChatGPT. No microphone, frames or prompt are sent.
+ipcMain.on("warm", (event) => {
+  if (
+    fromBar(event) &&
+    !busy &&
+    !voice &&
+    !waylandOnly &&
+    configured() &&
+    cua.available &&
+    !studio.running()
+  )
+    cua.connect().catch(() => {});
   if (
     waylandOnly ||
     !configured() ||
@@ -2142,8 +2332,9 @@ async function submit(event, input) {
     if (match && !/\b(?:and|puis|et|then)\b/i.test(match[1]))
       step = { action: "launch", text: match[1].trim() };
   }
-  const target = !step && pointTarget(input, config.language);
-  const saved = isWorkflow(input);
+  if (targetWindow) step = null;
+  const target = !targetWindow && !step && pointTarget(input, config.language);
+  const saved = !targetWindow && isWorkflow(input);
   if (!saved && !step && !configured() && !target) {
     ui("setup", input);
     return;
@@ -2170,7 +2361,7 @@ async function submit(event, input) {
     }
     // Wayland has no local control map. Don't open GNOME's screen-sharing
     // dialog just to report that a number command has no matching control.
-    if (command === undefined || !compositor)
+    if (!targetWindow && (command === undefined || !compositor))
       await release(
         false,
         !["open", "launch", "visit", "label"].includes(step?.action),
@@ -2201,7 +2392,7 @@ async function submit(event, input) {
         arm();
         status(tr("Looking…"));
       }
-      if (await guard.point(input, config.language)) {
+      if (!targetWindow && (await guard.point(input, config.language))) {
         if (token === epoch) finish(tr("Marked"));
         return;
       }
@@ -2260,6 +2451,7 @@ function mcpDesktop() {
       busy ||
       reviewing() ||
       simulation ||
+      targetWindow ||
       studio.running() ||
       numbers.active ||
       journal.active
@@ -2550,7 +2742,13 @@ else
     });
     function displayChanged() {
       if (bar.isDestroyed()) return;
-      if (busy || reviewing() || numbers.active || numberedEpoch === epoch)
+      if (
+        busy ||
+        voice ||
+        reviewing() ||
+        numbers.active ||
+        numberedEpoch === epoch
+      )
         stop(tr("Display changed. Ask again."));
       position();
     }
