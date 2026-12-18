@@ -269,7 +269,7 @@ const maxSteps = 8;
 const tool = {
   type: "function",
   name: "desktop",
-  description: `Perform 1–${maxSteps} ordered actions per call, including waits. All positions and dimensions use 0 to 1000 on each axis. Inspect the new screen before the next batch.`,
+  description: `Perform 1–${maxSteps} ordered actions per call, including waits. All positions and dimensions use 0 to 1000 on each axis. Specify both x and y for clicks and scrolling. Never rely on the user pointer. Inspect the new screen before the next batch.`,
   parameters: {
     type: "object",
     required: ["steps"],

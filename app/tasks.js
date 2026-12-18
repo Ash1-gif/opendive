@@ -226,7 +226,7 @@ async function waitForIdle({ sample, check, signal, sleep = delay, active }) {
   // This gate permits observation only. A new action still needs a fresh
   // target and approval. Retain the long quiet period after any movement.
   signal.throwIfAborted();
-  let anchor = await sample(),
+  let anchor = await sample?.(),
     focus = active?.(),
     still = 0,
     disturbed = false;
@@ -234,11 +234,11 @@ async function waitForIdle({ sample, check, signal, sleep = delay, active }) {
     signal.throwIfAborted();
     await sleep(disturbed ? 125 : 40, undefined, { signal });
     signal.throwIfAborted();
-    const p = await sample();
+    const p = await sample?.();
     signal.throwIfAborted();
-    check();
+    await check();
     const current = active?.(),
-      distance = Math.hypot(p.x - anchor.x, p.y - anchor.y);
+      distance = sample ? Math.hypot(p.x - anchor.x, p.y - anchor.y) : 0;
     if (
       (active && (!current || current !== focus)) ||
       !Number.isFinite(distance) ||
@@ -374,7 +374,7 @@ class Recovery {
     if (!(await waitForIdle(options)))
       throw Error("Waiting stopped. Check the active window and ask again.");
     options.signal.throwIfAborted();
-    options.check();
+    await options.check();
     return (
       (options.sent.length
         ? "Already dispatched: " +

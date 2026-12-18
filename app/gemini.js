@@ -613,7 +613,12 @@ class Gemini {
       if (turn.builtin) {
         if (first.action !== turn.builtin.action)
           throw Error("Action did not match the spoken command.");
-        batches[0] = validate([turn.builtin]);
+        // Preserve the model's target when a transcript corrects direction.
+        batches[0] = validate([
+          first.action === "scroll" && first.x != null
+            ? { ...turn.builtin, x: first.x, y: first.y }
+            : turn.builtin,
+        ]);
       } else if (!["label", "box"].includes(first.action)) {
         throw Error("A pointing request can only draw a marker.");
       } else batches[0] = [first];

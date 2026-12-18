@@ -165,6 +165,7 @@ async function waitForRelease(
   {
     signal,
     interrupted,
+    deferMouse = false,
     delay = require("node:timers/promises").setTimeout,
     now = () => performance.now(),
   },
@@ -183,8 +184,8 @@ async function waitForRelease(
           ? reason
           : "Paused · Focus changed during submission.",
       );
-    if ([1, 2, 4, 5, 6].some((button) => held(button) < 0))
-      throw new InputPause("Paused · Mouse button held");
+    if (!deferMouse && [1, 2, 4, 5, 6].some((button) => held(button) < 0))
+      throw new InputPause(mouseHeld);
     if (down.some((key) => !remaining.has(key)))
       throw new InputPause("Paused · Keyboard input detected");
     if (!down.length) return;
@@ -284,9 +285,23 @@ async function waitForObservation(
   }
   throw new InputPause("Paused · Keyboard or mouse still in use.");
 }
+const mouseHeld = "Paused · Mouse button held";
+// Waiting grants a fresh observation only. Never transfer an unfinished
+// drag or apply a stale click after the user releases the button.
+async function waitForMouseRelease(
+  driver,
+  signal,
+  sleep = require("node:timers/promises").setTimeout,
+) {
+  do {
+    signal.throwIfAborted();
+    await sleep(60, undefined, { signal });
+    signal.throwIfAborted();
+  } while (driver.mouseDown?.());
+}
 function pauseReason(moved, driver, bar, waiting = false) {
   if (moved) return "Paused \u00b7 Pointer moved";
-  if (driver.mouseDown?.()) return "Paused \u00b7 Mouse button held";
+  if (driver.mouseDown?.()) return mouseHeld;
   if (driver.typing(waiting)) return "Paused \u00b7 Keyboard input detected";
   if (bar.isFocused() || driver.ownFocus?.())
     return "Paused · Focus the intended window and try again.";
@@ -300,6 +315,8 @@ module.exports = {
   releaseBar,
   releaseMacBar,
   releaseReason,
+  mouseHeld,
+  waitForMouseRelease,
   pauseReason,
   waitForObservation,
   pointerMode,

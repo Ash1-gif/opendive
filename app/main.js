@@ -113,6 +113,8 @@ const {
   releaseReason,
   InputPause,
   guardInput,
+  mouseHeld,
+  waitForMouseRelease,
   pauseReason,
   waitForObservation,
 } = require("./input-guard");
@@ -1183,12 +1185,13 @@ function finish(message, replyProvider, outcome) {
 // Only monitor physical input while a model is deciding what to do.
 const cursor = () =>
   compositor ? driver.cursor() : screen.getCursorScreenPoint();
-let monitor, pointerAtWait, interruptedOwner;
+let monitor, pointerAtWait, interruptedOwner, pointerBusy;
 function disarm() {
   clearInterval(monitor);
   monitor = null;
   interruptedOwner = null;
   pointerAtWait = null;
+  pointerBusy = false;
 }
 function pauseTask(reason) {
   if (journal.active?.provider === "mcp") mcpStopped?.();
@@ -1200,6 +1203,7 @@ function pauseTask(reason) {
 function arm() {
   disarm();
   if (targetWindow) return;
+  const adaptive = pointerMode(config.pointerMode) === "adaptive";
   const moved = watchMovement(config.pointerMode);
   const owner =
     guard.automatic() &&
@@ -1212,7 +1216,7 @@ function arm() {
       reading = true;
       let current;
       try {
-        current = await cursor();
+        if (!adaptive) current = await cursor();
       } catch (e) {
         if (id === monitor) stop(e.message);
         return;
@@ -1223,11 +1227,15 @@ function arm() {
       if (bar.isDestroyed()) return disarm();
       pointerAtWait ??= current;
       const reason = pauseReason(
-        pointerMode(config.pointerMode) !== "adaptive" && moved(current),
+        !adaptive && moved(current),
         driver,
         bar,
         true,
       );
+      if (adaptive && reason === mouseHeld) {
+        pointerBusy = true;
+        return;
+      }
       if (reason && goal && bar.isFocused() && !reviewing()) {
         // The user can explicitly revise a request from the command bar.
         // No desktop action can pass check() while the bar owns focus.
@@ -1382,6 +1390,16 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
     const independent =
       direct &&
       (readOnlyTool(steps[0]) || (!guard.awaitingScreen && !interruptedOwner));
+    if (
+      !targetWindow &&
+      !localOnly &&
+      !resolveStep &&
+      task.provider !== "mcp" &&
+      steps.some(usesPointer)
+    ) {
+      guard.requireObservation();
+      return "Nothing ran in this batch. The user's pointer is independent. Select the intended control or include explicit x and y for each click and scroll, based on the screen. Do not guess.";
+    }
     const result =
       targetWindow || independent
         ? await executeNative(steps[0], batch, signal, targetWindow)
@@ -1426,6 +1444,29 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
         return "No matching installed application. Nothing ran in this batch. If the user requested a website, use visit with its public HTTPS homepage. Otherwise ask which app they meant. Do not retry the same launch.";
       }
     }
+    const adaptive =
+      !localOnly &&
+      !resolveStep &&
+      task.provider !== "mcp" &&
+      pointerMode(config.pointerMode) === "adaptive";
+    if (
+      adaptive &&
+      !dispatched &&
+      error instanceof InputPause &&
+      error.message === mouseHeld
+    ) {
+      disarm();
+      recovery.protect(batch.inputs);
+      guard.requireObservation();
+      status("Waiting for mouse release…");
+      await waitForMouseRelease(driver, signal);
+      return (
+        (batch.inputs.length
+          ? "Earlier actions in this batch were already sent. Do not repeat them. "
+          : "") +
+        "User mouse activity changed the target. Remaining input was skipped. Check the fresh screen before continuing."
+      );
+    }
     if (localOnly || resolveStep || !error.beforeInput || dispatched)
       throw error;
     disarm();
@@ -1435,10 +1476,16 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
       signal,
       dispatched,
       sent: batch.sent,
-      sample: cursor,
+      // An adaptive plan names its own targets. Pointer drift is not a
+      // reason to block the model from obtaining a new observation.
+      sample: adaptive ? undefined : cursor,
       active: driver.active && (() => driver.active()),
-      check() {
-        const reason = pauseReason(false, driver, bar, true);
+      async check() {
+        let reason = pauseReason(false, driver, bar, true);
+        while (adaptive && reason === mouseHeld) {
+          await waitForMouseRelease(driver, signal);
+          reason = pauseReason(false, driver, bar, true);
+        }
         if (reason) throw new InputPause(reason);
       },
       notify() {
@@ -1515,7 +1562,33 @@ async function execute(steps, localOnly, resolveStep, batch) {
 
   const origin = pointerAtWait;
   const interrupted = interruptedOwner;
+  const held = pointerBusy;
   disarm();
+  if (
+    process.platform === "win32" &&
+    !localOnly &&
+    !resolveStep &&
+    !interrupted &&
+    steps.length === 1 &&
+    steps[0].action === "move" &&
+    journal.active?.provider !== "mcp" &&
+    pointerMode(config.pointerMode) === "adaptive"
+  ) {
+    // Cua's Windows window-scope move only paints the session overlay.
+    // It neither depends on nor authorizes use of the physical pointer.
+    const step = steps[0];
+    const entry = (batch.entry = journal.step(step));
+    const signal = guard.signal;
+    await nativeStep(cua, step, null, primary().bounds, signal, () => {
+      signal.throwIfAborted();
+      journal.dispatch(entry);
+    });
+    signal.throwIfAborted();
+    entry.state = "Sent";
+    return "Agent overlay moved. The OS pointer did not move. Use a fresh target for any input.";
+  }
+  if (held && !localOnly && !resolveStep && !interrupted)
+    throw new InputPause(mouseHeld);
   if (interrupted && (localOnly || resolveStep || !guard.automatic()))
     throw new InputPause("Paused · Keyboard or mouse input detected");
   if (interrupted) {
@@ -1608,6 +1681,10 @@ async function execute(steps, localOnly, resolveStep, batch) {
       !usesPointer(s) &&
       [
         "click",
+        "right_click",
+        "double_click",
+        "move",
+        "scroll",
         "drag",
         "type",
         "press",
@@ -1678,10 +1755,14 @@ async function execute(steps, localOnly, resolveStep, batch) {
     )
       await check();
     status(tr(a.replaceAll("_", " ") + "…"));
-    // Approval may move the pointer. Preserve the original destination for
-    // model clicks that omitted a position. Explicit built-in commands keep
-    // their existing behavior, including the local scroll shortcut.
-    if (!localOnly && a.includes("click") && s.x == null) {
+    // Only explicit workflows or external MCP commands can reach this
+    // fallback. Model batches without a destination were rejected above.
+    if (
+      !localOnly &&
+      (resolveStep || journal.active?.provider === "mcp") &&
+      a.includes("click") &&
+      s.x == null
+    ) {
       const x = ((last.x - bounds.x) * 1000) / bounds.width,
         y = ((last.y - bounds.y) * 1000) / bounds.height;
       if (!(x >= 0 && y >= 0 && x < 1000 && y < 1000))
@@ -2370,12 +2451,13 @@ async function waylandCommand(event, input) {
     if (token === epoch) stop(tr(e.message));
   }
 }
-async function waitInputRelease(token) {
+async function waitInputRelease(token, deferMouse) {
   const origin = screen.getCursorScreenPoint();
   const window = driver.active?.();
   const focused = bar?.isFocused();
   await driver.waitForEnterRelease({
     signal: guard.signal,
+    deferMouse,
     interrupted: () =>
       token !== epoch ||
       releaseReason(
@@ -2383,7 +2465,7 @@ async function waitInputRelease(token) {
         driver,
         window,
         origin,
-        screen.getCursorScreenPoint(),
+        deferMouse ? origin : screen.getCursorScreenPoint(),
         config.pointerMode,
         focused,
       ),
@@ -2438,7 +2520,12 @@ async function submit(event, input) {
     const enterHeld = driver.enterHeld?.();
     // Wait with the original focus intact, before Windows hands the target back.
     if (enterHeld) {
-      await waitInputRelease(token);
+      // Submission starts inference, not desktop input. Foreground
+      // dispatch checks the mouse again against the actual target.
+      await waitInputRelease(
+        token,
+        !step && !saved && pointerMode(config.pointerMode) === "adaptive",
+      );
       if (token !== epoch) return;
     }
     // Wayland has no local control map. Don't open GNOME's screen-sharing

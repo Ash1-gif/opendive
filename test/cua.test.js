@@ -70,7 +70,8 @@ test("desktop coordinates map to physical pixels and always stay inside the disp
       );
       assert.equal(tool, a === "move" ? "move_cursor" : a);
       assert.deepEqual(args, {
-        scope: "desktop",
+        scope:
+          a === "move" && process.platform === "win32" ? "window" : "desktop",
         x: size.width - 1,
         y: size.height / 2,
       });
@@ -83,6 +84,39 @@ test("desktop coordinates map to physical pixels and always stay inside the disp
       { width: 1080, height: 720 },
     ),
   );
+});
+test("Windows points using the Cua overlay only, with no physical pointer fallback", async () => {
+  const calls = [];
+  const cua = {
+    connect: async () => new Map(),
+    cursor: async () => {},
+    call: async (n, args) => {
+      if (n === "get_screen_size") return { width: 1920, height: 1080 };
+      calls.push([n, args]);
+      throw Error("overlay unavailable");
+    },
+  };
+  assert.deepEqual(
+    makeInput(
+      { action: "move" },
+      { x: 0.25, y: 0.5 },
+      { width: 1920, height: 1080 },
+      "win32",
+    ),
+    ["move_cursor", { scope: "window", x: 480, y: 540 }],
+  );
+  await assert.rejects(
+    nativeStep(
+      cua,
+      { action: "move", x: 250, y: 500 },
+      null,
+      { width: 1920, height: 1080 },
+      new AbortController().signal,
+      async () => {},
+    ),
+    /overlay unavailable/,
+  );
+  assert.equal(calls.length, 1);
 });
 test("shortcut translation and Unicode are handed to Cua without shell expansion", () => {
   for (const platform of ["darwin", "linux", "win32"]) {
