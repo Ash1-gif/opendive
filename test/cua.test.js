@@ -476,3 +476,31 @@ test("native drag works in either direction and validates both endpoints before 
   r.protect([step]);
   assert.throws(() => r.assertFresh({ ...step, toX: 40 }), /already sent/);
 });
+
+test("only definite MCP failures before input are recoverable and do not echo private details", async () => {
+  const { Cua } = require("../app/cua");
+  const c = new Cua(".");
+  c.tools = new Map(
+    ["get_window_state", "run_steps"].map((name) => [
+      name,
+      { inputSchema: {} },
+    ]),
+  );
+  let text = "private data";
+  c.client = {
+    callTool: async () => ({
+      isError: true,
+      content: [{ type: "text", text }],
+    }),
+  };
+  const safe = (e) =>
+    e.code === "MCP_NO_INPUT" && !e.message.includes("private data");
+  await assert.rejects(c.request("get_window_state"), safe);
+  await assert.rejects(c.request("run_steps"), (e) => !safe(e));
+  text = "run_steps rejected before running anything: private data";
+  await assert.rejects(c.request("run_steps"), safe);
+  c.client.callTool = async () => {
+    throw Error("transport closed");
+  };
+  await assert.rejects(c.request("get_window_state"), /transport closed/);
+});

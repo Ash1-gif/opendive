@@ -154,7 +154,11 @@ test("after a partial batch, protect the first click and never resend the second
   );
   recovery.assertFresh({ ...first, x: 300 });
   await recovery.replan(beforeInput("repaint"), idle);
-  await assert.rejects(recovery.replan(beforeInput("repaint"), idle));
+  for (let i = 0; i < 4; i++) {
+    const result = await recovery.replan(beforeInput("repaint"), idle);
+    assert.match(result, /Inspect the new screen/);
+    assert.throws(() => recovery.assertFresh(first), { code: "ALREADY_SENT" });
+  }
 });
 test("recovery never retries uncertain dispatch, cancellation, input takeover or endless movement", async () => {
   const r = new Recovery();

@@ -255,10 +255,11 @@ test("Never ask executes inferred websites, launches and native calls without cr
     async ask() {}
   }
   const sent = [];
+  let active = 1;
   const command = loadCommand(
     t,
     Client,
-    { active: () => 1, typing: () => false },
+    { active: () => active, typing: () => false },
     () => ({ x: 1, y: 2 }),
     (stub) => {
       stub("../app/input-guard", {
@@ -287,10 +288,17 @@ test("Never ask executes inferred websites, launches and native calls without cr
           available = true;
           close() {}
           async connect() {
-            return new Map([["list_windows", {}]]);
+            return new Map([
+              ["list_windows", {}],
+              ["get_window_state", { inputSchema: { properties: {} } }],
+            ]);
           }
           async call(tool) {
             sent.push(tool);
+            if (tool === "get_window_state" && sent.length === 4)
+              throw Object.assign(Error("No input was sent."), {
+                code: "MCP_NO_INPUT",
+              });
             return { windows: [] };
           }
         },
@@ -317,5 +325,22 @@ test("Never ask executes inferred websites, launches and native calls without cr
     await model.observe("frame " + step.action);
     await model.act([step]);
   }
-  assert.deepEqual(sent, ["visit", "launch", "list_windows"]);
+  await model.observe("frame with foreground one");
+  active = 2;
+  const read = {
+    action: "cua",
+    text: JSON.stringify({
+      tool: "get_window_state",
+      arguments: { pid: 10, window_id: 12 },
+    }),
+  };
+  assert.match(await model.act([read]), /No input was sent/);
+  await model.act([read]);
+  assert.deepEqual(sent, [
+    "visit",
+    "launch",
+    "list_windows",
+    "get_window_state",
+    "get_window_state",
+  ]);
 });

@@ -121,7 +121,7 @@ Press **Stop** in the bar or tray to end sharing. [Read the privacy notes](../SE
 
 ## Where else does OpenDive save time?
 
-OpenDive keeps the bar in memory and runs exact commands locally. For typed ChatGPT requests, it starts preparing Codex while you type. After a typed request, the model connection can stay open for 90 seconds.
+OpenDive keeps the bar in memory and runs exact commands locally. For typed ChatGPT requests, it starts preparing Codex while you type. After a typed request, the model connection can stay open for 90 seconds. When Google provides a resume handle, OpenDive disconnects the idle typed Gemini Live session and uses the handle on the next request. Stop discards the handle. Resumption depends on Google accepting it.
 
 OpenAI Realtime sends 20 ms chunks of microphone audio and uploads a screenshot when speech starts. OpenDive checks for changes locally during speech and can send an updated view at the pause. Once a complete action request passes validation, OpenDive can run it while the rest of the response is still arriving. A model can request up to eight actions in a batch before it sees the next screenshot.
 

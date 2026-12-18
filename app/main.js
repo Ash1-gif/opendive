@@ -34,7 +34,14 @@ if (waylandOnly && !wayland) {
 const fs = require("node:fs");
 const path = require("node:path");
 const { Cua } = require("./cua");
-const { nativeStep, launch, modelTool, guideFor } = require("./cua-actions");
+const {
+  nativeStep,
+  launch,
+  modelTool,
+  windowTool,
+  readOnlyTool,
+  guideFor,
+} = require("./cua-actions");
 const { setTimeout: delay } = require("node:timers/promises");
 const {
   languageCatalog,
@@ -1113,7 +1120,9 @@ function listeningTip() {
 }
 function finish(message, replyProvider, outcome) {
   const skipped = journal.active?.remaining?.length;
-  const verified = !guard.resultPending && !skipped;
+  const last = journal.active?.steps.at(-1);
+  const uncertain = last?.sequence && last.state === "Unconfirmed";
+  const verified = !guard.resultPending && !skipped && !uncertain;
   if (guard.awaitingScreen)
     message = tr(
       guard.focusClick
@@ -1126,6 +1135,13 @@ function finish(message, replyProvider, outcome) {
     );
   else if (guard.unverified)
     message = tr("No visible change. Check the result before continuing.");
+  else if (uncertain)
+    message = [
+      message,
+      "Check the last change in the app before retrying. It may have already run.",
+    ]
+      .filter(Boolean)
+      .join("\n");
   else if (skipped && outcome !== "Check result")
     message = [message, "Part of the plan was skipped. Check the result."]
       .filter(Boolean)
@@ -1158,6 +1174,7 @@ function finish(message, replyProvider, outcome) {
     ui("release");
     clearTimeout(idleTimer);
     idleTimer = setTimeout(() => {
+      if (live?.suspend?.()) return;
       live?.close();
       live = null;
     }, 90000);
@@ -1358,15 +1375,23 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
     task = journal.active,
     start = task.steps.length;
   try {
-    const result = targetWindow
-      ? await executeBound(steps, batch, signal, targetWindow)
-      : await execute(steps, localOnly, resolveStep, batch);
+    if (targetWindow && steps.length !== 1)
+      throw Error("Background window · Use one call at a time.");
+    const direct =
+      !localOnly && !resolveStep && steps.length === 1 && windowTool(steps[0]);
+    const independent =
+      direct &&
+      (readOnlyTool(steps[0]) || (!guard.awaitingScreen && !interruptedOwner));
+    const result =
+      targetWindow || independent
+        ? await executeNative(steps[0], batch, signal, targetWindow)
+        : await execute(steps, localOnly, resolveStep, batch);
     if (
       token === epoch &&
       !localOnly &&
       (guard.awaitingScreen || guard.unverified)
     )
-      recovery.protect(batch.inputs);
+      recovery.protect(batch.inputs.filter((step) => !readOnlyTool(step)));
     if (batch.entry?.state === "Dispatching")
       batch.entry.state =
         guard.unverified || guard.awaitingScreen ? "Unconfirmed" : "Sent";
@@ -1374,6 +1399,16 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
   } catch (error) {
     if (token !== epoch || signal.aborted || journal.active !== task)
       throw error;
+    if (
+      !localOnly &&
+      !resolveStep &&
+      error.code === "MCP_NO_INPUT" &&
+      batch.entry &&
+      batch.inputs.length === 1
+    ) {
+      batch.entry.state = "Skipped";
+      return error.message;
+    }
     const dispatched = batch.entry?.state === "Dispatching";
     if (batch.entry) batch.entry.state = dispatched ? "Unconfirmed" : "Skipped";
     if (!localOnly && !resolveStep && !dispatched && !batch.inputs.length) {
@@ -1381,16 +1416,12 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
         // Only a new observation can unlock input. Keep all existing protections
         // even when the previous change was too small to verify on screen.
         recovery.duplicate = true;
-        guard.requireObservation();
+        if (!targetWindow) guard.requireObservation();
         if (batch.entry) batch.entry.state = "Duplicate skipped";
         return "No new input. That action was already sent. Inspect the next screen for its result. Do not repeat it or assume it worked. Continue from the visible state or ask the user.";
       }
-      if (error.code === "INVALID_BATCH_TARGET" && !recovery.invalidTarget) {
-        recovery.invalidTarget = true;
-        return error.message;
-      }
-      if (error.code === "APP_NOT_FOUND" && !recovery.missingApp) {
-        recovery.missingApp = true;
+      if (error.code === "INVALID_BATCH_TARGET") return error.message;
+      if (error.code === "APP_NOT_FOUND") {
         if (batch.entry) batch.entry.state = "App not found";
         return "No matching installed application. Nothing ran in this batch. If the user requested a website, use visit with its public HTTPS homepage. Otherwise ask which app they meant. Do not retry the same launch.";
       }
@@ -1425,31 +1456,36 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
       visibility.restore();
   }
 }
-async function executeBound(steps, batch, signal, target) {
+// All providers share the same MCP call path. The selected-window mode
+// narrows the available tools and binds the exact target before dispatch.
+async function executeNative(step, batch, signal, target, foreground) {
   signal.throwIfAborted();
-  if (steps.length !== 1)
-    throw Error("Background window · Use one call at a time.");
-  const step = workspace.restricted(steps[0], target);
-  recovery.assertFresh(step);
-  const entry = (batch.entry = journal.step(step));
-  showStep(entry);
+  if (target) step = workspace.restricted(step, target);
+  if (!foreground) {
+    disarm();
+    if (!readOnlyTool(step)) recovery.assertFresh(step);
+    batch.entry = journal.step(step);
+    showStep(batch.entry);
+  }
+  const entry = batch.entry;
   const result = await modelTool(
     cua,
     step,
     signal,
     async (text) => {
+      if (foreground) return foreground(text);
+      const description = target
+        ? workspace.summary(step, target) + "\n" + text
+        : text;
       if (
         !(await guard.approve({
-          step: {
-            action: "cua",
-            text: workspace.summary(step, target) + "\n" + text,
-          },
+          step: { action: "cua", text: description },
           signal,
         }))
       )
         throw Error("Action cancelled");
       signal.throwIfAborted();
-      await workspace.confirmTarget(cua, target, signal);
+      if (target) await workspace.confirmTarget(cua, target, signal);
       signal.throwIfAborted();
       batch.inputs.push(step);
       journal.dispatch(entry);
@@ -1465,42 +1501,11 @@ async function executeBound(steps, batch, signal, target) {
     },
   );
   signal.throwIfAborted();
-  if (entry.state === "Unconfirmed") {
-    // A failed postcondition can mean the UI changed differently than
-    // predicted. Only read the same bound window. Never resend its input.
-    if (
-      !guard.automatic() ||
-      !entry.sequence.failedExpectation ||
-      recovery.attempts >= 2
-    )
-      throw Error(
-        "Background window · Sequence incomplete. Check the last change before continuing.",
-      );
-    recovery.attempts++;
-    await workspace.confirmTarget(cua, target, signal);
-    signal.throwIfAborted();
-    const read = workspace.restricted(
-      {
-        action: "cua",
-        text: JSON.stringify({
-          tool: "get_window_state",
-          arguments: { max_elements: 80 },
-        }),
-      },
-      target,
-    );
-    const fresh = await modelTool(cua, read, signal, async () =>
-      signal.throwIfAborted(),
-    );
-    signal.throwIfAborted();
-    showStep(entry);
-    return (
-      result +
-      "\nThe expected outcome did not match. The input was sent. Never repeat it. Use this newer read of the same window to check the goal, then perform only missing actions or report uncertainty.\n" +
-      fresh
-    );
-  }
   if (entry.state === "Dispatching") entry.state = "Sent";
+  if (entry.sequence && !target) {
+    guard.invalidate();
+    guard.unverified = entry.state === "Unconfirmed";
+  }
   showStep(entry);
   return result;
 }
@@ -1704,34 +1709,17 @@ async function execute(steps, localOnly, resolveStep, batch) {
     if (a === "cua" || a === "launch") {
       const review = (text) => reviewAction({ action: a, text });
       if (a === "cua") {
-        let complete;
-        const output = await modelTool(
-          cua,
+        const output = await executeNative(
           s,
+          batch,
           signal,
+          null,
           async (text) => {
             await review(text);
             dispatch();
           },
-          (ok, report) => {
-            signal.throwIfAborted();
-            complete = ok;
-            entry.sequence = report;
-            if (!ok) recovery.partial(s, report);
-          },
         );
-        signal.throwIfAborted();
-        entry.state =
-          complete === false
-            ? "Unconfirmed"
-            : entry.sequence?.checked
-              ? "Verified"
-              : "Sent";
         const change = changed() ? guard.focusChanged(s) : "";
-        if (complete !== undefined) {
-          guard.invalidate();
-          guard.unverified = !complete;
-        }
         return change ? change + "\n" + output : output;
       }
 
@@ -1758,10 +1746,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
     const before = localOnly
       ? {}
       : await guard.before(s, checkFocus, {
-          requireReview:
-            !!resolveStep ||
-            (recovery.attempts > 0 && config.reviewMode !== "never") ||
-            journal.active?.provider === "mcp",
+          requireReview: !!resolveStep || journal.active?.provider === "mcp",
           checkAtDispatch: true,
         });
     if (token !== epoch) throw Error("Cancelled");

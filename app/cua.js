@@ -128,6 +128,29 @@ function unpack(result, name) {
   if (result.isError) {
     const text =
       result.content.find((b) => b.type === "text")?.text || "Request refused";
+    // Only explicit MCP tool failures with no possible side effect may
+    // be handed back for replanning. Transport failures remain ambiguous.
+    if (
+      [
+        "get_window_state",
+        "verify_state",
+        "list_windows",
+        "get_browser_state",
+      ].includes(name) ||
+      (name === "run_steps" &&
+        text.startsWith("run_steps rejected before running anything:"))
+    ) {
+      throw Object.assign(
+        Error(
+          name === "run_steps"
+            ? "Cua rejected run_steps before execution. No step ran. Check the target and arguments against the tool schema."
+            : "Cua could not read the requested state with " +
+                name +
+                ". Check the target and arguments. No input was sent.",
+        ),
+        { code: "MCP_NO_INPUT" },
+      );
+    }
     // The pinned Windows driver rejects this revision *before* dispatch.
     // Never infer that from an arbitrary error mentioning a stale target.
     if (
