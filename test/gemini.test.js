@@ -1287,3 +1287,164 @@ test("both Live transports declare slow native tools once, without restarting au
     assert.equal(ws, bot.ws);
   }
 });
+
+test("overlapping Live tools never race, drop the socket or apply stale input", async (t) => {
+  const slow = Promise.withResolvers();
+  let actions = 0;
+  const { bot, errors, answers } = setup(t, "gemini", {
+    act: () => (++actions === 1 ? slow.promise : "Applied"),
+  });
+  const ws = await start(bot);
+  await bot.ask("Mark the heading, then mark the footer");
+  ws.message({ toolCall: { functionCalls: [call] } });
+  const next = {
+    ...call,
+    id: "two",
+    args: { steps: [{ ...label[0], y: 900 }] },
+  };
+  ws.message({ toolCall: { functionCalls: [next] } });
+  ws.message({ toolCall: { functionCalls: [next] } });
+  await flush();
+  assert.deepEqual(errors, []);
+  assert.equal(actions, 1);
+  slow.resolve("Applied");
+  await flush();
+  const results = ws.sent.flatMap(
+    (s) => s.toolResponse?.functionResponses ?? [],
+  );
+  assert.deepEqual(
+    results.map((r) => r.id),
+    ["one", "two"],
+  );
+  assert.match(results[1].response.output, /not executed/i);
+  assert.match(JSON.stringify(results), /heading, then mark the footer/);
+  assert.equal(actions, 1);
+  ws.message({ toolCall: { functionCalls: [{ ...next, id: "fresh" }] } });
+  await flush();
+  assert.equal(actions, 2);
+  ws.message({
+    serverContent: {
+      outputTranscription: { text: "Both marked." },
+      interactionStatus: "IDLE",
+      turnComplete: true,
+    },
+  });
+  assert.deepEqual(answers, ["Both marked."]);
+  assert.equal(ws.readyState, 1);
+});
+test("empty completion never invents success or loses a subsequent request", async (t) => {
+  const { bot, answers } = setup(t);
+  const ws = await start(bot);
+  await bot.ask("Explain this page");
+  ws.message({
+    serverContent: { interactionStatus: "IDLE", turnComplete: true },
+  });
+  assert.match(answers[0], /no answer/i);
+  assert.equal(ws.readyState, 1);
+  await bot.ask("What color?");
+  ws.message({
+    serverContent: {
+      outputTranscription: { text: "Blue." },
+      turnComplete: true,
+      interactionStatus: "IDLE",
+    },
+  });
+  assert.equal(answers.at(-1), "Blue.");
+});
+test("interrupted generation's closing event cannot finish the replacement request", async (t) => {
+  const { bot, answers, actions } = setup(t);
+  const ws = await start(bot);
+  bot.audio(Buffer.alloc(640));
+  await flush();
+  const say = (text) =>
+    ws.message({ serverContent: { inputTranscription: { text } } });
+  say("Mark the heading");
+  ws.message({ serverContent: { interrupted: true } });
+  say("Actually, mark the footer");
+  ws.message({
+    serverContent: { turnComplete: true, interactionStatus: "IDLE" },
+  });
+  ws.message({ toolCall: { functionCalls: [call] } });
+  await flush();
+  assert.deepEqual(actions, [label]);
+  ws.message({
+    serverContent: {
+      outputTranscription: { text: "Updated." },
+      turnComplete: true,
+      interactionStatus: "IDLE",
+    },
+  });
+  assert.deepEqual(answers, ["Listening…", "Updated."]);
+});
+test("a stale pre-tool reply never becomes the final answer and IDLE ends follow-up", async (t) => {
+  const { bot, answers } = setup(t);
+  const ws = await start(bot);
+  await bot.ask("Mark this");
+  ws.message({
+    serverContent: { outputTranscription: { text: "I will check." } },
+  });
+  ws.message({ toolCall: { functionCalls: [call] } });
+  await flush();
+  ws.message({
+    serverContent: { interactionStatus: "IN_PROGRESS", turnComplete: true },
+  });
+  ws.message({
+    serverContent: { turnComplete: true, interactionStatus: "IDLE" },
+  });
+  assert.match(answers.at(-1), /confirm/i);
+  assert.equal(bot.turn, null);
+});
+
+test("only the approval clock runs while reviewing and the Live watchdog resumes after it", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const waiting = Promise.withResolvers();
+  const { bot, errors } = setup(t, "gemini", { act: () => waiting.promise });
+  await start(bot);
+  await bot.ask("Mark the box");
+  t.mock.timers.tick(15000);
+  const pending = bot.receive({ calls: [call] });
+  bot.reviewVisible(true);
+  t.mock.timers.tick(20000);
+  assert.deepEqual(errors, []);
+  bot.reviewVisible(false);
+  t.mock.timers.tick(29999);
+  assert.deepEqual(errors, []);
+  t.mock.timers.tick(1);
+  assert.match(errors[0], /timed out/);
+  waiting.resolve();
+  await pending;
+});
+test("a real interruption drops overlapping calls and late feedback", async (t) => {
+  const slow = Promise.withResolvers();
+  const { bot, errors, cancelled } = setup(t, "gemini", {
+    act: () => slow.promise,
+  });
+  const ws = await start(bot);
+  await bot.ask("Label the two buttons");
+  const pending = bot.receive({ calls: [call] });
+  await bot.receive({ calls: [{ ...call, id: "later" }] });
+  await bot.receive({ interrupted: true });
+  slow.resolve("late");
+  await pending;
+  assert.equal(cancelled(), 1);
+  assert(!ws.sent.some((s) => s.toolResponse));
+  assert.deepEqual(errors, []);
+});
+test("a tool that needs a fresh observation blocks sibling calls and keeps the spoken goal", async (t) => {
+  const { bot, actions, errors } = setup(t, "gemini", {
+    needsScreen: () => true,
+  });
+  const ws = await start(bot);
+  bot.audio(Buffer.alloc(640));
+  await flush();
+  for (const text of ["Mark it", " and check"])
+    ws.message({ serverContent: { inputTranscription: { text } } });
+  await bot.receive({ calls: [call, { ...call, id: "another" }] });
+  const results = ws.sent.at(-1).toolResponse.functionResponses;
+  assert.equal(actions.length, 1);
+  assert.equal(results.length, 2);
+  assert.equal(results.at(-1).response.task, "Mark it and check");
+  assert.match(results.at(-1).response.output, /Skipped/);
+  assert.equal(results.at(-1).scheduling, "WHEN_IDLE");
+  assert.deepEqual(errors, []);
+});

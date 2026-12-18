@@ -456,6 +456,7 @@ const guard = new Guard({
       anchor: bar,
       globalKeys: !driver.gnome,
       onVisible: (visible) => {
+        live?.reviewVisible?.(visible);
         ui("review", visible);
         visibility.review(visible);
       },
@@ -1108,7 +1109,7 @@ function listeningTip() {
     ? tr("OpenDive · Sharing screen and microphone")
     : tr("OpenDive · Listening");
 }
-function finish(message, replyProvider) {
+function finish(message, replyProvider, outcome) {
   const verified = !guard.resultPending;
   if (guard.awaitingScreen)
     message = tr(
@@ -1136,7 +1137,7 @@ function finish(message, replyProvider) {
     followUpTimer = setTimeout(clearFollowUp, 30000);
     followUpTimer.unref();
   }
-  endTask(verified ? "Finished" : "Check result");
+  endTask(verified ? outcome || "Finished" : "Check result");
   guard.reset(numbers.active);
   visibility?.restore();
   tray?.setToolTip(voice ? listeningTip() : "OpenDive");
@@ -1871,7 +1872,7 @@ function connect() {
     provider: mode,
     bound: !!bound,
     usage: (data) => journal.usage(data),
-    needsScreen: () => guard.awaitingScreen,
+    needsScreen: () => guard.resultPending,
     model: modelSettings(config, providerEnv)[mode],
     ...(mode === "custom" ? { baseUrl: config.customBaseUrl } : {}),
     speed: config.speed,
@@ -1948,8 +1949,8 @@ function connect() {
     },
     act: (steps, localOnly) =>
       act(steps, !!localOnly && !steps.some((s) => needsReview(s))),
-    done: (message, answer = false) =>
-      finish(message, answer ? mode : undefined),
+    done: (message, answer = false, outcome) =>
+      finish(message, answer ? mode : undefined, outcome),
     preview: () => visibility?.restore(),
     error: (message) => {
       stop(message);

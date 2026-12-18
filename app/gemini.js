@@ -326,8 +326,17 @@ class Gemini {
   typingPause(ms) {
     if (this.turn?.pending) this.turn.pacing += ms;
   }
+  // A review has its own bounded timeout. It must not also exhaust
+  // the provider watchdog while the user is deciding.
+  reviewVisible(visible) {
+    const turn = this.turn;
+    if (!turn?.pending || turn.controller.signal.aborted) return;
+    turn.reviewing = visible;
+    this.deadline(turn);
+  }
   deadline(turn) {
     clearTimeout(this.timer);
+    if (turn.reviewing) return;
     turn.pacing = 0;
     const expire = () => {
       if (this.turn !== turn) return;
@@ -350,6 +359,7 @@ class Gemini {
     if (this.turn !== turn) return;
     if (!this.screen.previous?.startsWith(jpeg))
       throw Error("Gemini Live needs a JPEG screen frame.");
+    turn.request = text;
     this.expect(turn, text);
     const hint = this.observe && (await this.observe(this.screen.previous));
     if (this.turn !== turn) return;
@@ -400,6 +410,24 @@ class Gemini {
     }
     if (e.cost != null) this.cost?.(e.cost);
     if (this.turn && e.usage) this.usage?.(e.usage);
+    // Google sends interrupted → turnComplete for the old generation. The
+    // next input transcript can already be in progress at that boundary.
+    if (this.direct && e.interrupted)
+      this.closingInterrupted = !(e.done || e.intermediate);
+    else if (this.closingInterrupted) {
+      if (e.calls?.length || e.delta || e.pcm?.length)
+        this.closingInterrupted = false;
+      else if (e.done || e.intermediate) {
+        this.closingInterrupted = false;
+        if (!e.transcript) return;
+        e = { ...e, done: false, intermediate: false };
+      }
+    }
+    if (e.cancelled && this.turn?.deferred) {
+      this.turn.deferred = this.turn.deferred.filter(
+        (c) => !e.cancelled.includes(c.id),
+      );
+    }
     if (e.started) this.speaking = true;
     if (
       e.started ||
@@ -423,8 +451,13 @@ class Gemini {
         : e.transcript;
       this.expect(turn, turn.heard);
       this.goalKnown?.(turn.heard);
+      if (!turn.rounds) this.deadline(turn);
     }
     if (e.pcm?.length && this.speaker) {
+      if (!turn.pending) {
+        turn.played = true;
+        if (turn.rounds) turn.followup = true;
+      }
       for (const chunk of e.pcm) this.speaker(chunk);
       this.deadline(turn);
     }
@@ -452,7 +485,16 @@ class Gemini {
       turn.controller.abort();
       this.turn = null;
       clearTimeout(this.timer);
-      this.done(turn.reply.trim() || "Done");
+      const answer = turn.reply.trim();
+      if (answer || turn.played) this.done(answer || "Voice reply");
+      else
+        this.done(
+          turn.rounds
+            ? "No final confirmation. Check the last action before continuing."
+            : "No answer received. No action was sent.",
+          false,
+          "Check result",
+        );
       this.renewIfIdle();
     }
   }
@@ -465,8 +507,32 @@ class Gemini {
   async execute(turn, calls) {
     if (calls.every((c) => this.seen.has(c.id))) return;
     const single = !!(turn.builtin || turn.target);
-    if (single && turn.pending) return;
-    if (turn.pending || turn.rounds + calls.length > 20)
+    // Do not queue actions planned against an obsolete frame. Acknowledge
+    // their IDs alongside the active tool's result and one fresh observation.
+    if (turn.pending) {
+      for (const { id, name } of calls) {
+        if (this.seen.has(id)) continue;
+        if (
+          typeof id !== "string" ||
+          !id ||
+          !native.supports(this.tools, name) ||
+          turn.rounds >= 20
+        )
+          throw Error("Invalid Gemini Live tool call.");
+        this.seen.add(id);
+        turn.rounds++;
+        (turn.deferred ??= []).push({
+          id,
+          name,
+          response: {
+            output:
+              "Not executed. A prior action was still running. Inspect the new screen and plan only the remaining work.",
+          },
+        });
+      }
+      return;
+    }
+    if (turn.rounds + calls.length > 20)
       throw Error("Paused. Ask to continue.");
     const ids = new Set();
     const batches = calls.map((c) => {
@@ -496,6 +562,8 @@ class Gemini {
       for (const id of ids) this.seen.add(id);
       const stop = !!turn.rejectedLocation;
       turn.rejectedLocation = true;
+      turn.reply = "";
+      turn.played = false;
       turn.rounds += calls.length;
       turn.toolTurn = this.direct;
       turn.followup = false;
@@ -519,6 +587,8 @@ class Gemini {
         clearTimeout(this.timer);
         this.done(
           "Couldn’t open that destination. Try the website’s homepage or the full app name.",
+          false,
+          "Stopped · Destination",
         );
         this.renewIfIdle();
       } else this.deadline(turn);
@@ -542,7 +612,12 @@ class Gemini {
     if (repeat && turn.skipped) {
       this.turn = null;
       clearTimeout(this.timer);
-      this.done("Paused a repeated action. Ask to continue.");
+      turn.controller.abort();
+      this.done(
+        "Paused a repeated action. Ask to continue.",
+        false,
+        "Check result",
+      );
       this.renewIfIdle();
       return;
     }
@@ -554,7 +629,7 @@ class Gemini {
     turn.rounds += calls.length;
     for (const id of ids) this.seen.add(id);
     const results = [];
-    let visited = false;
+    let needsObservation = false;
     try {
       // Live audio has no initial text turn. Keep the first lookup local.
       if (!turn.observed && this.observe) {
@@ -563,7 +638,7 @@ class Gemini {
         turn.observed = true;
       }
       for (const [i, steps] of batches.entries()) {
-        const skip = repeat || visited || (i > 0 && single);
+        const skip = repeat || needsObservation || (i > 0 && single);
         let input = steps;
         if (!skip && turn.target && turn.reading) {
           const point = await turn.reading;
@@ -573,22 +648,33 @@ class Gemini {
               { action: "label", text: turn.target, ...point },
             ]);
         }
-        const output = visited
-          ? "Skipped. Inspect the new page before continuing."
+        const output = needsObservation
+          ? "Skipped. Inspect the updated screen and plan the remaining steps."
           : skip
             ? "This action already ran. The duplicate was skipped. Stop and wait for a new request."
             : await this.act(input);
-        if (!skip && input.some((s) => s.action === "visit")) visited = true;
         if (this.turn !== turn) return;
+        // Separate tool calls in a single event were planned on one frame.
+        // Never let one spill into a new window or an unverified result.
+        if (
+          !skip &&
+          (input.some((s) => s.action === "visit") || this.needsScreen?.())
+        )
+          needsObservation = true;
         results.push({
           id: calls[i].id,
           name: calls[i].name,
           response: { output: output || "Executed" },
         });
       }
+      // Calls can still arrive during capture or accessibility reads.
+      const collectSkipped = () => {
+        if (turn.deferred) results.push(...turn.deferred);
+      };
       // The app already knows when an exact one-step request is complete.
       // Acknowledge it without asking the model to act or narrate again.
       if (single && !this.speaker && !this.needsScreen?.()) {
+        collectSkipped();
         for (const message of this.wire.results(results, null, true))
           this.send(message);
         this.turn = null;
@@ -603,7 +689,15 @@ class Gemini {
       if (this.turn !== turn) return;
       const hint = this.observe && (await this.observe(this.screen.previous));
       if (this.turn !== turn) return;
-      if (hint) results.at(-1).response.output += "\n" + hint;
+      collectSkipped();
+      turn.deferred = null;
+      const feedback = results.at(-1).response;
+      if (hint) feedback.output += "\n" + hint;
+      const goal = turn.request || turn.heard;
+      if (goal && goal.length <= 2048) feedback.task = goal;
+      // Narration produced before the result cannot confirm its outcome.
+      turn.reply = "";
+      turn.played = false;
       turn.pending = null;
       this.deadline(turn);
       for (const message of this.wire.results(results, data))
@@ -635,6 +729,7 @@ class Gemini {
   disconnect({ keepDeadline = false } = {}) {
     clearTimeout(this.timeout);
     if (!keepDeadline) clearTimeout(this.timer);
+    this.closingInterrupted = false;
     this.screen?.close();
     this.screen = null;
     this.ready = false;
