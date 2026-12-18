@@ -649,3 +649,21 @@ test("adaptive foreground activity grants a fresh observation only after quiet o
     /still in use/,
   );
 });
+
+test("adaptive mouse release waits through a drag and Stop interrupts the wait", async () => {
+  const { waitForMouseRelease } = require("../app/input-guard");
+  let polls = 0;
+  const ctrl = new AbortController();
+  await waitForMouseRelease(
+    { mouseDown: () => ++polls < 6 },
+    ctrl.signal,
+    async () => {},
+  );
+  assert.equal(polls, 6);
+  await assert.rejects(
+    waitForMouseRelease({ mouseDown: () => true }, ctrl.signal, async () =>
+      ctrl.abort(),
+    ),
+    { name: "AbortError" },
+  );
+});

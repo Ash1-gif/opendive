@@ -111,7 +111,8 @@ test("only a held Enter waits and takeover prevents dispatch", async (t) => {
   const driver = {
     active: () => active,
     enterHeld: () => held,
-    async waitForEnterRelease({ interrupted }) {
+    async waitForEnterRelease({ interrupted, deferMouse }) {
+      assert.equal(deferMouse, true);
       checks.push(interrupted());
       change();
       const paused = interrupted();
@@ -124,16 +125,17 @@ test("only a held Enter waits and takeover prevents dispatch", async (t) => {
   await command(null, "Describe the first picture");
   change = () => (x += 80);
   await command(null, "Describe the second picture");
-  assert.deepEqual(checks, [false, true, false, true]);
-  assert.deepEqual(attempts, []);
+  assert.deepEqual(checks, [false, true, false, false]);
+  assert.deepEqual(attempts, ["Describe the second picture"]);
 
   change = () => (held = false);
   await command(null, "Describe the third picture");
   // A button submit may have no foreground window as the bar blurs.
   active = null;
   await command(null, "Describe the fourth picture");
-  assert.deepEqual(checks, [false, true, false, true, false, false]);
+  assert.deepEqual(checks, [false, true, false, false, false, false]);
   assert.deepEqual(attempts, [
+    "Describe the second picture",
     "Describe the third picture",
     "Describe the fourth picture",
   ]);
@@ -255,11 +257,12 @@ test("Never ask executes inferred websites, launches and native calls without cr
     async ask() {}
   }
   const sent = [];
-  let active = 1;
+  let active = 1,
+    held = false;
   const command = loadCommand(
     t,
     Client,
-    { active: () => active, typing: () => false },
+    { active: () => active, typing: () => false, mouseDown: () => held },
     () => ({ x: 1, y: 2 }),
     (stub) => {
       stub("../app/input-guard", {
@@ -327,6 +330,7 @@ test("Never ask executes inferred websites, launches and native calls without cr
   }
   await model.observe("frame with foreground one");
   active = 2;
+  held = true;
   const read = {
     action: "cua",
     text: JSON.stringify({
@@ -343,4 +347,83 @@ test("Never ask executes inferred websites, launches and native calls without cr
     "get_window_state",
     "get_window_state",
   ]);
+});
+
+test("model ignores the Windows pointer as a target and yields a foreground call to a held button", async (t) => {
+  let model,
+    held = true,
+    samples = 0;
+  class Client {
+    constructor(_, cb) {
+      model = cb;
+      this.interrupt = cb.cancel;
+    }
+    async ask() {}
+  }
+  const driver = {
+    active: () => 1,
+    typing: () => false,
+    mouseDown: () => held,
+  };
+  const command = loadCommand(
+    t,
+    Client,
+    driver,
+    () => ({ x: ++samples, y: 40 }),
+    (stub) => {
+      const guards = require("../app/controls/guard");
+      stub("../app/controls/guard", {
+        ...guards,
+        Guard: class extends guards.Guard {
+          map() {
+            return Promise.resolve([]);
+          }
+        },
+      });
+      stub("../app/cua", {
+        Cua: class {
+          available = true;
+          close() {}
+          async connect() {
+            return new Map([["list_windows", {}]]);
+          }
+          async cursor() {}
+          async call(name, args) {
+            if (name === "get_screen_size") return { width: 1280, height: 800 };
+            assert.equal(name, "move_cursor");
+            assert.deepEqual(args, { scope: "window", x: 640, y: 400 });
+          }
+        },
+      });
+      const input = require("../app/input-guard");
+      stub("../app/input-guard", {
+        ...input,
+        pauseReason: (m, d) =>
+          input.pauseReason(m, d, { isFocused: () => false }),
+      });
+    },
+  );
+  await command(null, "Look up the control");
+  await model.observe("initial");
+  for (const step of [{ action: "click" }, { action: "scroll", dy: 500 }]) {
+    assert.match(await model.act([step]), /explicit x and y/);
+    await model.observe("updated");
+  }
+  const start = samples;
+  if (process.platform === "win32") {
+    assert.match(
+      await model.act([{ action: "move", x: 500, y: 500 }]),
+      /overlay moved/,
+    );
+    assert.equal(samples, start);
+  }
+  const inFlight = model.act([{ action: "click", x: 300, y: 200 }]);
+  await tick();
+  held = false;
+  assert.match(await inFlight, /Remaining input was skipped/);
+  assert.ok(samples > start);
+  assert.match(
+    await model.act([{ action: "click", x: 300, y: 200 }]),
+    /Inspect the next screen/,
+  );
 });
