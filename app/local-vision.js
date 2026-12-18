@@ -1,3 +1,4 @@
+const { unconfirmed } = require("./turn-result");
 const { conversation } = require("./conversation");
 const { LocalCommands, validate, modelSteps, tool } = require("./commands");
 const { pointTarget } = require("./controls/map");
@@ -313,12 +314,13 @@ class LocalVision {
     }
   }
   answer(text, answer) {
+    if (!answer.trim()) return unconfirmed(this, true);
     this.history = [
       ...this.history,
       { role: "user", content: text },
       { role: "assistant", content: answer },
     ].slice(-8);
-    this.done(answer || "Done", Boolean(answer));
+    this.done(answer, true);
   }
   interrupt() {
     this.round?.abort();

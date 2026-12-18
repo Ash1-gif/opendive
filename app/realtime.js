@@ -1,3 +1,4 @@
+const { unconfirmed, skipped } = require("./turn-result");
 const native = require("./driver-tools");
 const WebSocket = require("ws");
 const { tool } = require("./commands");
@@ -242,6 +243,7 @@ class Live {
     this.started = null;
     if (!this.rounds) this.seen = new Set();
     this.pending = true;
+    this.played = false;
     this.reply = "";
     this.send("response.create", {
       response: { metadata: { turn: String(g) } },
@@ -287,7 +289,7 @@ class Live {
     );
     this.refresh.unref?.();
   }
-  async perform(call, g) {
+  async perform(call, g, skip = false) {
     if (!native.supports(this.tools, call.name)) throw Error("Unknown tool");
     if (
       typeof call.call_id !== "string" ||
@@ -298,7 +300,7 @@ class Live {
     this.seen.add(call.call_id);
     const steps = toolSteps(call, this.tools);
     try {
-      const result = await this.act(steps);
+      const result = skip ? skipped : await this.act(steps);
       if (this.closed || g !== this.generation) return;
       this.send("conversation.item.create", {
         item: {
@@ -381,7 +383,16 @@ class Live {
           this.id = e.response.id;
         break;
       case "response.output_audio.delta":
-        if (this.pending && this.id === e.response_id) this.speaker?.(e.delta);
+        if (
+          this.pending &&
+          this.id &&
+          this.id === e.response_id &&
+          this.speaker &&
+          e.delta
+        ) {
+          this.played = true;
+          this.speaker(e.delta);
+        }
         break;
       case "response.output_audio_transcript.delta":
       case "response.output_text.delta":
@@ -457,17 +468,21 @@ class Live {
             )
             .filter((value) => typeof value === "string" && value.trim())
             .join("\n");
-          this.done(finalText || this.reply || "Done");
+          const answer = finalText.trim() || this.reply.trim();
+          if (answer || this.played) this.done(answer || "Voice reply");
+          else unconfirmed(this, this.rounds);
           return;
         }
         if (++this.rounds > 20)
           throw Error("Paused after 20 steps. Ask to continue.");
         this.executingTurn = g;
+        let skip = false;
         for (const call of calls) {
           if (call.call_id === this.started?.id && this.started)
             await this.started.work;
-          else await this.perform(call, g);
+          else await this.perform(call, g, skip);
           if (this.closed || g !== this.generation) return;
+          skip ||= !!this.needsScreen?.();
         }
         await this.respond(g);
       }

@@ -1925,7 +1925,13 @@ function connect() {
             interruption.record
           : "";
       if (share) interruption = null;
-      return [hint, recent, workspace.nextStep(journal.active?.steps)]
+      const steps = journal.active?.steps;
+      // Gemini Live already includes the current request in the tool result.
+      const current =
+        steps?.length &&
+        !liveModels[mode] &&
+        require("./turn-result").reminder(goal);
+      return [hint, recent, workspace.nextStep(steps), current]
         .filter(Boolean)
         .join("\n");
     },

@@ -48,6 +48,12 @@ OpenDive manages voice, providers, screen sharing, recording, window focus check
 
 See the [command dispatcher](../app/main.js), [Cua action mapping](../app/cua-actions.js) and [driver connection](../app/cua.js).
 
+## How does OpenDive keep track of unfinished work?
+
+After an action, OpenDive returns the result and an updated view to the model. When the current request is available as text and fits in 2,048 characters, OpenDive can include it again with this feedback. This reminder belongs to the current request. It does not grant approval or restart a stopped task.
+
+If two tool requests overlap, OpenDive can tell the model which call it skipped and ask it to work from a new observation. Predictable steps in one validated batch can still run together. An empty model reply after an action leaves the result unconfirmed. Check **Settings → Preferences → Session activity** and the destination app before asking again. MiniCPM Live is read-only.
+
 ## What happens when a click changes windows?
 
 On Windows, OpenDive can use a [Cua element token](https://cua.ai/docs/cua-driver/reference/mcp-tools/click-and-type) for a single click at the center of an identified button. A local Cua window snapshot must match the reviewed process, window, role, name and physical bounds. The element must support invocation. The driver receives its token and tree revision with background delivery. OpenDive rechecks the approved target before dispatch.

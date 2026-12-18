@@ -1,3 +1,4 @@
+const { unconfirmed, skipped } = require("./turn-result");
 const native = require("./driver-tools");
 const WebSocket = require("ws");
 const { isDeepStrictEqual } = require("node:util");
@@ -487,14 +488,7 @@ class Gemini {
       clearTimeout(this.timer);
       const answer = turn.reply.trim();
       if (answer || turn.played) this.done(answer || "Voice reply");
-      else
-        this.done(
-          turn.rounds
-            ? "No final confirmation. Check the last action before continuing."
-            : "No answer received. No action was sent.",
-          false,
-          "Check result",
-        );
+      else unconfirmed(this, turn.rounds);
       this.renewIfIdle();
     }
   }
@@ -525,8 +519,7 @@ class Gemini {
           id,
           name,
           response: {
-            output:
-              "Not executed. A prior action was still running. Inspect the new screen and plan only the remaining work.",
+            output: skipped,
           },
         });
       }

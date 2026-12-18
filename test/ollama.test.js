@@ -64,14 +64,16 @@ test("local vision rejects a blank answer when no steps ran", async () => {
     }
   }
 });
-test("local vision can finish without text after running steps", async () => {
+test("local vision marks missing confirmation after running steps", async () => {
   const steps = [{ action: "scroll", dy: 200 }];
   const { client, events } = setup([
     { answer: "", steps },
     { answer: "", steps: [] },
   ]);
   await client.ask("Scroll down");
-  assert.deepEqual(events, [steps, "Done"]);
+  assert.deepEqual(events[0], steps);
+  assert.match(events[1], /No final confirmation/);
+  assert.deepEqual(client.history, []);
 });
 test("local vision sends only the latest frame and validates action feedback", async () => {
   const steps = [{ action: "scroll", dy: 300 }];

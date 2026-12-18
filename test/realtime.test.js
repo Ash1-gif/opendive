@@ -505,3 +505,30 @@ test("identical images are reused only within the same Realtime turn", async () 
   assert.match(payloads[1].text, /unchanged/);
   client.close();
 });
+
+test("Realtime skips sibling inputs when the target needs a fresh image and flags empty follow-up", async () => {
+  const { client, ws, acted, done } = setup({ needsScreen: () => true });
+  ws.open();
+  await client.ask("Review the screen");
+  const output = ["first", "second"].map((call_id) => ({
+    type: "function_call",
+    name: "desktop",
+    call_id,
+    arguments: JSON.stringify({ steps: [{ action: "click", x: 500, y: 500 }] }),
+  }));
+  const finish = (output) =>
+    client.receive({
+      type: "response.done",
+      response: { metadata: { turn: "1" }, status: "completed", output },
+    });
+  await finish(output);
+  assert.equal(acted.length, 1);
+  const results = ws.sent.filter(
+    (m) => m.item?.type === "function_call_output",
+  );
+  assert.equal(results.length, 2);
+  assert.match(results[1].item.output, /Not executed/);
+  await finish([]);
+  assert.match(done.at(-1), /No final confirmation/);
+  client.close();
+});
