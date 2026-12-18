@@ -51,6 +51,8 @@ function renderActivity({ simulation, entries }) {
     const stats = [task.provider, time];
     if (task.elapsed != null)
       stats.push((task.elapsed / 1000).toFixed(1) + " s");
+    if (task.firstDispatch != null)
+      stats.push("First dispatch " + task.firstDispatch + " ms");
     if (task.tokens != null)
       stats.push(task.tokens.toLocaleString() + " tokens");
     if (task.usd != null) stats.push("$" + task.usd.toFixed(6));
@@ -69,7 +71,18 @@ function renderActivity({ simulation, entries }) {
           " s · " +
           step.action.replaceAll("_", " ") +
           " · " +
-          step.state,
+          step.state +
+          (step.sequence
+            ? " · " +
+              (step.sequence.sent ?? "?") +
+              "/" +
+              step.sequence.total +
+              " sent"
+            : "") +
+          (step.duration != null ? " · " + step.duration + " ms" : "") +
+          (step.checkMs != null
+            ? " (incl. " + step.checkMs + " ms preparation and approval)"
+            : ""),
       );
     }
     if (!task.steps.length) line(row, "p", "No desktop input.");

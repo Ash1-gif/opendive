@@ -234,7 +234,11 @@ class Subscription {
     this.tier = model.tiers.find((t) => t.id === this.speed)?.id;
     if (this.tier) this.speech.pauseBlocks = 13;
     this.selected?.(model.id);
-    this.tools = (await this.nativeCatalog) || [tool];
+    // Dynamic tools are fixed at thread creation.
+    this.tools = (await (this.nativeCatalog?.ready ?? this.nativeCatalog)) || [
+      tool,
+    ];
+    if (this.closed) return;
     const { thread } = await this.server.request("thread/start", {
       model: model.id,
       modelProvider: "openai",

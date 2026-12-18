@@ -105,6 +105,7 @@ class Guard {
     // A numbered selection spans two commands and needs the original AX references.
     if (!keepAccess) this.access.close();
     this.observation = this.retry = this.cached = this.attempt = null;
+    this.confirmedChange = false;
     this.unverified = false;
     this.unverifiedClick = false;
     this.observedFocus = this.focusClick = null;
@@ -560,7 +561,8 @@ class Guard {
       last = now;
     }
   }
-  async after(step, more, fresh = false) {
+  async after(step, more, fresh = false, target) {
+    this.confirmedChange = false;
     if (!mutates(step)) return "";
     const { signal, observation } = this;
     if (!observation) return "";
@@ -578,9 +580,33 @@ class Guard {
     const unchanged = (frame) =>
       frame === observation.frame ||
       (local && this.patchMatches(observation.frame, frame, step));
-    let frame = await next();
-    let same = unchanged(frame);
-    if (same) {
+    // A blink or animation must not turn a failed toggle into success.
+    // Read the same window and control locally, alongside the post-click frame.
+    const control = target?.control;
+    const binary =
+      step.action === "click" && typeof control?.selected === "boolean";
+    // Never cache this frame across a potentially slow accessibility query.
+    const [image, state] = await Promise.all([
+      next(),
+      binary ? this.access.run("snapshot") : null,
+    ]);
+    signal.throwIfAborted();
+    let frame = image;
+    const match =
+      binary && state?.window === target.window
+        ? state.controls?.find(
+            (c) =>
+              c.id === control.id &&
+              c.role === control.role &&
+              c.name === control.name,
+          )
+        : null;
+    const confirmed =
+      binary &&
+      typeof match?.selected === "boolean" &&
+      match.selected !== control.selected;
+    let same = binary ? !confirmed : unchanged(frame);
+    if (same && !binary) {
       await this.delay(120);
       frame = await next();
       same = unchanged(frame);
@@ -589,10 +615,21 @@ class Guard {
     this.unverifiedClick = same && local && step.action.includes("click");
     this.retry = this.unverified ? this.attempt : null;
     this.focusClick = null;
-    this.cached = { frame, at: performance.now(), focus: this.active() };
+    this.cached = binary
+      ? null
+      : { frame, at: performance.now(), focus: this.active() };
     // Another complete call can arrive in this same model response.
     // Keep its baseline, but never reuse the previous control identities.
     this.observation = { frame, map: null };
+    this.confirmedChange = confirmed;
+    if (confirmed)
+      return (
+        "Accessibility confirmed the same control is now " +
+        (match.selected ? "selected or on." : "unselected or off.") +
+        " Check the rest of the goal."
+      );
+    if (binary)
+      return "Click sent. The control state change could not be confirmed. Inspect the new screen. Do not retry the click.";
     return this.unverified
       ? (this.unverifiedClick ? uncertainClick : uncertain) +
           (more ? " Remaining actions were skipped." : "")

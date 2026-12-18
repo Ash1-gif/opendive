@@ -1,5 +1,16 @@
 # How fast is OpenDive?
 
+## OpenDive 1.5.0 recovery timing
+
+A Windows x64 check compared the time spent in `waitForIdle` after a pre-dispatch target change. The same Node 22.16.0 process ran seven trials per version with a fixed pointer, constant foreground ID and real timers. No action was sent.
+
+| Version | Median | All seven samples in ms, sorted |
+| --- | ---: | --- |
+| 1.4.1 | 809 ms | 794, 807, 808, 809, 809, 813, 832 |
+| 1.5.0 | 140 ms | 139, 139, 140, 140, 141, 141, 141 |
+
+This measures only the delay before OpenDive can inspect the desktop again. A new observation, model response, review and delivery take additional time. If the pointer or foreground changes during sampling, OpenDive still waits for six stable samples at 125 ms intervals. See the [recovery tests](../test/tasks.test.js).
+
 ## OpenDive 1.3.0 measurements
 
 These small Windows x64 samples separate model response time, screen observation and input delivery. They do not measure an entire voice session or compare OpenDive with Skydive.
@@ -113,6 +124,12 @@ Press **Stop** in the bar or tray to end sharing. [Read the privacy notes](../SE
 OpenDive keeps the bar in memory and runs exact commands locally. For typed ChatGPT requests, it starts preparing Codex while you type. After a typed request, the model connection can stay open for 90 seconds.
 
 OpenAI Realtime sends 20 ms chunks of microphone audio and uploads a screenshot when speech starts. OpenDive checks for changes locally during speech and can send an updated view at the pause. Once a complete action request passes validation, OpenDive can run it while the rest of the response is still arriving. A model can request up to eight actions in a batch before it sees the next screenshot.
+
+## Testing a provider against a changing screen
+
+Run `npm run driver` and `npm run test:agent -- chatgpt` or `npm run test:agent -- gemini` with the appropriate sign-in or API key. An optional second argument selects a model. Each run uses a live provider and can consume credits. The test supplies two fixture images and intercepts all proposed actions. It checks for exactly one red label and a response recognizing the blue image after the action. It counts observation waits separately. It never uses the real desktop, microphone or input injection.
+
+The reported times include connection setup. They measure a synthetic typed turn. Compare repeated runs of the same scenario and model. The regular CI jobs exercise provider protocols offline, including cancellation, and use isolated native tests for desktop input.
 
 ## Run it yourself
 

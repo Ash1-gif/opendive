@@ -83,7 +83,7 @@ In **Settings → Connection**, start with the suggested models. **All compatibl
 
 ## What's new in 1.3
 
-Ask for a task in one window and review the proposed steps together. Supported models can use [native Cua sequences](docs/cua-driver.md#native-sequences), check results, and inspect what ran if a check fails. For routine prompts, you can optionally answer by voice with local Whisper. [Review settings and limits](SECURITY.md) · [Measured timings](docs/latency.md)
+Ask for a task in one window and review the proposed steps together. Supported models can use [native Cua sequences](docs/cua-driver.md#native-sequences), check results, and inspect what ran if a check fails. For routine prompts, you can optionally answer by voice with local Whisper. [Review settings and limits](SECURITY.md) · [Measured timings](docs/latency.md) · [Test a model on a changing screen](docs/latency.md#testing-a-provider-against-a-changing-screen)
 
 ## Local commands
 

@@ -56,6 +56,8 @@ async function test() {
     "type_text",
     "get_screen_size",
     "get_window_state",
+    "run_steps",
+    "verify_state",
     "scroll",
     "move_cursor",
     "set_agent_cursor_theme",

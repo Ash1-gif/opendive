@@ -916,3 +916,35 @@ test("consequential mode retains review for risky, unnamed and numbered controls
     assert.equal(guard.asks(click, { number: 1 }, null), true);
   }
 });
+
+test("accessibility beats unrelated animation and unchanged frames only for the same control", async () => {
+  for (const role of ["tab", "checkbox", "switch", "radio"]) {
+    const initial = { ...button, role, selected: false };
+    for (const [result, confirm] of [
+      [view({ ...initial, selected: true }), true],
+      [view(initial), false],
+      [view({ ...initial, id: "replacement", selected: true }), false],
+      [{ ...view({ ...initial, selected: true }), window: "other" }, false],
+      [null, false],
+    ]) {
+      let state = view(initial);
+      const { guard } = setup({
+        screen: [confirm ? "before" : "unrelated-animation"],
+        snapshot: () => state,
+      });
+      await guard.observe("before");
+      const proposal = await guard.before(click, noop, {
+        checkAtDispatch: true,
+      });
+      state = result;
+      const feedback = await guard.after(click, true, true, proposal.target);
+      assert.equal(guard.resultPending, !confirm);
+      assert.equal(guard.confirmedChange, confirm);
+      assert.doesNotMatch(feedback, /Search|private-window|local-only-id/);
+      assert.match(
+        feedback,
+        confirm ? /Accessibility confirmed/ : /Do not retry/,
+      );
+    }
+  }
+});

@@ -65,6 +65,7 @@ class Live {
     Object.assign(this, callbacks);
     this.generation = 0;
     this.queue = [];
+    this.configuring = !!this.nativeCatalog;
     const model =
       this.model || process.env.OPENDIVE_MODEL || "gpt-realtime-2.1";
     this.ws = new Socket(
@@ -78,6 +79,7 @@ class Live {
     this.ws.on("open", async () => {
       if (this.nativeCatalog) this.tools = await this.nativeCatalog;
       if (this.closed) return;
+      this.configuring = false;
       this.send("session.update", {
         session: {
           type: "realtime",
@@ -109,6 +111,16 @@ class Live {
             },
           },
         },
+      });
+      this.nativeCatalog?.ready?.then((tools) => {
+        if (
+          this.closed ||
+          this.tools === tools ||
+          tools.length <= this.tools.length
+        )
+          return;
+        this.tools = tools;
+        this.send("session.update", { session: { type: "realtime", tools } });
       });
       for (const { json } of this.queue) this.ws.send(json);
       this.queue = [];
@@ -156,7 +168,7 @@ class Live {
   send(type, data = {}) {
     if (this.closed) return;
     const json = JSON.stringify({ type, ...data });
-    if (this.ws.readyState === 1) this.ws.send(json);
+    if (!this.configuring && this.ws.readyState === 1) this.ws.send(json);
     else if (this.queue.length < 500) this.queue.push({ type, json });
     else this.fail("Connection timed out.");
   }
@@ -181,7 +193,8 @@ class Live {
     this.executingTurn = undefined;
     this.stopPreview();
     if (this.pending) {
-      if (this.ws.readyState === 1) this.send("response.cancel");
+      if (!this.configuring && this.ws.readyState === 1)
+        this.send("response.cancel");
       else {
         // The server hasn't seen this turn. Drop it before the socket opens
         // while keeping the continuous microphone stream in order.

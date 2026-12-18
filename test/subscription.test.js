@@ -570,3 +570,25 @@ test("a local pause cancels a ChatGPT tool without closing the subscription", as
   assert.deepEqual(events, ["frame", "frame"]);
   bot.close();
 });
+
+test("ChatGPT waits for discovery before freezing tools in a thread", async () => {
+  const gate = Promise.withResolvers();
+  const { bot } = client(Mock, {
+    nativeCatalog: Object.assign(Promise.resolve([]), { ready: gate.promise }),
+  });
+  await tick();
+  assert(!bot.server.messages.some((m) => m.method === "thread/start"));
+  gate.resolve(
+    require("../app/driver-tools").definitions(
+      new Map([["list_windows", { inputSchema: { properties: {} } }]]),
+    ),
+  );
+  await bot.ready;
+  assert.deepEqual(
+    bot.server.messages
+      .find((m) => m.method === "thread/start")
+      .p.dynamicTools.map((t) => t.name),
+    ["desktop", "list_windows"],
+  );
+  bot.close();
+});

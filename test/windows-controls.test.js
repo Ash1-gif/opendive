@@ -233,3 +233,12 @@ test("A cancellation after matching but before exit suppresses the result", asyn
   assert.equal(await result, false);
   assert.equal(child.lines.length, 1);
 });
+
+test("a changed UIA toggle state invalidates its old approval", async () => {
+  const child = bridge();
+  const checkbox = { ...control, role: "checkbox", selected: false };
+  const result = child.adapter.matches({ window, control: checkbox });
+  child.send({ window, controls: [{ ...checkbox, selected: true }] });
+  child.close();
+  assert.equal(await result, false);
+});
