@@ -1228,7 +1228,7 @@ function arm() {
         bar,
         true,
       );
-      if (reason === focusBusy && bar.isFocused() && !reviewing()) return;
+      if (reason === focusBusy && goal && bar.isFocused() && !reviewing()) return;
       if (adaptive && reason) {
         // Keep the turn, but retire this observation before the next input.
         userActive = true;
@@ -2376,7 +2376,7 @@ ipcMain.handle("voice", async (_, automatic = false) => {
   }
   if (requested !== epoch) return;
   try {
-    if (!targetWindow) await release(true, false);
+    if (!targetWindow) await release(true);
   } catch (e) {
     if (requested !== epoch) return;
     if (process.platform !== "win32") throw e;
