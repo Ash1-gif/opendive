@@ -1558,3 +1558,35 @@ test("invalid model shortcuts return feedback before any input and the same turn
   assert.deepEqual(actions, [[{ action: "press", text: "ctrl+shift+enter" }]]);
   assert.deepEqual(errors, []);
 });
+
+test("an unsent action can be planned again after handoff but sent input remains protected", async (t) => {
+  let calls = 0;
+  const { bot, errors } = setup(t, "gemini", {
+    act: async () => {
+      if (++calls === 1) {
+        bot.discardUnsentPlan();
+        return "No input sent. Inspect the new screen.";
+      }
+      return "Done";
+    },
+  });
+  const ws = await start(bot);
+  await bot.ask("Show the next paragraph");
+  for (const id of ["a", "b", "c"]) {
+    ws.message({
+      toolCall: {
+        functionCalls: [
+          {
+            id,
+            name: "desktop",
+            args: { steps: [{ action: "scroll", dy: 600 }] },
+          },
+        ],
+      },
+    });
+    await flush();
+    ws.message({ serverContent: { turnComplete: true } });
+  }
+  assert.deepEqual(errors, []);
+  assert.equal(calls, 2);
+});

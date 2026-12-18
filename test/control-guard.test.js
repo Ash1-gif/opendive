@@ -1088,7 +1088,10 @@ test("a model wait hands off to a fresh screen before any queued input", async (
 test("Never ask discards changed targets for observation without renewing a dialog", async () => {
   const { guideFor } = require("../app/cua-actions");
   assert.match(guideFor("never"), /prefer standard desktop steps/);
-  assert.match(guideFor("all"), /Prefer one run_steps/);
+  assert.match(
+    guideFor("all"),
+    /Prefer standard desktop steps in the visible foreground/,
+  );
   const keyboard = { id: "local", x: 120, y: 80, width: 480, height: 40 };
   for (const step of [
     { ...click, x: 510 },
@@ -1152,4 +1155,26 @@ test("explicit Never ask applies to native actions, workflows and ordinary input
     await legacy.approve({ step: { action: "cua" }, signal: legacy.signal }),
     false,
   );
+});
+
+test("adaptive screen capture discards both unstable windows and waits before reading again", async () => {
+  const { guard } = setup();
+  let focus = 1,
+    waits = 0;
+  guard.active = () => focus;
+  assert.equal(
+    await guard.capture(
+      async () => {
+        const value = focus;
+        if (focus < 3) focus++;
+        return "frame" + value;
+      },
+      async (signal) => {
+        assert.equal(signal, guard.signal);
+        waits++;
+      },
+    ),
+    "frame3",
+  );
+  assert.equal(waits, 1);
 });

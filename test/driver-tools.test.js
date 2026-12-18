@@ -95,48 +95,57 @@ test("Stop during approval prevents native dispatch", async () => {
   );
 });
 test("a failed postcondition preserves the MCP report and never replays input", async () => {
-  for (const failed of [false, true]) {
-    const driver = Object.create(Cua.prototype);
-    driver.tools = tools;
-    driver.connect = async () => tools;
-    let reviews = 0,
-      calls = 0,
-      ok;
-    driver.client = {
-      callTool: async ({ name, arguments: args }) => {
-        assert.equal(name, "run_steps");
-        assert.equal(args.delivery_mode, "background");
-        assert.equal(args.observe.include_screenshot, false);
-        assert.equal(args.steps.length, 2);
-        calls++;
-        return {
-          isError: failed,
-          structuredContent: {
-            executed: failed ? 1 : 2,
-            failed_step: failed ? 0 : null,
-            steps: [{ phase: "expect" }],
-            observation: { tree: "A".repeat(14000) },
-          },
-        };
-      },
-    };
-    const output = await modelTool(
-      driver,
-      request(valid),
-      new AbortController().signal,
-      async (text) => {
-        assert.match(text, /Continue/);
-        reviews++;
-      },
-      (value) => (ok = value),
-    );
-    assert.equal(ok, !failed);
-    assert.equal(reviews, 1);
-    assert.equal(calls, 1);
-    assert.equal(output.includes("Never replay"), failed);
-    assert.match(output, /"phase":"expect"/);
-    assert(output.length < 12200);
-  }
+  for (const foreground of [true, false])
+    for (const failed of [false, true]) {
+      const driver = Object.create(Cua.prototype);
+      const schema = structuredClone(tools);
+      schema.get("run_steps").inputSchema.properties.delivery_mode = {
+        enum: ["foreground", "background"],
+      };
+      driver.tools = schema;
+      driver.connect = async () => schema;
+      let reviews = 0,
+        calls = 0,
+        ok;
+      driver.client = {
+        callTool: async ({ name, arguments: args }) => {
+          assert.equal(name, "run_steps");
+          assert.equal(
+            args.delivery_mode,
+            foreground ? "foreground" : "background",
+          );
+          assert.equal(args.observe.include_screenshot, false);
+          assert.equal(args.steps.length, 2);
+          calls++;
+          return {
+            isError: failed,
+            structuredContent: {
+              executed: failed ? 1 : 2,
+              failed_step: failed ? 0 : null,
+              steps: [{ phase: "expect" }],
+              observation: { tree: "A".repeat(14000) },
+            },
+          };
+        },
+      };
+      const output = await modelTool(
+        driver,
+        request(valid),
+        new AbortController().signal,
+        async (text) => {
+          assert.match(text, /Continue/);
+          reviews++;
+        },
+        (value) => (ok = value),
+        foreground,
+      );
+      assert.equal(ok, !failed);
+      assert.equal(reviews, 1);
+      assert.equal(calls, 1);
+      assert.equal(output.includes("Never replay"), failed);
+      assert.match(output, /"phase":"expect"/);
+      assert(output.length < 12200);
+    }
 });
 
 test("window-local Cua sequences cannot receive normalized desktop points", async () => {

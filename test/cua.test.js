@@ -369,6 +369,7 @@ test("Cua binds a verified center button to a local window snapshot and never fa
   const bounds = { width: 1000, height: 800 };
   for (const scenario of [
     "exact",
+    "foreground",
     "unavailable",
     "stale",
     "moved",
@@ -418,6 +419,7 @@ test("Cua binds a verified center button to a local window snapshot and never fa
           if (scenario === "cancel") throw Error("cancelled");
         },
         item,
+        scenario === "foreground",
       );
     if (["stale", "disabled", "cancel", "unavailable"].includes(scenario))
       await assert.rejects(run(), /changed|cancelled|background_unavailable/);
@@ -428,11 +430,11 @@ test("Cua binds a verified center button to a local window snapshot and never fa
       continue;
     }
     assert.equal(clicks.length, 1);
-    if (["exact", "unavailable"].includes(scenario))
+    if (["exact", "foreground", "unavailable"].includes(scenario))
       assert.deepEqual(clicks[0][1], {
         element_token: button.element_token,
         ui_tree_revision: 777,
-        delivery_mode: "background",
+        delivery_mode: scenario === "foreground" ? "foreground" : "background",
       });
     else assert.equal(clicks[0][1].scope, "desktop");
   }

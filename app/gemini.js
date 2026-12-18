@@ -348,6 +348,11 @@ class Gemini {
   }
   // A review has its own bounded timeout. It must not also exhaust
   // the provider watchdog while the user is deciding.
+  discardUnsentPlan() {
+    if (!this.turn?.pending) return;
+    this.turn.previous = undefined;
+    this.turn.skipped = false;
+  }
   reviewVisible(visible) {
     const turn = this.turn;
     if (!turn?.pending || turn.controller.signal.aborted) return;

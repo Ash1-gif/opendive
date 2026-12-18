@@ -180,9 +180,9 @@ class Guard {
   }
   // Capture and accessibility belong to one observation. Begin both before
   // waiting on either, and discard a read spanning a window transition.
-  async capture(read) {
+  async capture(read, onTransition) {
     const { signal } = this;
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; ; attempt++) {
       signal.throwIfAborted();
       const current = { focus: this.active() };
       this.preparing = current;
@@ -194,7 +194,10 @@ class Guard {
       if (this.preparing !== current) return "";
       if (current.focus && current.focus !== this.active()) {
         this.preparing = null;
-        if (attempt) throw Error("Paused · Focus changed.");
+        if (attempt) {
+          if (!onTransition) throw Error("Paused · Focus changed.");
+          await onTransition(signal);
+        }
         continue;
       }
       current.frame = frame;

@@ -348,7 +348,7 @@ class Cua {
         await this.request("set_agent_cursor_motion", {
           session: label,
           style: "signature_arc",
-          idle_hide_ms: 1700,
+          idle_hide_ms: 4000,
           timing: "fixed",
           glide_duration_ms: slow ? 540 : 180,
           effects: { ripple: "on", glow: "on" },
