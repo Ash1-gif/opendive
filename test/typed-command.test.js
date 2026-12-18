@@ -190,3 +190,57 @@ test("the command handler skips a duplicate website and blocks queued input unti
   assert.doesNotMatch(next, /example\.org/);
   assert.deepEqual(opened, ["https://example.org/", "https://example.com/"]);
 });
+
+test("window changes during a model wait invalidate queued actions until a fresh screen", async (t) => {
+  let model,
+    focus = 1;
+  class Client {
+    constructor(_, callbacks) {
+      model = callbacks;
+      this.interrupt = callbacks.cancel;
+    }
+    async ask() {}
+  }
+  const opened = [];
+  const command = loadCommand(
+    t,
+    Client,
+    { active: () => focus, typing: () => false },
+    () => ({ x: 1, y: 2 }),
+    (stub) => {
+      stub("../app/input-guard", {
+        ...require("../app/input-guard"),
+        pauseReason: () => null,
+      });
+      const guards = require("../app/controls/guard");
+      stub("../app/controls/guard", {
+        ...guards,
+        Guard: class extends guards.Guard {
+          map() {
+            return Promise.resolve([]);
+          }
+          async settle() {
+            focus = 2;
+          }
+        },
+      });
+      stub("../app/websites", {
+        ...require("../app/websites"),
+        openWebsite: async (_, url) => opened.push(url),
+      });
+    },
+  );
+  await command(null, "Look up something on the web");
+  model.goalKnown("visit https://example.org/");
+  await model.observe("initial");
+  const visit = { action: "visit", text: "https://example.org/" };
+  assert.match(
+    await model.act([{ action: "wait" }, visit]),
+    /changed while waiting/,
+  );
+  assert.match(await model.act([visit]), /Inspect the next screen/);
+  assert.deepEqual(opened, []);
+  await model.observe("fresh");
+  await model.act([visit]);
+  assert.equal(opened.length, 1);
+});
