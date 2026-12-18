@@ -128,6 +128,19 @@ test("Windows waits for the approval keys to lift before allowing input", async 
   assert.equal(released.elapsed(), 0);
 });
 
+test("Windows resumes after a slow release without losing takeover checks", async () => {
+  const chord = [13, 16, 17, 0xa0, 0xa3];
+  const held = Array(100).fill(chord);
+  const keys = approvalKeys([...held, [17, 0xa3], []]);
+  await keys.run();
+  assert.equal(keys.elapsed(), 1212);
+  await assert.rejects(approvalKeys([...held, [65]]).run(), /Keyboard input/);
+  await assert.rejects(approvalKeys(held, { stopAt: 75 }).run(), {
+    name: "AbortError",
+  });
+  await enterKeys([...Array(80).fill([13]), []]).run();
+});
+
 test("Windows rejects other input, a fresh modifier or re-pressed Enter during approval", async () => {
   for (const key of [1, 2, 4, 5, 6, 13, 18, 27, 65, 0xa1, 0xa3]) {
     const keys = approvalKeys([[13, 16, 17], [16, 17], [16, 17, key], []]);
@@ -143,7 +156,7 @@ test("Windows rejects other input, a fresh modifier or re-pressed Enter during a
 test("Windows fails closed on a stuck approval shortcut or Stop", async () => {
   const stuck = approvalKeys([[13, 16, 17]]);
   await assert.rejects(stuck.run(), /Release the shortcut/);
-  assert.equal(stuck.elapsed(), 600);
+  assert.equal(stuck.elapsed(), 3000);
   const stopped = approvalKeys([[13], []], { stopAt: 1 });
   await assert.rejects(stopped.run(), { name: "AbortError" });
 });
@@ -171,7 +184,7 @@ test("Windows pauses typed commands on another key, focus change, pointer input,
   await assert.rejects(stopped.run(), { name: "AbortError" });
   const stuck = enterKeys([[13]]);
   await assert.rejects(stuck.run(), /Release the shortcut/);
-  assert.equal(stuck.elapsed(), 600);
+  assert.equal(stuck.elapsed(), 3000);
 });
 
 test("pointer modes have bounded defaults even with malformed preferences", () => {

@@ -34,7 +34,7 @@ if (waylandOnly && !wayland) {
 const fs = require("node:fs");
 const path = require("node:path");
 const { Cua } = require("./cua");
-const { nativeStep, launch, modelTool, guide } = require("./cua-actions");
+const { nativeStep, launch, modelTool, guideFor } = require("./cua-actions");
 const { setTimeout: delay } = require("node:timers/promises");
 const {
   languageCatalog,
@@ -1703,7 +1703,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
       : await guard.before(s, checkFocus, {
           requireReview:
             !!resolveStep ||
-            recovery.attempts > 0 ||
+            (recovery.attempts > 0 && config.reviewMode !== "never") ||
             journal.active?.provider === "mcp",
           checkAtDispatch: true,
         });
@@ -1910,7 +1910,7 @@ function connect() {
           }
         : undefined,
     preferences: [
-      bound ? workspace.instructions(bound) : guide,
+      bound ? workspace.instructions(bound) : guideFor(config.reviewMode),
       languageInstructions(config.language),
       config.preferences,
       config.memories?.[mode] &&
