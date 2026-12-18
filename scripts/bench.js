@@ -57,12 +57,23 @@ async function run(win, t, provider, model, key) {
   const elapsed = () => Math.round(performance.now() - started);
   const chosen = () => web.executeJavaScript("window.chosen");
   const frame = async () => {
-    await wait(55);
-    if (closed) throw Error("ended");
-    const img = await web.capturePage(undefined, { stayHidden: true });
-    if (img.isEmpty()) throw Error("No fixture");
-    frames++;
-    return "data:image/jpeg;base64," + img.toJPEG(88).toString("base64");
+    // A cold Windows runner may not have a compositor surface yet.
+    // Retry only this read, never the action that preceded it.
+    for (let attempt = 0; attempt < 12; attempt++) {
+      await wait(attempt ? 100 : 55);
+      if (closed) throw Error("ended");
+      let img;
+      try {
+        img = await web.capturePage(undefined, { stayHidden: true });
+      } catch (error) {
+        if (error.message !== "UnknownVizError" || attempt === 11) throw error;
+        continue;
+      }
+      if (img.isEmpty()) continue;
+      frames++;
+      return "data:image/jpeg;base64," + img.toJPEG(88).toString("base64");
+    }
+    throw Error("No fixture");
   };
   const act = async (steps) => {
     validate(steps);
