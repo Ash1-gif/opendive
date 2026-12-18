@@ -1,0 +1,10 @@
+{
+  "version": "0.76.8",
+  "hashes": {
+    "darwin-universal": "d93e221ab2cf32507ba7cb1a737625b3e01f6b313fb86d26b79ac488aa82e3dc",
+    "linux-arm64": "042da46a40802d5f17a187aa27a15bd216735c9e3407505e73023b866ea8e155",
+    "linux-x86_64": "1a6a4537b3eb3c883d1a81820c89818452a1072c2efd04599aaf03cfc331c9be",
+    "windows-arm64": "6038ce38c1e557755c06e44df15f42c7c7d632df2600b497167324b82a088fa4",
+    "windows-x86_64": "bf5a4be439cca1e6c62cfe6d72dda5a37c7c4d5fed16216f1b92bcb0cf130a3b"
+  }
+}

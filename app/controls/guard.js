@@ -551,6 +551,20 @@ class Guard {
     // Feedback must be measured from the confirmed hover state.
     this.observation = { frame: preview, map: null };
   }
+  // A model wait sends no input. A window transition ends the old batch
+  // without spending an input retry or assuming a previous click succeeded.
+  async waitForScreen() {
+    const { signal } = this;
+    signal.throwIfAborted();
+    const focus = this.observedFocus ?? this.active();
+    if (this.active() === focus) {
+      await this.settle(400);
+      signal.throwIfAborted();
+      if (this.active() === focus) return "";
+    }
+    this.requireObservation();
+    return "The foreground window changed while waiting. Remaining actions were skipped. Inspect the new screen before continuing. Do not repeat previous input.";
+  }
   // Wait for a changed, settled desktop. The timeout bounds observation, never retries input.
   async settle(limit) {
     const { signal, observation } = this;

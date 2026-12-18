@@ -1555,6 +1555,15 @@ async function execute(steps, localOnly, resolveStep, batch) {
       trackPointer = false;
     if (token !== epoch) throw Error("Cancelled");
     const pointerInput = a.includes("click") || a === "scroll" || a === "drag";
+    if (a === "wait" && !localOnly && !resolveStep) {
+      await check();
+      status(tr("wait…"));
+      const result = await guard.waitForScreen();
+      signal.throwIfAborted();
+      entry.state = "Waited";
+      if (result) return result;
+      continue;
+    }
     // Bind input to the window present BEFORE the approval panel opens.
     if (
       !localOnly &&
@@ -1589,15 +1598,13 @@ async function execute(steps, localOnly, resolveStep, batch) {
           (bar.isFocused() && driver.active() === focus))
       ) {
         await releaseMacBar(bar, driver, focus, signal);
-        await sameForeground(() => driver.active(), focus, signal);
       }
       await check(reviewed);
       if (
         changed() &&
-        !(await sameForeground(() => driver.active(), focus, signal))
+        (!(await sameForeground(() => driver.active(), focus, signal)) ||
+          changed())
       )
-        throw beforeInput("The target window changed before input.");
-      if (changed())
         throw beforeInput("The target window changed before input.");
     };
 
@@ -1760,8 +1767,7 @@ async function execute(steps, localOnly, resolveStep, batch) {
       continue;
     }
     if (a === "wait") {
-      if (localOnly || resolveStep) await delay(400, undefined, { signal });
-      else await guard.settle(400);
+      await delay(400, undefined, { signal });
       entry.state = "Waited";
       continue;
     }
