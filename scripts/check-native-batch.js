@@ -5,6 +5,7 @@ const path = require("node:path");
 const { setTimeout: wait } = require("node:timers/promises");
 const { app, BrowserWindow } = require("electron");
 const { Cua } = require("../app/cua");
+const { Recovery } = require("../app/tasks");
 const { actions, definitions } = require("../app/driver-tools");
 const { modelTool } = require("../app/cua-actions");
 async function run() {
@@ -52,10 +53,13 @@ async function run() {
           {
             tool: "click",
             args: { role: "button", name: "Review" },
+            wait_for: { name: "Ready", timeout_ms: 1200 },
             expect: [{ name: "Complete", timeout_ms: 1200 }],
           },
         ],
       });
+      const recovery = new Recovery();
+      const started = performance.now();
       let reviews = 0,
         ok;
       const out = await modelTool(
@@ -70,9 +74,24 @@ async function run() {
           assert(!win.isDestroyed());
           reviews++;
         },
-        (complete) => {
+        (complete, report) => {
           ok = complete;
+          assert.equal(report.checked, !partial);
+          if (!complete) recovery.partial(step, report);
         },
+      );
+      if (partial) {
+        const [retry] = actions(tools, "run_steps", {
+          ...target,
+          steps: [{ tool: "click", args: { name: "Prepare", role: "button" } }],
+        });
+        assert.throws(() => recovery.assertFresh(retry), {
+          code: "ALREADY_SENT",
+        });
+      }
+      console.log(
+        "Reviewed sequence time (ms)",
+        Math.round(performance.now() - started),
       );
       assert.equal(ok, !partial);
       assert.equal(reviews, 1);

@@ -32,7 +32,7 @@ const containers = new Set([
   "AXGrid",
   "AXMenu",
 ]);
-const fields = ["id", "role", "name", "x", "y", "width", "height"];
+const fields = ["id", "role", "name", "x", "y", "width", "height", "selected"];
 const same = (a, b) => fields.every((key) => a[key] === b?.[key]);
 
 function createAdapter(lib, ownerPid = process.pid) {
@@ -59,6 +59,8 @@ function createAdapter(lib, ownerPid = process.pid) {
   const release = bind("void CFRelease(void *)");
   const equal = bind("bool CFEqual(void *, void *)");
   const type = bind("unsigned long CFGetTypeID(void *)");
+  const numberType = bind("unsigned long CFNumberGetTypeID(void)")();
+  const number = bind("bool CFNumberGetValue(void *, int, _Out_ int *)");
   const bool = bind("bool CFBooleanGetValue(void *)");
   const length = bind("long CFStringGetLength(void *)");
   const makeString = bind(
@@ -281,7 +283,25 @@ function createAdapter(lib, ownerPid = process.pid) {
             : subrole === "AXTabButton"
               ? "tab"
               : roles.get(role);
-        return { role: canonical, name, ...box };
+        const info = { role: canonical, name, ...box };
+        // Query only discrete controls. No editable values or raw AX data.
+        if (["checkbox", "switch", "radio", "tab"].includes(canonical)) {
+          const [value] = read(
+            el,
+            canonical === "tab" ? "AXSelected" : "AXValue",
+          );
+          const bit = flag(value);
+          if (bit !== null) info.selected = bit;
+          else if (value != null && type(value) === numberType) {
+            const out = [0];
+            if (
+              number(value, 3 /* kCFNumberSInt32Type */, out) &&
+              [0, 1].includes(out[0])
+            )
+              info.selected = !!out[0];
+          }
+        }
+        return info;
       }
 
       if (!reading) {

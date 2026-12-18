@@ -212,3 +212,28 @@ test("contradictory window selectors require a corrected proposal before review"
     );
   }
 });
+
+test("schema discovery can finish before a cursor initializes, but input cannot", async () => {
+  const driver = new Cua(".");
+  driver.available = true;
+  const gate = Promise.withResolvers(),
+    seen = [];
+  driver.start = async () => tools;
+  driver.request = async (name) => seen.push(name);
+  driver.cursor = () => gate.promise;
+  const declarations = catalog(driver);
+  const action = driver.call("click");
+  assert((await declarations.ready).some((t) => t.name === "run_steps"));
+  assert.deepEqual(seen, ["start_session"]);
+  gate.resolve();
+  await action;
+  assert.deepEqual(seen, ["start_session", "click"]);
+  await driver.close();
+});
+test("batch validation exposes separate wait and outcome fields", () => {
+  const fields = definitions(tools).find((t) => t.name === "run_steps")
+    .parameters.properties.steps.items.properties;
+  assert.equal(fields.expect.items.properties.selected.type, "boolean");
+  assert.equal(fields.expect.items.properties.enabled.type, "boolean");
+  assert.equal(fields.wait_for.properties.selected, undefined);
+});

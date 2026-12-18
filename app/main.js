@@ -1,3 +1,4 @@
+const { createAgent } = require("./agent");
 const {
   app,
   BrowserWindow,
@@ -44,13 +45,9 @@ const {
 const { LocalCommands, folders, validate, spoken } = require("./commands");
 const { openWebsite, webCommand } = require("./websites");
 
-const Live = require("./realtime");
-const { Gemini } = require("./gemini");
 const reader = require("./reader");
-const LocalVision = require("./local-vision");
-const MiniCPM = require("./minicpm");
-const { Vercel, CustomGateway, gatewayModels } = require("./vercel");
-const { DeepSeek, deepseekModels } = require("./deepseek");
+const { gatewayModels } = require("./vercel");
+const { deepseekModels } = require("./deepseek");
 const {
   ready,
   discover,
@@ -59,9 +56,9 @@ const {
   endpoint,
   WhisperUnavailable,
 } = require("./local-services");
-const { Subscription, Server } = require("./codex");
-const { OpenRouter, catalog } = require("./openrouter");
-const { TrustedRouter, trustedRouterModels } = require("./trustedrouter");
+const { Server } = require("./codex");
+const { catalog } = require("./openrouter");
+const { trustedRouterModels } = require("./trustedrouter");
 const {
   takeProviderEnvironment,
   availableKey,
@@ -260,7 +257,13 @@ const journal = new Journal();
 let simulation = false,
   recovery = new Recovery(),
   goal = "",
-  editing;
+  editing,
+  followUp,
+  followUpTimer;
+function clearFollowUp() {
+  clearTimeout(followUpTimer);
+  followUp = null;
+}
 function ensureTask(source = provider()) {
   if (!journal.active) {
     recovery = new Recovery();
@@ -973,6 +976,7 @@ function readAnswer(raw, mode) {
     });
 }
 function cancel() {
+  clearFollowUp();
   if (editing) {
     editing = null;
     ui("editing", false);
@@ -1028,6 +1032,20 @@ function finish(message, replyProvider) {
     );
   else if (guard.unverified)
     message = tr("No visible change. Check the result before continuing.");
+  // Only an explicit correction in the same live Whisper session may
+  // consume this context. Never retain audio, target IDs or approvals.
+  if (
+    voice &&
+    live?.speech?.recognize &&
+    goal &&
+    journal.active &&
+    !simulation
+  ) {
+    clearFollowUp();
+    followUp = voiceRevision(goal, journal.active.steps);
+    followUpTimer = setTimeout(clearFollowUp, 30000);
+    followUpTimer.unref();
+  }
   endTask(verified ? "Finished" : "Check result");
   guard.reset(numbers.active);
   visibility?.restore();
@@ -1269,6 +1287,7 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
       dispatched,
       sent: batch.sent,
       sample: cursor,
+      active: driver.active && (() => driver.active()),
       check() {
         const reason = pauseReason(false, driver, bar, true);
         if (reason) throw new InputPause(reason);
@@ -1279,6 +1298,7 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
       },
     });
   } finally {
+    if (journal.active === task) journal.finishStep(batch.entry);
     if (executing === token) executing = undefined;
     if (token === epoch && !reviewing() && visibility?.excluded)
       visibility.restore();
@@ -1352,12 +1372,13 @@ async function execute(steps, localOnly, resolveStep, batch) {
     }
     signal.throwIfAborted();
     if (batch.entry?.state === "Dispatching") batch.entry.state = "Sent";
-    if (batch.entry?.state === "Sent") batch.sent.push(batch.entry.action);
+    if (["Sent", "Verified"].includes(batch.entry?.state))
+      batch.sent.push(batch.entry.action);
     const entry = (batch.entry = journal.step(s));
     const dispatch = () => {
       signal.throwIfAborted();
       batch.inputs.push(s);
-      entry.state = "Dispatching";
+      journal.dispatch(entry);
     };
     const a = s.action;
     if (!localOnly && !resolveStep) recovery.assertFresh(s);
@@ -1475,12 +1496,20 @@ async function execute(steps, localOnly, resolveStep, batch) {
             await review(text);
             dispatch();
           },
-          (ok) => {
+          (ok, report) => {
+            signal.throwIfAborted();
             complete = ok;
+            entry.sequence = report;
+            if (!ok) recovery.partial(s, report);
           },
         );
         signal.throwIfAborted();
-        entry.state = complete === false ? "Unconfirmed" : "Sent";
+        entry.state =
+          complete === false
+            ? "Unconfirmed"
+            : entry.sequence?.checked
+              ? "Verified"
+              : "Sent";
         const change = changed() ? guard.focusChanged(s) : "";
         if (complete !== undefined) {
           guard.invalidate();
@@ -1526,7 +1555,9 @@ async function execute(steps, localOnly, resolveStep, batch) {
         s,
         index < steps.length - 1,
         a !== "open",
+        before.target,
       );
+      if (guard.confirmedChange) entry.state = "Verified";
       if (feedback) result = [result, feedback].filter(Boolean).join(" ");
     };
     if (["label", "box", "line"].includes(a)) {
@@ -1685,26 +1716,9 @@ function connect() {
     throw Error(
       tr("Add an OpenAI API key in Settings for voice and screen requests."),
     );
-  const Client = {
-    chatgpt: Subscription,
-    api: Live,
-    gemini: Gemini,
-    routerlive: Gemini,
-    ollama: LocalVision,
-    studio: LocalVision,
-    minicpm: MiniCPM,
-    openrouter: OpenRouter,
-    trustedrouter: TrustedRouter,
-    vercel: Vercel,
-    deepseek: DeepSeek,
-    custom: CustomGateway,
-  }[mode];
-  return (live = new Client(key, {
+  return (live = createAgent(key, cua, {
     tr,
     provider: mode,
-    nativeCatalog: ["minicpm", "ollama", "studio"].includes(mode)
-      ? undefined
-      : require("./driver-tools").catalog(cua, Client === Gemini),
     usage: (data) => journal.usage(data),
     needsScreen: () => guard.awaitingScreen,
     model: modelSettings(config, providerEnv)[mode],
@@ -1742,10 +1756,14 @@ function connect() {
       guard.observe(frame, share && config.shareControls === true),
     point: (text) => (simulation ? false : guard.point(text, config.language)),
     goalKnown: allowRevision,
-    voiceRevision: () =>
-      voice && journal.active && !reviewing()
+    voiceRevision: () => {
+      if (!voice || reviewing() || simulation) return;
+      const revision = journal.active
         ? voiceRevision(goal, journal.active.steps)
-        : undefined,
+        : followUp;
+      clearFollowUp();
+      return revision;
+    },
     partial: (text) => ui("partial", text),
     numbers: (text) => {
       const command = numberCommand(text, numbers.active, config.language);

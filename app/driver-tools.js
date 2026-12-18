@@ -15,7 +15,7 @@ const direct = {
     "pid window_id expect timeout_ms stable_samples",
   ],
   run_steps: [
-    "Execute a reviewed sequence of native Cua actions in order. For clicks set only args.name and args.role OR only args.element_token. Never combine them. Use desktop for coordinates and drags. Use pid and window_id alone if known. Otherwise use app or window. Use wait_for for preconditions. Only set expect when the new result is known. Omit expect when a button may change or disappear. Stops on failure. Never retry a sent step.",
+    "Prefer one reviewed run_steps call for consecutive, predictable actions in the same window. End the batch before navigation, an unknown result or a decision. Never include a speculative follow-up. For clicks set only args.name and args.role OR only args.element_token. Never combine them. Use desktop for coordinates and drags. Use pid and window_id alone if known. Otherwise use app or window. Use wait_for for preconditions. Only set expect when the new result is known. Omit expect when a button may change or disappear. Stops on failure. Never retry a sent step.",
     "app window pid window_id steps",
   ],
 };
@@ -76,7 +76,6 @@ function definitions(tools, live = false) {
           ...selector,
           text: string,
           gone: { type: "boolean" },
-          value_contains: string,
           timeout_ms: integer,
         },
       };
@@ -94,7 +93,23 @@ function definitions(tools, live = false) {
               properties: { ...selector, nth: integer, ...args },
             },
             wait_for: check,
-            expect: { type: "array", items: check, maxItems: 4 },
+            ...(item.timeout_ms && {
+              timeout_ms: { type: "integer", minimum: 0, maximum: 10000 },
+            }),
+            expect: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  ...check.properties,
+                  value_contains: string,
+                  value: string,
+                  selected: { type: "boolean" },
+                  enabled: { type: "boolean" },
+                },
+              },
+              maxItems: 4,
+            },
           },
         },
       };
@@ -112,20 +127,28 @@ function definitions(tools, live = false) {
   }
   return result;
 }
-function catalog(cua, live = false) {
+function catalog(cua, live = false, budget = 1500) {
   if (!cua.available) return;
   // A cold or unavailable driver shouldn't hold up the voice connection.
   // The desktop tool still connects on demand.
-  const ready = cua
-    .connect()
+  let latest;
+  const connection = cua.connect();
+  connection.catch(() => {}); // an actual tool call reports startup failures
+  const ready = (cua.discovery ?? connection)
     .then((tools) => definitions(tools, live))
-    .catch(() => [tool]);
+    .catch(() => [tool])
+    .then((tools) => (latest = tools));
   let timer;
   const fallback = new Promise((resolve) => {
-    timer = setTimeout(() => resolve([tool]), 1500);
+    timer = setTimeout(() => resolve([tool]), budget);
     timer.unref();
   });
-  return Promise.race([ready, fallback]).finally(() => clearTimeout(timer));
+  // Only mutable providers can start with a partial catalog. Keep discovery
+  // alive after the budget expires, without mutating any in-flight request.
+  const initial = Promise.race([ready, fallback]).finally(() =>
+    clearTimeout(timer),
+  );
+  return Object.assign(initial, { ready, current: () => latest ?? initial });
 }
 const supports = (tools, name) =>
   name === tool.name || !!tools?.some((t) => t.name === name);

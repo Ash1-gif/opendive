@@ -151,8 +151,14 @@ class Gemini {
         }
       };
       const setup = async () => {
-        if (this.nativeCatalog) this.tools = await this.nativeCatalog;
-        if (current()) this.send(this.wire.setup(this.handle, this.tools));
+        // Gemini fixes tool declarations in setup. Never reconnect over speech
+        // or silently pin a reduced catalog after a slow driver startup.
+        const tools =
+          this.nativeCatalog &&
+          (await (this.nativeCatalog.ready ?? this.nativeCatalog));
+        if (!current()) return;
+        this.tools = tools;
+        this.send(this.wire.setup(this.handle, this.tools));
       };
       this.finishConnect = resolve;
       this.timeout = setTimeout(

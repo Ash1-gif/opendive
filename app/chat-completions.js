@@ -132,8 +132,7 @@ class ChatCompletions {
             input_audio: { format: "wav", data: audio.split(",")[1] },
           }
         : { type: "text", text };
-      const tools = dialogue ? [] : (await this.nativeCatalog) || [tool];
-      if (turn.signal.aborted) return;
+
       const seen = new Set();
       for (let i = 0; i < 20; i++) {
         this.arm();
@@ -152,6 +151,12 @@ class ChatCompletions {
           ];
           messages.push({ role: "user", content });
         }
+        const tools = dialogue
+          ? []
+          : (await (this.nativeCatalog?.current?.() ?? this.nativeCatalog)) || [
+              tool,
+            ];
+        if (turn.signal.aborted) return;
         this.status("Thinking…");
         const requestSignal = AbortSignal.any([
           turn.signal,

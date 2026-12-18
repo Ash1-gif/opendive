@@ -53,6 +53,11 @@ function fixture(t, tick = 0.01, ownerPid = process.pid) {
     AXUIElementGetTypeID: () => "object",
     CFArrayGetTypeID: () => "array",
     CFBooleanGetTypeID: () => "boolean",
+    CFNumberGetTypeID: () => "number",
+    CFNumberGetValue(value, kind, out) {
+      out[0] = value;
+      return kind === 3;
+    },
     CFStringGetTypeID: () => "string",
     AXValueGetTypeID: () => "value",
     CFBooleanGetValue: (flag) => flag.valueOf(),
@@ -278,4 +283,20 @@ test("macOS limits traversal and never presses non-buttons", (t) => {
   assert.equal(ax.matches(request), true);
   assert.equal(ax.press, undefined);
   assert.deepEqual(ax.performed, []);
+});
+
+test("macOS reads only boolean binary state on discrete controls and invalidates changed approvals", (t) => {
+  const ax = fixture(t);
+  ax.button.AXRole = "AXCheckBox";
+  ax.button.AXValue = 1;
+  const first = target(ax);
+  assert.equal(first.control.selected, true);
+  assert.equal(ax.matches(first), true);
+  ax.button.AXValue = 0;
+  assert.equal(ax.matches(first), false);
+  assert.equal(target(ax).control.selected, false);
+  ax.button.AXValue = 2;
+  assert.equal(target(ax).control.selected, undefined);
+  ax.button.AXValue = "private";
+  assert.doesNotMatch(JSON.stringify(target(ax)), /private/);
 });

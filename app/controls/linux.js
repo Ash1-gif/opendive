@@ -65,7 +65,8 @@ def prop(obj, name, interface=ACCESSIBLE):
     return call(obj, 'Get', 'ss', interface, name, interface='org.freedesktop.DBus.Properties')
 
 def state(obj):
-    bits = call(obj, 'GetState')[0]
+    words = call(obj, 'GetState')
+    bits = int(words[0]) | ((int(words[1]) << 32) if len(words) > 1 else 0)
     return bits if bits & VISIBLE == VISIBLE and not bits & EXCLUDED else 0
 
 def children(obj):
@@ -124,8 +125,13 @@ def describe(obj, role, bits, frame, wid):
     name = prop(obj, 'Name')
     if not (0 < len(name) <= 96 and name.strip() and name.isprintable()) or PRIVATE.search(name):
         return None
-    return dict(id=identity(obj), role=ROLES[role], name=name,
-                x=left, y=top, width=width, height=height)
+    control = dict(id=identity(obj), role=ROLES[role], name=name,
+                   x=left, y=top, width=width, height=height)
+    if control['role'] in ('switch', 'checkbox', 'radio') and not bits & (1 << 32):
+        control['selected'] = bool(bits & (1 << 4))  # ATSPI_STATE_CHECKED
+    elif control['role'] == 'tab':
+        control['selected'] = bool(bits & (1 << 23))  # ATSPI_STATE_SELECTED
+    return control
 
 def snapshot(win, frame, wid):
     controls = []
@@ -272,6 +278,8 @@ function createAdapter({
     )
       return false;
     const expected = { id, role, name, x, y, width, height };
+    if (typeof control.selected === "boolean")
+      expected.selected = control.selected;
     return (
       (await run({ op: "matches", window, control: expected }, signal)) === true
     );

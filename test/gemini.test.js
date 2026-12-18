@@ -1257,3 +1257,33 @@ test("a local keyboard pause discards queued Live tools and accepts only a new s
     assert.deepEqual(errors, []);
   }
 });
+
+test("both Live transports declare slow native tools once, without restarting audio", async (t) => {
+  for (const provider of ["gemini", "routerlive"]) {
+    const ready = Promise.withResolvers();
+    const nativeCatalog = Object.assign(Promise.resolve([]), {
+      ready: ready.promise,
+    });
+    const { bot } = setup(t, provider, { nativeCatalog });
+    const connected = bot.voiceReady();
+    const ws = bot.ws;
+    ws.open();
+    if (!bot.direct) ws.message({ type: "session.created" });
+    await flush();
+    assert.equal(ws.sent.length, 0);
+    ready.resolve(
+      require("../app/driver-tools").definitions(
+        new Map([["list_windows", { inputSchema: { properties: {} } }]]),
+        true,
+      ),
+    );
+    await flush();
+    assert.equal(ws.sent.length, 1);
+    assert.match(JSON.stringify(ws.sent[0]), /list_windows/);
+    ws.message(
+      bot.direct ? { setupComplete: {} } : { type: "session.updated" },
+    );
+    await connected;
+    assert.equal(ws, bot.ws);
+  }
+});

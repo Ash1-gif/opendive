@@ -123,8 +123,10 @@ def invoke(owner, path, interface, method, signature, args, timeout):
         if path == '/hidden': flags &= ~(1 << 25)
         if path == '/editable': flags |= 1 << 7
         if path == '/button' and scene == 'disabled': flags &= ~enabled
-        return [flags, 0]
+        if scene == 'checked': flags |= 1 << 4
+        return [flags, int(scene == 'mixed')]
     if method == 'GetRole':
+        if path == '/button' and scene in ('checked', 'unchecked', 'mixed'): return 7
         return {'/win':23, '/inactive':16, '/password':40, '/link':88, '/panel':39}.get(path, 43)
     if method == 'GetExtents':
         assert args == (0,)
@@ -206,6 +208,15 @@ test(
         { role: "link", name: "Help", x: 180, y: 50, width: 80, height: 24 },
       ],
     );
+    scene = "checked";
+    const toggle = (await driver.snapshot()).controls[0];
+    assert.equal(toggle.selected, true);
+    assert.equal(await driver.matches({ window, control: toggle }), true);
+    scene = "unchecked";
+    assert.equal(await driver.matches({ window, control: toggle }), false);
+    scene = "mixed";
+    assert.equal((await driver.snapshot()).controls[0].selected, undefined);
+    scene = "normal";
     const target = { window, control: controls[0] };
     assert.equal(await driver.matches(target), true);
     assert.equal(await driver.matches({ window, control: controls[1] }), true);

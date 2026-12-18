@@ -406,3 +406,94 @@ test("catalogs exclude malformed, batch, text-only and tool-less entries", () =>
     ["good"],
   );
 });
+
+test("idle re-observation accelerates a stable desktop and backs off on focus changes", async () => {
+  for (const moved of [false, true]) {
+    let elapsed = 0;
+    assert.equal(
+      await waitForIdle({
+        ...idle,
+        active: () => (moved && elapsed >= 80 ? 2 : 1),
+        sleep: async (ms) => {
+          elapsed += ms;
+        },
+      }),
+      true,
+    );
+    assert.equal(elapsed, moved ? 830 : 120);
+  }
+  assert.equal(await waitForIdle({ ...idle, active: () => null }), false);
+  const abort = new AbortController();
+  await assert.rejects(
+    waitForIdle({
+      ...idle,
+      signal: abort.signal,
+      sample: () => {
+        abort.abort();
+        return { x: 0, y: 0 };
+      },
+    }),
+    { name: "AbortError" },
+  );
+});
+test("partial native actions cannot be replayed by changing checks or key order", () => {
+  const r = new Recovery();
+  const batch = (steps) => ({
+    action: "cua",
+    text: JSON.stringify({
+      tool: "run_steps",
+      arguments: { pid: 2, window_id: 6, steps },
+    }),
+  });
+  const sent = { tool: "click", args: { role: "button", name: "Save" } };
+  const uncertain = { tool: "type_text", args: { text: "test" } };
+  const next = { tool: "click", args: { name: "Next" } };
+  r.partial(batch([sent, uncertain, next]), { sent: 1 });
+  assert.throws(
+    () =>
+      r.assertFresh(
+        batch([
+          {
+            tool: "click",
+            args: { name: "Save", role: "button" },
+            expect: [{ name: "different" }],
+          },
+        ]),
+      ),
+    { code: "ALREADY_SENT" },
+  );
+  assert.throws(() => r.assertFresh(batch([uncertain])), {
+    code: "ALREADY_SENT",
+  });
+  r.assertFresh(batch([next]));
+});
+test("timings close on cancellation, without leaking content across requests", () => {
+  const j = new Journal();
+  const task = j.start("mock");
+  const entry = j.step({ action: "type", text: "private" });
+  j.dispatch(entry);
+  j.end("Interrupted");
+  assert.equal(entry.state, "Unconfirmed");
+  assert.ok(task.firstDispatch >= 0 && entry.duration >= entry.checkMs);
+  const fresh = j.start("mock");
+  j.dispatch(entry);
+  assert.equal(fresh.firstDispatch, undefined);
+  assert.doesNotMatch(JSON.stringify(j.entries), /private/);
+});
+test("spoken corrections are single-use, explicit and never revive a cancelled goal", () => {
+  const next = () =>
+    require("../app/tasks").voiceRevision("private goal", [
+      { action: "click", state: "Verified" },
+    ]);
+  for (const instruction of [
+    "Je voulais dire le deuxième",
+    "Make that tomorrow",
+    "Garde le reste et change le titre",
+  ]) {
+    const one = next();
+    assert.match(one(instruction), /Previously dispatched actions: click/);
+    assert.equal(one(instruction), instruction);
+  }
+  for (const instruction of ["Non, annule", "No, stop", "Open a browser"])
+    assert.equal(next()(instruction), instruction);
+});

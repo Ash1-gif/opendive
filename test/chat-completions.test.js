@@ -347,3 +347,42 @@ test("a local pause leaves a chat completion gateway usable on the next request"
   assert.deepEqual(answers, ["Ready."]);
   client.close();
 });
+
+test("a late catalog applies at the next inference, not to the tool call already received", async () => {
+  const gate = Promise.withResolvers();
+  const nativeCatalog = require("../app/driver-tools").catalog(
+    { available: true, connect: () => gate.promise },
+    false,
+    1,
+  );
+  const seen = [],
+    errors = [];
+  const client = makeClient(async (_, req) => {
+    seen.push(JSON.parse(req.body).tools.map((t) => t.function.name));
+    if (seen.length === 1)
+      return toolResponse(
+        JSON.stringify({ steps: [{ action: "wait" }] }),
+        "tool_calls",
+      );
+    return Response.json({
+      choices: [
+        {
+          finish_reason: "stop",
+          message: { role: "assistant", content: "Ready" },
+        },
+      ],
+    });
+  }, errors);
+  client.nativeCatalog = nativeCatalog;
+  client.act = async () => {
+    gate.resolve(
+      new Map([["list_windows", { inputSchema: { properties: {} } }]]),
+    );
+    await nativeCatalog.ready;
+  };
+  client.done = () => {};
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  await client.ask("Check the screen");
+  assert.deepEqual(errors, []);
+  assert.deepEqual(seen, [["desktop"], ["desktop", "list_windows"]]);
+});

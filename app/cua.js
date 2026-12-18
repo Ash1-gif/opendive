@@ -215,11 +215,24 @@ class Cua {
       throw Error(
         "Cua Driver missing. Run npm run driver or reinstall OpenDive.",
       );
-    if (!this.ready)
-      this.ready = this.start().catch((e) => {
-        this.close();
-        throw e;
-      });
+    if (!this.ready) {
+      // Declarations can be sent as soon as listTools completes. Calls
+      // still wait for the session and cursor, even when discovery is fast.
+      const discovery = (this.discovery = this.start());
+      this.ready = discovery
+        .then(async (tools) => {
+          if (this.discovery !== discovery) throw Error("Session ended");
+          await this.request("start_session", { session: label });
+          if (this.discovery !== discovery) throw Error("Session ended");
+          await this.cursor();
+          if (this.discovery !== discovery) throw Error("Session ended");
+          return tools;
+        })
+        .catch((e) => {
+          if (this.discovery === discovery) this.close();
+          throw e;
+        });
+    }
     return this.ready;
   }
   async start() {
@@ -269,8 +282,6 @@ class Cua {
     if (this.client !== client) throw Error("Session ended");
     this.tools = tools;
     this.version = client.getServerVersion()?.version;
-    await this.request("start_session", { session: label });
-    await this.cursor();
     return tools;
   }
   async cursor() {
@@ -369,7 +380,7 @@ class Cua {
   }
   close() {
     const c = this.client;
-    this.ready = null;
+    this.ready = this.discovery = null;
     this.client = null;
     this.style = null;
     const host = this.host;

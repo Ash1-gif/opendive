@@ -82,7 +82,7 @@ For standard Windows typing and sensitive shortcuts, OpenDive can compare a focu
 
 While a Live model is working, four consecutive loud 20 ms microphone blocks can cancel pending work locally before the server reports new speech. This is a sound level threshold. Background noise can trigger it. Use Stop for a deliberate cancellation. A dispatched action may still finish.
 
-With local Whisper, interrupt an active request with “Actually, use the second one” or “Non, plutôt le deuxième”. An explicit correction can reuse the current goal and action names once, for up to 30 seconds. Only the final transcript can revise a task. Review the new proposal before sending it. This shortcut is available when OpenDive knows the original instruction and is listening outside an approval.
+With local Whisper, interrupt an active request or correct the last one while listening in the same session with “Actually, use the second one” or “Non, plutôt le deuxième”. An explicit correction can reuse the current goal and action names once, for up to 30 seconds. Only the final transcript can revise a task. Review the new proposal before sending it. This shortcut is available when OpenDive knows the original instruction and is listening outside an approval. Stop clears the context. A new request never inherits approval.
 
 **Adaptive** is the default pointer tolerance. Motion alone during model inference or a verified background button click does not interrupt the request. Input that depends on the original cursor position can still pause. Other modes keep their movement limits. Cua controls the visual glide separately. Keep using Stop to interrupt a task.
 
@@ -96,9 +96,19 @@ In **Apps & tools → Advanced tools**, the list comes from the running driver's
 
 The model can discover tools and request an individual call. OpenDive asks for approval before execution and can return text from the result to the provider. Scripts, raw executable launches, configuration changes and some other operations are reserved for manual use. A model can request an installed app by display name. OS permission checks still apply to every route.
 
+## Action checks and timing
+
+When the OS exposes a discrete state, OpenDive checks the identity and state of the same checkbox, switch, radio button or tab after a click. A changed screenshot alone cannot confirm that operation. With no discrete state at the start, visual checks still apply. The adapter does not read editable field contents. Stop cancels pending observations.
+
+A pre-dispatch target change can trigger a new observation after three stable samples at 40 ms intervals. Movement or a focus transition during sampling requires six quiet samples at 125 ms intervals. These are minimum waits before re-observation. An input still requires a fresh target and review.
+
+Activity shows time to first dispatch, individual step durations including review time and native batch counts when available. Verified means that the control changed state or every native step passed its requested checks. It does not certify the full user goal. Activity stays in memory.
+
 ## Native sequences
 
 When the installed driver advertises them, supported model connections can call `list_windows`, `get_window_state`, `verify_state` and `run_steps` directly. Gemini Live connections load the standalone `verify_state` schema on demand through the desktop function to keep the live catalog small. Other tools remain discoverable through the desktop function. The desktop function also handles normalized coordinates and local shortcuts.
+
+At startup, OpenDive reads the installed driver's tools before cursor initialization finishes. ChatGPT and Gemini receive declarations at setup. Realtime can receive a late catalog through a session update. Chat Completions uses the latest catalog at each new request. No input runs before session initialization finishes.
 
 For predictable work in one window, the model can request up to 64 background steps. Use either the exact PID and window ID or a named target. A window title in the application field can cause Cua to reject the target. Sequence clicks require a control name or element token. Use the desktop action for normalized coordinates and drags. Inspect the target, input and checks before approving the whole list. Cua can wait for a named control and check the result after each change. OpenDive requests a final accessibility observation, preserves partial failures and waits for a new screen before further actions. A postcondition can fail after a click. Check the actual result before asking for another attempt.
 

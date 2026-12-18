@@ -114,6 +114,12 @@ OpenDive keeps the bar in memory and runs exact commands locally. For typed Chat
 
 OpenAI Realtime sends 20 ms chunks of microphone audio and uploads a screenshot when speech starts. OpenDive checks for changes locally during speech and can send an updated view at the pause. Once a complete action request passes validation, OpenDive can run it while the rest of the response is still arriving. A model can request up to eight actions in a batch before it sees the next screenshot.
 
+## Testing a provider against a changing screen
+
+Run `npm run driver` and `npm run test:agent -- chatgpt` or `npm run test:agent -- gemini` with the appropriate sign-in or API key. An optional second argument selects a model. Each run uses a live provider and can consume credits. The test supplies two fixture images and intercepts all proposed actions. It checks for exactly one red label and a response recognizing the blue image after the action. It counts observation waits separately. It never uses the real desktop, microphone or input injection.
+
+The reported times include connection setup. They measure a synthetic typed turn. Compare repeated runs of the same scenario and model. The regular CI jobs exercise provider protocols offline, including cancellation, and use isolated native tests for desktop input.
+
 ## Run it yourself
 
 Set `GEMINI_API_KEY` for Google or `OPENROUTER_API_KEY` for OpenRouter in your shell. Use a test key with a small spending limit. The script reads the key from your environment and makes billable API calls. It leaves your saved desktop keys alone.

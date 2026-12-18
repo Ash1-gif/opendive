@@ -452,3 +452,39 @@ test("a local pause cancels the entire Realtime tool batch but keeps the socket 
   assert.deepEqual(errors, []);
   client.close();
 });
+
+test("slow tools preserve setup ordering, cancellation and live catalog updates", async () => {
+  for (const close of [false, true]) {
+    const { catalog } = require("../app/driver-tools");
+    const gate = Promise.withResolvers();
+    const nativeCatalog = catalog(
+      { available: true, connect: () => gate.promise },
+      false,
+      1,
+    );
+    const { client, ws } = setup({ nativeCatalog });
+    ws.open();
+    await client.ask("Discard me");
+    client.interrupt();
+    client.audio(Buffer.alloc(960));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.deepEqual(
+      ws.sent.map((m) => m.type),
+      ["session.update", "input_audio_buffer.append"],
+    );
+    if (close) client.close();
+    gate.resolve(
+      new Map([["list_windows", { inputSchema: { properties: {} } }]]),
+    );
+    await tick();
+    assert.equal(ws.sent.length, close ? 2 : 3);
+    if (!close) {
+      assert.equal(ws.sent.at(-1).type, "session.update");
+      assert.deepEqual(
+        ws.sent.at(-1).session.tools.map((t) => t.name),
+        ["desktop", "list_windows"],
+      );
+      client.close();
+    }
+  }
+});
