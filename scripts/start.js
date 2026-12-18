@@ -1,12 +1,12 @@
 const { spawn } = require("node:child_process");
-const { isGnomeWayland } = require("../app/gnome");
+const { needsX11 } = require("../app/linux-startup");
 const env = { ...process.env };
 delete env.ELECTRON_RUN_AS_NODE;
 const child = spawn(
   require("electron"),
   [
     // Pass this here so the app doesn't have to relaunch and leave the terminal.
-    ...(process.platform === "linux" && isGnomeWayland(env)
+    ...(process.platform === "linux" && needsX11(env, process.argv)
       ? ["--ozone-platform=x11"]
       : []),
     process.argv[2] || ".",
