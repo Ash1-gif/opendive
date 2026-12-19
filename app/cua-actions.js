@@ -1,5 +1,6 @@
 const { normalize, resolveApp, suggestApp } = require("./cua");
 const { beforeInput } = require("./tasks");
+const { tokenTools, tokenFields } = require("./driver-tools");
 const studioOnly = new Set([
   "run_script",
   "install_extension",
@@ -69,6 +70,15 @@ function readOnlyTool(step) {
 function windowTool(step) {
   if (step?.action !== "cua") return false;
   const { tool, arguments: args = {} } = parseTool(step.text);
+  // A Cua element token binds its own window and snapshot. Do not mix it
+  // with coordinates, alternate selectors or session overrides.
+  if (tokenTools.includes(tool)) {
+    return (
+      typeof args.element_token === "string" &&
+      !!args.element_token.trim() &&
+      Object.keys(args).every((key) => tokenFields.includes(key))
+    );
+  }
   if (
     [
       "tools",

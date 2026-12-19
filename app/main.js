@@ -1357,7 +1357,7 @@ async function waitForUser(signal) {
   status("Waiting for you to finish…");
   session?.reviewVisible?.(true);
   try {
-    await waitForObservation(driver, bar, signal);
+    await waitForObservation(driver, signal);
     signal.throwIfAborted();
   } finally {
     if (!signal.aborted && live === session) session?.reviewVisible?.(false);
@@ -1380,12 +1380,14 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
   try {
     if (targetWindow && steps.length !== 1)
       throw Error("Background window · Use one call at a time.");
-    const independent =
+    const directNative =
       !localOnly &&
       !resolveStep &&
       steps.length === 1 &&
-      readOnlyTool(steps[0]) &&
-      windowTool(steps[0]);
+      task.provider !== "mcp" &&
+      windowTool(steps[0]) &&
+      (readOnlyTool(steps[0]) ||
+        pointerMode(config.pointerMode) === "adaptive");
     if (
       !targetWindow &&
       !localOnly &&
@@ -1397,12 +1399,13 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
       return "Nothing ran in this batch. The user's pointer is independent. Select the intended control or include explicit x and y for each click and scroll, based on the screen. Do not guess.";
     }
     const result =
-      targetWindow || independent
+      targetWindow || directNative
         ? await executeNative(steps[0], batch, signal, targetWindow)
         : await execute(steps, localOnly, resolveStep, batch);
     if (
       token === epoch &&
       !localOnly &&
+      !directNative &&
       (guard.awaitingScreen || guard.unverified)
     )
       recovery.protect(batch.inputs.filter((step) => !readOnlyTool(step)));
@@ -1539,11 +1542,16 @@ async function dispatchBatch(steps, localOnly, resolveStep) {
 }
 // All providers share the same MCP call path. The selected-window mode
 // narrows the available tools and binds the exact target before dispatch.
-async function executeNative(step, batch, signal, target, foreground) {
+async function executeNative(step, batch, signal, target, desktopReview) {
   signal.throwIfAborted();
   if (target) step = workspace.restricted(step, target);
-  if (!foreground) {
+  const directInput = !target && !desktopReview && !readOnlyTool(step);
+  if (directInput && guard.awaitingScreen)
+    return "Skipped. Inspect the next screen before continuing.";
+  if (!desktopReview) {
+    const interrupted = userActive;
     disarm();
+    if (directInput && interrupted) throw new InputPause(keyboardBusy);
     if (!readOnlyTool(step)) recovery.assertFresh(step);
     batch.entry = journal.step(step);
     showStep(batch.entry);
@@ -1554,7 +1562,7 @@ async function executeNative(step, batch, signal, target, foreground) {
     step,
     signal,
     async (text) => {
-      if (foreground) return foreground(text);
+      if (desktopReview) return desktopReview(text);
       const description = target
         ? workspace.summary(step, target) + "\n" + text
         : text;
@@ -1567,6 +1575,12 @@ async function executeNative(step, batch, signal, target, foreground) {
         throw Error("Action cancelled");
       signal.throwIfAborted();
       if (target) await workspace.confirmTarget(cua, target, signal);
+      // An identified Cua target needs no desktop cursor or focus handoff.
+      // Foreground input must still yield to physical keys and drags.
+      if (directInput) {
+        if (driver.mouseDown?.()) throw new InputPause(mouseHeld);
+        if (driver.typing?.()) throw new InputPause(keyboardBusy);
+      }
       signal.throwIfAborted();
       batch.inputs.push(step);
       journal.dispatch(entry);
@@ -1580,11 +1594,11 @@ async function executeNative(step, batch, signal, target, foreground) {
         recovery.partial(step, report);
       } else if (report.checked) entry.state = "Verified";
     },
-    !target && Boolean(foreground) && journal.active?.provider !== "mcp",
+    !target && journal.active?.provider !== "mcp",
   );
   signal.throwIfAborted();
   if (entry.state === "Dispatching") entry.state = "Sent";
-  if (entry.sequence && !target) {
+  if ((entry.sequence || directInput) && !target) {
     guard.invalidate();
     guard.unverified = entry.state === "Unconfirmed";
   }

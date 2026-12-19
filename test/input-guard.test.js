@@ -623,24 +623,20 @@ test("adaptive wait survives prolonged typing, drag and a change of window", asy
     owner = 1;
   const driver = {
     active: () => owner,
+    ownFocus: () => true,
     typing: () => tick < 135,
     mouseDown: () => tick === 136,
   };
-  await waitForObservation(
-    driver,
-    null,
-    new AbortController().signal,
-    async () => {
-      if (++tick === 139) owner = 2;
-    },
-  );
+  await waitForObservation(driver, new AbortController().signal, async () => {
+    if (++tick === 139) owner = 2;
+  });
   assert.equal(tick, 145);
 });
 test("Stop cancels adaptive handoff during input", async () => {
   const { waitForObservation } = require("../app/input-guard");
   const ctrl = new AbortController();
   await assert.rejects(
-    waitForObservation({ mouseDown: () => true }, null, ctrl.signal, async () =>
+    waitForObservation({ mouseDown: () => true }, ctrl.signal, async () =>
       ctrl.abort(),
     ),
     { name: "AbortError" },

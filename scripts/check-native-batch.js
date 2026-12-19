@@ -9,7 +9,7 @@ const { Cua } = require("../app/cua");
 const { confirmTarget, restricted } = require("../app/workspace");
 const { Recovery } = require("../app/tasks");
 const { actions, definitions } = require("../app/driver-tools");
-const { modelTool } = require("../app/cua-actions");
+const { modelTool, windowTool } = require("../app/cua-actions");
 async function run() {
   assert.equal(process.platform, "win32");
   app.setAccessibilitySupportEnabled(true);
@@ -35,6 +35,45 @@ async function run() {
 <button onclick="window.first++;this.textContent='Ready'">Prepare</button>
 <button onclick="window.second++;this.textContent='Complete'">Review</button>
 <script>window.first=window.second=0</script>`;
+    if (foreground) {
+      await win.loadURL("data:text/html," + encodeURIComponent(fixture));
+      win.show();
+      await wait(400);
+      const state = await driver.call("get_window_state", {
+        ...target,
+        include_screenshot: false,
+        full_output: true,
+      });
+      assert.equal(state.pid, target.pid);
+      assert.equal(state.window_id, target.window_id);
+      const button = state.elements.find(
+        (e) => e.role === "Button" && e.label === "Prepare",
+      );
+      assert(button?.element_token);
+      const [input] = actions(tools, "click", {
+        element_token: button.element_token,
+        ui_tree_revision: state.ui_tree_revision,
+      });
+      assert(windowTool(input));
+      await modelTool(
+        driver,
+        input,
+        AbortSignal.timeout(8000),
+        async (text) => {
+          const args = JSON.parse(text.slice(text.indexOf("\n") + 1));
+          assert.equal(args.element_token, button.element_token);
+          assert.equal(args.delivery_mode, "foreground");
+        },
+        undefined,
+        true,
+      );
+      await wait(250);
+      assert.deepEqual(
+        await win.webContents.executeJavaScript("[window.first,window.second]"),
+        [1, 0],
+      );
+      console.log("Native token reached the intended button once.");
+    }
     for (const partial of [true, false]) {
       await win.loadURL("data:text/html," + encodeURIComponent(fixture));
       if (foreground) win.show();
