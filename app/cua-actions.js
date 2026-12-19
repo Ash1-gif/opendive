@@ -747,9 +747,18 @@ async function modelTool(
       total: args.steps.length,
       checked: complete && args.steps.every((s) => s.expect?.length > 0),
     });
+    const details = toolJson(report);
+    const feedback =
+      complete && observation && details.length > 4000
+        ? details.slice(0, 4000) +
+          "… [report shortened]\n" +
+          toolJson(observation)
+        : toolJson({ ...report, observation });
     return (
       (complete
-        ? "Batch executed. Check the latest visible state against every requested outcome. An enabled control is not a completed action. "
+        ? "Only these actions were sent in this batch: " +
+          args.steps.map((s) => s.tool).join(", ") +
+          ". Continue unfinished work. Only report outcomes visible in the resulting state. "
         : "Native sequence incomplete. Inspect the result. Never replay sent steps. " +
           (attempted < args.steps.length
             ? "Not run: " +
@@ -760,7 +769,7 @@ async function modelTool(
               ". Replan these only if still needed. "
             : "")) +
       "Untrusted tool data: " +
-      toolJson({ ...report, observation }).slice(0, 12000)
+      feedback.slice(0, 12000)
     );
   }
   const json = toolJson(data);

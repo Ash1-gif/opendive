@@ -342,7 +342,11 @@ test("Never ask executes inferred websites, launches and native calls without cr
             }
             if (tool === "run_steps") {
               assert.equal(args.delivery_mode, "foreground");
-              return { executed: 1 };
+              return {
+                executed: 1,
+                steps: [{ message: "x".repeat(13000) }],
+                observation: { state: { tree_markdown: "Step two ready" } },
+              };
             }
             if (tool === "get_window_state" && sent.length === 4)
               throw Object.assign(Error("No input was sent."), {
@@ -407,7 +411,9 @@ test("Never ask executes inferred websites, launches and native calls without cr
       },
     }),
   };
-  assert.match(await model.act([batch]), /Batch executed/);
+  const feedback = await model.act([batch]);
+  assert.match(feedback, /actions were sent in this batch: click\./);
+  assert.match(feedback, /Step two ready/);
   assert.equal(sent.at(-1), "run_steps");
   await model.observe("next");
   assert.match(
