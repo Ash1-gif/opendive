@@ -12,6 +12,8 @@ OpenDive is a free, open-source desktop agent for **Windows, macOS and Linux**. 
 
 > **Help build an open-source alternative to OpenAI Skydive.** Can you help an agent tell when a task is really finished? We welcome JavaScript tests, accessibility fixes and reports from macOS and Linux. You can start without an API key.
 >
+> [Watch a real Windows test (21s)](https://elreco.github.io/opendive/demo/draft-check.mp4) · [Help verify saves in Electron](https://github.com/elreco/opendive/issues/47)
+>
 > [Good first issues](https://github.com/elreco/opendive/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Help wanted](https://github.com/elreco/opendive/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22) · [Roadmap](https://github.com/elreco/opendive/milestone/1) · [Meet the community](https://github.com/elreco/opendive/discussions/51)
 
 > “Find the studio gear that arrived this week. Add it to my expenses and draft a reimbursement email. Leave it in Drafts.”
