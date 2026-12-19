@@ -270,7 +270,7 @@ function render(slug, title, description, body, options = {}) {
         'data-page="' + (options.video ? "demo" : "guides") + '"',
       )
       .replace(/href="#(demo|latency|questions)"/g, 'href="' + rel + '#$1"');
-  const styles = ["site.css?v=5", "navigation.css", "guides.css"];
+  const styles = ["site.css?v=6", "navigation.css", "guides.css"];
   if (fr) styles.push("stage.css?v=3", "performance.css");
   if (fr || options.video) styles.push("players.css");
   const scripts = [
@@ -310,7 +310,7 @@ ${fr ? '<a lang="en" href="../">English</a>' : '<a lang="fr" href="' + rel + 'fr
 let studio = home
   .slice(
     home.indexOf('<div class="studio">'),
-    home.indexOf('<section id="chatgpt"'),
+    home.indexOf('<aside class="wrap contribute"'),
   )
   .trim()
   .replace(/<\/div>\s*<\/div>$/, "")

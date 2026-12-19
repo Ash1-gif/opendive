@@ -2,6 +2,16 @@
 
 If a click lands a few pixels off on your display or OpenDive cuts you off mid-sentence, I’d like to hear about it. A [bug report](https://github.com/elreco/opendive/issues/new?template=bug.yml) with a command I can try is a good place to start.
 
+## Pick a first task
+
+- **New to the repo?** [Good first issues](https://github.com/elreco/opendive/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) include a starting file and a check you can run without a paid account.
+- **Interested in agent reliability?** [Help wanted](https://github.com/elreco/opendive/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22) covers native input, context and measurement. [See the roadmap](https://github.com/elreco/opendive/milestone/1).
+- **Testing on your own machine?** Include OS, architecture, OpenDive version, steps, expected result and observed result. Use synthetic data. Never post credentials or unredacted logs.
+
+Comment on an issue to coordinate, or [ask for a starting point](https://github.com/elreco/opendive/discussions/51). A reproducible report is welcome even without a code change. For a PR, describe how you tested it and use `Closes #NN` only if the change resolves the issue.
+
+For a website change, run `npm ci` and `npm run site:check` with Node.js 24. For a focused conversation test, use `node --test test/conversation.test.js` after installing dependencies.
+
 ## Run a local copy
 
 Fork the repository, clone your fork and run these commands with Node.js 24 and npm.

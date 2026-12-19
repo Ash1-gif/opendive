@@ -371,6 +371,22 @@ video {
 .home-scene .platforms {flex-wrap:wrap}
 .store-link {text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .store-link:hover {color:var(--red)}
+.contribute, .contribute > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+.contribute {
+  justify-content: space-between;
+  padding-block: clamp(24px, 4vw, 44px);
+  border-bottom: 1px solid var(--rule);
+  font-size: 16px;
+}
+.contribute strong {font-size: 21px; letter-spacing: -.03em}
+.contribute p {margin: 4px 0 0; line-height: 1.5}
+.contribute a {font-weight: 650; color: var(--red)}
+.contribute a:hover, .contribute a:focus-visible {text-decoration: underline; text-underline-offset: 4px}
 .install-options {display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
 #setup .install-options .button {margin-top:0}
 .ms-badge,.ms-badge img {display:block}

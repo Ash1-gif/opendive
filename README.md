@@ -10,6 +10,10 @@ OpenDive is a free, open-source desktop agent for **Windows, macOS and Linux**. 
 
 **[Download OpenDive](https://elreco.github.io/opendive/download/)** · [Quick start](#quick-start) · [Français](docs/languages/fr.md) · [74 languages](docs/languages/README.md) · [Changelog](https://github.com/elreco/opendive/releases)
 
+> **Help build an open-source alternative to OpenAI Skydive.** Can you help an agent tell when a task is really finished? We welcome JavaScript tests, accessibility fixes and reports from macOS and Linux. You can start without an API key.
+>
+> [Good first issues](https://github.com/elreco/opendive/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Help wanted](https://github.com/elreco/opendive/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22) · [Roadmap](https://github.com/elreco/opendive/milestone/1) · [Meet the community](https://github.com/elreco/opendive/discussions/51)
+
 > “Find the studio gear that arrived this week. Add it to my expenses and draft a reimbursement email. Leave it in Drafts.”
 
 <p align="center">
@@ -145,6 +149,10 @@ Run `npm run check` for the project checks and `npm run smoke` for the Electron 
   <a href="https://github.com/elreco/opendive/actions/workflows/ci.yml"><img alt="Build and test" src="https://github.com/elreco/opendive/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1767d6"></a>
   <a href="docs/linux.md"><img alt="Hyprland setup" src="https://img.shields.io/badge/Hyprland-XWayland-165d74"></a></p>
+
+## Contributors
+
+Thanks to everyone who [contributes code](https://github.com/elreco/opendive/graphs/contributors), reports issues and tests releases on different desktops. [Join the discussion](https://github.com/elreco/opendive/discussions/51) or [share a reproducible bug](https://github.com/elreco/opendive/issues/new?template=bug.yml). Use dummy data and remove personal information from screenshots and logs.
 
 ## Credits
 
