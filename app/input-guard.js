@@ -263,7 +263,6 @@ function releaseReason(bar, driver, window, origin, current, mode, focused) {
 // This only allows another observation. The old plan never resumes.
 async function waitForObservation(
   driver,
-  bar,
   signal,
   sleep = require("node:timers/promises").setTimeout,
 ) {
@@ -275,8 +274,6 @@ async function waitForObservation(
     if (
       current !== owner ||
       (driver.active && !current) ||
-      bar?.isFocused() ||
-      driver.ownFocus?.() ||
       driver.mouseDown?.() ||
       driver.typing?.()
     ) {

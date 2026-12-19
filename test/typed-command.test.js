@@ -309,7 +309,14 @@ test("Never ask executes inferred websites, launches and native calls without cr
           async connect() {
             return new Map([
               ["list_windows", {}],
-              ["click", {}],
+              [
+                "click",
+                {
+                  inputSchema: {
+                    properties: { delivery_mode: { enum: ["foreground"] } },
+                  },
+                },
+              ],
               [
                 "run_steps",
                 {
@@ -328,9 +335,18 @@ test("Never ask executes inferred websites, launches and native calls without cr
           }
           async call(tool, args) {
             sent.push(tool);
+            if (tool === "click") {
+              assert.equal(args.element_token, "s00000001:4");
+              assert.equal(args.delivery_mode, "foreground");
+              return { sent: true };
+            }
             if (tool === "run_steps") {
               assert.equal(args.delivery_mode, "foreground");
-              return { executed: 1 };
+              return {
+                executed: 1,
+                steps: [{ message: "x".repeat(13000) }],
+                observation: { state: { tree_markdown: "Step two ready" } },
+              };
             }
             if (tool === "get_window_state" && sent.length === 4)
               throw Object.assign(Error("No input was sent."), {
@@ -395,7 +411,9 @@ test("Never ask executes inferred websites, launches and native calls without cr
       },
     }),
   };
-  assert.match(await model.act([batch]), /Batch executed/);
+  const feedback = await model.act([batch]);
+  assert.match(feedback, /actions were sent in this batch: click\./);
+  assert.match(feedback, /Step two ready/);
   assert.equal(sent.at(-1), "run_steps");
   await model.observe("next");
   assert.match(
@@ -403,6 +421,25 @@ test("Never ask executes inferred websites, launches and native calls without cr
     /No input sent/,
   );
   assert.equal(sent.length, 6);
+  await model.observe("selected button");
+  const button = {
+    action: "cua",
+    text: JSON.stringify({
+      tool: "click",
+      arguments: { element_token: "s00000001:4" },
+    }),
+  };
+  active = 3;
+  assert.match(await model.act([button]), /"sent":true/);
+  assert.match(await model.act([button]), /Inspect the next screen/);
+  assert.deepEqual(sent.slice(6), ["click"]);
+  await model.observe("button again");
+  held = true;
+  const waiting = model.act([button]);
+  await tick();
+  held = false;
+  assert.match(await waiting, /Remaining input was skipped/);
+  assert.deepEqual(sent.slice(6), ["click"]);
 });
 
 test("model ignores the Windows pointer as a target and yields a foreground call to a held button", async (t) => {

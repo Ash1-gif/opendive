@@ -338,3 +338,22 @@ test("only exact window batches can follow an inactive window", () => {
     assert(!windowTool(request(args)));
   assert(!windowTool({ action: "click", x: 123, y: 456 }));
 });
+
+test("only token inputs without conflicting selectors are independent of desktop focus", () => {
+  const tool = (args) => ({
+    action: "cua",
+    text: JSON.stringify({ tool: "click", arguments: args }),
+  });
+  const native = { element_token: "s0000001:42", ui_tree_revision: 3 };
+  assert(windowTool(tool(native)));
+  for (const extra of [
+    { element_token: " " },
+    { x: 1 },
+    { pid: 1 },
+    { window_id: 5 },
+    { scope: "desktop" },
+    { target: {} },
+    { session: "other" },
+  ])
+    assert(!windowTool(tool({ ...native, ...extra })));
+});

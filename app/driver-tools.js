@@ -1,6 +1,26 @@
 // Adapt the installed MCP catalog to providers' function declarations.
 // Cua owns the action schemas, selectors, preconditions and execution.
 const { tool, modelSteps, shortcutFeedback } = require("./commands");
+const tokenTools = [
+  "click",
+  "right_click",
+  "double_click",
+  "type_text",
+  "press_key",
+  "hotkey",
+  "set_value",
+  "scroll",
+];
+const tokenFields = [
+  "element_token",
+  "ui_tree_revision",
+  "key",
+  "keys",
+  "text",
+  "value",
+  "direction",
+  "amount",
+];
 const direct = {
   list_apps: [
     "List installed apps to find the exact display name before launch.",
@@ -57,6 +77,13 @@ const direct = {
     "app window pid window_id steps",
   ],
 };
+for (const name of tokenTools)
+  direct[name] = [
+    "Use " +
+      name +
+      " on a fresh element_token from get_window_state. Use desktop for normalized coordinates.",
+    tokenFields.join(" "),
+  ];
 function definitions(tools, live = false, bound = false) {
   const result = bound ? [] : [tool];
   for (const [name, [description, keys]] of Object.entries(direct)) {
@@ -67,10 +94,17 @@ function definitions(tools, live = false, bound = false) {
     if (live && name === "verify_state") continue;
     const schema = tools?.get(name)?.inputSchema;
     if (!schema?.properties) continue;
+    const token = tokenTools.includes(name);
+    if (token && !schema.properties.delivery_mode?.enum?.includes("foreground"))
+      continue;
+    const required = token
+      ? [...new Set(["element_token", ...(schema.required || [])])]
+      : schema.required || [];
     const fields = keys
       .split(" ")
       .filter((k) => !bound || !["app", "window"].includes(k));
-    if (schema.required?.some((k) => !fields.includes(k))) continue;
+    if (required.some((k) => !fields.includes(k) || !schema.properties[k]))
+      continue;
     const properties = Object.fromEntries(
       fields
         .filter((k) => schema.properties[k])
@@ -169,62 +203,10 @@ function definitions(tools, live = false, bound = false) {
         type: "object",
         properties,
         required:
-          name === "browser_click"
-            ? ["target_id", "tab_id", "ref"]
-            : schema.required || [],
+          name === "browser_click" ? ["target_id", "tab_id", "ref"] : required,
       },
     });
   }
-  // Share the installed driver's selectors and input types. Desktop remains
-  // the coordinate adapter for models using normalized screenshots.
-  if (!bound)
-    for (const name of [
-      "click",
-      "right_click",
-      "double_click",
-      "type_text",
-      "press_key",
-      "hotkey",
-      "set_value",
-      "scroll",
-    ]) {
-      const schema = tools?.get(name)?.inputSchema;
-      const fields = schema?.properties;
-      if (
-        !fields?.element_token ||
-        !fields.delivery_mode?.enum?.includes("foreground")
-      )
-        continue;
-      const properties = {};
-      for (const key of [
-        "element_token",
-        "ui_tree_revision",
-        "key",
-        "keys",
-        "text",
-        "value",
-        "direction",
-        "amount",
-      ]) {
-        if (fields[key]) {
-          const { description, ...field } = fields[key];
-          properties[key] = live ? field : fields[key];
-        }
-      }
-      const required = [
-        ...new Set(["element_token", ...(schema.required || [])]),
-      ];
-      if (required.some((k) => !properties[k])) continue;
-      result.push({
-        type: "function",
-        name,
-        description:
-          "Use " +
-          name +
-          " on a fresh element_token from get_window_state. Use desktop for normalized coordinates.",
-        parameters: { type: "object", properties, required },
-      });
-    }
   return result;
 }
 function catalog(cua, live = false, budget = 1500, bound = false) {
@@ -272,4 +254,13 @@ function plan(tools, name, args) {
     return { feedback: shortcutFeedback(e) };
   }
 }
-module.exports = { plan, catalog, definitions, supports, requested, actions };
+module.exports = {
+  tokenTools,
+  tokenFields,
+  plan,
+  catalog,
+  definitions,
+  supports,
+  requested,
+  actions,
+};
